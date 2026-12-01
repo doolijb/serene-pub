@@ -864,3 +864,11 @@ Findings only, nothing changed: `plans/REVIEW-ux-pass2-2026-11-28.md`, screensho
   - A failed line that is neither a character's nor the Narrator's keeps its detail under the message; an old failed reply reached only by a widget's own paging opens Inspect run without the stored detail.
   - On the Characters list at 400 wide the "In the session '…'" line runs under the Card chip.
   - No test compiles `Layout.svelte`; svelte-check runs out of memory on this machine.
+
+## pr-10 opened — 2026-11-30 (owner: "When you are done, go ahead and start working on the pr-10 queue")
+
+- The queue: the rulesets overhaul (owner's direction of 2026-11-23, not yet a go) and goals out of core and the SDK (owner CF9, 2026-11-24).
+- Done so far, read-only: four inventories of the code as it is (`plans/INVENTORY-pr10-{ruleset-surface,turns-effects,actions,goals}-2026-11-30.md`; common brief `plans/briefs/BRIEF-pr10-inventory-COMMON.md`) and one proposal (`plans/DESIGN-pr10-rulesets-and-goals-2026-11-30.md`). Nothing is built.
+- Open with the owner: P1–P20 on the questions page (version 150). No lane starts until they are ruled; then the plan, the cold review, and lanes.
+- Also pasted to the owner the same day: a change log for 0.6.0-pr-9 since the `v0.6.0-pr-8` tag (from the docs diff; not written to a file, at the owner's word).
+- Fixed the same day after the pr-9 walk: the SDK's `TurnLine.svelte` read `runs` before declaring it (the SDK repo's CI check); preset cards warned about models a preset would only be better with (`registrations/unserved.ts`).

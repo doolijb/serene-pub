@@ -52,6 +52,36 @@ jobs:
                   REF_NAME: ${{ github.ref_name }}
               run: node scripts/release-meta.mjs classify "$REF_NAME"
 
+            # The SDK's packages are published by the SDK repo's own workflow,
+            # usually from a tag pushed at the same moment as this one, and
+            # that publish takes minutes. Every job below needs this one and
+            # installs the SDK from npm at package.json's exact pins, so wait
+            # here until each pinned version is on the registry: an install
+            # that runs first fails on a version npm does not list yet.
+            - name: Wait for the pinned SDK packages on npm
+              run: |
+                  pins=$(node -e '
+                    const p = require("./package.json")
+                    const all = { ...p.dependencies, ...p.devDependencies, ...p.optionalDependencies }
+                    for (const [name, version] of Object.entries(all))
+                      if (name.startsWith("@serene-pub/") && /^\d/.test(version)) console.log(name + "@" + version)
+                  ')
+                  [ -n "$pins" ] || { echo "No pinned @serene-pub packages."; exit 0; }
+                  deadline=$(( $(date +%s) + 1200 ))
+                  while :; do
+                    missing=
+                    for pin in $pins; do
+                      npm view "$pin" version --silent >/dev/null 2>&1 || missing="$missing $pin"
+                    done
+                    [ -z "$missing" ] && { echo "All pinned SDK packages are on npm."; break; }
+                    if [ "$(date +%s)" -ge "$deadline" ]; then
+                      echo "::error::Not on npm after 20 minutes:$missing"
+                      exit 1
+                    fi
+                    echo "Waiting for:$missing"
+                    sleep 20
+                  done
+
             # One version source: package.json, baked into the launcher as
             # main.version. The updater refuses a release whose payload
             # version differs from its tag (READY.json), so a release tag that

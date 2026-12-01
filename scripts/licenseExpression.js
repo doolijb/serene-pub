@@ -137,6 +137,12 @@ export const ACCEPTABLE_LICENSES = [
 	"bsd-2-clause",
 	"bsd",
 	"python-2.0",
+	// The Python Software Foundation License 2.0: permissive and
+	// GPL-compatible (FSF), and the PSF's own part of the "Python-2.0" stack
+	// accepted on the line above. argparse, a port of Python's module, states
+	// "Python-2.0" up to 2.x and "PSF-2.0" from 3.0; a fresh CI install pulls
+	// 3.x in through markdown-it, so without this the bundle was refused.
+	"psf-2.0",
 	"lgpl-3.0",
 	"lgpl-3.0-only",
 	"lgpl-3.0-or-later",

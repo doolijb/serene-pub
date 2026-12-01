@@ -30,6 +30,11 @@ describe("isAcceptableLicense — required accepts", () => {
 		expect(accepts("(MIT AND Zlib)")).toBe(true)
 	})
 
+	test("argparse's licence is accepted under both ids it has stated (Python-2.0, PSF-2.0)", () => {
+		expect(isAcceptableLicense("Python-2.0")).toBe(true)
+		expect(isAcceptableLicense("PSF-2.0")).toBe(true)
+	})
+
 	test("a single allowlisted id with hyphens intact is accepted (AGPL-3.0-or-later)", () => {
 		expect(accepts("AGPL-3.0-or-later")).toBe(true)
 	})
