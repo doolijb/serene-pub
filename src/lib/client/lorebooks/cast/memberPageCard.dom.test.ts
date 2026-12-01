@@ -129,6 +129,7 @@ async function mountMember(
 		bookAccess?: "owner" | "shared" | "admin"
 		bookName?: string | null
 		ownerName?: string | null
+		providedLine?: string | null
 	} = {}
 ) {
 	const panelsCtx = {
@@ -249,6 +250,38 @@ describe("the member page's card actions", () => {
 		await mountMember(NIKO)
 		expect(document.querySelector("[data-cast-card]")).not.toBeNull()
 		expect(editCard()).toBeNull()
+	})
+
+	test("a read-only book's member page draws no delete; a provided book's draws no macro line either; the owner's page draws both", async () => {
+		await mountMember(BIANCA, {
+			bookAccess: "shared",
+			bookName: "Porto Alto"
+		})
+		const page = () => document.querySelector("[data-cast-member-page]")
+		expect(
+			document.querySelector('button[aria-label="Delete cast member"]')
+		).toBeNull()
+		expect(text(page())).toContain("{{char:1}}")
+		unmount(app!)
+		app = null
+		document.body.innerHTML = ""
+		await mountMember(BIANCA, {
+			bookAccess: "shared",
+			bookName: "Porto Alto",
+			providedLine: "Comes with the pub."
+		})
+		expect(
+			document.querySelector('button[aria-label="Delete cast member"]')
+		).toBeNull()
+		expect(text(page())).not.toContain("{{char:1}}")
+		unmount(app!)
+		app = null
+		document.body.innerHTML = ""
+		await mountMember(BIANCA)
+		expect(
+			document.querySelector('button[aria-label="Delete cast member"]')
+		).not.toBeNull()
+		expect(text(page())).toContain("{{char:1}}")
 	})
 
 	test("a background member has no card to edit", async () => {

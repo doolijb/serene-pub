@@ -9,6 +9,14 @@
  * in `/tmp` directly — in the layout 0.5.3 itself writes
  * (`<SERENE_PUB_DATA_DIR>/data/{serene-pub.db,users,meta.json}`).
  *
+ * The fixture folders are Postgres 16 and are never committed in any other
+ * form. `placeFixture` lays a converted (Postgres 18) copy: converted lazily,
+ * one fixture at a time, on first use, inside the worker (where the data
+ * folder is already redirected), into the run's template directory under an
+ * exclusive-create lock. A run that boots no old fixture pays nothing, and the
+ * global setup imports no application code. `bootFixture` then opens a folder
+ * of the running engine and needs no switch.
+ *
  * Import nothing that opens the database before `placeFixture` has run.
  *
  * `bootFixture` then imports `$lib/server/db`, which does exactly what a boot
@@ -20,6 +28,8 @@
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
+import { inject } from "vitest"
+import { convertDirectory } from "$lib/server/db/engineConversion/run"
 
 export const FIXTURES = path.resolve(
 	process.cwd(),
@@ -46,22 +56,119 @@ export function fixtureManifest(name: FixtureName): FixtureManifest {
 	)
 }
 
-/** The data root vitest made for this file, with the fixture laid out in it. */
-export function placeFixture(
+function providedTemplateDir(): string | undefined {
+	try {
+		return inject("testDbTemplateDir")
+	} catch {
+		return undefined
+	}
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/**
+ * The converted copy of a fixture's database folder: `fixture-<name>.pg18`
+ * in `dir`, made once by whichever worker takes `fixture-<name>.lock` first.
+ * The others poll for the result or for `fixture-<name>.failed`.
+ */
+async function convertedFixture(name: FixtureName, dir: string): Promise<string> {
+	const done = path.join(dir, `fixture-${name}.pg18`)
+	const failed = path.join(dir, `fixture-${name}.failed`)
+	const lock = path.join(dir, `fixture-${name}.lock`)
+	const refused = () =>
+		new Error(
+			`the ${name} fixture could not be converted: ${fs.readFileSync(failed, "utf8")}`
+		)
+	if (fs.existsSync(done)) return done
+	if (fs.existsSync(failed)) throw refused()
+	let held = false
+	try {
+		fs.closeSync(fs.openSync(lock, "wx"))
+		held = true
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error
+	}
+	if (!held) {
+		const deadline = Date.now() + 10 * 60_000
+		while (Date.now() < deadline) {
+			if (fs.existsSync(done)) return done
+			if (fs.existsSync(failed)) throw refused()
+			await sleep(250)
+		}
+		throw new Error(`timed out waiting for the ${name} fixture to be converted`)
+	}
+	const scratch = path.join(dir, `fixture-${name}.scratch`)
+	try {
+		const started = Date.now()
+		const source = path.join(scratch, "source")
+		fs.mkdirSync(source, { recursive: true })
+		const src = dirOf(name)
+		execFileSync("tar", ["xzf", path.join(src, "serene-pub.db.tgz"), "-C", source])
+		const result = await convertDirectory({
+			source,
+			workDir: path.join(scratch, "work"),
+			target: path.join(scratch, "target"),
+			archiveTo: path.join(scratch, "archive.tgz"),
+			archiveMeta: JSON.parse(
+				fs.readFileSync(path.join(src, "meta.json"), "utf8")
+			)
+		})
+		if (!result.ok) throw new Error(`${result.stage}: ${result.reason}`)
+		fs.renameSync(result.target, done)
+		process.stderr.write(`[fixture] converted ${name} in ${Date.now() - started} ms\n`)
+		return done
+	} catch (error) {
+		fs.writeFileSync(failed, String((error as Error)?.message ?? error))
+		throw error
+	} finally {
+		fs.rmSync(scratch, { recursive: true, force: true })
+	}
+}
+
+/** The data root vitest made for this file, with the converted fixture laid out in it. */
+export async function placeFixture(
 	name: FixtureName,
 	opts: { meta?: "meta.json" | "meta.dev.json" } = {}
-): { appDataDir: string; dataDir: string; secret: string } {
+): Promise<{ appDataDir: string; dataDir: string; secret: string }> {
 	const appDataDir = process.env.SERENE_PUB_DATA_DIR
 	if (!appDataDir) throw new Error("vitest.setup.ts did not set SERENE_PUB_DATA_DIR")
 	const dataDir = path.join(appDataDir, "data")
 	const dbDir = path.join(dataDir, "serene-pub.db")
-	fs.mkdirSync(dbDir, { recursive: true })
+	fs.mkdirSync(dataDir, { recursive: true })
+	let templateDir = providedTemplateDir()
+	if (!templateDir) {
+		templateDir = path.join(appDataDir, "fixture-convert")
+		fs.mkdirSync(templateDir, { recursive: true })
+	}
+	const converted = await convertedFixture(name, templateDir)
+	const copied = Date.now()
+	fs.cpSync(converted, dbDir, { recursive: true })
+	process.stderr.write(`[fixture] placed ${name} in ${Date.now() - copied} ms\n`)
 	const src = dirOf(name)
-	execFileSync("tar", ["xzf", path.join(src, "serene-pub.db.tgz"), "-C", dbDir])
 	execFileSync("tar", ["xzf", path.join(src, "users.tgz"), "-C", dataDir])
 	const meta = fs.readFileSync(path.join(src, opts.meta ?? "meta.json"), "utf8")
 	fs.writeFileSync(path.join(dataDir, "meta.json"), meta)
 	return { appDataDir, dataDir, secret: JSON.parse(meta).cryptoSecretKey }
+}
+
+/**
+ * A fixture laid out as a 0.5.3 install leaves it, UNCONVERTED (Postgres 16
+ * database folder, the fixture's own `meta.json`, the users' files), under
+ * `<appRoot>/data`. The caller points `SERENE_PUB_DATA_DIR` at `appRoot`.
+ */
+export function placeUnconvertedFixture(
+	name: FixtureName,
+	appRoot: string
+): { dataDir: string; dbPath: string; metaPath: string } {
+	const dataDir = path.join(appRoot, "data")
+	const dbPath = path.join(dataDir, "serene-pub.db")
+	const metaPath = path.join(dataDir, "meta.json")
+	const src = dirOf(name)
+	fs.mkdirSync(dbPath, { recursive: true })
+	execFileSync("tar", ["xzf", path.join(src, "serene-pub.db.tgz"), "-C", dbPath])
+	execFileSync("tar", ["xzf", path.join(src, "users.tgz"), "-C", dataDir])
+	fs.copyFileSync(path.join(src, "meta.json"), metaPath)
+	return { dataDir, dbPath, metaPath }
 }
 
 /** Boot the app's database module over the placed fixture. */

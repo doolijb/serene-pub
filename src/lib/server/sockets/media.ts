@@ -20,8 +20,9 @@
  * only make the panel polite about a rule it cannot enforce.
  */
 import { isMediaPartType } from "@serene-pub/sdk"
+import { providedCardProblem } from "$lib/server/plugins/providedMarks"
 import { db } from "$lib/server/db"
-import { and, eq, desc, asc, inArray, sql } from "drizzle-orm"
+import { and, eq, desc, asc, inArray, isNotNull, sql } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import type { Handler } from "$lib/shared/events"
 import {
@@ -526,6 +527,50 @@ export const mediaRegenerateThumbnail: Handler<
 	}
 }
 
+/**
+ * The refusal when the file is a provided card's art (a card's own file: face,
+ * gallery, sprites) or a live provided lorebook member's art (its face, gallery
+ * picture or sprite); else null. A person's own art is never refused.
+ */
+async function providedArtProblem(row: FileRow): Promise<string | null> {
+	if (row.characterId != null) {
+		const problem = await providedCardProblem(db, { characterId: row.characterId })
+		if (problem) return problem
+	}
+	if (row.lorebookId == null) return null
+	const members = new Set<number>()
+	for (const r of await db
+		.select({ id: schema.characterVersions.castMemberId })
+		.from(schema.characterVersions)
+		.where(
+			and(
+				isNotNull(schema.characterVersions.castMemberId),
+				eq(schema.characterVersions.faceMediaId, row.id),
+				sql`NOT ('faceMediaId' = ANY(${schema.characterVersions.follows}))`
+			)
+		))
+		if (r.id != null) members.add(r.id)
+	for (const r of await db
+		.select({ id: schema.castMemberFiles.castMemberId })
+		.from(schema.castMemberFiles)
+		.where(eq(schema.castMemberFiles.fileId, row.id)))
+		members.add(r.id)
+	for (const r of await db
+		.select({ id: schema.spriteSets.castMemberId })
+		.from(schema.sprites)
+		.innerJoin(
+			schema.spriteSets,
+			eq(schema.spriteSets.id, schema.sprites.spriteSetId)
+		)
+		.where(eq(schema.sprites.fileId, row.id)))
+		if (r.id != null) members.add(r.id)
+	for (const castMemberId of members) {
+		const problem = await providedCardProblem(db, { castMemberId })
+		if (problem) return problem
+	}
+	return null
+}
+
 export const mediaSetFrame: Handler<
 	Sockets.Media.SetFrame.Params,
 	Sockets.Media.SetFrame.Response
@@ -535,6 +580,8 @@ export const mediaSetFrame: Handler<
 		const userId = socket.user!.id
 		const row = await getMedia(db, params.mediaId)
 		if (!row || row.userId !== userId) throw new Error("Image not found.")
+		const providedProblem = await providedArtProblem(row)
+		if (providedProblem) throw new Error(providedProblem)
 
 		const frame = params.frame ?? null
 		// Refused, never clamped. A frame that does not fit means the caller
@@ -600,6 +647,8 @@ export const mediaSetVisibility: Handler<
 		const userId = socket.user!.id
 		const row = await getMedia(db, params.mediaId)
 		if (!row || row.userId !== userId) throw new Error("Image not found.")
+		const providedProblem = await providedArtProblem(row)
+		if (providedProblem) throw new Error(providedProblem)
 		if (
 			params.visibility !== MediaVisibility.SCOPED &&
 			params.visibility !== MediaVisibility.PRIVATE
@@ -667,6 +716,8 @@ export const mediaDelete: Handler<
 		const userId = socket.user!.id
 		const row = await getMedia(db, params.mediaId)
 		if (!row || row.userId !== userId) throw new Error("Image not found.")
+		const providedProblem = await providedArtProblem(row)
+		if (providedProblem) throw new Error(providedProblem)
 
 		// Re-counted here rather than trusted from the client: the panel's
 		// number is as old as its last `media:list`, and a session generating

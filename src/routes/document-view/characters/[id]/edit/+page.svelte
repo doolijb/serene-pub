@@ -51,11 +51,6 @@
 			announce(error)
 			return
 		}
-		if (!description.trim()) {
-			error = "Description is required."
-			announce(error)
-			return
-		}
 		saving = true
 		socket.emit("characters:update", {
 			character: {
@@ -224,7 +219,6 @@
 			<label for="a11y-char-description">Description</label>
 			<textarea
 				id="a11y-char-description"
-				required
 				bind:value={description}
 				disabled={saving || !isOwner}
 			></textarea>

@@ -75,6 +75,25 @@ export function viewForPath(pathname: string): string | null {
 }
 
 /**
+ * The views only an administrator is given (the rail registers them for no
+ * one else; `Layout.svelte`, "The rail's registry"). A member opening one of
+ * their addresses meets the not-found state, never the view.
+ */
+const ADMIN_ONLY_VIEWS: ReadonlySet<string> = new Set([
+	"connections",
+	"models",
+	"sampling",
+	"loadouts",
+	"admin"
+])
+
+/** True when this address belongs to a view only an administrator is given. */
+export function isAdminOnlyAddress(pathname: string): boolean {
+	const view = viewForPath(pathname)
+	return view !== null && ADMIN_ONLY_VIEWS.has(view)
+}
+
+/**
  * 🚧 M2d: an applet's launcher (`/apps/<pluginId>`) is a page, not the Apps
  * view: true only with a non-empty segment after `/apps/`.
  */

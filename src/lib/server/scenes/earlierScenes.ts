@@ -3,8 +3,9 @@
  * `core:var/earlier-scenes@1` block (names provisional).
  *
  * The rule: a reply's prompt gains one block holding the summaries of this
- * session's closed main-channel scenes that have lost a line from
- * the prompt, oldest first, each under its scene's name. A scene is eligible
+ * session's closed scenes of ONE story lane (default `main`) that have lost a
+ * line from the prompt, oldest first, each under its scene's name. A summary
+ * of one story channel never enters another channel's block (CP8). A scene is eligible
  * only with a usable summary (`summaryStatus = 'done'`, a person's or the
  * routine's, not blank) that has not been compiled into a history entry
  * (`history_entry_id IS NULL`) — unless the session's lorebook keeps no
@@ -24,6 +25,7 @@
 import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import type { StoryClock } from "$lib/shared/lorebooks/storyDate"
+import { MAIN_STORY_LANE } from "$lib/server/channels/storyChannels"
 import { sceneStartOf } from "$lib/server/scenes/historyEntryOfDate"
 import { sessionTimelineSql, timelineOf } from "$lib/server/lorebooks/timeline"
 
@@ -45,7 +47,8 @@ export interface EarlierScene {
 /** The session's eligible scenes, oldest first by start (ties by scene id), at most the newest {@link EARLIER_SCENES_MOST}. */
 export async function earlierScenesOf(
 	db: Db,
-	sessionId: number
+	sessionId: number,
+	lane: string = MAIN_STORY_LANE
 ): Promise<EarlierScene[]> {
 	const s = schema.scenes
 	const candidates = await db
@@ -58,7 +61,7 @@ export async function earlierScenesOf(
 		.where(
 			and(
 				eq(s.sessionId, sessionId),
-				eq(s.channel, "main"),
+				eq(s.channel, lane),
 				eq(s.summaryStatus, "done"),
 				// A compiled scene is out (its day arrives as history) only while the timeline is on; a null switch reads as on.
 				sql`(${isNull(s.historyEntryId)} OR NOT coalesce((select ${sessionTimelineSql()} from sessions where sessions.id = ${sessionId}), true))`,

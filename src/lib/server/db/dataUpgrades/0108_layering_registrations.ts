@@ -29,7 +29,6 @@
 import { sql } from "drizzle-orm"
 import {
 	effectiveRegistrations as merge,
-	presetChangesOf,
 	type EffectiveRegistration,
 	type PresetRegistrationChanges,
 	type RegistrationDecl
@@ -45,6 +44,7 @@ import {
 	actionRegistrationKey,
 	eventRegistration,
 	genreChangeKey,
+	includeListChangesOf,
 	rowOfChange,
 	rowOfDecl,
 	rowOfDrop,
@@ -164,7 +164,7 @@ export async function layeringUpgrade(tx: MigrationTx, _ctx: DataUpgradeContext)
 	}
 	const changesOf = (p: PresetRow): PresetRegistrationChanges & { aliasConfigs?: Readonly<Record<string, string>> } => {
 		if (p.is_immutable && p.seed_key && seeds.has(p.seed_key)) return seeds.get(p.seed_key)!
-		return presetChangesOf(
+		return includeListChangesOf(
 			{
 				bindings: bindingsOf(p) as never,
 				...(Array.isArray(p.included_actions)

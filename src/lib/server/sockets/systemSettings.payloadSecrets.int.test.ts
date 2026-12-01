@@ -42,4 +42,12 @@ describe("the settings payload", () => {
 		expect(wire).not.toContain(HASH)
 		expect(wire).not.toContain("recoveryKeyHash")
 	}, 60_000)
+
+	test("never carries the pub's owner slug: administrators read it through their own event", async () => {
+		await testDb.update(schema.systemSettings).set({ ownerSlug: "acme.secret" }).where(eq(schema.systemSettings.id, 1))
+		const payload = await buildSystemSettingsGet()
+		const wire = JSON.stringify(payload)
+		expect(wire).not.toContain("acme.secret")
+		expect(wire).not.toContain("ownerSlug")
+	}, 60_000)
 })

@@ -80,9 +80,8 @@ import {
 	republishRefusal
 } from "$lib/server/rulesets/versions"
 import { declareSlot } from "$lib/server/state/declarations"
-import { OWNER_SLUG } from "$lib/server/pipelines/entities/pubGenres"
-
-export { OWNER_SLUG }
+import { ownerSlugForNewItem, writeOwnerSlug } from "$lib/server/admin/ownerSlug"
+import { ownerSlugProblem } from "$lib/shared/ownerSlug"
 /** `vis-itineris`: lowercase letters and digits joined by single hyphens. */
 export const RULESET_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
@@ -855,7 +854,8 @@ export async function rulesetDetail(
 /* ── Writes ────────────────────────────────────────────────────────────── */
 
 export interface CreatePubRulesetParams {
-	ownerSlug: string
+	/** Absent once the pub has an owner slug; it names the ruleset's id until then. */
+	ownerSlug?: string
 	name: string
 	label: string
 	/** A registered ruleset, or a ruleset template (`getRulesetTemplate`), to copy; from scratch when left out. */
@@ -945,21 +945,14 @@ export async function createPubRuleset(
 	db: Db,
 	params: CreatePubRulesetParams
 ): Promise<{ rulesetId: string }> {
-	const owner = String(params.ownerSlug ?? "").trim()
 	const name = String(params.name ?? "").trim()
 	const label = String(params.label ?? "").trim()
-	if (owner === "core")
-		refuse(
-			"'core' is Serene Pub's own name — choose an owner name of your own."
-		)
-	if (!OWNER_SLUG.test(owner))
-		refuse(
-			"The owner name takes lowercase letters and digits, joined by single dots or hyphens."
-		)
-	if ((await pluginIds(db)).has(owner) || isReservedAttributeOwner(owner))
-		refuse(
-			`'${owner}' is an installed plugin's name — a ruleset made here needs an owner name no plugin uses.`
-		)
+	const resolved = await ownerSlugForNewItem(db, params.ownerSlug, "a ruleset")
+	if (!resolved) return refuse(ownerSlugProblem("")!)
+	const owner = resolved.ownerSlug
+	const storeOwner = async () => {
+		if (resolved.firstStore) await writeOwnerSlug(db, owner, "first")
+	}
 	if (!RULESET_NAME.test(name))
 		refuse(
 			"The ruleset name takes lowercase letters and digits, joined by single hyphens."
@@ -1003,6 +996,7 @@ export async function createPubRuleset(
 		if (!source)
 			refuse(`There is no ruleset called '${from}' to start from.`)
 		const doc = rulesetDocumentOf(source!)
+		await storeOwner()
 		const slots = await copyOwnSlots(db, params.userId, doc, owner)
 		draft = inSections({
 			...reidRulesetDocument(doc, rulesetId, slots),
@@ -1010,6 +1004,7 @@ export async function createPubRuleset(
 		})
 	} else draft = blankDocument(rulesetId, label)
 
+	await storeOwner()
 	await db.insert(schema.rulesets).values({
 		rulesetId,
 		ownerSlug: owner,

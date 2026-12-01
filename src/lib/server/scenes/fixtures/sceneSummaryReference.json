@@ -1,0 +1,4490 @@
+{
+  "storyTurns": [
+    {
+      "line": 1,
+      "asked": [
+        "reply",
+        "reckoning"
+      ],
+      "routineRuns": [
+        "core:spec/story-reckoning"
+      ],
+      "statements": {
+        "total": 2401,
+        "sessionsSelects": 366
+      },
+      "due": {
+        "sceneId": null,
+        "why": "no finished scene is due a summary"
+      },
+      "scenes": [],
+      "earlier": [],
+      "earlierBlock": null,
+      "settled": {
+        "line": null,
+        "column": null
+      },
+      "pushes": []
+    },
+    {
+      "line": 2,
+      "asked": [
+        "reply",
+        "reckoning"
+      ],
+      "routineRuns": [
+        "core:spec/scene-boundaries",
+        "core:spec/scene-summaries",
+        "core:spec/story-reckoning"
+      ],
+      "statements": {
+        "total": 3001,
+        "sessionsSelects": 460
+      },
+      "due": {
+        "sceneId": null,
+        "why": "no finished scene is due a summary"
+      },
+      "scenes": [
+        {
+          "id": 2,
+          "channel": "main",
+          "openedAtMessageId": 2,
+          "closedAtMessageId": null,
+          "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        }
+      ],
+      "earlier": [],
+      "earlierBlock": null,
+      "settled": {
+        "line": null,
+        "column": null
+      },
+      "pushes": [
+        {
+          "to": "owner",
+          "event": "scenes:list",
+          "payload": {
+            "sessionId": 2,
+            "sceneList": [
+              {
+                "id": 2,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 2,
+                "closedAtMessageId": null,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": null,
+                "openedStoryClockMinute": null,
+                "closedStoryClockYear": null,
+                "closedStoryClockMonth": null,
+                "closedStoryClockDay": null,
+                "closedStoryClockHour": null,
+                "closedStoryClockMinute": null,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the story began",
+                "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it."
+              }
+            ]
+          }
+        },
+        {
+          "to": "guest",
+          "event": "scenes:list",
+          "payload": {
+            "sessionId": 2,
+            "sceneList": [
+              {
+                "id": 2,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 2,
+                "closedAtMessageId": null,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": null,
+                "openedStoryClockMinute": null,
+                "closedStoryClockYear": null,
+                "closedStoryClockMonth": null,
+                "closedStoryClockDay": null,
+                "closedStoryClockHour": null,
+                "closedStoryClockMinute": null,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the story began",
+                "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it.",
+                "hasSummary": false
+              }
+            ]
+          }
+        },
+        {
+          "to": "owner",
+          "event": "scenes:scenedMessageIds",
+          "payload": {
+            "sessionId": 2,
+            "scenedMessageIds": [
+              2,
+              3,
+              4,
+              5
+            ]
+          }
+        },
+        {
+          "to": "guest",
+          "event": "scenes:scenedMessageIds",
+          "payload": {
+            "sessionId": 2,
+            "scenedMessageIds": [
+              2,
+              3,
+              4,
+              5
+            ]
+          }
+        },
+        {
+          "to": "owner",
+          "event": "scenes:cues",
+          "payload": {
+            "sessionId": 2,
+            "cues": [],
+            "settings": {
+              "mode": "automatic",
+              "triggers": {
+                "dayCrossed": true,
+                "timeAction": true,
+                "placeChanged": true,
+                "narration": false,
+                "length": null,
+                "pause": null
+              },
+              "summary": "onRequest"
+            },
+            "mayPlace": true
+          }
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "asked": [
+        "reply",
+        "sweep",
+        "reckoning"
+      ],
+      "routineRuns": [
+        "core:spec/story-reckoning",
+        "core:spec/story-sweep"
+      ],
+      "statements": {
+        "total": 2696,
+        "sessionsSelects": 412
+      },
+      "due": {
+        "sceneId": null,
+        "why": "no finished scene is due a summary"
+      },
+      "scenes": [
+        {
+          "id": 2,
+          "channel": "main",
+          "openedAtMessageId": 2,
+          "closedAtMessageId": null,
+          "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        }
+      ],
+      "earlier": [],
+      "earlierBlock": null,
+      "settled": {
+        "line": null,
+        "column": null
+      },
+      "pushes": []
+    },
+    {
+      "line": 4,
+      "asked": [
+        "reply",
+        "reckoning"
+      ],
+      "routineRuns": [
+        "core:spec/scene-boundaries",
+        "core:spec/scene-summaries",
+        "core:spec/story-reckoning"
+      ],
+      "statements": {
+        "total": 2834,
+        "sessionsSelects": 423
+      },
+      "due": {
+        "sceneId": null,
+        "why": "no finished scene is due a summary"
+      },
+      "scenes": [
+        {
+          "id": 2,
+          "channel": "main",
+          "openedAtMessageId": 2,
+          "closedAtMessageId": null,
+          "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        }
+      ],
+      "earlier": [],
+      "earlierBlock": null,
+      "settled": {
+        "line": null,
+        "column": null
+      },
+      "pushes": []
+    },
+    {
+      "line": 5,
+      "asked": [
+        "reply",
+        "sweep",
+        "reckoning"
+      ],
+      "routineRuns": [
+        "core:spec/story-reckoning",
+        "core:spec/story-sweep"
+      ],
+      "statements": {
+        "total": 2698,
+        "sessionsSelects": 412
+      },
+      "due": {
+        "sceneId": null,
+        "why": "no finished scene is due a summary"
+      },
+      "scenes": [
+        {
+          "id": 2,
+          "channel": "main",
+          "openedAtMessageId": 2,
+          "closedAtMessageId": null,
+          "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        }
+      ],
+      "earlier": [],
+      "earlierBlock": null,
+      "settled": {
+        "line": null,
+        "column": null
+      },
+      "pushes": []
+    },
+    {
+      "line": 6,
+      "asked": [
+        "reply",
+        "reckoning"
+      ],
+      "routineRuns": [
+        "core:spec/scene-boundaries",
+        "core:spec/scene-summaries",
+        "core:spec/story-reckoning"
+      ],
+      "statements": {
+        "total": 3192,
+        "sessionsSelects": 490
+      },
+      "due": {
+        "sceneId": 2
+      },
+      "scenes": [
+        {
+          "id": 2,
+          "channel": "main",
+          "openedAtMessageId": 2,
+          "closedAtMessageId": 7,
+          "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        },
+        {
+          "id": 3,
+          "channel": "main",
+          "openedAtMessageId": 8,
+          "closedAtMessageId": null,
+          "name": "Scene 2 · the road",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        }
+      ],
+      "earlier": [],
+      "earlierBlock": null,
+      "settled": {
+        "line": 1,
+        "column": 1
+      },
+      "pushes": [
+        {
+          "to": "owner",
+          "event": "scenes:list",
+          "payload": {
+            "sessionId": 2,
+            "sceneList": [
+              {
+                "id": 2,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 2,
+                "closedAtMessageId": 7,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": null,
+                "openedStoryClockMinute": null,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 10,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the story began"
+              },
+              {
+                "id": 3,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 2 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 8,
+                "closedAtMessageId": null,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 15,
+                "closedStoryClockYear": null,
+                "closedStoryClockMonth": null,
+                "closedStoryClockDay": null,
+                "closedStoryClockHour": null,
+                "closedStoryClockMinute": null,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the place changed",
+                "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it."
+              }
+            ]
+          }
+        },
+        {
+          "to": "guest",
+          "event": "scenes:list",
+          "payload": {
+            "sessionId": 2,
+            "sceneList": [
+              {
+                "id": 2,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 2,
+                "closedAtMessageId": 7,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": null,
+                "openedStoryClockMinute": null,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 10,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the story began",
+                "hasSummary": false
+              },
+              {
+                "id": 3,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 2 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 8,
+                "closedAtMessageId": null,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 15,
+                "closedStoryClockYear": null,
+                "closedStoryClockMonth": null,
+                "closedStoryClockDay": null,
+                "closedStoryClockHour": null,
+                "closedStoryClockMinute": null,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the place changed",
+                "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it.",
+                "hasSummary": false
+              }
+            ]
+          }
+        },
+        {
+          "to": "owner",
+          "event": "scenes:scenedMessageIds",
+          "payload": {
+            "sessionId": 2,
+            "scenedMessageIds": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ]
+          }
+        },
+        {
+          "to": "guest",
+          "event": "scenes:scenedMessageIds",
+          "payload": {
+            "sessionId": 2,
+            "scenedMessageIds": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ]
+          }
+        },
+        {
+          "to": "owner",
+          "event": "scenes:cues",
+          "payload": {
+            "sessionId": 2,
+            "cues": [],
+            "settings": {
+              "mode": "automatic",
+              "triggers": {
+                "dayCrossed": true,
+                "timeAction": true,
+                "placeChanged": true,
+                "narration": false,
+                "length": null,
+                "pause": null
+              },
+              "summary": "onRequest"
+            },
+            "mayPlace": true
+          }
+        }
+      ]
+    },
+    {
+      "line": 7,
+      "asked": [
+        "reply",
+        "reckoning"
+      ],
+      "routineRuns": [
+        "core:spec/story-reckoning"
+      ],
+      "statements": {
+        "total": 2559,
+        "sessionsSelects": 399
+      },
+      "due": {
+        "sceneId": 2
+      },
+      "scenes": [
+        {
+          "id": 2,
+          "channel": "main",
+          "openedAtMessageId": 2,
+          "closedAtMessageId": 7,
+          "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        },
+        {
+          "id": 3,
+          "channel": "main",
+          "openedAtMessageId": 8,
+          "closedAtMessageId": 13,
+          "name": "Scene 2 · the road",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        },
+        {
+          "id": 4,
+          "channel": "main",
+          "openedAtMessageId": 14,
+          "closedAtMessageId": null,
+          "name": "Scene 3 · the road",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        }
+      ],
+      "earlier": [],
+      "earlierBlock": null,
+      "settled": {
+        "line": 7,
+        "column": 7
+      },
+      "pushes": [
+        {
+          "to": "owner",
+          "event": "scenes:list",
+          "payload": {
+            "sessionId": 2,
+            "sceneList": [
+              {
+                "id": 2,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 2,
+                "closedAtMessageId": 7,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": null,
+                "openedStoryClockMinute": null,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 10,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the story began"
+              },
+              {
+                "id": 3,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 2 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13
+                ],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 8,
+                "closedAtMessageId": 13,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 15,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 25,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the place changed"
+              },
+              {
+                "id": 4,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 3 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 14,
+                "closedAtMessageId": null,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 30,
+                "closedStoryClockYear": null,
+                "closedStoryClockMonth": null,
+                "closedStoryClockDay": null,
+                "closedStoryClockHour": null,
+                "closedStoryClockMinute": null,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the last scene ended",
+                "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it."
+              }
+            ]
+          }
+        },
+        {
+          "to": "guest",
+          "event": "scenes:list",
+          "payload": {
+            "sessionId": 2,
+            "sceneList": [
+              {
+                "id": 2,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 2,
+                "closedAtMessageId": 7,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": null,
+                "openedStoryClockMinute": null,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 10,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the story began",
+                "hasSummary": false
+              },
+              {
+                "id": 3,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 2 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13
+                ],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 8,
+                "closedAtMessageId": 13,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 15,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 25,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the place changed",
+                "hasSummary": false
+              },
+              {
+                "id": 4,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 3 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 14,
+                "closedAtMessageId": null,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 30,
+                "closedStoryClockYear": null,
+                "closedStoryClockMonth": null,
+                "closedStoryClockDay": null,
+                "closedStoryClockHour": null,
+                "closedStoryClockMinute": null,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the last scene ended",
+                "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it.",
+                "hasSummary": false
+              }
+            ]
+          }
+        },
+        {
+          "to": "owner",
+          "event": "scenes:scenedMessageIds",
+          "payload": {
+            "sessionId": 2,
+            "scenedMessageIds": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ]
+          }
+        },
+        {
+          "to": "guest",
+          "event": "scenes:scenedMessageIds",
+          "payload": {
+            "sessionId": 2,
+            "scenedMessageIds": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ]
+          }
+        },
+        {
+          "to": "owner",
+          "event": "scenes:cues",
+          "payload": {
+            "sessionId": 2,
+            "cues": [],
+            "settings": {
+              "mode": "automatic",
+              "triggers": {
+                "dayCrossed": true,
+                "timeAction": true,
+                "placeChanged": true,
+                "narration": false,
+                "length": null,
+                "pause": null
+              },
+              "summary": "onRequest"
+            },
+            "mayPlace": true
+          }
+        },
+        {
+          "to": "owner",
+          "event": "scenes:list",
+          "payload": {
+            "sessionId": 2,
+            "sceneList": [
+              {
+                "id": 2,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 2,
+                "closedAtMessageId": 7,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": null,
+                "openedStoryClockMinute": null,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 10,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the story began"
+              },
+              {
+                "id": 3,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 2 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13
+                ],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 8,
+                "closedAtMessageId": 13,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 15,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 25,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the place changed"
+              },
+              {
+                "id": 4,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 3 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 14,
+                "closedAtMessageId": null,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 30,
+                "closedStoryClockYear": null,
+                "closedStoryClockMonth": null,
+                "closedStoryClockDay": null,
+                "closedStoryClockHour": null,
+                "closedStoryClockMinute": null,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the last scene ended",
+                "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it."
+              }
+            ]
+          }
+        },
+        {
+          "to": "guest",
+          "event": "scenes:list",
+          "payload": {
+            "sessionId": 2,
+            "sceneList": [
+              {
+                "id": 2,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 2,
+                "closedAtMessageId": 7,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": null,
+                "openedStoryClockMinute": null,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 10,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the story began",
+                "hasSummary": false
+              },
+              {
+                "id": 3,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 2 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13
+                ],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 8,
+                "closedAtMessageId": 13,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 15,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 25,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the place changed",
+                "hasSummary": false
+              },
+              {
+                "id": 4,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 3 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 14,
+                "closedAtMessageId": null,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 30,
+                "closedStoryClockYear": null,
+                "closedStoryClockMonth": null,
+                "closedStoryClockDay": null,
+                "closedStoryClockHour": null,
+                "closedStoryClockMinute": null,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the last scene ended",
+                "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it.",
+                "hasSummary": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "line": 8,
+      "asked": [
+        "reply",
+        "sweep",
+        "reckoning",
+        "batch",
+        "synthesis",
+        "naming"
+      ],
+      "routineRuns": [
+        "core:spec/scene-boundaries",
+        "core:spec/scene-summaries",
+        "core:spec/story-reckoning",
+        "core:spec/story-sweep"
+      ],
+      "statements": {
+        "total": 3468,
+        "sessionsSelects": 524
+      },
+      "due": {
+        "sceneId": 3
+      },
+      "scenes": [
+        {
+          "id": 2,
+          "channel": "main",
+          "openedAtMessageId": 2,
+          "closedAtMessageId": 7,
+          "name": "A Walk Past The Mill",
+          "summary": "They stop at the mill and walk on.",
+          "summaryStatus": "done",
+          "summaryOrigin": "routine",
+          "processedBySpecId": "core:spec/story-summarize-scene",
+          "historyEntryId": null
+        },
+        {
+          "id": 3,
+          "channel": "main",
+          "openedAtMessageId": 8,
+          "closedAtMessageId": 13,
+          "name": "Scene 2 · the road",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        },
+        {
+          "id": 4,
+          "channel": "main",
+          "openedAtMessageId": 14,
+          "closedAtMessageId": null,
+          "name": "Scene 3 · the road",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        }
+      ],
+      "earlier": [
+        {
+          "sceneId": 2,
+          "name": "A Walk Past The Mill",
+          "summary": "They stop at the mill and walk on.",
+          "firstLineId": 2,
+          "openedStoryClock": {
+            "year": 2026,
+            "month": 11,
+            "day": 20,
+            "hour": null,
+            "minute": null
+          }
+        }
+      ],
+      "earlierBlock": null,
+      "settled": {
+        "line": 7,
+        "column": 7
+      },
+      "pushes": [
+        {
+          "to": "owner",
+          "event": "scenes:list",
+          "payload": {
+            "sessionId": 2,
+            "sceneList": [
+              {
+                "id": 2,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 1 · the mill · Year 2026, Mo. 11, Day 20",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 2,
+                "closedAtMessageId": 7,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": null,
+                "openedStoryClockMinute": null,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 10,
+                "summaryStatus": "running",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the story began"
+              },
+              {
+                "id": 3,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 2 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13
+                ],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 8,
+                "closedAtMessageId": 13,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 15,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 25,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the place changed"
+              },
+              {
+                "id": 4,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 3 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 14,
+                "closedAtMessageId": null,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 30,
+                "closedStoryClockYear": null,
+                "closedStoryClockMonth": null,
+                "closedStoryClockDay": null,
+                "closedStoryClockHour": null,
+                "closedStoryClockMinute": null,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the last scene ended",
+                "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it."
+              }
+            ]
+          }
+        },
+        {
+          "to": "owner",
+          "event": "scenes:list",
+          "payload": {
+            "sessionId": 2,
+            "sceneList": [
+              {
+                "id": 2,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "A Walk Past The Mill",
+                "nameIsDefault": false,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "summary": "They stop at the mill and walk on.",
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 2,
+                "closedAtMessageId": 7,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": null,
+                "openedStoryClockMinute": null,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 10,
+                "summaryStatus": "done",
+                "processedBySpecId": "core:spec/story-summarize-scene",
+                "summaryOrigin": "routine",
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the story began"
+              },
+              {
+                "id": 3,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 2 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13
+                ],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 8,
+                "closedAtMessageId": 13,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 15,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 25,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the place changed"
+              },
+              {
+                "id": 4,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 3 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 14,
+                "closedAtMessageId": null,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 30,
+                "closedStoryClockYear": null,
+                "closedStoryClockMonth": null,
+                "closedStoryClockDay": null,
+                "closedStoryClockHour": null,
+                "closedStoryClockMinute": null,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the last scene ended",
+                "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it."
+              }
+            ]
+          }
+        },
+        {
+          "to": "guest",
+          "event": "scenes:list",
+          "payload": {
+            "sessionId": 2,
+            "sceneList": [
+              {
+                "id": 2,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "A Walk Past The Mill",
+                "nameIsDefault": false,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 2,
+                "closedAtMessageId": 7,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": null,
+                "openedStoryClockMinute": null,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 10,
+                "summaryStatus": "done",
+                "processedBySpecId": "core:spec/story-summarize-scene",
+                "summaryOrigin": "routine",
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the story began",
+                "hasSummary": true
+              },
+              {
+                "id": 3,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 2 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13
+                ],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 8,
+                "closedAtMessageId": 13,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 15,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 25,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the place changed",
+                "hasSummary": false
+              },
+              {
+                "id": 4,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 3 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 14,
+                "closedAtMessageId": null,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 30,
+                "closedStoryClockYear": null,
+                "closedStoryClockMonth": null,
+                "closedStoryClockDay": null,
+                "closedStoryClockHour": null,
+                "closedStoryClockMinute": null,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the last scene ended",
+                "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it.",
+                "hasSummary": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "line": 9,
+      "asked": [
+        "reply",
+        "reckoning"
+      ],
+      "routineRuns": [
+        "core:spec/story-reckoning"
+      ],
+      "statements": {
+        "total": 2416,
+        "sessionsSelects": 368
+      },
+      "due": {
+        "sceneId": 3
+      },
+      "scenes": [
+        {
+          "id": 2,
+          "channel": "main",
+          "openedAtMessageId": 2,
+          "closedAtMessageId": 7,
+          "name": "A Walk Past The Mill",
+          "summary": "They stop at the mill and walk on.",
+          "summaryStatus": "done",
+          "summaryOrigin": "routine",
+          "processedBySpecId": "core:spec/story-summarize-scene",
+          "historyEntryId": null
+        },
+        {
+          "id": 3,
+          "channel": "main",
+          "openedAtMessageId": 8,
+          "closedAtMessageId": 13,
+          "name": "Scene 2 · the road",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        },
+        {
+          "id": 4,
+          "channel": "main",
+          "openedAtMessageId": 14,
+          "closedAtMessageId": null,
+          "name": "Scene 3 · the road",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        }
+      ],
+      "earlier": [
+        {
+          "sceneId": 2,
+          "name": "A Walk Past The Mill",
+          "summary": "They stop at the mill and walk on.",
+          "firstLineId": 2,
+          "openedStoryClock": {
+            "year": 2026,
+            "month": 11,
+            "day": 20,
+            "hour": null,
+            "minute": null
+          }
+        }
+      ],
+      "earlierBlock": "Earlier in the story:\n```json\n[{\"name\":\"A Walk Past The Mill\",\"dateDelta\":\"0y 0m 0d\",\"summary\":\"They stop at the mill and walk on.\"}]\n```",
+      "settled": {
+        "line": 7,
+        "column": 7
+      },
+      "pushes": []
+    },
+    {
+      "line": 10,
+      "asked": [
+        "reply",
+        "sweep",
+        "reckoning"
+      ],
+      "routineRuns": [
+        "core:spec/scene-boundaries",
+        "core:spec/scene-summaries",
+        "core:spec/story-reckoning",
+        "core:spec/story-sweep"
+      ],
+      "statements": {
+        "total": 3480,
+        "sessionsSelects": 538
+      },
+      "due": {
+        "sceneId": 3
+      },
+      "scenes": [
+        {
+          "id": 2,
+          "channel": "main",
+          "openedAtMessageId": 2,
+          "closedAtMessageId": 7,
+          "name": "A Walk Past The Mill",
+          "summary": "They stop at the mill and walk on.",
+          "summaryStatus": "done",
+          "summaryOrigin": "routine",
+          "processedBySpecId": "core:spec/story-summarize-scene",
+          "historyEntryId": null
+        },
+        {
+          "id": 3,
+          "channel": "main",
+          "openedAtMessageId": 8,
+          "closedAtMessageId": 13,
+          "name": "Scene 2 · the road",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        },
+        {
+          "id": 4,
+          "channel": "main",
+          "openedAtMessageId": 14,
+          "closedAtMessageId": 15,
+          "name": "Scene 3 · the road",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        },
+        {
+          "id": 5,
+          "channel": "main",
+          "openedAtMessageId": 16,
+          "closedAtMessageId": null,
+          "name": "Scene 4 · the inn",
+          "summary": null,
+          "summaryStatus": "none",
+          "summaryOrigin": null,
+          "processedBySpecId": null,
+          "historyEntryId": null
+        }
+      ],
+      "earlier": [
+        {
+          "sceneId": 2,
+          "name": "A Walk Past The Mill",
+          "summary": "They stop at the mill and walk on.",
+          "firstLineId": 2,
+          "openedStoryClock": {
+            "year": 2026,
+            "month": 11,
+            "day": 20,
+            "hour": null,
+            "minute": null
+          }
+        }
+      ],
+      "earlierBlock": "Earlier in the story:\n```json\n[{\"name\":\"A Walk Past The Mill\",\"dateDelta\":\"0y 0m 0d\",\"summary\":\"They stop at the mill and walk on.\"}]\n```",
+      "settled": {
+        "line": 13,
+        "column": 13
+      },
+      "pushes": [
+        {
+          "to": "owner",
+          "event": "scenes:list",
+          "payload": {
+            "sessionId": 2,
+            "sceneList": [
+              {
+                "id": 2,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "A Walk Past The Mill",
+                "nameIsDefault": false,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "summary": "They stop at the mill and walk on.",
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 2,
+                "closedAtMessageId": 7,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": null,
+                "openedStoryClockMinute": null,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 10,
+                "summaryStatus": "done",
+                "processedBySpecId": "core:spec/story-summarize-scene",
+                "summaryOrigin": "routine",
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the story began"
+              },
+              {
+                "id": 3,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 2 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13
+                ],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 8,
+                "closedAtMessageId": 13,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 15,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 25,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the place changed"
+              },
+              {
+                "id": 4,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 3 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  14,
+                  15
+                ],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 14,
+                "closedAtMessageId": 15,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 30,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 30,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the last scene ended"
+              },
+              {
+                "id": 5,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 4 · the inn",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [],
+                "summary": null,
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 16,
+                "closedAtMessageId": null,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 35,
+                "closedStoryClockYear": null,
+                "closedStoryClockMonth": null,
+                "closedStoryClockDay": null,
+                "closedStoryClockHour": null,
+                "closedStoryClockMinute": null,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "notes": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the place changed",
+                "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it."
+              }
+            ]
+          }
+        },
+        {
+          "to": "guest",
+          "event": "scenes:list",
+          "payload": {
+            "sessionId": 2,
+            "sceneList": [
+              {
+                "id": 2,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "A Walk Past The Mill",
+                "nameIsDefault": false,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 2,
+                "closedAtMessageId": 7,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": null,
+                "openedStoryClockMinute": null,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 10,
+                "summaryStatus": "done",
+                "processedBySpecId": "core:spec/story-summarize-scene",
+                "summaryOrigin": "routine",
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the story began",
+                "hasSummary": true
+              },
+              {
+                "id": 3,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 2 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13
+                ],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 8,
+                "closedAtMessageId": 13,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 15,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 25,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the place changed",
+                "hasSummary": false
+              },
+              {
+                "id": 4,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 3 · the road",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [
+                  14,
+                  15
+                ],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 14,
+                "closedAtMessageId": 15,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 30,
+                "closedStoryClockYear": 2026,
+                "closedStoryClockMonth": 11,
+                "closedStoryClockDay": 20,
+                "closedStoryClockHour": 0,
+                "closedStoryClockMinute": 30,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the last scene ended",
+                "hasSummary": false
+              },
+              {
+                "id": 5,
+                "sessionId": 2,
+                "lorebookId": 2,
+                "historyEntryId": null,
+                "name": "Scene 4 · the inn",
+                "nameIsDefault": true,
+                "sceneLock": false,
+                "selectedMessageIds": [],
+                "castResolvedAt": "<time>",
+                "graphed": false,
+                "branchId": null,
+                "channel": "main",
+                "openedAtMessageId": 16,
+                "closedAtMessageId": null,
+                "openedStoryClockYear": 2026,
+                "openedStoryClockMonth": 11,
+                "openedStoryClockDay": 20,
+                "openedStoryClockHour": 0,
+                "openedStoryClockMinute": 35,
+                "closedStoryClockYear": null,
+                "closedStoryClockMonth": null,
+                "closedStoryClockDay": null,
+                "closedStoryClockHour": null,
+                "closedStoryClockMinute": null,
+                "summaryStatus": "none",
+                "processedBySpecId": null,
+                "summaryOrigin": null,
+                "createdAt": "<time>",
+                "updatedAt": "<time>",
+                "historyEntry": null,
+                "participantCharacters": [
+                  2
+                ],
+                "mentionedCharacters": [],
+                "loreSources": null,
+                "openedBecause": "the place changed",
+                "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it.",
+                "hasSummary": false
+              }
+            ]
+          }
+        },
+        {
+          "to": "owner",
+          "event": "scenes:scenedMessageIds",
+          "payload": {
+            "sessionId": 2,
+            "scenedMessageIds": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ]
+          }
+        },
+        {
+          "to": "guest",
+          "event": "scenes:scenedMessageIds",
+          "payload": {
+            "sessionId": 2,
+            "scenedMessageIds": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ]
+          }
+        },
+        {
+          "to": "owner",
+          "event": "scenes:cues",
+          "payload": {
+            "sessionId": 2,
+            "cues": [],
+            "settings": {
+              "mode": "automatic",
+              "triggers": {
+                "dayCrossed": true,
+                "timeAction": true,
+                "placeChanged": true,
+                "narration": false,
+                "length": null,
+                "pause": null
+              },
+              "summary": "onRequest"
+            },
+            "mayPlace": true
+          }
+        }
+      ]
+    }
+  ],
+  "summarizeAll": {
+    "reply": {
+      "sessionId": 2,
+      "sceneIds": [
+        3,
+        4
+      ]
+    },
+    "emitted": [
+      {
+        "event": "scenes:processAll",
+        "payload": {
+          "sessionId": 2,
+          "sceneIds": [
+            3,
+            4
+          ]
+        }
+      },
+      {
+        "event": "scenes:list",
+        "payload": {
+          "sessionId": 2,
+          "sceneList": [
+            {
+              "id": 2,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "A Walk Past The Mill",
+              "nameIsDefault": false,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "summary": "They stop at the mill and walk on.",
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 2,
+              "closedAtMessageId": 7,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": null,
+              "openedStoryClockMinute": null,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 10,
+              "summaryStatus": "done",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": "routine",
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the story began"
+            },
+            {
+              "id": 3,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 2 · the road",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                8,
+                9,
+                10,
+                11,
+                12,
+                13
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 8,
+              "closedAtMessageId": 13,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 15,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 25,
+              "summaryStatus": "running",
+              "processedBySpecId": null,
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the place changed"
+            },
+            {
+              "id": 4,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 3 · the road",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                14,
+                15
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 14,
+              "closedAtMessageId": 15,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 30,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 30,
+              "summaryStatus": "none",
+              "processedBySpecId": null,
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the last scene ended"
+            },
+            {
+              "id": 5,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 4 · the inn",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 16,
+              "closedAtMessageId": null,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 35,
+              "closedStoryClockYear": null,
+              "closedStoryClockMonth": null,
+              "closedStoryClockDay": null,
+              "closedStoryClockHour": null,
+              "closedStoryClockMinute": null,
+              "summaryStatus": "none",
+              "processedBySpecId": null,
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the place changed",
+              "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it."
+            }
+          ]
+        }
+      },
+      {
+        "event": "scenes:process:progress",
+        "payload": {
+          "sceneId": 3,
+          "partial": {},
+          "phase": "drafting",
+          "batch": 1,
+          "totalBatches": 1
+        }
+      },
+      {
+        "event": "scenes:process:progress",
+        "payload": {
+          "sceneId": 3,
+          "partial": {},
+          "phase": "synthesizing",
+          "batch": 1,
+          "totalBatches": 1
+        }
+      },
+      {
+        "event": "scenes:process:progress",
+        "payload": {
+          "sceneId": 3,
+          "partial": {},
+          "phase": "naming",
+          "batch": 1,
+          "totalBatches": 1
+        }
+      },
+      {
+        "event": "scenes:list",
+        "payload": {
+          "sessionId": 2,
+          "sceneList": [
+            {
+              "id": 2,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "A Walk Past The Mill",
+              "nameIsDefault": false,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "summary": "They stop at the mill and walk on.",
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 2,
+              "closedAtMessageId": 7,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": null,
+              "openedStoryClockMinute": null,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 10,
+              "summaryStatus": "done",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": "routine",
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the story began"
+            },
+            {
+              "id": 3,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 2 · the road",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                8,
+                9,
+                10,
+                11,
+                12,
+                13
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 8,
+              "closedAtMessageId": 13,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 15,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 25,
+              "summaryStatus": "review",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the place changed"
+            },
+            {
+              "id": 4,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 3 · the road",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                14,
+                15
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 14,
+              "closedAtMessageId": 15,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 30,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 30,
+              "summaryStatus": "none",
+              "processedBySpecId": null,
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the last scene ended"
+            },
+            {
+              "id": 5,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 4 · the inn",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 16,
+              "closedAtMessageId": null,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 35,
+              "closedStoryClockYear": null,
+              "closedStoryClockMonth": null,
+              "closedStoryClockDay": null,
+              "closedStoryClockHour": null,
+              "closedStoryClockMinute": null,
+              "summaryStatus": "none",
+              "processedBySpecId": null,
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the place changed",
+              "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it."
+            }
+          ]
+        }
+      },
+      {
+        "event": "scenes:process:complete",
+        "payload": {
+          "sceneId": 3,
+          "activityId": "<uuid>",
+          "content": "They stop at the mill and walk on.",
+          "name": "A Walk Past The Mill",
+          "participantCharacters": [
+            2
+          ],
+          "mentionedCharacters": [],
+          "raw": "They stop at the mill and walk on.",
+          "specId": "core:spec/story-summarize-scene"
+        }
+      },
+      {
+        "event": "scenes:list",
+        "payload": {
+          "sessionId": 2,
+          "sceneList": [
+            {
+              "id": 2,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "A Walk Past The Mill",
+              "nameIsDefault": false,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "summary": "They stop at the mill and walk on.",
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 2,
+              "closedAtMessageId": 7,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": null,
+              "openedStoryClockMinute": null,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 10,
+              "summaryStatus": "done",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": "routine",
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the story began"
+            },
+            {
+              "id": 3,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 2 · the road",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                8,
+                9,
+                10,
+                11,
+                12,
+                13
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 8,
+              "closedAtMessageId": 13,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 15,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 25,
+              "summaryStatus": "review",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the place changed"
+            },
+            {
+              "id": 4,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 3 · the road",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                14,
+                15
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 14,
+              "closedAtMessageId": 15,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 30,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 30,
+              "summaryStatus": "running",
+              "processedBySpecId": null,
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the last scene ended"
+            },
+            {
+              "id": 5,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 4 · the inn",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 16,
+              "closedAtMessageId": null,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 35,
+              "closedStoryClockYear": null,
+              "closedStoryClockMonth": null,
+              "closedStoryClockDay": null,
+              "closedStoryClockHour": null,
+              "closedStoryClockMinute": null,
+              "summaryStatus": "none",
+              "processedBySpecId": null,
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the place changed",
+              "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it."
+            }
+          ]
+        }
+      },
+      {
+        "event": "scenes:process:progress",
+        "payload": {
+          "sceneId": 4,
+          "partial": {},
+          "phase": "drafting",
+          "batch": 1,
+          "totalBatches": 1
+        }
+      },
+      {
+        "event": "scenes:process:progress",
+        "payload": {
+          "sceneId": 4,
+          "partial": {},
+          "phase": "synthesizing",
+          "batch": 1,
+          "totalBatches": 1
+        }
+      },
+      {
+        "event": "scenes:process:progress",
+        "payload": {
+          "sceneId": 4,
+          "partial": {},
+          "phase": "naming",
+          "batch": 1,
+          "totalBatches": 1
+        }
+      },
+      {
+        "event": "scenes:list",
+        "payload": {
+          "sessionId": 2,
+          "sceneList": [
+            {
+              "id": 2,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "A Walk Past The Mill",
+              "nameIsDefault": false,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "summary": "They stop at the mill and walk on.",
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 2,
+              "closedAtMessageId": 7,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": null,
+              "openedStoryClockMinute": null,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 10,
+              "summaryStatus": "done",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": "routine",
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the story began"
+            },
+            {
+              "id": 3,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 2 · the road",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                8,
+                9,
+                10,
+                11,
+                12,
+                13
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 8,
+              "closedAtMessageId": 13,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 15,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 25,
+              "summaryStatus": "review",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the place changed"
+            },
+            {
+              "id": 4,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 3 · the road",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                14,
+                15
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 14,
+              "closedAtMessageId": 15,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 30,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 30,
+              "summaryStatus": "review",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the last scene ended"
+            },
+            {
+              "id": 5,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 4 · the inn",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 16,
+              "closedAtMessageId": null,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 35,
+              "closedStoryClockYear": null,
+              "closedStoryClockMonth": null,
+              "closedStoryClockDay": null,
+              "closedStoryClockHour": null,
+              "closedStoryClockMinute": null,
+              "summaryStatus": "none",
+              "processedBySpecId": null,
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the place changed",
+              "castCause": "Story keeps the open scene's cast up to date from its lines. Set How scenes begin to Manual to stop it."
+            }
+          ]
+        }
+      },
+      {
+        "event": "scenes:process:complete",
+        "payload": {
+          "sceneId": 4,
+          "activityId": "<uuid>",
+          "content": "They stop at the mill and walk on.",
+          "name": "A Walk Past The Mill",
+          "participantCharacters": [
+            2
+          ],
+          "mentionedCharacters": [],
+          "raw": "They stop at the mill and walk on.",
+          "specId": "core:spec/story-summarize-scene"
+        }
+      }
+    ],
+    "scenesAfter": [
+      {
+        "id": 2,
+        "channel": "main",
+        "openedAtMessageId": 2,
+        "closedAtMessageId": 7,
+        "name": "A Walk Past The Mill",
+        "summary": "They stop at the mill and walk on.",
+        "summaryStatus": "done",
+        "summaryOrigin": "routine",
+        "processedBySpecId": "core:spec/story-summarize-scene",
+        "historyEntryId": null
+      },
+      {
+        "id": 3,
+        "channel": "main",
+        "openedAtMessageId": 8,
+        "closedAtMessageId": 13,
+        "name": "Scene 2 · the road",
+        "summary": null,
+        "summaryStatus": "review",
+        "summaryOrigin": null,
+        "processedBySpecId": "core:spec/story-summarize-scene",
+        "historyEntryId": null
+      },
+      {
+        "id": 4,
+        "channel": "main",
+        "openedAtMessageId": 14,
+        "closedAtMessageId": 15,
+        "name": "Scene 3 · the road",
+        "summary": null,
+        "summaryStatus": "review",
+        "summaryOrigin": null,
+        "processedBySpecId": "core:spec/story-summarize-scene",
+        "historyEntryId": null
+      },
+      {
+        "id": 5,
+        "channel": "main",
+        "openedAtMessageId": 16,
+        "closedAtMessageId": null,
+        "name": "Scene 4 · the inn",
+        "summary": null,
+        "summaryStatus": "none",
+        "summaryOrigin": null,
+        "processedBySpecId": null,
+        "historyEntryId": null
+      }
+    ],
+    "statements": {
+      "total": 720,
+      "sessionsSelects": 109
+    }
+  },
+  "settle": {
+    "sceneId": 2,
+    "saveError": null,
+    "before": {
+      "line": 13,
+      "column": 13
+    },
+    "after": {
+      "line": 13,
+      "column": 13
+    },
+    "filedUnder": [
+      {
+        "table": "attributeValues",
+        "id": 2,
+        "slotId": "core:slot/location@1",
+        "historyEntryId": null,
+        "validFromMessageId": null,
+        "sourceMessageId": null
+      },
+      {
+        "table": "attributeValues",
+        "id": 3,
+        "slotId": "core:slot/location@1",
+        "historyEntryId": null,
+        "validFromMessageId": null,
+        "sourceMessageId": null
+      },
+      {
+        "table": "attributeValues",
+        "id": 5,
+        "slotId": "core:slot/location@1",
+        "historyEntryId": null,
+        "validFromMessageId": null,
+        "sourceMessageId": null
+      }
+    ],
+    "earlierAfter": [
+      {
+        "sceneId": 2,
+        "name": "A Walk Past The Mill",
+        "summary": "The mill is behind them.",
+        "firstLineId": 2,
+        "openedStoryClock": {
+          "year": 2026,
+          "month": 11,
+          "day": 20,
+          "hour": null,
+          "minute": null
+        }
+      }
+    ],
+    "statements": {
+      "total": 60,
+      "sessionsSelects": 11
+    }
+  },
+  "afterSettleSend": {
+    "line": 11,
+    "asked": [
+      "reply",
+      "reckoning"
+    ],
+    "routineRuns": [
+      "core:spec/story-reckoning"
+    ],
+    "statements": {
+      "total": 2416,
+      "sessionsSelects": 368
+    },
+    "due": {
+      "sceneId": null,
+      "why": "no finished scene is due a summary"
+    },
+    "scenes": [
+      {
+        "id": 2,
+        "channel": "main",
+        "openedAtMessageId": 2,
+        "closedAtMessageId": 7,
+        "name": "A Walk Past The Mill",
+        "summary": "The mill is behind them.",
+        "summaryStatus": "done",
+        "summaryOrigin": "person",
+        "processedBySpecId": "core:spec/story-summarize-scene",
+        "historyEntryId": null
+      },
+      {
+        "id": 3,
+        "channel": "main",
+        "openedAtMessageId": 8,
+        "closedAtMessageId": 13,
+        "name": "Scene 2 · the road",
+        "summary": null,
+        "summaryStatus": "review",
+        "summaryOrigin": null,
+        "processedBySpecId": "core:spec/story-summarize-scene",
+        "historyEntryId": null
+      },
+      {
+        "id": 4,
+        "channel": "main",
+        "openedAtMessageId": 14,
+        "closedAtMessageId": 15,
+        "name": "Scene 3 · the road",
+        "summary": null,
+        "summaryStatus": "review",
+        "summaryOrigin": null,
+        "processedBySpecId": "core:spec/story-summarize-scene",
+        "historyEntryId": null
+      },
+      {
+        "id": 5,
+        "channel": "main",
+        "openedAtMessageId": 16,
+        "closedAtMessageId": null,
+        "name": "Scene 4 · the inn",
+        "summary": null,
+        "summaryStatus": "none",
+        "summaryOrigin": null,
+        "processedBySpecId": null,
+        "historyEntryId": null
+      }
+    ],
+    "earlier": [
+      {
+        "sceneId": 2,
+        "name": "A Walk Past The Mill",
+        "summary": "The mill is behind them.",
+        "firstLineId": 2,
+        "openedStoryClock": {
+          "year": 2026,
+          "month": 11,
+          "day": 20,
+          "hour": null,
+          "minute": null
+        }
+      }
+    ],
+    "earlierBlock": "Earlier in the story:\n```json\n[{\"name\":\"A Walk Past The Mill\",\"dateDelta\":\"0y 0m 0d\",\"summary\":\"The mill is behind them.\"}]\n```",
+    "settled": {
+      "line": 13,
+      "column": 13
+    },
+    "pushes": []
+  },
+  "closeOut": {
+    "stretchBefore": {
+      "fromMessageId": 16,
+      "throughMessageId": 23,
+      "lines": 8
+    },
+    "reply": {
+      "sessionId": 2,
+      "sceneIds": [
+        5
+      ]
+    },
+    "filed": [
+      {
+        "id": 5,
+        "channel": "main",
+        "opened": 16,
+        "closed": 23,
+        "name": "Scene 4 · the inn",
+        "summaryStatus": "review"
+      }
+    ],
+    "emitted": [
+      {
+        "event": "sessions:closeOut",
+        "payload": {
+          "sessionId": 2,
+          "sceneIds": [
+            5
+          ]
+        }
+      },
+      {
+        "event": "scenes:scenedMessageIds",
+        "payload": {
+          "sessionId": 2,
+          "scenedMessageIds": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ]
+        }
+      },
+      {
+        "event": "scenes:cues",
+        "payload": {
+          "sessionId": 2,
+          "cues": [],
+          "settings": {
+            "mode": "automatic",
+            "triggers": {
+              "dayCrossed": true,
+              "timeAction": true,
+              "placeChanged": true,
+              "narration": false,
+              "length": null,
+              "pause": null
+            },
+            "summary": "onRequest"
+          },
+          "mayPlace": true
+        }
+      },
+      {
+        "event": "scenes:list",
+        "payload": {
+          "sessionId": 2,
+          "sceneList": [
+            {
+              "id": 2,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "A Walk Past The Mill",
+              "nameIsDefault": false,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "summary": "The mill is behind them.",
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 2,
+              "closedAtMessageId": 7,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": null,
+              "openedStoryClockMinute": null,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 10,
+              "summaryStatus": "done",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": "person",
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": {
+                "fromMessageId": 2,
+                "throughMessageId": 7,
+                "throughAt": "<time>"
+              },
+              "openedBecause": "the story began"
+            },
+            {
+              "id": 3,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 2 · the road",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                8,
+                9,
+                10,
+                11,
+                12,
+                13
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 8,
+              "closedAtMessageId": 13,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 15,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 25,
+              "summaryStatus": "review",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the place changed"
+            },
+            {
+              "id": 4,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 3 · the road",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                14,
+                15
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 14,
+              "closedAtMessageId": 15,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 30,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 30,
+              "summaryStatus": "review",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the last scene ended"
+            },
+            {
+              "id": 5,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 4 · the inn",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 16,
+              "closedAtMessageId": 23,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 35,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 50,
+              "summaryStatus": "none",
+              "processedBySpecId": null,
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the place changed"
+            }
+          ]
+        }
+      },
+      {
+        "event": "scenes:list",
+        "payload": {
+          "sessionId": 2,
+          "sceneList": [
+            {
+              "id": 2,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "A Walk Past The Mill",
+              "nameIsDefault": false,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "summary": "The mill is behind them.",
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 2,
+              "closedAtMessageId": 7,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": null,
+              "openedStoryClockMinute": null,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 10,
+              "summaryStatus": "done",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": "person",
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": {
+                "fromMessageId": 2,
+                "throughMessageId": 7,
+                "throughAt": "<time>"
+              },
+              "openedBecause": "the story began"
+            },
+            {
+              "id": 3,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 2 · the road",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                8,
+                9,
+                10,
+                11,
+                12,
+                13
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 8,
+              "closedAtMessageId": 13,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 15,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 25,
+              "summaryStatus": "review",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the place changed"
+            },
+            {
+              "id": 4,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 3 · the road",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                14,
+                15
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 14,
+              "closedAtMessageId": 15,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 30,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 30,
+              "summaryStatus": "review",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the last scene ended"
+            },
+            {
+              "id": 5,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 4 · the inn",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 16,
+              "closedAtMessageId": 23,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 35,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 50,
+              "summaryStatus": "running",
+              "processedBySpecId": null,
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the place changed"
+            }
+          ]
+        }
+      },
+      {
+        "event": "scenes:process:progress",
+        "payload": {
+          "sceneId": 5,
+          "partial": {},
+          "phase": "drafting",
+          "batch": 1,
+          "totalBatches": 1
+        }
+      },
+      {
+        "event": "scenes:process:progress",
+        "payload": {
+          "sceneId": 5,
+          "partial": {},
+          "phase": "synthesizing",
+          "batch": 1,
+          "totalBatches": 1
+        }
+      },
+      {
+        "event": "scenes:process:progress",
+        "payload": {
+          "sceneId": 5,
+          "partial": {},
+          "phase": "naming",
+          "batch": 1,
+          "totalBatches": 1
+        }
+      },
+      {
+        "event": "scenes:list",
+        "payload": {
+          "sessionId": 2,
+          "sceneList": [
+            {
+              "id": 2,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "A Walk Past The Mill",
+              "nameIsDefault": false,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "summary": "The mill is behind them.",
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 2,
+              "closedAtMessageId": 7,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": null,
+              "openedStoryClockMinute": null,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 10,
+              "summaryStatus": "done",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": "person",
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": {
+                "fromMessageId": 2,
+                "throughMessageId": 7,
+                "throughAt": "<time>"
+              },
+              "openedBecause": "the story began"
+            },
+            {
+              "id": 3,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 2 · the road",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                8,
+                9,
+                10,
+                11,
+                12,
+                13
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 8,
+              "closedAtMessageId": 13,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 15,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 25,
+              "summaryStatus": "review",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the place changed"
+            },
+            {
+              "id": 4,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 3 · the road",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                14,
+                15
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 14,
+              "closedAtMessageId": 15,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 30,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 30,
+              "summaryStatus": "review",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the last scene ended"
+            },
+            {
+              "id": 5,
+              "sessionId": 2,
+              "lorebookId": 2,
+              "historyEntryId": null,
+              "name": "Scene 4 · the inn",
+              "nameIsDefault": true,
+              "sceneLock": false,
+              "selectedMessageIds": [
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23
+              ],
+              "summary": null,
+              "castResolvedAt": "<time>",
+              "graphed": false,
+              "branchId": null,
+              "channel": "main",
+              "openedAtMessageId": 16,
+              "closedAtMessageId": 23,
+              "openedStoryClockYear": 2026,
+              "openedStoryClockMonth": 11,
+              "openedStoryClockDay": 20,
+              "openedStoryClockHour": 0,
+              "openedStoryClockMinute": 35,
+              "closedStoryClockYear": 2026,
+              "closedStoryClockMonth": 11,
+              "closedStoryClockDay": 20,
+              "closedStoryClockHour": 0,
+              "closedStoryClockMinute": 50,
+              "summaryStatus": "review",
+              "processedBySpecId": "core:spec/story-summarize-scene",
+              "summaryOrigin": null,
+              "notes": null,
+              "createdAt": "<time>",
+              "updatedAt": "<time>",
+              "historyEntry": null,
+              "participantCharacters": [
+                2
+              ],
+              "mentionedCharacters": [],
+              "loreSources": null,
+              "openedBecause": "the place changed"
+            }
+          ]
+        }
+      },
+      {
+        "event": "scenes:process:complete",
+        "payload": {
+          "sceneId": 5,
+          "activityId": "<uuid>",
+          "content": "They stop at the mill and walk on.",
+          "name": "A Walk Past The Mill",
+          "participantCharacters": [
+            2
+          ],
+          "mentionedCharacters": [],
+          "raw": "They stop at the mill and walk on.",
+          "specId": "core:spec/story-summarize-scene"
+        }
+      }
+    ],
+    "pushes": [],
+    "scenesAfter": [
+      {
+        "id": 2,
+        "channel": "main",
+        "openedAtMessageId": 2,
+        "closedAtMessageId": 7,
+        "name": "A Walk Past The Mill",
+        "summary": "The mill is behind them.",
+        "summaryStatus": "done",
+        "summaryOrigin": "person",
+        "processedBySpecId": "core:spec/story-summarize-scene",
+        "historyEntryId": null
+      },
+      {
+        "id": 3,
+        "channel": "main",
+        "openedAtMessageId": 8,
+        "closedAtMessageId": 13,
+        "name": "Scene 2 · the road",
+        "summary": null,
+        "summaryStatus": "review",
+        "summaryOrigin": null,
+        "processedBySpecId": "core:spec/story-summarize-scene",
+        "historyEntryId": null
+      },
+      {
+        "id": 4,
+        "channel": "main",
+        "openedAtMessageId": 14,
+        "closedAtMessageId": 15,
+        "name": "Scene 3 · the road",
+        "summary": null,
+        "summaryStatus": "review",
+        "summaryOrigin": null,
+        "processedBySpecId": "core:spec/story-summarize-scene",
+        "historyEntryId": null
+      },
+      {
+        "id": 5,
+        "channel": "main",
+        "openedAtMessageId": 16,
+        "closedAtMessageId": 23,
+        "name": "Scene 4 · the inn",
+        "summary": null,
+        "summaryStatus": "review",
+        "summaryOrigin": null,
+        "processedBySpecId": "core:spec/story-summarize-scene",
+        "historyEntryId": null
+      }
+    ],
+    "settledAfter": {
+      "line": 13,
+      "column": 13
+    },
+    "statements": {
+      "total": 659,
+      "sessionsSelects": 117
+    }
+  },
+  "closeOutAgain": {
+    "reply": {
+      "error": "Everything played here is in a scene already, so there is nothing to close out."
+    },
+    "emitted": [
+      {
+        "event": "sessions:closeOut:error",
+        "payload": {
+          "sessionId": 2,
+          "error": "Everything played here is in a scene already, so there is nothing to close out."
+        }
+      }
+    ]
+  },
+  "summarizeWorld": {
+    "reply": {
+      "sessionId": 2,
+      "content": "They stop at the mill and walk on.",
+      "name": "A Walk Past The Mill",
+      "raw": "They stop at the mill and walk on.",
+      "lorebookId": 2,
+      "batchCount": 0,
+      "lorebookBindingCharacterId": null
+    },
+    "emittedEvents": [
+      "sessions:summarize:progress",
+      "sessions:summarize:progress",
+      "sessions:summarize:progress",
+      "sessions:summarize:progress",
+      "sessions:summarize:progress",
+      "sessions:summarize:progress",
+      "sessions:summarize:complete"
+    ],
+    "requestMessageIds": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "statements": {
+      "total": 210,
+      "sessionsSelects": 25
+    }
+  },
+  "chatTurns": [
+    {
+      "line": 1,
+      "asked": [
+        "reply"
+      ],
+      "routineRuns": [],
+      "statements": {
+        "total": 1093,
+        "sessionsSelects": 157
+      },
+      "due": {
+        "sceneId": null,
+        "why": "no finished scene is due a summary"
+      },
+      "scenes": [],
+      "earlier": [],
+      "earlierBlock": null,
+      "settled": {
+        "line": null,
+        "column": null
+      },
+      "pushes": []
+    },
+    {
+      "line": 2,
+      "asked": [
+        "reply"
+      ],
+      "routineRuns": [],
+      "statements": {
+        "total": 1105,
+        "sessionsSelects": 157
+      },
+      "due": {
+        "sceneId": null,
+        "why": "no finished scene is due a summary"
+      },
+      "scenes": [],
+      "earlier": [],
+      "earlierBlock": null,
+      "settled": {
+        "line": null,
+        "column": null
+      },
+      "pushes": []
+    },
+    {
+      "line": 3,
+      "asked": [
+        "reply"
+      ],
+      "routineRuns": [],
+      "statements": {
+        "total": 1105,
+        "sessionsSelects": 157
+      },
+      "due": {
+        "sceneId": null,
+        "why": "no finished scene is due a summary"
+      },
+      "scenes": [],
+      "earlier": [],
+      "earlierBlock": null,
+      "settled": {
+        "line": null,
+        "column": null
+      },
+      "pushes": []
+    }
+  ],
+  "chatCloseOut": {
+    "stretchBefore": {
+      "fromMessageId": 24,
+      "throughMessageId": 29,
+      "lines": 6
+    },
+    "reply": {
+      "error": "This session's genre ('Chat') does not open scenes."
+    },
+    "filed": [],
+    "emitted": [
+      {
+        "event": "sessions:closeOut:error",
+        "payload": {
+          "sessionId": 3,
+          "error": "This session's genre ('Chat') does not open scenes."
+        }
+      }
+    ],
+    "pushes": [],
+    "scenesAfter": [],
+    "settledAfter": {
+      "line": 23,
+      "column": 23
+    },
+    "statements": {
+      "total": 51,
+      "sessionsSelects": 13
+    }
+  },
+  "tableLine": {
+    "mainLineIds": [
+      31,
+      32
+    ],
+    "written": true,
+    "row": {
+      "channel": "table",
+      "role": "assistant",
+      "content": "A potion changes hands.",
+      "metadata": {
+        "anchorMessageId": 32
+      }
+    },
+    "story": null
+  }
+}

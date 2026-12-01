@@ -59,6 +59,7 @@
 	} from "$lib/client/components/docs/docsPlayground"
 	import {
 		helpAnchorId,
+		isFoldedDocsGroup,
 		openExternalLinksInNewWindow,
 		resolveInViewLink
 	} from "./helpLinks"
@@ -72,8 +73,29 @@
 	/** Ties each index group's list to its label (`aria-labelledby`). */
 	const uid = $props.id()
 
+	/** Folded groups (release notes) the reader has opened, by group name. */
+	let openGroups = $state<Record<string, boolean>>({})
+
+	/** A folded group is open when the reader chose so, else when the page read is in it. */
+	function groupOpen(group: { group: string; pages: { slug: string }[] }) {
+		return (
+			openGroups[group.group] ??
+			group.pages.some((doc) => doc.slug === slug)
+		)
+	}
+
 	/** The page being read, or null for the index. */
 	let slug = $derived(helpRouter.slug)
+
+	// Moving to a page inside a folded group opens it, whatever was chosen before.
+	$effect(() => {
+		const read = slug
+		if (!read) return
+		for (const g of docsManifest.nav) {
+			if (isFoldedDocsGroup(g.pages) && g.pages.includes(read))
+				untrack(() => delete openGroups[g.group])
+		}
+	})
 
 	// Reopen on the page last read, unless something already chose one.
 	helpRouter.resume((s) => !!getDocMeta(s))
@@ -290,7 +312,7 @@
 	/**
 	 * The app's own pages, then the SDK reference under its own heading. The
 	 * first is headed "Using Serene Pub", not "Guides": Guides is one of the
-	 * nav groups (NOMENCLATURE §27), and these results span all five.
+	 * nav groups (NOMENCLATURE §27), and these results span all six.
 	 */
 	let guideMatches = $derived((matches ?? []).filter((m) => !m.reference))
 	let referenceMatches = $derived((matches ?? []).filter((m) => m.reference))
@@ -540,16 +562,47 @@
 		     as every other sidebar list's. -->
 		{#each groups as group, g (group.source + ":" + group.group)}
 			{@const labelId = `${uid}-group-${g}`}
+			{@const listId = `${uid}-list-${g}`}
+			{@const folded = isFoldedDocsGroup(group.pages.map((d) => d.slug))}
+			{@const open = !folded || groupOpen(group)}
 			<section class="flex flex-col">
-				<!-- Reference pages are rendered from the SDK's own
-				     declarations rather than written by anyone. Marking the
-				     group says so before a reader opens one and wonders why it
-				     reads like a spec. -->
-				<ListGroupLabel
-					label={group.group}
-					id={labelId}
-					trailing={group.source !== "app" ? "Reference" : undefined}
-				/>
+				{#if folded}
+					<h3 id={labelId} class="flex">
+						<button
+							type="button"
+							class="text-surface-600-400 flex w-full min-w-0 items-baseline gap-2 px-3 pt-4 pb-1 text-left text-xs"
+							aria-expanded={open}
+							aria-controls={listId}
+							onclick={() => (openGroups[group.group] = !open)}
+						>
+							<Icons.ChevronRight
+								size={14}
+								aria-hidden="true"
+								class="shrink-0 self-center transition-transform motion-reduce:transition-none {open
+									? 'rotate-90'
+									: ''}"
+							/>
+							<span class="max-w-full min-w-0 shrink-0 truncate">
+								{group.group}
+							</span>
+							<span class="text-meta min-w-0 truncate">
+								{group.pages.length}
+							</span>
+						</button>
+					</h3>
+				{:else}
+					<!-- Reference pages are rendered from the SDK's own
+					      declarations rather than written by anyone. Marking the
+					      group says so before a reader opens one and wonders why it
+					      reads like a spec. -->
+					<ListGroupLabel
+						label={group.group}
+						id={labelId}
+						trailing={group.source !== "app"
+							? "Reference"
+							: undefined}
+					/>
+				{/if}
 				{#if group.meta?.banner}
 					<!-- Once, above the group. The compiler also prepends it
 						     to every page of the source, so a reader meets it
@@ -557,46 +610,50 @@
 					<p class="doc-banner">{group.meta.banner}</p>
 				{/if}
 				<div
+					id={listId}
 					role="list"
 					class="flex flex-col gap-1"
 					aria-labelledby={labelId}
+					hidden={!open}
 				>
-					{#each group.pages as doc (doc.slug)}
-						<SidebarListItem
-							itemType="Documentation page"
-							contentTitle={doc.title}
-							showIndex={false}
-							active={doc.slug === slug}
-							onclick={() => show(doc.slug)}
-						>
-							{#snippet content()}
-								<span
-									class="bg-surface-200-800 text-surface-600-400 grid size-10 shrink-0 place-items-center rounded-base"
-								>
-									<Icons.FileText
-										size={18}
-										aria-hidden="true"
-									/>
-								</span>
-								<span
-									class="flex min-w-0 flex-1 flex-col text-left"
-								>
+					{#if open}
+						{#each group.pages as doc (doc.slug)}
+							<SidebarListItem
+								itemType="Documentation page"
+								contentTitle={doc.title}
+								showIndex={false}
+								active={doc.slug === slug}
+								onclick={() => show(doc.slug)}
+							>
+								{#snippet content()}
 									<span
-										class="truncate text-lead font-medium"
+										class="bg-surface-200-800 text-surface-600-400 grid size-10 shrink-0 place-items-center rounded-base"
 									>
-										{doc.title}
+										<Icons.FileText
+											size={18}
+											aria-hidden="true"
+										/>
 									</span>
-									{#if doc.description}
+									<span
+										class="flex min-w-0 flex-1 flex-col text-left"
+									>
 										<span
-											class="text-surface-600-400 line-clamp-2 text-xs"
+											class="truncate text-lead font-medium"
 										>
-											{doc.description}
+											{doc.title}
 										</span>
-									{/if}
-								</span>
-							{/snippet}
-						</SidebarListItem>
-					{/each}
+										{#if doc.description}
+											<span
+												class="text-surface-600-400 line-clamp-2 text-xs"
+											>
+												{doc.description}
+											</span>
+										{/if}
+									</span>
+								{/snippet}
+							</SidebarListItem>
+						{/each}
+					{/if}
 				</div>
 			</section>
 		{/each}

@@ -182,6 +182,9 @@ export interface LensBench {
 		tab: "suggestions" | "duplicates"
 		n: number
 	} | null
+	/** Whether the Cast board's memory drawing dialog is open; held by the workspace so it outlives the desk/compact remount. */
+	readonly memoryLinesOpen: boolean
+	readonly setMemoryLinesOpen: (open: boolean) => void
 	/** A save in the entry editor while the queue is open: on to the next. */
 	readonly onSaved: ((entryId: number) => void) | undefined
 	/** The one resolver: rows as they read at the moment, on the line. */

@@ -1,0 +1,38 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/components/sessionForms/sessionViewPanelHeader.dom.test.svelte.ts (2 tests | 1 failed) 40ms
+     × Open session is a labelled primary; Edit sits beside it 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/sessionViewPanelHeader.dom.test.svelte.ts > Session detail header (notes 32) > Open session is a labelled primary; Edit sits beside it
+AssertionError: Edit in the open, not in the ⋯: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/lib/client/components/sessionForms/sessionViewPanelHeader.dom.test.svelte.ts:80:50
+     78|   expect(open, "a labelled Open session button").toBeTruthy()
+     79|   expect(open!.className).toContain("preset-filled-primary-500")
+     80|   expect(edit, "Edit in the open, not in the ⋯").toBeTruthy()
+       |                                                  ^
+     81|   expect(edit!.className).not.toContain("preset-filled")
+     82|   open!.click()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 18 passed (19)
+   Start at  02:24:24
+   Duration  9.37s (transform 15.62s, setup 46ms, import 23.26s, tests 414ms, environment 476ms)
+

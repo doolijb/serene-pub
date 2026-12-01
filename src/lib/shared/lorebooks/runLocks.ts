@@ -12,7 +12,7 @@ export function sceneLockedAgainstRuns(row: {
 	return row.sceneLock === true
 }
 
-/** 🚧 The same for a cast member (the cast member lock): its details, words, art and durable sheet. */
+/** 🚧 The same for a cast member (the cast member lock): its details, words and durable sheet. Art a run adds is still added; a locked member's default sprite set is never changed. */
 export function castMemberLockedAgainstRuns(row: {
 	castMemberLock?: boolean | null
 }): boolean {

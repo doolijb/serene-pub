@@ -4,7 +4,7 @@
  * singleton (as ./layoutEditor is).
  */
 import { untrack } from "svelte"
-import { tuckThresholdPx } from "./tuckedSides"
+import { belowThresholdKept, tuckThresholdPx } from "./tuckedSides"
 
 export type ZoneId = "left" | "middle" | "right"
 
@@ -14,24 +14,79 @@ export const ZONE_LABELS: Readonly<Record<ZoneId, string>> = {
 	right: "Right"
 }
 
-/** Is the switch on? Always below lg; on a desktop when the docked sides, their gaps and the stage's measure do not fit. An unmeasured box is off. */
+export type ZoneSwitchLabel = { label: string; title: string }
+
+/**
+ * What each zone's switch button reads. A zone's button reads the title of the
+ * FIRST tab of its TOP panel (what the eye meets at the top of that zone); its
+ * `title` lists every tab title in the zone, top panel first, joined with
+ * " · ". A zone with no panel gets no entry. A blank title reads the zone's
+ * position word (`ZONE_LABELS`); and when two or more zones would read the same
+ * label (trimmed, case-insensitive), those zones read their position word, so
+ * the switch never offers two buttons with one name.
+ */
+export function zoneSwitchLabels(
+	zones: Record<
+		ZoneId,
+		readonly { tabs: readonly { instanceId: string }[] }[]
+	>,
+	widgetLabel: (id: string) => string
+): Partial<Record<ZoneId, ZoneSwitchLabel>> {
+	const ids: ZoneId[] = ["left", "middle", "right"]
+	const picked: { zone: ZoneId; label: string; title: string }[] = []
+	for (const zone of ids) {
+		const titles = zones[zone].flatMap((p) =>
+			p.tabs.map((t) => widgetLabel(t.instanceId))
+		)
+		if (titles.length === 0) continue
+		picked.push({
+			zone,
+			label:
+				titles[0].trim() === "" ? ZONE_LABELS[zone] : titles[0].trim(),
+			title: titles.join(" · ")
+		})
+	}
+	const key = (s: string) => s.trim().toLowerCase()
+	const out: Partial<Record<ZoneId, ZoneSwitchLabel>> = {}
+	for (const p of picked) {
+		const clash = picked.some(
+			(q) => q.zone !== p.zone && key(q.label) === key(p.label)
+		)
+		out[p.zone] = {
+			label: clash ? ZONE_LABELS[p.zone] : p.label,
+			title: p.title
+		}
+	}
+	return out
+}
+
+/**
+ * Is the switch on? Always below lg; on a desktop when the docked sides, their gaps and the stage's measure do not fit. An unmeasured box is off.
+ * `wasOn` is the answer last given (omitted = none): the desktop answer holds until the box has moved `MODE_HYSTERESIS_PX` past the threshold.
+ */
 export function switchOn(o: {
 	narrow: boolean
 	bodyPx: number
 	leftPx: number
 	rightPx: number
 	gapPx: number
+	wasOn?: boolean
 }): boolean {
-	return (
-		o.narrow ||
-		(o.bodyPx > 0 &&
-			o.bodyPx <
-				tuckThresholdPx({
-					leftPx: o.leftPx,
-					rightPx: o.rightPx,
-					gapPx: o.gapPx
-				}))
-	)
+	if (o.narrow) return true
+	if (!(o.bodyPx > 0)) return false
+	const thresholdPx = tuckThresholdPx({
+		leftPx: o.leftPx,
+		rightPx: o.rightPx,
+		gapPx: o.gapPx
+	})
+	if (thresholdPx <= 0) return false
+	return o.wasOn === undefined
+		? o.bodyPx < thresholdPx
+		: belowThresholdKept({
+				widthPx: o.bodyPx,
+				thresholdPx,
+				wasBelow: o.wasOn
+			})
 }
 
 class SessionZones {
@@ -41,6 +96,8 @@ class SessionZones {
 	available = $state<ZoneId[]>([])
 	/** The zone drawn while the switch is on; null while off. */
 	shown = $state<ZoneId | null>(null)
+	/** What each available zone's button reads (`zoneSwitchLabels`); empty until published. */
+	labels = $state<Partial<Record<ZoneId, ZoneSwitchLabel>>>({})
 
 	/**
 	 * The live render publishes each change. When the switch turns on, or
@@ -52,8 +109,26 @@ class SessionZones {
 		switchOn: boolean
 		available: readonly ZoneId[]
 		opening: ZoneId
+		labels?: Partial<Record<ZoneId, ZoneSwitchLabel>>
 	}): void {
 		untrack(() => {
+			if (o.labels) {
+				const next = o.labels
+				const same = (["left", "middle", "right"] as const).every(
+					(z) => {
+						const a = this.labels[z]
+						const b = next[z]
+						return (
+							a === b ||
+							(!!a &&
+								!!b &&
+								a.label === b.label &&
+								a.title === b.title)
+						)
+					}
+				)
+				if (!same) this.labels = { ...next }
+			}
 			// A lone zone has nothing to switch to: the switch needs two.
 			const on = o.switchOn && o.available.length >= 2
 			if (this.switchOn !== on) this.switchOn = on
@@ -87,6 +162,7 @@ class SessionZones {
 		this.switchOn = false
 		this.available = []
 		this.shown = null
+		this.labels = {}
 	}
 }
 

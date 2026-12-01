@@ -74,7 +74,9 @@ import {
 } from "$lib/shared/lorebooks/loreWriteMode"
 import { composerWritingAs } from "$lib/shared/sessions/playerSeat"
 import {
+	HIDDEN_RUN_WORDS,
 	REPLY_RUN_NAME,
+	SESSION_BUSY_SENTENCE,
 	runHoldsReruns,
 	waitForRunSentence
 } from "$lib/shared/sessions/runsInProgress"
@@ -85,6 +87,12 @@ import { roundWaitingFor } from "$lib/client/components/sessionPage/roundWaiting
 import type { DraftWrite } from "$lib/client/components/sessionPage/collects"
 
 type LoadedSession = Sockets.Sessions.Get.Response["session"] | undefined
+
+/** The server's stamp of the session's Read aloud as it applies, when it carries one. */
+export function stampedReadAloud(session: unknown): "off" | "make" | "play" | null {
+	const v = (session as { speech?: { readAloud?: unknown } } | null)?.speech?.readAloud
+	return v === "off" || v === "make" || v === "play" ? v : null
+}
 
 /** The seats a ref is read against: structural, so the page's session and a fixture both fit. */
 type SeatRefSession = SeatsPayload
@@ -248,16 +256,14 @@ export function participantForRefIn(
 // - An orphaned row (its character/persona deleted globally, its author
 //   gone — the rows that render as "Unknown"): the session owner's.
 // - 🚧 For the rerun verbs (swipe, retry, extend) only: an envoy's line in a
-//   channel lane the viewer is the member of (ruled 2026-10-15) — see
-//   `viewerLanesIn`.
+//   personal lane the viewer owns (ruled 2026-10-15) — see `viewerLanesIn`.
 // An affordance only — the server refuses regardless.
 export function canControlMessageAs(
 	userCtx: UserCtx,
 	isGuest: boolean,
 	session: LoadedSession,
 	msg: SelectSessionMessage,
-	verb: "change" | "rerun" = "change",
-	annex?: Readonly<Record<string, Readonly<Record<string, unknown>>>> | null
+	verb: "change" | "rerun" = "change"
 ): boolean {
 	if (!userCtx.user?.id) return false
 
@@ -319,7 +325,7 @@ export function canControlMessageAs(
 		if (!isGuest) return true
 		if (verb !== "rerun") return false
 		const ref = parseChannel(msg.channel)
-		return viewerLanesIn(annex, userCtx.user.id).some(
+		return viewerLanesIn((session as { channels?: unknown } | null | undefined)?.channels).some(
 			(l) => l.slug === ref.slug && l.lane === ref.lane
 		)
 	}
@@ -339,30 +345,23 @@ export function canControlMessageAs(
 }
 
 /**
- * 🚧 The channel lanes the viewer is the member of, off their annex view —
- * the client half of the server's `laneMemberOf`
- * (`server/messages/permissions.ts`). Core stores no lane membership; a
- * genre keeps it in an annex map keyed `user:<id>` → lane (the Dungeon
- * Crawler's `dungeon-crawler-lanes`). The view carries only declared keys
- * the viewer may see, so the map is found by its value's shape: an object
- * whose `user:<viewerId>` entry names a lane. `main` is never one.
+ * The viewer's own personal lanes as the host said them
+ * (`SessionV1.channels[].mine`) — the client half of the server's lane
+ * register read (`laneOwner` in `canActOnMessage`). `mine` is only as fresh as
+ * the last `sessions:get` / channels patch (`channelClaims.ts`), so a lane
+ * opened since may show no rerun until then — an affordance only, the
+ * server's answer is what counts.
  */
-export function viewerLanesIn(
-	annex: Readonly<Record<string, Readonly<Record<string, unknown>>>> | null | undefined,
-	viewerId: number | null | undefined
-): Array<{ slug: string; lane: number }> {
-	if (!annex || typeof viewerId !== "number") return []
+export function viewerLanesIn(channels: unknown): Array<{ slug: string; lane: number }> {
+	if (!Array.isArray(channels)) return []
 	const out: Array<{ slug: string; lane: number }> = []
-	for (const doc of Object.values(annex)) {
-		if (!doc || typeof doc !== "object") continue
-		for (const map of Object.values(doc)) {
-			if (!map || typeof map !== "object" || Array.isArray(map)) continue
-			const mine = (map as Record<string, unknown>)[`user:${viewerId}`]
-			if (typeof mine !== "string" || !mine.trim()) continue
-			const ref = parseChannel(mine)
-			if (ref.warning || ref.slug === DEFAULT_CHANNEL) continue
-			out.push({ slug: ref.slug, lane: ref.lane })
-		}
+	for (const c of channels) {
+		if (!c || typeof c !== "object") continue
+		const { slug, lanes, mine } = c as { slug?: unknown; lanes?: unknown; mine?: unknown }
+		if (lanes !== "personal" || typeof mine !== "string" || !mine.trim()) continue
+		const ref = parseChannel(mine)
+		if (ref.warning || ref.slug === DEFAULT_CHANNEL || ref.slug !== slug) continue
+		out.push({ slug: ref.slug, lane: ref.lane })
 	}
 	return out
 }
@@ -381,10 +380,13 @@ export function personLineOf(
 	msg: SelectSessionMessage
 ): { name: string; member?: string } | undefined {
 	const me = userCtx.user
+	const owner = (session as { user?: { id: number; username: string; displayName?: string | null } | null } | undefined)?.user
 	const member =
 		me && msg.userId === me.id
 			? me
-			: session?.sessionGuests?.find((g) => g.userId === msg.userId)?.user
+			: msg.userId != null && owner?.id === msg.userId
+				? owner
+				: session?.sessionGuests?.find((g) => g.userId === msg.userId)?.user
 	return personLineName({
 		seatName: seatNameOf(session, msg),
 		playerLabel: sessionPlayerLabel,
@@ -759,7 +761,7 @@ export function runsInProgressOf(
 			id: r.runId,
 			kind: r.kind,
 			name,
-			...(status ? { status } : {}),
+			...(status && status !== name ? { status } : {}),
 			...(r.since !== undefined ? { since: r.since } : {}),
 			...(speaker ? { readsReplyOf: speaker } : {}),
 			...(r.parked ? { parked: true as const } : {}),
@@ -777,6 +779,7 @@ export function runsInProgressOf(
 export function rerunWaitsForOf(runs: readonly SessionRunRecord[]): string | undefined {
 	const held = runs.find((r) => runHoldsReruns(r))
 	if (!held) return undefined
+	if (held.name === HIDDEN_RUN_WORDS) return SESSION_BUSY_SENTENCE
 	return waitForRunSentence(
 		held.kind === "reply" ? REPLY_RUN_NAME : (held.name ?? held.routine?.name ?? "a run")
 	)
@@ -865,10 +868,12 @@ export function projectConversationDossier(
 		canControlMessage,
 		canRerunMessage,
 		rerunRefusals,
-		annex,
 		personLine,
 		offersWrite
 	} = src.data
+	// Absent from a data double built before seat choice: no seats, none current.
+	const ownSeats = src.data.ownSeats ?? []
+	const currentSeat = src.data.currentSeat ?? null
 	const {
 		canRegenerateLastMessage,
 		sessionActions,
@@ -886,6 +891,8 @@ export function projectConversationDossier(
 		shouldShowNextCharacterBlock,
 		canChooseDifferentCharacter
 	} = src.turns
+	// Absent from a data double built before it: nothing stands still.
+	const standstill = src.turns.standstill ?? null
 	const { draftCompiledPrompt, composerTray } = src.composer
 	const { sceneList, capturedMessageIds, selectForSummary, summaryEnded } =
 		src.scenes
@@ -936,11 +943,12 @@ export function projectConversationDossier(
 		sessionPlayerLabel,
 		// A line nobody claims: the own voice's name (R5).
 		ownVoice,
+		`${(session as { user?: { displayName?: string | null; username?: string } }).user?.displayName}:${(session as { user?: { username?: string } }).user?.username}`,
 		...(session.sessionGuests ?? []).map(
 			(g) => `${g.userId}:${g.user?.displayName}:${g.user?.username}`
 		),
-		// The lanes the viewer is a member of: an envoy's line there reruns.
-		JSON.stringify(viewerLanesIn(annex, userCtx.user?.id)),
+		// The viewer's own personal lanes: an envoy's line there reruns.
+		JSON.stringify(viewerLanesIn((session as { channels?: unknown } | null | undefined)?.channels)),
 		// 🚧 A row the server refused a rerun of loses its rerun controls.
 		rerunRefusals?.key ?? "",
 		// 🚧 Where Delete is refused moves with each turn (★9).
@@ -1084,6 +1092,14 @@ export function projectConversationDossier(
 				})
 			}
 		: undefined
+	// 🚧 ★ Each further story channel's settle line (CP10): the entries that are a number or null.
+	const settledByRaw = (session as { settledLineBy?: unknown }).settledLineBy
+	const settledBy =
+		settledByRaw && typeof settledByRaw === "object" && !Array.isArray(settledByRaw)
+			? Object.fromEntries(
+					Object.entries(settledByRaw).filter(([, v]) => v === null || typeof v === "number")
+				) as Record<string, number | null>
+			: null
 	const next: ConversationDossierV1 = {
 		sessionId: session.id,
 		lines,
@@ -1112,6 +1128,7 @@ export function projectConversationDossier(
 			: {}),
 		// 🚧 pr-6s2 (I §I-1): the settle line — the conversation marks the newest settled line it shows.
 		settledThrough: typeof (session as { settledLine?: unknown }).settledLine === "number" ? (session as { settledLine: number }).settledLine : null,
+		...(settledBy ? { settledThroughBy: settledBy } : {}),
 		isOwner: !isGuest,
 		cast: {
 			sessionPersonas: (session.sessionPersonas ?? []).map((cp) => ({
@@ -1165,10 +1182,12 @@ export function projectConversationDossier(
 		// dates — dividers, day marks, history markers — through it.
 		storyCalendar: src.data.storyCalendar ?? null,
 		// 🚧 Read aloud (speech S7): the conversation autoplays the newest
-		// line under `play`. Read off the session's stored genre fields — a
-		// write re-pushes the session — so a preset-level default the session
-		// never stored reads as its value only once stored (phase 1).
-		readAloud: readSpeechSessionSettings(
+		// line under `play`. The server's stamp is the session's Read aloud as
+		// it applies — its own value, else its preset's, else its genre's, and
+		// `off` where the read-aloud registration is absent — refreshed with
+		// every session push; without a stamp the session's stored genre
+		// field decides.
+		readAloud: stampedReadAloud(session) ?? readSpeechSessionSettings(
 			(session as { genreFields?: unknown }).genreFields
 		).readAloud,
 		// How spoken lines play for THIS viewer (their setting); playback only.
@@ -1216,12 +1235,18 @@ export function projectConversationDossier(
 					personaId: cp.personaId!,
 					name: cp.persona!.name
 				})),
-			personaId:
-				currentUserPersona?.personaId ??
-				// 🚧 Writing from their own card-less player seat: no persona.
-				(!isGuest && !ownCardlessSeat
-					? (session.sessionPersonas?.[0]?.personaId ?? null)
-					: null),
+			seats: ownSeats.flatMap((s) => {
+				const seatRef = seatRefOf(s, "player")
+				if (!seatRef) return []
+				const name =
+					participantForRefIn(session, seatRef)?.name ||
+					s.seatName?.trim() ||
+					s.persona?.name ||
+					""
+				return [{ seatRef, name }]
+			}),
+			seatRef: currentSeat ? seatRefOf(currentSeat, "player") : null,
+			personaId: currentUserPersona?.personaId ?? null,
 			addPersona: showAddPersonaCTA,
 			// 🚧 A guest's seat, offered on the story (Lair rewrite D5).
 			...(showTakeSeatCTA ? { takeSeat: true } : {}),
@@ -1315,6 +1340,8 @@ export function projectConversationDossier(
 			show: shouldShowNextCharacterBlock && !(session as { archivedAt?: unknown }).archivedAt,
 			canChoose: canChooseDifferentCharacter,
 			ownVoiceName: ownVoice,
+			// Why nothing starts by itself: the server sends it to the owner only.
+			...(standstill ? { standstill } : {}),
 			// 🚧 Who the round waits on once the viewer has had their say
 			// (PLAN-dc-after-walk2 Q3-3): "Waiting for Maren Holt".
 			...(() => {

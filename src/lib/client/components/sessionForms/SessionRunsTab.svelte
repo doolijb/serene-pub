@@ -150,10 +150,11 @@
 		askSteps(runId)
 	}
 
+	// A routine line took no time of its own: it has no duration.
 	const metaOf = (r: SessionRunRow) => [
 		r.startedBy,
 		r.when,
-		r.duration,
+		r.routineKind ? null : r.duration,
 		r.tokens
 	]
 </script>
@@ -192,7 +193,7 @@
 				<li
 					class="bg-surface-100-900 flex flex-col gap-1 rounded-lg p-3"
 					class:ms-4={row.depth > 0}
-					data-outcome={row.outcome}
+					data-outcome={row.routineKind ? undefined : row.outcome}
 				>
 					<div
 						class="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1"
@@ -203,7 +204,7 @@
 						<span
 							class="text-xs {row.outcome === 'err'
 								? 'text-error-600-400'
-								: row.outcome === 'ok'
+								: row.outcome === 'ok' || row.routineKind
 									? 'text-surface-600-400'
 									: 'text-warning-600-400'}"
 							data-run-outcome
@@ -223,16 +224,18 @@
 						</p>
 					{/if}
 					<div class="flex flex-wrap gap-2">
-						<button
-							type="button"
-							class="btn btn-sm preset-tonal-surface min-h-11 sm:min-h-0"
-							aria-expanded={isOpen}
-							aria-controls="session-runs-steps-{row.runId}"
-							onclick={() => toggleSteps(row.runId)}
-						>
-							<Icons.ListTree size={16} aria-hidden="true" />
-							Steps
-						</button>
+						{#if !row.routineKind}
+							<button
+								type="button"
+								class="btn btn-sm preset-tonal-surface min-h-11 sm:min-h-0"
+								aria-expanded={isOpen}
+								aria-controls="session-runs-steps-{row.runId}"
+								onclick={() => toggleSteps(row.runId)}
+							>
+								<Icons.ListTree size={16} aria-hidden="true" />
+								Steps
+							</button>
+						{/if}
 						<button
 							type="button"
 							class="btn btn-sm preset-tonal-surface min-h-11 sm:min-h-0"

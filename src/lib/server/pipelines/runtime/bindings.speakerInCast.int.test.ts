@@ -548,30 +548,24 @@ describe("core:query/history-entries@1 with speakerInCast", () => {
 		expect(lines(r.log)).toContain("No history entries changed for Mira")
 	})
 
-	test("the cut keeps the start: the first summaries stay, the last goes, said cut short", async () => {
+	test("every summary is read, however long, and the receipt never says cut short", async () => {
 		const w = await world()
-		// The day's own text is 17 characters; the cap is twice that, 34.
-		const cut = await w.entry("Cut", "w1 w2 w3 w4 w5 w6")
-		await w.scene([w.mira], {
-			entryId: cut,
-			summary: "alpha beta gamma delta"
-		})
-		await w.scene([w.mira], { entryId: cut, summary: "epsilon zeta eta" })
-		await w.scene([w.bren], { entryId: cut, summary: "theta" })
+		const day = await w.entry("Long", "w1 w2 w3 w4 w5 w6")
+		const long = (n: number) =>
+			`summary ${n} ${"word ".repeat(40)}`.trimEnd()
+		const mine = [1, 2, 3, 4, 5].map(long)
+		for (const summary of mine)
+			await w.scene([w.mira], { entryId: day, summary })
+		await w.scene([w.bren], { entryId: day, summary: "theta" })
 		const r = await days(w)
-		expect(r.day(cut).payload.content).toBe("alpha beta gamma delta")
-		expect(r.day(cut).tokens).toBe(4)
+		const expected = mine.join("\n\n")
+		expect(expected.length).toBeGreaterThan(20 * "w1 w2 w3 w4 w5 w6".length)
+		expect(r.day(day).payload.content).toBe(expected)
+		expect(r.day(day).tokens).toBe(words(expected))
 		expect(lines(r.log)).toContain(
-			"History for Mira: 1 day shown as the scenes Mira was in, 1 cut short"
+			"History for Mira: 1 day shown as the scenes Mira was in"
 		)
-		// 23 characters, cap 46: both summaries fit, nothing cut.
-		const fits = await w.entry("Fits", "w1 w2 w3 w4 w5 w6 w7 w8")
-		await w.scene([w.mira], { entryId: fits, summary: "one two" })
-		await w.scene([w.mira], { entryId: fits, summary: "three four" })
-		await w.scene([w.bren], { entryId: fits, summary: "five" })
-		const r2 = await days(w)
-		expect(r2.day(fits).payload.content).toBe("one two\n\nthree four")
-		expect(r2.day(fits).tokens).toBe(words("one two\n\nthree four"))
+		expect(lines(r.log).join("\n")).not.toMatch(/cut short/)
 	})
 
 	test("two of three scenes: both summaries stay though together longer than the day's own text", async () => {

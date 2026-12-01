@@ -11,7 +11,7 @@ Serene Pub 0.6 opens your 0.5.3 data and brings it across by itself the first ti
 ## Upgrade
 
 1. Install 0.6 (see [Install](./install.md)) and start it.
-2. Wait. The first start converts your data before the first page opens. A big database (tens of thousands of messages) can take a few minutes. Leave it running.
+2. Wait. The first start moves your database to the newer database engine, takes a backup, updates the database and converts your 0.5 data before Serene Pub opens. A page says "Serene Pub is starting." and lists each as it goes: "Moving your pub to a newer database engine", "Taking a backup before updating", "Updating the database for this version" and "Converting your 0.5 data". While the database moves, it also shows the step of the move it is on. The page refreshes by itself. A big database (tens of thousands of messages) can take a few minutes. Leave it running.
 3. Open Serene Pub as usual and sign in.
 
 :::tip You should see
@@ -19,16 +19,18 @@ Your sessions, characters and lorebooks where you left them. Admins get a notifi
 :::
 
 :::warning If this didn't work
-- **It won't open after the upgrade**: the conversion stopped partway and was undone, so nothing is lost, and the pre-upgrade backup is there too. The startup log says why. Fix that (or ask for help with the log) and start again; it picks up where it stopped.
+- **The database engine move stopped**: the page says "The database engine conversion stopped." with the step and the reason, and nothing was changed. Serene Pub doesn't try again by itself: deal with the reason (freeing disk space, say), then press **Try again** on that page. See [Troubleshooting → The database engine doesn't match](./troubleshooting.md#the-database-engine-doesnt-match).
+- **It won't open after the upgrade**: the page says "Serene Pub could not finish starting." and "Converting your 0.5 data did not finish." The data conversion stopped partway and was undone, so nothing is lost, and the pre-upgrade backup is there too. The start-up log says why (the page says where it is). Fix that (or ask for help with the log) and start again; it picks up where it stopped.
 - **Something is missing or looks different**: check the notes in **Admin › History** (below). Each one names the chat, lorebook, connection or config it's about.
 :::
 
 ## What happens on the first start
 
-1. **A backup is taken first.** It's `backups/serene-pub-0.5.3-beta-<date>.tgz` in your data folder (or `serene-pub-0.0.0-<date>.tgz` if you only ever ran 0.5 from source). If the backup fails, nothing is changed. Keep this file: it's the only copy of your data as 0.5 stored it.
-2. **Your data is converted.** All of it comes across, or none of it does: if the start is interrupted (a crash, a power cut), the next start tries again from where it was.
-3. **Leftover migration records are cleared.** If you ever ran an earlier 0.5 build or 0.5 from source, your database may remember migrations that 0.6 doesn't ship. They're removed this one time, and a note says how many. None of your data is in them.
-4. **The upgrade leaves notes.** Each note is one thing it changed or couldn't carry, in **Admin › History**, filtered to the data upgrade.
+1. **Your database moves to the newer engine.** 0.5.3 stored it with Postgres 16; 0.6 runs Postgres 18. A copy is converted and checked against the original, and only then put in place. Your original database folder is kept beside it as `serene-pub.db.pg16-<date>`, and a backup in the old format is written to `backups/serene-pub-0.5.3-beta-pg16-<date>.tgz` (with a `.meta.json` file beside it). Nothing deletes either by itself. Once you're happy with 0.6, an administrator can delete the kept folder from **Settings › Data** or **Admin › Data and backups**.
+2. **A backup is taken.** It's `backups/serene-pub-0.5.3-beta-<date>.tgz` in your data folder (or `serene-pub-0.0.0-<date>.tgz` if you only ever ran 0.5 from source). It's made by the new engine, so it restores into 0.6, not into 0.5.3. If the backup fails, nothing is changed.
+3. **Your data is converted.** All of it comes across, or none of it does: if the start is interrupted (a crash, a power cut), the next start tries again from where it was.
+4. **Leftover migration records are cleared.** If you ever ran an earlier 0.5 build or 0.5 from source, your database may remember migrations that 0.6 doesn't ship. They're removed this one time, and a note says how many. None of your data is in them.
+5. **The upgrade leaves notes.** Each note is one thing it changed or couldn't carry, in **Admin › History**, filtered to the data upgrade.
 
 Every start after that is a normal one.
 
@@ -48,7 +50,7 @@ A few things work differently in 0.6, so they live somewhere new:
 - **Characters**, with their avatars and galleries, which join the media library (**Settings › Media**).
 - **Personas**, as characters marked as personas. Each person's default persona stays their default. If a persona's card id clashed with one of that person's characters, it gets a new id, and a note says which.
 - **Chats**, as **Story** sessions on the **Minimal** preset (one call per turn, as before) with every message in order: swipes, reasoning, edits, hidden messages, narrator messages, drafts and scenarios. Characters, personas and guests keep their seats; a seat you had removed that has lines comes over benched, and one that never spoke stays removed.
-    - **Group reply strategy** becomes the session's turn order: *Manual* stays manual, *User split* becomes *Round robin by user*, and *Ordered* (or none) is the usual round robin. See [Group sessions](./group-sessions.md#choose-how-the-turn-order-works).
+    - **Group reply strategy** becomes the session's turn order: *Manual* becomes **Auto-advance** off, *User split* becomes *Round robin by user*, and *Ordered* (or none) is the usual round robin. See [Group sessions](./group-sessions.md#choose-how-the-turn-order-works).
     - **Character visibility** is now one setting per session, **Character detail**: *visible* is *Everything*, *minimal* is *Name and description*, *hidden* is *Only whoever is speaking*. Where a group chat mixed them, the most detailed wins, and a note lists those chats.
     - A chat that **ignored retrieval** has **Search by meaning** off; turn it back on in the session's pipeline settings.
 - **Lorebooks**: world lore, character lore and history become entries of the same kinds, with their keywords, regex and case settings, *always on* and *enabled* switches, and priorities. Scenes and the relationship graph come too.
@@ -88,7 +90,7 @@ A 0.5.3 database restored through 0.6 (**Settings › Data**, the recovery page,
 ### Going back to 0.5.3
 
 1. Stop 0.6.
-2. Restore the pre-upgrade backup by hand ([the same steps](./troubleshooting.md#restore-the-newest-backup-by-hand)).
+2. Put back what 0.5.3 can open. The pre-upgrade backup (`serene-pub-0.5.3-beta-<date>.tgz`) is written by the newer engine, and 0.5.3 can't open it. Use either the old-format backup the engine move wrote, `backups/serene-pub-0.5.3-beta-pg16-<date>.tgz` with its `.meta.json` file ([the same steps](./troubleshooting.md#restore-the-newest-backup-by-hand)), or the kept folder: move `serene-pub.db` aside and rename `serene-pub.db.pg16-<date>` to `serene-pub.db`.
 3. Set `version` in `meta.json` back to the one in the backup's companion `.meta.json` file (`0.5.3-beta`). 0.5.3 refuses a database that says it's newer.
 
 Anything you did in 0.6 stays only in the database you moved aside.

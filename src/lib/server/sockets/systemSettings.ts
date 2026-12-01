@@ -13,6 +13,12 @@ import { emitToInterested } from "./utils/broadcastHelpers"
 import { socketWants } from "./interest"
 import { markAdminOverviewStale } from "$lib/server/admin/overviewStale"
 import { syncStepTimeLimitsNotice } from "$lib/server/notifications/stepTimeLimitsOff"
+import {
+	OwnerSlugRefusal,
+	ownerSlugSuggestion,
+	readOwnerSlug,
+	writeOwnerSlug
+} from "$lib/server/admin/ownerSlug"
 
 /**
  * The whole system-settings view, as one function, so every cascade that
@@ -52,6 +58,10 @@ export async function buildSystemSettingsGet(): Promise<Sockets.SystemSettings.G
 				charaVaultTokenAuthTag: false,
 				// Boot markers are the server's own bookkeeping (startup/bootMarkers.ts).
 				bootMarkers: false,
+				// The pub's owner slug is administrators' only: they read it through
+				// the admin-only systemSettings:getOwnerSlug, never through this
+				// event, which every member receives.
+				ownerSlug: false,
 				// The hash of the operator's recovery key is a credential's fingerprint:
 				// only the boot pass reads it (startup/recovery.ts), never a client.
 				recoveryKeyHash: false
@@ -294,6 +304,58 @@ export const systemSettingsUpdateStepTimeLimitsOff: Handler<
 		return res
 	},
 	"Step time limits could not be changed."
+)
+
+/**
+ * The pub's owner slug, for administrators only (members never receive it; `systemSettings:get` leaves it out).
+ * `suggested` is the one owner slug the rows already made here use, and is sent only while none is stored.
+ */
+export const systemSettingsGetOwnerSlug: Handler<
+	Sockets.SystemSettings.GetOwnerSlug.Params,
+	Sockets.SystemSettings.GetOwnerSlug.Response
+> = refusable(
+	"systemSettings:getOwnerSlug",
+	async (socket, _params, emitToUser) => {
+		if (!socket.user?.isAdmin)
+			throw new Error("Only an administrator can read the pub's owner slug.")
+		const res = await buildOwnerSlugView()
+		emitToUser("systemSettings:getOwnerSlug", res)
+		return res
+	},
+	"The pub's owner slug could not be read."
+)
+
+async function buildOwnerSlugView(): Promise<Sockets.SystemSettings.GetOwnerSlug.Response> {
+	const ownerSlug = await readOwnerSlug(db)
+	return { ownerSlug, suggested: ownerSlug === null ? await ownerSlugSuggestion(db) : null }
+}
+
+/** Change the pub's owner slug. Only items made afterwards take it; existing ids stay. */
+export const systemSettingsUpdateOwnerSlug: Handler<
+	Sockets.SystemSettings.UpdateOwnerSlug.Params,
+	Sockets.SystemSettings.UpdateOwnerSlug.Response
+> = refusable(
+	"systemSettings:updateOwnerSlug",
+	async (socket, params, emitToUser) => {
+		if (!socket.user?.isAdmin)
+			throw new Error("Only an administrator can change the pub's owner slug.")
+		let ownerSlug: string
+		try {
+			ownerSlug = await writeOwnerSlug(db, String(params?.ownerSlug ?? ""), "change")
+		} catch (e) {
+			// A refusal is answered in words and is no server error: nothing is logged.
+			if (!(e instanceof OwnerSlugRefusal)) throw e
+			const refusal = { error: e.message }
+			emitToUser("systemSettings:updateOwnerSlug:error", refusal)
+			return refusal as unknown as Sockets.SystemSettings.UpdateOwnerSlug.Response
+		}
+		const res: Sockets.SystemSettings.UpdateOwnerSlug.Response = { success: true, ownerSlug }
+		emitToUser("systemSettings:updateOwnerSlug", res)
+		emitToUser("systemSettings:getOwnerSlug", await buildOwnerSlugView())
+		return res
+	},
+	"The pub's owner slug could not be changed.",
+	(e) => (e instanceof OwnerSlugRefusal ? e.message : undefined)
 )
 
 export const systemSettingsUpdateAccountsEnabled: Handler<
@@ -677,6 +739,8 @@ export function registerSystemSettingsHandlers(
 	register(socket, systemSettingsUpdateRoutineCaps, emitToUser)
 	register(socket, systemSettingsUpdateContextDebuggingEnabled, emitToUser)
 	register(socket, systemSettingsUpdateStepTimeLimitsOff, emitToUser)
+	register(socket, systemSettingsGetOwnerSlug, emitToUser)
+	register(socket, systemSettingsUpdateOwnerSlug, emitToUser)
 	register(socket, systemSettingsUpdateAccountsEnabled, emitToUser)
 	register(socket, systemSettingsUpdateRequireTwoFactor, emitToUser)
 	register(socket, systemSettingsUpdateDefaultLanguage, emitToUser)

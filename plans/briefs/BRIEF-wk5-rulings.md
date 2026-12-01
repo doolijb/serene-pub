@@ -1,0 +1,16 @@
+# BRIEF wk5-rulings — three owner rulings from walk 5 — 2026-11-19
+
+One worker. Read `plans/briefs/BRIEF-r4-common.md`, `plans/REPORT-walk5-fix-2026-11-19.md` (items 1, 2, 5 and "Rulings needed"), and STYLE-GUIDE §6.21 (toasts) and the Escape rule near line 474 before editing. Return the full report in your final message.
+
+The Edit tool ONLY for changes (no `sed -i`, no `cat >>`, no scripted rewrites, no `prettier --write`). No git command that changes the index or working tree. No builds, no SDK edits, no migration. Lanes `cm-1` (cast memory) and soon `tc-1c` (session turn settings, boot) build beside you: touch only the files below.
+
+Owner rulings, 2026-11-19 (quote them in the STYLE-GUIDE change ledger / NOMENCLATURE §25 only if a name moves; none should):
+- **WK5A:** toasts sit "Top centre everywhere".
+- **WK5B:** the failed Edit session save is titled "Session not saved".
+- **WK5C:** on a view opened by its own address "Escape does nothing there".
+
+1. **Toasts top centre, whole app.** Find the one toast region (the domain contexts are the only places that toast; the region is mounted once in the shell, `src/lib/client/components/Layout.svelte` or a child) and move its placement from bottom-centre to top-centre for every route and both shells (desk and narrow / phone). It clears the phone's top safe-area inset and never sits under a fixed header's controls it would cover: place it below the shell's top bar if the bar holds actions (standing ruling: toasts must not cover actions), and say in the report what it now overlaps for a few seconds at desk and at 400px wide. Stacking order, durations and dismiss behaviour unchanged. Rewrite STYLE-GUIDE §6.21's placement sentence to the new rule (state the rule, not the history) and fix any other doc or guide sentence that says bottom (`grep -rn -i "bottom-cent\|bottom cent" STYLE-GUIDE.md docs src/lib --include=*.md --include=*.svelte --include=*.ts`). Update any test that pins the placement.
+2. **"Session not saved".** `Layout.svelte`'s `ERROR_TITLES` (the table `humanizeErrorEvent` falls back from): add the title "Session not saved" for `sessions:update:error`, in the same shape as "Scene not saved". The sentence under it is unchanged. Test where the table is tested (find it; if the table has no test, add the smallest pure one only if the table is exported or can be without restructuring; otherwise say so).
+3. **Escape and Focus, in words.** No code change (built in `walk5-fix`). `STYLE-GUIDE.md` (the Escape rule) and `docs/getting-around.md` (Keyboard, and where Focus / Dock are explained) gain: Escape does nothing on a view opened by its own address (a link, a reload); a view in Focus returns to Focus after the window was narrow and is widened again while it is still the open view. One or two sentences each, in the documents' own voice.
+
+Done: `tsc` 0 for files you touched (the command in the common brief; errors inside `src/lib/server/pipelines/runtime/bindings.retrieval.ts` or other cm-1 files are not yours — list them and move on); under the shared lock green: `src/lib/client/components` tests that mount or pin toasts, `src/lib/shared/conformance`. Report under 250 words: what moved, files, what the toast now overlaps, tests, anything left.

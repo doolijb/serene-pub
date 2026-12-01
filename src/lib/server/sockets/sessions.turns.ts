@@ -598,11 +598,15 @@ function rewindPressHandler(
 						return reply({ sessionId: params.sessionId, ok: false, error: "Session not found." })
 					await noteSocketInteraction(access, params.sessionId, "action")
 					const rewind = await import("$lib/server/sessions/rewind")
-					const out = await rewind[press](db, {
-						sessionId: params.sessionId,
-						userId,
-						io: socket.io
-					})
+					const out =
+						press === "rewindTurn"
+							? await rewind.rewindTurn(db, {
+									sessionId: params.sessionId,
+									userId,
+									io: socket.io,
+									...(typeof params.channel === "string" ? { channel: params.channel } : {})
+								})
+							: await rewind.forwardTurn(db, { sessionId: params.sessionId, userId, io: socket.io })
 					if (!out.ok) return reply({ sessionId: params.sessionId, ok: false, error: out.error })
 					await broadcastSessionToParticipants(socket, params.sessionId, userId)
 					broadcastSessionRow(socket.io, params.sessionId)

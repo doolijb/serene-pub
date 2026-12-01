@@ -1,11 +1,7 @@
 <script lang="ts">
-	import Select from "$lib/client/components/inputs/Select.svelte"
+	import StoryDateField from "$lib/client/components/inputs/StoryDateField.svelte"
 	import * as Icons from "@lucide/svelte"
-	import {
-		dateProblem,
-		nextStoryDate,
-		type StoryDate
-	} from "$lib/shared/lorebooks/storyDate"
+	import { nextStoryDate, type StoryDate } from "$lib/shared/lorebooks/storyDate"
 	// The workspace's spelling: through the open book's calendar.
 	import { formatDate } from "../sections/historyDates"
 	import { openBookTime } from "./bookTime.svelte"
@@ -36,58 +32,35 @@
 	let { branchId, branchName, present, onSetClock }: Props = $props()
 
 	let calendar = $derived(openBookTime.calendar)
-	let lineName = $derived(branchId == null ? "main" : (branchName ?? "this line"))
+	let lineName = $derived(branchId == null ? "Main" : (branchName ?? "this line"))
 
 	let editing = $state(false)
-	let draft = $state<{
-		year: number | null
-		month: number | null
-		day: number | null
-		hour: number | null
-		minute: number | null
-	}>({ year: null, month: null, day: null, hour: null, minute: null })
+	/** What the field holds while editing; the field writes it as parts are typed. */
+	let draft = $state<Clock | null>(null)
+	/** The field's own sentence; the one story-time rule the server answers with. */
+	let problem = $state<string | null>(null)
 
 	function edit() {
 		// No present: where a new session on the book would start, date
 		// parts only; with neither, the inputs start empty (never Year 1).
 		const d = present?.date ?? openBookTime.start?.date
 		const timed = present?.date != null
-		draft = {
-			year: d?.year ?? null,
-			month: d?.month ?? null,
-			day: d?.day ?? null,
-			hour: timed ? (d?.hour ?? null) : null,
-			minute: timed ? (d?.minute ?? null) : null
-		}
+		draft = d
+			? {
+					year: d.year,
+					month: d.month ?? null,
+					day: d.day ?? null,
+					hour: timed ? (d.hour ?? null) : null,
+					minute: timed ? (d.minute ?? null) : null
+				}
+			: null
+		problem = null
 		editing = true
 	}
 
-	/** An emptied number input binds null; so does a non-number. */
-	const num = (v: unknown) =>
-		typeof v === "number" && Number.isFinite(v) ? Math.trunc(v) : null
-
-	let draftClock = $derived<Clock | null>(
-		num(draft.year) === null
-			? null
-			: {
-					year: num(draft.year)!,
-					month: num(draft.month),
-					day: num(draft.month) === null ? null : num(draft.day),
-					hour: num(draft.hour),
-					minute: num(draft.hour) === null ? null : (num(draft.minute) ?? 0)
-				}
-	)
-
-	// The one story-time rule (`storyTimeProblem`: every part's range, the
-	// time of day included, then the book's calendar) — the same check the
-	// server answers `lorebooks:setClock` with, so the two cannot disagree.
-	let problem = $derived(
-		draftClock ? dateProblem(draftClock, calendar) : "The clock needs a year."
-	)
-
 	function save() {
-		if (!draftClock || problem) return
-		onSetClock(draftClock)
+		if (!draft || problem) return
+		onSetClock(draft)
 		editing = false
 	}
 
@@ -128,82 +101,16 @@
 	{/if}
 
 	{#if editing}
-		<div class="flex flex-wrap items-end gap-2">
-			<label class="flex flex-col gap-1 text-xs font-semibold">
-				Year
-				<input
-					class="input preset-filled-surface-200-800 w-24 rounded-lg text-sm"
-					type="number"
-					bind:value={draft.year}
-				/>
-			</label>
-			{#if calendar}
-				<!-- "" is the "none" row: no month, so the date stops at the year. -->
-				<Select
-					label="Month"
-					class="w-40 text-xs [&_input]:text-sm"
-					options={[
-						{ value: "", label: "none" },
-						...calendar.months.map((month, i) => ({
-							value: String(i + 1),
-							label: month.name
-						}))
-					]}
-					value={draft.month == null ? "" : String(draft.month)}
-					onValueChange={(v) => (draft.month = v === "" ? null : Number(v))}
-				/>
-			{:else}
-				<label class="flex flex-col gap-1 text-xs font-semibold">
-					Month
-					<input
-						class="input preset-filled-surface-200-800 w-20 rounded-lg text-sm"
-						type="number"
-						min="1"
-						bind:value={draft.month}
-					/>
-				</label>
-			{/if}
-			<label class="flex flex-col gap-1 text-xs font-semibold">
-				Day
-				<input
-					class="input preset-filled-surface-200-800 w-20 rounded-lg text-sm"
-					type="number"
-					min="1"
-					disabled={num(draft.month) === null}
-					bind:value={draft.day}
-				/>
-			</label>
-			<label class="flex flex-col gap-1 text-xs font-semibold">
-				Hour
-				<input
-					class="input preset-filled-surface-200-800 w-20 rounded-lg text-sm"
-					type="number"
-					min="0"
-					max="23"
-					placeholder="none"
-					bind:value={draft.hour}
-				/>
-			</label>
-			<label class="flex flex-col gap-1 text-xs font-semibold">
-				Minute
-				<input
-					class="input preset-filled-surface-200-800 w-20 rounded-lg text-sm"
-					type="number"
-					min="0"
-					max="59"
-					disabled={num(draft.hour) === null}
-					bind:value={draft.minute}
-				/>
-			</label>
-		</div>
-		<p class="text-sm" aria-live="polite">
-			{#if problem}
-				<span class="text-error-600-400">{problem}</span>
-			{:else if draftClock}
-				<span class="text-surface-700-300">Reads as</span>
-				<span class="font-semibold">{formatDate(draftClock as StoryDate)}</span>
-			{/if}
-		</p>
+		<StoryDateField
+			bind:value={draft}
+			bind:problem
+			{calendar}
+			legend="The story's present"
+			legendHidden
+			parts="clock"
+			reads
+			onenter={save}
+		/>
 		<div class="flex flex-wrap gap-2">
 			<button
 				type="button"

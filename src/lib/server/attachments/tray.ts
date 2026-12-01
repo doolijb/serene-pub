@@ -94,6 +94,8 @@ const TRAY_BUSY_DROPPED =
  *  connection's or model's own words: an administrator reads it, no one else. */
 export class TrayRefusal extends Error {
 	namesPlumbing = false
+	/** The sentence every reader gets in place of a `namesPlumbing` message. */
+	peopleSentence?: string
 }
 
 const STORE_FAILED = "This file couldn't be stored. Try attaching it again."

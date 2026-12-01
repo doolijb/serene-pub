@@ -209,28 +209,32 @@ export const WEB_TOOLS: CoreTool[] = [webSearch, fetchUrl]
 
 /**
  * May this session call the web tools? Only an assistant genre (family
- * `assistant`: the Guide, Chat) whose `tools` setting names `web`. Unknown
- * session ⇒ no.
+ * `assistant`: the Guide, Chat) whose tool-kinds field (the one its
+ * `shape.provisos.toolKinds` names) lists `web`. Unknown session ⇒ no.
  */
 export async function webToolsAllowed(db: Db, sessionId: number | undefined): Promise<boolean> {
 	if (sessionId === undefined) return false
 	try {
-		const { getSessionGenre, genreFieldsFor, STANDARD_GENRE_ID } = await import(
+		const { getSessionGenre, cascadeSessionFields, STANDARD_GENRE_ID } = await import(
 			"$lib/server/pipelines/entities/sessionGenres"
 		)
+		const { provisoValueOf } = await import("$lib/server/pipelines/entities/genreProvisos")
 		const { eq } = await import("drizzle-orm")
 		const schema = await import("$lib/server/db/schema")
 		const [row] = await db
-			.select({ genreId: schema.sessions.genreId })
+			.select({
+				genreId: schema.sessions.genreId,
+				presetId: schema.sessions.presetId,
+				genreFields: schema.sessions.genreFields
+			})
 			.from(schema.sessions)
 			.where(eq(schema.sessions.id, sessionId))
 			.limit(1)
 		if (!row) return false
 		const genre = await getSessionGenre(db, row.genreId ?? STANDARD_GENRE_ID)
 		if ((genre as any)?.family !== "assistant") return false
-		const fields = await genreFieldsFor(db, sessionId)
-		const tools = fields.tools
-		return Array.isArray(tools) && tools.includes("web")
+		const kinds = provisoValueOf(genre, await cascadeSessionFields(db, row, genre), "toolKinds")
+		return Array.isArray(kinds?.value) && kinds.value.includes("web")
 	} catch {
 		return false
 	}

@@ -36,7 +36,7 @@ const count = async (table: string) =>
 	Number((await rows<{ n: number }>(sql.raw(`SELECT count(*)::int AS n FROM ${table}`)))[0].n)
 
 beforeAll(async () => {
-	const { dataDir } = placeFixture("tiny", { meta: "meta.dev.json" })
+	const { dataDir } = await placeFixture("tiny", { meta: "meta.dev.json" })
 	// Before the boot opens it: the ledger a 0.5.x install that once ran
 	// another build carries.
 	const pre = new PGlite(path.join(dataDir, "serene-pub.db"))

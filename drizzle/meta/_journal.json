@@ -1198,6 +1198,55 @@
       "when": 1794974160817,
       "tag": "0170_scene_redlines",
       "breakpoints": true
+    },
+    {
+      "idx": 171,
+      "version": "7",
+      "when": 1795038052723,
+      "tag": "0171_lorebook_bindings_copied_from",
+      "breakpoints": true
+    },
+    {
+      "idx": 172,
+      "version": "7",
+      "when": 1795043495498,
+      "tag": "0172_sessions_turn_order_option",
+      "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1795045359526,
+      "tag": "0173_registrations_is_default",
+      "breakpoints": true
+    },
+    {
+      "idx": 174,
+      "version": "7",
+      "when": 1795087012230,
+      "tag": "0174_character_versions_memory",
+      "breakpoints": true
+    },
+    {
+      "idx": 175,
+      "version": "7",
+      "when": 1795151115402,
+      "tag": "0175_system_settings_owner_slug",
+      "breakpoints": true
+    },
+    {
+      "idx": 176,
+      "version": "7",
+      "when": 1795166417312,
+      "tag": "0176_routine_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 177,
+      "version": "7",
+      "when": 1795289849497,
+      "tag": "0177_regular_lilith",
+      "breakpoints": true
     }
   ]
 }

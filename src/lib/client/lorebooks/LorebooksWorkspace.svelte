@@ -320,6 +320,31 @@
 	// 🚧 No timeline: the book's one Timeline switch (true when not known),
 	// the same value `setBookData` provides. Every time hide below reads this.
 	let timelineOn = $derived(book?.timelineEnabled ?? true)
+	// Held here, above the desk/compact switch, so the line chip's lines dialog outlives the remount.
+	let chipLinesOpen = $state(false)
+	// Held here, above the desk/compact switch, so Book settings' lines dialog outlives the remount.
+	let settingsLinesOpen = $state(false)
+	// A lines dialog opens only on a press: only the desk/compact switch carries
+	// it across a remount. Leaving Book settings closes Book settings' dialog;
+	// another book (or none) closes both.
+	$effect(() => {
+		if (!route.settings) settingsLinesOpen = false
+	})
+	$effect(() => {
+		void openBookId
+		chipLinesOpen = false
+		settingsLinesOpen = false
+	})
+	// Held here, above the desk/compact switch, so the memory drawing's dialog outlives the remount; it closes when the member, the book, the lens or the scope changes, or Book settings opens.
+	let memoryLinesOpen = $state(false)
+	$effect(() => {
+		void openBookId
+		void route.castId
+		void route.scope
+		void route.lens
+		void route.settings
+		memoryLinesOpen = false
+	})
 	// 🚧 No timeline: nothing is read as of a moment; the route's moment is
 	// left alone, so the switch brings it back.
 	let momentRead = $derived(timelineOn ? route.moment : undefined)
@@ -879,6 +904,10 @@
 		},
 		get ownerName() {
 			return book?.ownerName ?? null
+		},
+		get providedLine() {
+			if (bookIsReadOnlyStarter) return primerRowLine(book)
+			return isReadOnlyBook(book) ? providedRowLine(book) : null
 		},
 		get rows() {
 			return resolvedRows
@@ -1835,6 +1864,12 @@
 		},
 		get suggestionsRequest() {
 			return suggestionsRequest
+		},
+		get memoryLinesOpen() {
+			return memoryLinesOpen
+		},
+		setMemoryLinesOpen(open: boolean) {
+			memoryLinesOpen = open
 		},
 		get onSaved() {
 			return queueSnapshot ? savedInQueue : undefined
@@ -2968,6 +3003,7 @@
 					comparing={!!route.compare}
 					short={compact}
 					placement="top-start"
+					bind:linesOpen={chipLinesOpen}
 				/>
 			</div>
 		{/if}
@@ -2993,6 +3029,7 @@
 			onCompare={() =>
 				loreRoute.navigate({ type: "setCompare", compare: true })}
 			{compact}
+			bind:linesOpen={chipLinesOpen}
 		/>
 	{/if}
 {/snippet}
@@ -3074,6 +3111,7 @@
 	{:else if route.settings}
 		{#key book.id}
 			<BookSettings
+				bind:linesOpen={settingsLinesOpen}
 				lorebookId={book.id}
 				bookName={bookTitle ?? book.name}
 				notesName={bookIsSessionNotes ? bookTitle : null}

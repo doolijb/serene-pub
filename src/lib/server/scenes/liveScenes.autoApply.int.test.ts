@@ -317,7 +317,7 @@ describe("a scene closes", () => {
 			every: 10
 		})
 		expect(boundaries).toEqual([
-			{ at: next.id, trigger: "dayCrossed", reason: "the day changed" }
+			{ at: next.id, trigger: "dayCrossed", reason: "the day changed", channel: "main" }
 		])
 		const placed = await proposeJudgedSceneCue(asDb(), {
 			sessionId: w.session.id,

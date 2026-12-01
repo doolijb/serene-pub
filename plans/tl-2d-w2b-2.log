@@ -1,0 +1,81 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sockets/lorebookStoryTime.start.int.test.ts (4 tests | 1 failed) 689ms
+     × no present: today in the asking user's zone 29ms
+stdout | src/lib/server/sockets/sessions.lairWalk.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-lair-walk-J9ySo3/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.lairWalk.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.lairWalk.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.lairWalk.int.test.ts (18 tests | 1 failed) 90925ms
+     × update-lore-entry@1: a change lands; a misfit and a name nothing answers to are refused 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebookStoryTime.start.int.test.ts > lorebooks:storyTime carries where a new session starts > no present: today in the asking user's zone
+AssertionError: expected { Object (branchId, date, ...) } to deeply equal { Object (branchId, date, ...) }
+
+- Expected
++ Received
+
+  {
+    "branchId": null,
+    "cause": "today",
+    "date": {
+      "day": 16,
+-     "hour": 12,
+-     "minute": 30,
++     "hour": null,
++     "minute": null,
+      "month": 11,
+      "year": 2026,
+    },
+  }
+
+ ❯ src/lib/server/sockets/lorebookStoryTime.start.int.test.ts:73:33
+     71|   vi.setSystemTime(new Date("2026-11-15T23:30:00Z"))
+     72|   const w = await owned({}, "Pacific/Auckland")
+     73|   expect((await read(w)).start).toEqual({
+       |                                 ^
+     74|    branchId: null,
+     75|    date: { year: 2026, month: 11, day: 16, hour: 12, minute: 30 },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.lairWalk.int.test.ts > the Lair, rewritten: a walk > update-lore-entry@1: a change lands; a misfit and a name nothing answers to are refused
+AssertionError: expected 'A sealed treasury.\n\nExits: south → …' to be 'A treasury, its seal broken.' // Object.is equality
+
+- Expected
++ Received
+
+- A treasury, its seal broken.
++ A sealed treasury.
++
++ Exits: south → The Gate Hall
+
+ ❯ src/lib/server/sockets/sessions.lairWalk.int.test.ts:643:26
+    641|   expect(out.lorebookId).toBe(lorebookId)
+    642|   const [vault] = await db.select().from(schema.lorebookEntries).where…
+    643|   expect(vault!.content).toBe("A treasury, its seal broken.")
+       |                          ^
+    644|   expect(vault!.title).toBe("The Vault")
+    645|   const imprints = await db
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 17 passed (19)
+      Tests  2 failed | 209 passed (211)
+   Start at  18:40:57
+   Duration  251.89s (transform 23.55s, setup 134ms, import 28.43s, tests 392.31s, environment 367ms)
+

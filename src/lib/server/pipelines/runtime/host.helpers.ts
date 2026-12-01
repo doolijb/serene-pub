@@ -81,11 +81,10 @@ async function settledMessage(
 /**
  * Which definition produced the order being written (§4.2's `strategy`).
  *
- * Found by what the nodes are, never by a key (R26, M4): with the session's
- * `turnMode` at `model`, the spec's oracle produced it (the model path's
- * junction fires on exactly that); otherwise the task whose `main` publishes turn entries
- * — `strategy` on the plain line, `decide.rules.strategy` behind a model
- * path, whatever a plugin's spec calls it. Read off the running document,
+ * Found by what the nodes are, never by a key (R26, M4): an oracle among the
+ * nodes produced it (the model option is its own pipeline, whose decision is
+ * the oracle's); otherwise the task whose `main` publishes turn entries,
+ * whatever a plugin's spec calls it. Read off the running document,
  * where every rebind is already applied, so a receipt and the run cannot
  * disagree about what ran.
  *
@@ -103,21 +102,13 @@ async function turnStrategyPin(
 	// wired by hand with no document names no strategy; a second reading from
 	// rows here would miss instance-scope rebinds and disagree (A7r review).
 	if (!specId || !running?.length) return null
-	return await strategyOfNodes(db, sessionId, running)
+	return await strategyOfNodes(db, running)
 }
 
-/** The strategy among a document's nodes: its oracle under `turnMode: model`, else the task publishing turn entries. */
-async function strategyOfNodes(
-	db: Db,
-	sessionId: number,
-	nodes: NonNullable<HostScope["nodes"]>
-): Promise<string | null> {
+/** The strategy among a document's nodes: its oracle, else the task publishing turn entries. */
+async function strategyOfNodes(db: Db, nodes: NonNullable<HostScope["nodes"]>): Promise<string | null> {
 	const oracle = nodes.find((n) => n.kind === "oracle")
-	if (oracle) {
-		const { resolveSessionSettings } = await import("$lib/server/sessions/settings")
-		if ((await resolveSessionSettings(db, sessionId))?.fields?.turnMode === "model")
-			return `${oracle.definitionId}@${oracle.definitionVersion}`
-	}
+	if (oracle) return `${oracle.definitionId}@${oracle.definitionVersion}`
 	const registry = await db
 		.select({
 			definitionId: schema.pipelineDefinitionRegistry.definitionId,
@@ -708,25 +699,31 @@ function describePromotion(
  * file is gone — the retention sweep and "clear spoken audio" delete files only
  * (lane C, L5), so a part naming a missing file is a dead earlier reading and
  * is swept away with the rest. A person's own voice note (a file that exists
- * and is not spoken) is never touched. The new file is never deleted, even when
- * identical bytes made it the same row as the old one.
+ * and is not spoken) is never touched. A file in `keep` (the new take's) is
+ * never an orphan, even when identical bytes made it the same row as an old one.
+ *
+ * Runs inside the attach's transaction, so it deletes only PARTS and answers
+ * the spoken file ids those parts showed (`orphans`); the files themselves go
+ * after the commit (`deleteOrphanedSpokenFiles`), because a disk delete cannot
+ * be rolled back.
  */
 async function replaceSpokenAudio(
 	db: Db,
 	target: { id: number; parts: Array<{ id: number; type: string; step: number; revision: number; data: unknown }>; activeRevisions?: unknown },
-	newAssetId: number | null
-): Promise<number> {
-	const { and, eq, inArray, sql } = await import("drizzle-orm")
+	keep: readonly number[]
+): Promise<{ swapped: number; orphans: number[] }> {
+	const { inArray } = await import("drizzle-orm")
 	const schema = await import("$lib/server/db/schema")
+	const none = { swapped: 0, orphans: [] as number[] }
 	const steps = [...new Set(target.parts.map((x) => x.step))]
-	if (!steps.length) return 0
+	if (!steps.length) return none
 	const step = Math.max(...steps)
 	const active = (target.activeRevisions ?? {}) as Record<string, number>
 	const revision = active[String(step)] ?? 0
 	const earlier = target.parts.filter(
 		(x) => x.type === "core:audio" && x.step === step && x.revision === revision
 	)
-	if (!earlier.length) return 0
+	if (!earlier.length) return none
 	const assetOf = (x: { data: unknown }) => {
 		const a = Number((x.data as { assetId?: unknown } | null)?.assetId)
 		return Number.isInteger(a) ? a : null
@@ -738,24 +735,38 @@ async function replaceSpokenAudio(
 				.from(schema.files)
 				.where(inArray(schema.files.id, assetIds))
 		: []
-	const { isSpokenMedia, deleteSpokenFiles } = await import("$lib/server/media/spoken")
+	const { isSpokenMedia } = await import("$lib/server/media/spoken")
 	const present = new Set(files.map((f) => f.id))
 	const spoken = new Set(files.filter((f) => isSpokenMedia(f.meta)).map((f) => f.id))
 	const doomed = earlier.filter((x) => {
 		const a = assetOf(x)
 		return a === null || !present.has(a) || spoken.has(a)
 	})
-	if (!doomed.length) return 0
+	if (!doomed.length) return none
 	await db.delete(schema.messageParts).where(
 		inArray(
 			schema.messageParts.id,
 			doomed.map((x) => x.id)
 		)
 	)
-	// Their files, unless another part still shows them (a deduped file can
-	// belong to two lines) or the new reading is the same row.
-	for (const a of new Set(doomed.map(assetOf).filter((x): x is number => x !== null))) {
-		if (a === newAssetId || !spoken.has(a)) continue
+	const kept = new Set(keep)
+	const orphans = [
+		...new Set(doomed.map(assetOf).filter((a): a is number => a !== null && spoken.has(a) && !kept.has(a)))
+	]
+	return { swapped: doomed.length, orphans }
+}
+
+/**
+ * After the attach committed: delete each earlier spoken file that no
+ * `core:audio` part still shows (a deduped file can belong to two lines). A
+ * voice note is never in `ids`; the new take's files never are.
+ */
+async function deleteOrphanedSpokenFiles(db: Db, ids: readonly number[]): Promise<void> {
+	if (!ids.length) return
+	const { and, eq, sql } = await import("drizzle-orm")
+	const schema = await import("$lib/server/db/schema")
+	const { deleteSpokenFiles } = await import("$lib/server/media/spoken")
+	for (const a of ids) {
 		const [still] = await db
 			.select({ id: schema.messageParts.id })
 			.from(schema.messageParts)
@@ -768,7 +779,6 @@ async function replaceSpokenAudio(
 			.limit(1)
 		if (!still) await deleteSpokenFiles(db, [a])
 	}
-	return doomed.length
 }
 
 /**
@@ -1144,6 +1154,7 @@ export {
 	lorebookInScope,
 	describePromotion,
 	replaceSpokenAudio,
+	deleteOrphanedSpokenFiles,
 	mediaParts,
 	embeddingApi,
 	foldedSectionsIn,

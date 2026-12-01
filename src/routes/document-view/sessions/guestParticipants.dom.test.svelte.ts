@@ -85,10 +85,14 @@ afterEach(() => {
 })
 
 const norm = (t: string | null | undefined) => (t ?? "").replace(/\s+/g, " ")
-const context = (viewerId: number) =>
+const context = (
+	viewerId: number,
+	isAdmin = false,
+	settings: Record<string, unknown> = {}
+) =>
 	new Map<string, unknown>([
-		["userCtx", { user: { id: viewerId, isAdmin: false } }],
-		["systemSettingsCtx", { settings: { isAccountsEnabled: true } }]
+		["userCtx", { user: { id: viewerId, isAdmin } }],
+		["systemSettingsCtx", { settings: { isAccountsEnabled: true, ...settings } }]
 	])
 
 describe("the sessions list opener", () => {
@@ -120,8 +124,15 @@ describe("the sessions list opener", () => {
 })
 
 describe("the document view's edit route", () => {
-	async function open(viewerId: number) {
-		app = mount(EditPage, { target: document.body, context: context(viewerId) })
+	async function open(
+		viewerId: number,
+		isAdmin = false,
+		settings: Record<string, unknown> = {}
+	) {
+		app = mount(EditPage, {
+			target: document.body,
+			context: context(viewerId, isAdmin, settings)
+		})
 		flushSync()
 		const msg = {
 			session: {
@@ -161,6 +172,31 @@ describe("the document view's edit route", () => {
 		await open(1)
 		expect(document.querySelector("h1")?.textContent?.trim()).toBe("Edit session")
 		expect(document.getElementById("a11y-session-name")).not.toBeNull()
+	})
+
+	const asked = (event: string) => emitted.filter(([e]) => e === event).length
+	const picker = () =>
+		document.querySelector('select[aria-label="Choose a user to add as a guest"]')
+
+	test("a member owner asks for the people they can message while Messages are on", async () => {
+		await open(1, false, { messagingEnabled: true })
+		expect(asked("conversations:people")).toBe(1)
+		expect(asked("users:list")).toBe(0)
+		expect(picker()).not.toBeNull()
+	})
+
+	test("a member owner with Messages off is offered no Add guests and asks for nothing", async () => {
+		await open(1, false, { messagingEnabled: false })
+		expect(asked("conversations:people")).toBe(0)
+		expect(asked("users:list")).toBe(0)
+		expect(picker()).toBeNull()
+	})
+
+	test("an administrator owner keeps users:list, with Messages off too", async () => {
+		await open(1, true, { messagingEnabled: false })
+		expect(asked("users:list")).toBe(1)
+		expect(asked("conversations:people")).toBe(0)
+		expect(picker()).not.toBeNull()
 	})
 })
 

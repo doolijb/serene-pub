@@ -1,0 +1,221 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/server/sockets/sessions.forms.int.test.ts > R-15 · a spec writes a choices block > a block naming another spec's action is held to the installed declaration — unknown is refused
+[generationStatus] generation failed: ComposedError: The reply could not be generated. An administrator can see the details.
+    at Object.finish (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/liveRow.ts:514:19)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.onRunEnd (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1250:5)
+    at run (/home/jody/github/serene-pub-sdk/sdk/src/executor.ts:2718:4)
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1116:18)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:611:10)
+    at settleHeld (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1155:14)
+    at settle (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1142:11) {
+  connection: undefined
+}
+
+stderr | src/lib/server/sockets/sessions.forms.int.test.ts > R-15 · a spec writes a choices block > a block naming a function the spec declares no action for is refused at the write, with the function named
+[generationStatus] generation failed: ComposedError: The reply could not be generated. An administrator can see the details.
+    at Object.finish (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/liveRow.ts:514:19)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.onRunEnd (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1250:5)
+    at run (/home/jody/github/serene-pub-sdk/sdk/src/executor.ts:2718:4)
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1116:18)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:611:10)
+    at settleHeld (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1155:14)
+    at settle (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1142:11) {
+  connection: undefined
+}
+
+stderr | src/lib/server/sockets/sessions.forms.int.test.ts > the review's rulings (2026-09-17) > every option of an addressed question must name a declared action — not the first alone (W6)
+[generationStatus] generation failed: ComposedError: The reply could not be generated. An administrator can see the details.
+    at Object.finish (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/liveRow.ts:514:19)
+    at Object.onRunEnd (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1250:5)
+    at run (/home/jody/github/serene-pub-sdk/sdk/src/executor.ts:2718:4)
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1116:18)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:611:10)
+    at settleHeld (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1155:14)
+    at settle (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1142:11) {
+  connection: undefined
+}
+
+stderr | src/lib/server/sockets/sessions.forms.int.test.ts > the review's rulings (2026-09-17) > a block naming another spec's world action by identity is refused at the write (S6), and so is one whose fn disagrees with the named action (S2)
+[generationStatus] generation failed: ComposedError: The reply could not be generated. An administrator can see the details.
+    at Object.finish (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/liveRow.ts:514:19)
+    at Object.onRunEnd (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1250:5)
+    at run (/home/jody/github/serene-pub-sdk/sdk/src/executor.ts:2718:4)
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1116:18)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:611:10)
+    at settleHeld (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1155:14)
+    at settle (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1142:11) {
+  connection: undefined
+}
+
+stderr | src/lib/server/sockets/sessions.forms.int.test.ts > F41 · the effects line > a block naming a world action is refused at the write
+[generationStatus] generation failed: ComposedError: The reply could not be generated. An administrator can see the details.
+    at Object.finish (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/liveRow.ts:514:19)
+    at Object.onRunEnd (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1250:5)
+    at run (/home/jody/github/serene-pub-sdk/sdk/src/executor.ts:2718:4)
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1116:18)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:611:10)
+    at settleHeld (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1155:14)
+    at settle (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1142:11) {
+  connection: undefined
+}
+
+stderr | src/lib/server/sockets/sessions.forms.int.test.ts > F41 · the effects line > any other addressee keeps the refusal, on both gates
+[generationStatus] generation failed: ComposedError: The reply could not be generated. An administrator can see the details.
+    at Object.finish (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/liveRow.ts:514:19)
+    at Object.onRunEnd (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1250:5)
+    at run (/home/jody/github/serene-pub-sdk/sdk/src/executor.ts:2718:4)
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1116:18)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:611:10)
+    at settleHeld (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1155:14)
+    at settle (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1142:11) {
+  connection: undefined
+}
+
+stdout | src/lib/server/sockets/sessions.forms.int.test.ts
+Using PGlite database at: /tmp/serene-pub-forms-int-test-C5NQaT/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.forms.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.forms.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.forms.int.test.ts (46 tests | 6 failed) 72796ms
+     × a block naming another spec's action is held to the installed declaration — unknown is refused 283ms
+     × a block naming a function the spec declares no action for is refused at the write, with the function named 274ms
+     × every option of an addressed question must name a declared action — not the first alone (W6) 384ms
+     × a block naming another spec's world action by identity is refused at the write (S6), and so is one whose fn disagrees with the named action (S2) 552ms
+     × a block naming a world action is refused at the write 449ms
+     × any other addressee keeps the refusal, on both gates 606ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.forms.int.test.ts > R-15 · a spec writes a choices block > a block naming another spec's action is held to the installed declaration — unknown is refused
+AssertionError: expected 'The action could not finish. An admin…' to match /…/nowhere#vanish', which nothing published
+
+- Expected:
+/'core:spec\/nowhere#vanish', which nothing published/
+
++ Received:
+"The action could not finish. An administrator can see the details."
+
+ ❯ src/lib/server/sockets/sessions.forms.int.test.ts:556:21
+    554|    action: `${askId}#${askFn}`
+    555|   })
+    556|   expect(res.error).toMatch(/'core:spec\/nowhere#vanish', which nothin…
+       |                     ^
+    557|  })
+    558|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.forms.int.test.ts > R-15 · a spec writes a choices block > a block naming a function the spec declares no action for is refused at the write, with the function named
+AssertionError: expected 'The action could not finish. An admin…' to match /grant-everything.*declares no action …/
+
+- Expected:
+/grant-everything.*declares no action for/
+
++ Received:
+"The action could not finish. An administrator can see the details."
+
+ ❯ src/lib/server/sockets/sessions.forms.int.test.ts:571:21
+    569|    action: `${askId}#${askFn}`
+    570|   })
+    571|   expect(res.error).toMatch(/grant-everything.*declares no action for/)
+       |                     ^
+    572|  })
+    573| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.forms.int.test.ts > the review's rulings (2026-09-17) > every option of an addressed question must name a declared action — not the first alone (W6)
+AssertionError: expected 'The action could not finish. An admin…' to match /the blocks name 'dup', which '.*' dec…/
+
+- Expected:
+/the blocks name 'dup', which '.*' declares no action for/
+
++ Received:
+"The action could not finish. An administrator can see the details."
+
+ ❯ src/lib/server/sockets/sessions.forms.int.test.ts:1636:21
+    1634|    action: `${askId}#${askFn}`
+    1635|   })
+    1636|   expect(res.error).toMatch(/the blocks name 'dup', which '.*' declare…
+       |                     ^
+    1637|   expect(await lastBlockTree(session.id)).toBeNull()
+    1638|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.forms.int.test.ts > the review's rulings (2026-09-17) > a block naming another spec's world action by identity is refused at the write (S6), and so is one whose fn disagrees with the named action (S2)
+AssertionError: expected 'The action could not finish. An admin…' to match /foreign-grant.*changes something outs…/
+
+- Expected:
+/foreign-grant.*changes something outside the story/
+
++ Received:
+"The action could not finish. An administrator can see the details."
+
+ ❯ src/lib/server/sockets/sessions.forms.int.test.ts:1768:21
+    1766|    action: `${askId}#${askFn}`
+    1767|   })
+    1768|   expect(res.error).toMatch(/foreign-grant.*changes something outside …
+       |                     ^
+    1769|   expect(await lastBlockTree(session.id)).toBeNull()
+    1770|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.forms.int.test.ts > F41 · the effects line > a block naming a world action is refused at the write
+AssertionError: expected 'The action could not finish. An admin…' to match /effects: 'world'.*the one block that …/
+
+- Expected:
+/effects: 'world'.*the one block that may carry it is one addressed to 'owner'/
+
++ Received:
+"The action could not finish. An administrator can see the details."
+
+ ❯ src/lib/server/sockets/sessions.forms.int.test.ts:2518:21
+    2516|   // L1 (2026-09-17): the refusal now names its one exception, which t…
+    2517|   // block — addressed to nobody in particular — is not.
+    2518|   expect(res.error).toMatch(
+       |                     ^
+    2519|    /effects: 'world'.*the one block that may carry it is one addressed…
+    2520|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.forms.int.test.ts > F41 · the effects line > any other addressee keeps the refusal, on both gates
+AssertionError: character:55 foreign=false: expected 'The action could not finish. An admin…' to match /changes something outside the story/
+
+- Expected:
+/changes something outside the story/
+
++ Received:
+"The action could not finish. An administrator can see the details."
+
+ ❯ src/lib/server/sockets/sessions.forms.int.test.ts:2747:58
+    2745|    for (const foreign of [false, true]) {
+    2746|     const res = await publish(addressee, foreign)
+    2747|     expect(res.error, `${addressee} foreign=${foreign}`).toMatch(
+       |                                                          ^
+    2748|      /changes something outside the story/
+    2749|     )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed | 15 passed (16)
+      Tests  6 failed | 231 passed (237)
+   Start at  17:50:12
+   Duration  189.29s (transform 11.21s, setup 116ms, import 19.56s, tests 295.64s, environment 4ms)
+

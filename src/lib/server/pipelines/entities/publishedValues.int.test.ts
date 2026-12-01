@@ -131,7 +131,7 @@ describe("state is the resolver's answer", () => {
 		expect(doc.state.slots).toEqual([])
 		// Chat's own fields, at their declared defaults (B16x) — no world:
 		// no tools until a preset or the session turns them on.
-		expect(doc.session.fields).toEqual({ tools: [] })
+		expect(doc.session.fields).toEqual({ tools: [], autoAdvance: true, autoAdvanceRuns: "next" })
 		expect(doc.session.generating).toBe(false)
 		expect(doc.item).toBeUndefined()
 	}, 60_000)
@@ -186,8 +186,8 @@ describe("session.fields", () => {
 			characterDetail: "full",
 			// The note goes at the end unless moved (owner ruling 2026-10-03).
 			authorsNote: { text: "", depth: 0, interval: 1, role: "system" },
-			autoAdvance: "round",
-			turnMode: "rules",
+			autoAdvance: true,
+			autoAdvanceRuns: "round",
 			// Story's fields since the layering (lane 3, 2026-10-20): the voices,
 			// at their defaults (Rest follows the reckoning's mode, R55).
 			sideCast: false,

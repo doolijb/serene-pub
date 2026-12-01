@@ -45,3 +45,22 @@ export function sessionMatchesSearch(
 		names.push(st?.tag?.name?.toLowerCase() || "")
 	return names.some((n) => n.includes(lowerText))
 }
+
+/**
+ * Whether a character sits in the session: in a character seat or in a player
+ * seat (a player's card is a character too, one id space). Any seat row
+ * counts, whether or not it is still occupied.
+ */
+export function sessionSeatsCharacter(
+	session: SessionSearchable,
+	characterId: number
+): boolean {
+	return (
+		(session.sessionCharacters ?? []).some(
+			(cc) => cc.character?.id === characterId
+		) ||
+		(session.sessionPersonas ?? []).some(
+			(cp) => cp.persona?.id === characterId
+		)
+	)
+}

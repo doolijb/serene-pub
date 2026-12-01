@@ -81,7 +81,7 @@ let replyCall: string | undefined
 const PREVIEWED = [ids.chats.visibility, 34, ids.chats.bard, ids.chats.solo, 48]
 
 beforeAll(async () => {
-	placeFixture("big")
+	await placeFixture("big")
 	db = await bootFixture()
 	expect(await atticExists(db)).toBe(true)
 	for (const t of ATTIC_READS)

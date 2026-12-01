@@ -6,12 +6,14 @@
 import { describe, expect, it } from "vitest"
 import { afterEachRound, everyNTurns, systemCron, type EffectiveRegistration } from "@serene-pub/sdk"
 import { capsOf, capsPause, spanWords } from "./interaction"
+import { groupSettingsOf } from "$lib/server/pipelines/registrations/resolve"
 import { gridPoint, msToNextTick, onClosedRunner, startSystemTick, stopSystemTick, TICK_MS } from "./tick"
-import { takesTurn, lineSpeaker, laneOf } from "./moments"
+import { takesTurn, lineSpeaker } from "./moments"
+import { laneOf } from "$lib/server/channels/storyChannels"
 import { causeOf, wakesOf } from "./evaluate"
 
 describe("the cron caps (R11)", () => {
-	it("the effective cap is the lowest layer that states one — system ≥ the owner's ≥ the routine's", () => {
+	it("the effective cap is the lowest layer that states one — system ≥ the owner's ≥ the routine group's", () => {
 		expect(capsOf({ idleTimeoutMinutes: 4320, maxRunsInRow: 12 }, null, null)).toEqual({ idleTimeoutMinutes: 4320, maxRunsInRow: 12 })
 		expect(capsOf({ idleTimeoutMinutes: 4320, maxRunsInRow: 12 }, { idleTimeoutMinutes: 60 }, { maxRunsInRow: 3 })).toEqual({
 			idleTimeoutMinutes: 60,
@@ -34,6 +36,22 @@ describe("the cron caps (R11)", () => {
 		)
 		expect(capsPause(now, { lastInteractionAt: now, runsSinceInteraction: 12 }, caps)).toBe("Paused after 12 runs in a row")
 		expect(capsPause(now, { lastInteractionAt: now, runsSinceInteraction: 11 }, caps)).toBeNull()
+	})
+
+	it("a group's settings: the first member that carries one wins, else the group's own (RN3)", () => {
+		const when = { all: [] } as never
+		const other = { any: [] } as never
+		const group = { caps: { maxRunsInRow: 5 }, allowStacking: true, when }
+		// None carries: the group's values.
+		expect(groupSettingsOf(group, [{}, {}])).toEqual({ caps: { maxRunsInRow: 5 }, allowStacking: true, when })
+		expect(groupSettingsOf({}, [])).toEqual({ allowStacking: false })
+		// The first carrier wins; a later, differing one is ignored.
+		expect(groupSettingsOf(group, [{}, { caps: { maxRunsInRow: 2 } }, { caps: { maxRunsInRow: 9 } }]).caps).toEqual({
+			maxRunsInRow: 2
+		})
+		// False is a value.
+		expect(groupSettingsOf(group, [{ allowStacking: false }, { allowStacking: true }]).allowStacking).toBe(false)
+		expect(groupSettingsOf(group, [{ when: other }, { when }]).when).toBe(other)
 	})
 
 	it("spans in the largest whole unit", () => {

@@ -54,6 +54,19 @@ export interface ScanResult {
 	columns: ColumnHit[]
 	/** Whole-row reads of `characters` (see the census in the frozen-columns guard). */
 	wholeRowReads: (ScanHit & { how: string })[]
+	/**
+	 * `.set(arg)` on an update chain of a guarded table where `arg` is not an object literal, or is one
+	 * with a spread, a computed key, a method or an accessor: columns the scan cannot see. Also an update
+	 * chain held in a local variable whose `.update(<x>)` names a table the scan cannot resolve (recorded
+	 * as `characterVersions`: a table the scan cannot see could be it).
+	 */
+	opaqueSets: ScanHit[]
+	/**
+	 * String, template or whole template expression (head and spans joined, tagged `sql` included)
+	 * containing `UPDATE <guarded table>`. `columns` is every lower-case snake word of that text, not only
+	 * those after `SET`; callers keep the ones they guard.
+	 */
+	sqlUpdates: (ScanHit & { columns: string[] })[]
 }
 
 const SCHEMA_SPEC = /(?:^|\/)db\/schema$/
@@ -111,6 +124,8 @@ export function scanSource(rel: string, text: string): ScanResult {
 
 	const namespaces = new Set<string>()
 	const refs = new Map<string, GuardTable>()
+	/** Local names of schema tables that are not guarded (named imports, destructured). */
+	const otherSchemaNames = new Set<string>()
 
 	// Pass 1: imports.
 	for (const st of sf.statements) {
@@ -126,6 +141,7 @@ export function scanSource(rel: string, text: string): ScanResult {
 					const orig = (el.propertyName ?? el.name).text
 					if (TABLES.has(orig))
 						refs.set(el.name.text, orig as GuardTable)
+					else otherSchemaNames.add(el.name.text)
 				}
 			}
 		}
@@ -189,6 +205,8 @@ export function scanSource(rel: string, text: string): ScanResult {
 					if (!ts.isIdentifier(el.name)) continue
 					const orig = (el.propertyName ?? el.name) as ts.Node
 					const origName = ts.isIdentifier(orig) ? orig.text : ""
+					if (!TABLES.has(origName))
+						otherSchemaNames.add(el.name.text)
 					if (
 						TABLES.has(origName) &&
 						refs.get(el.name.text) !== origName
@@ -206,7 +224,9 @@ export function scanSource(rel: string, text: string): ScanResult {
 		updates: [],
 		sqlInserts: [],
 		columns: [],
-		wholeRowReads: []
+		wholeRowReads: [],
+		opaqueSets: [],
+		sqlUpdates: []
 	}
 
 	const callName = (c: ts.CallExpression): string | undefined => {
@@ -216,17 +236,64 @@ export function scanSource(rel: string, text: string): ScanResult {
 		return undefined
 	}
 
-	/** Walk the receiver chain below a call for `.<name>(<table ref>)`. */
+	/** Is this expression a schema table the scan knows and does not guard? */
+	const isOtherSchemaTable = (expr: ts.Node, depth = 0): boolean => {
+		const n = unwrap(expr)
+		if (ts.isIdentifier(n)) {
+			if (otherSchemaNames.has(n.text)) return true
+			if (depth >= 8) return false
+			const d = decls.find(
+				(x) => ts.isIdentifier(x.name) && x.name.text === n.text
+			)
+			return d ? isOtherSchemaTable(d.initializer!, depth + 1) : false
+		}
+		if (ts.isPropertyAccessExpression(n))
+			return (
+				ts.isIdentifier(n.expression) &&
+				namespaces.has(n.expression.text)
+			)
+		if (
+			ts.isCallExpression(n) &&
+			ts.isIdentifier(n.expression) &&
+			n.expression.text === "alias" &&
+			n.arguments.length >= 1
+		)
+			return isOtherSchemaTable(n.arguments[0], depth + 1)
+		return false
+	}
+
+	/**
+	 * Walk the receiver chain below a call for `.<name>(<table ref>)`. A receiver identifier bound by a
+	 * local declaration is followed to its initializer (bounded, cycle-safe). `"opaque"`: an `update`
+	 * chain reached through such a variable whose `.update(<x>)` names a table the scan cannot resolve.
+	 */
 	const chainTable = (
 		start: ts.Node,
 		name: "insert" | "update"
-	): GuardTable | undefined => {
+	): GuardTable | "opaque" | undefined => {
 		let n: ts.Node | undefined = unwrap(start)
-		while (n) {
-			if (ts.isCallExpression(n)) {
+		let viaVariable = false
+		const seen = new Set<ts.Node>()
+		for (let steps = 0; n && steps < 64; steps++) {
+			if (ts.isIdentifier(n)) {
+				const id: ts.Identifier = n
+				const d = decls.find(
+					(x) => ts.isIdentifier(x.name) && x.name.text === id.text
+				)
+				if (!d || seen.has(d)) break
+				seen.add(d)
+				viaVariable = true
+				n = unwrap(d.initializer!)
+			} else if (ts.isCallExpression(n)) {
 				if (callName(n) === name && n.arguments.length >= 1) {
 					const t = resolveRef(n.arguments[0])
 					if (t) return t
+					if (
+						viaVariable &&
+						name === "update" &&
+						!isOtherSchemaTable(n.arguments[0])
+					)
+						return "opaque"
 				}
 				n = ts.isPropertyAccessExpression(n.expression)
 					? unwrap(n.expression.expression)
@@ -330,18 +397,41 @@ export function scanSource(rel: string, text: string): ScanResult {
 				ts.isPropertyAccessExpression(n.expression) &&
 				(name === "set" || name === "values")
 			) {
-				const t = chainTable(
+				const found = chainTable(
 					n.expression.expression,
 					name === "set" ? "update" : "insert"
 				)
-				if (t) pushWrites(t, first)
+				if (found === "opaque") {
+					out.opaqueSets.push({
+						table: "characterVersions",
+						line: lineOf(n)
+					})
+				} else if (found) {
+					const t = found
+					pushWrites(t, first)
+					if (name === "set" && first) {
+						const arg = unwrap(first)
+						if (
+							!ts.isObjectLiteralExpression(arg) ||
+							arg.properties.some(
+								(p) =>
+									ts.isSpreadAssignment(p) ||
+									ts.isMethodDeclaration(p) ||
+									ts.isAccessor(p) ||
+									(p.name &&
+										ts.isComputedPropertyName(p.name))
+							)
+						)
+							out.opaqueSets.push({ table: t, line: lineOf(n) })
+					}
+				}
 			}
 			if (
 				ts.isPropertyAccessExpression(n.expression) &&
 				name === "onConflictDoUpdate"
 			) {
 				const t = chainTable(n.expression.expression, "insert")
-				if (t) pushWrites(t, objProp(first, "set"))
+				if (t && t !== "opaque") pushWrites(t, objProp(first, "set"))
 			}
 
 			// relational query: <x>.query.<table>.findFirst / findMany
@@ -478,6 +568,34 @@ export function scanSource(rel: string, text: string): ScanResult {
 					column: `sql:${m[2]}`,
 					kind: "read",
 					line: lineOf(n)
+				})
+			}
+		}
+
+		// Raw SQL UPDATE: a whole literal, or a template's head and spans joined.
+		const wholeText = ts.isStringLiteral(n)
+			? n.text
+			: ts.isNoSubstitutionTemplateLiteral(n)
+				? n.text
+				: ts.isTemplateExpression(n)
+					? n.head.text +
+						n.templateSpans
+							.map((s) => " " + s.literal.text)
+							.join("")
+					: undefined
+		if (wholeText !== undefined) {
+			const lower = wholeText.toLowerCase()
+			const m =
+				/update\s+(?:only\s+)?(?:"?public"?\.)?"?(lorebook_bindings|characters|character_versions)"?(?![\w])/.exec(
+					lower
+				)
+			if (m) {
+				out.sqlUpdates.push({
+					table: SQL_TABLE_NAMES[m[1]],
+					line: lineOf(n),
+					columns: [
+						...new Set(lower.match(/[a-z]+(?:_[a-z]+)*/g) ?? [])
+					]
 				})
 			}
 		}

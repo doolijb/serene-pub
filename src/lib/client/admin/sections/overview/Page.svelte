@@ -9,7 +9,7 @@
 	 * the same read the Admin view's dots come from, so the two cannot
 	 * disagree. Asked again every time this page opens.
 	 */
-	import { getContext, onMount } from "svelte"
+	import { getContext, onMount, untrack } from "svelte"
 	import { adminPage as page } from "$lib/client/admin/adminRouter.svelte"
 	import {
 		ChevronRight,
@@ -26,18 +26,30 @@
 	import { adminHealth } from "$lib/client/admin/adminHealth.svelte"
 	import { appVersionDisplay } from "$lib/shared/constants/version"
 	import { castLiftOverviewLine } from "$lib/client/admin/sections/data/castUpgradeWords"
+	import { checkedLine } from "./checkedLine"
 
 	const userCtx: { user: SelectUser } = getContext("userCtx")
 
 	onMount(() => {
 		const disconnect = adminHealth.connect(!!userCtx.user?.isAdmin)
 		// `connect` asks on the first consumer only; the Overview opening is
-		// always worth a fresh read.
-		if (!adminHealth.loading) adminHealth.refresh()
+		// always worth a fresh read, and the one place that asks the server to
+		// re-check the connections behind the loadouts.
+		adminHealth.refresh({ recheck: true })
 		return disconnect
 	})
 
 	let ov = $derived(adminHealth.overview)
+
+	// The check time this page first saw. Opening the page asks for a
+	// re-check after that first answer, so a later, different time is the
+	// check this opening caused.
+	let firstCheckedAt = $state<string | null | undefined>(undefined)
+	$effect(() => {
+		const at = ov?.models.checkedAt
+		if (ov && untrack(() => firstCheckedAt) === undefined)
+			firstCheckedAt = at ?? null
+	})
 	let attention = $derived(adminHealth.attention)
 	let firstErrorId = $derived(attention.find((a) => a.level === "error")?.id)
 
@@ -116,6 +128,10 @@
 			? Date.now() - Date.parse(d.lastBackupAt)
 			: Infinity
 		const staleBackup = backupAge > 48 * 60 * 60 * 1000
+		const checked = checkedLine(m.checkedAt, firstCheckedAt, ago)
+		const failing = (m.syncErrors ?? []).filter(
+			(c) => c.capabilities.length > 0
+		)
 
 		return [
 			{
@@ -126,17 +142,38 @@
 				// most jobs are optional and off is a fine answer, so only a
 				// job this pub needs is counted. The same `missing` the Needs
 				// you list makes one gold item each from (`attention.ts`), so
-				// the card, the list and the rail's dot say one thing.
+				// the card, the list and the rail's dot say one thing. A
+				// connection that fills a loadout and has stopped answering is a
+				// red line of its own, the same words and link as Needs you; one
+				// that fills none is not listed. The green line is only for a pub
+				// with nothing failing and nothing missing.
 				lines: [
-					m.missing.length
-						? {
-								tone: "primary",
-								text: `${plural(m.missing.length, "loadout")} need${m.missing.length === 1 ? "s" : ""} a model`
-							}
-						: {
-								tone: "success",
-								text: "Every loadout this pub needs is filled"
-							}
+					...failing.map(
+						(c): Line => ({
+							tone: "error",
+							text: `${c.name} is not answering`,
+							href: `/admin/connections/${c.connectionId}#models`
+						})
+					),
+					...(m.missing.length
+						? [
+								{
+									tone: "primary" as const,
+									text: `${plural(m.missing.length, "loadout")} need${m.missing.length === 1 ? "s" : ""} a model`
+								}
+							]
+						: []),
+					...(failing.length || m.missing.length
+						? []
+						: [
+								{
+									tone: "success" as const,
+									text: "Every loadout this pub needs is filled"
+								}
+							]),
+					...(checked
+						? [{ tone: "surface" as const, text: checked }]
+						: [])
 				]
 			},
 			{

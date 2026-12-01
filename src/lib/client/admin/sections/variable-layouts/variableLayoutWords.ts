@@ -9,8 +9,6 @@
  * *variable* (never *section*). Code keeps `variable template` identifiers.
  */
 import { VARIABLE_LAYOUT_SLUG } from "@serene-pub/sdk"
-// The owner slug Genres and Rulesets ask for, one rule for all three.
-import { OWNER_SLUG } from "$lib/client/components/pipelines/workspace/canvas/draft.svelte"
 
 type ListRow = Sockets.Pipelines.VariableLayouts.ListRow
 type LibraryTemplate = Sockets.Pipelines.Library.LibraryTemplate
@@ -72,18 +70,6 @@ export function referenceOf(
 	return `${ownerSlug}/${slug}@${variableMajorOf(variableId)}`
 }
 
-/** What is wrong with a typed owner slug, in words; null when it reads. */
-export function ownerSlugProblem(owner: string): string | null {
-	const o = owner.trim()
-	if (!o)
-		return "An owner slug is needed: every variable layout you make is named under it."
-	if (o === "core")
-		return "core is Serene Pub's own. Use an owner slug of your own."
-	if (!OWNER_SLUG.test(o))
-		return "The owner slug takes lowercase letters and digits, joined by single dots or hyphens."
-	return null
-}
-
 /** What is wrong with a typed slug, in words; null when it reads. */
 export function slugProblem(slug: string): string | null {
 	const s = slug.trim()
@@ -91,21 +77,6 @@ export function slugProblem(slug: string): string | null {
 	if (!VARIABLE_LAYOUT_SLUG.test(s))
 		return "The name takes lowercase letters and digits, joined by single hyphens: prose, titled-json."
 	return null
-}
-
-/**
- * The owner slug this pub last used for a layout of its own: the newest
- * person's row (not built in) that carries a reference. Empty when none.
- */
-export function lastOwnerSlug(rows: readonly LibraryTemplate[]): string {
-	let best: { id: number; owner: string } | null = null
-	for (const r of rows) {
-		if (r.isImmutable || !r.reference) continue
-		const owner = r.reference.slice(0, r.reference.indexOf("/"))
-		if (!owner || owner === "core") continue
-		if (!best || r.id > best.id) best = { id: r.id, owner }
-	}
-	return best?.owner ?? ""
 }
 
 /** The name a template writes the variable by: its first scope root (`characters`). */

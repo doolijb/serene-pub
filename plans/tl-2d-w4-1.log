@@ -1,0 +1,42 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |unit| src/lib/server/pipelines/boot/registryHashes.test.ts (8 tests | 1 failed) 36ms
+     × resolves every recorded pin to the hash recorded for it 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/server/pipelines/boot/registryHashes.test.ts > published type content hashes > resolves every recorded pin to the hash recorded for it
+AssertionError: 
+
+A pin now means something different from what it meant at this commit. That is shippable — the slug's pointer moves at the next boot and no migration is involved — but it must be deliberate: either bump the version (the honest answer when the change breaks the specs pinning it), or record the new hash here in the same commit as the edit. Read the comment above PUBLISHED_HASHES before editing it.: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "core:entry/history@1: recorded 1d2cdefaa3b6d2, code 1d00acc7a87392",
++ ]
+
+ ❯ src/lib/server/pipelines/boot/registryHashes.test.ts:2061:60
+    2059|    .map(([pin, hash]) => `${pin}: recorded ${hash}, code ${now[pin]}`)
+    2060|
+    2061|   expect(drifted, drifted.length ? WHAT_TO_DO : undefined).toEqual([])
+       |                                                            ^
+    2062|  })
+    2063|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  18:57:28
+   Duration  1.91s (transform 1.17s, setup 12ms, import 1.76s, tests 36ms, environment 0ms)
+

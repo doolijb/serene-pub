@@ -57,10 +57,10 @@ import {
 import { layoutOfValueRow } from "$lib/server/pipelines/registrations/values"
 import { resolvePromptFields } from "$lib/server/pipelines/entities/prompts"
 import {
-	declarations,
 	declarationsAndVariableKeys,
 	type Decl
 } from "$lib/server/pipelines/config/panel"
+import type { SpecDocument } from "@serene-pub/sdk"
 import { storedCapabilities } from "$lib/server/pipelines/runtime/capabilityGuard"
 import { resolveWireMode } from "$lib/server/connections/resolve"
 import { midSystemFor } from "$lib/shared/connectionAdapters/midSystem"
@@ -153,7 +153,24 @@ export interface WorldScope {
 	 * in force that runs this pipeline.
 	 */
 	registrationKey?: string
+	/**
+	 * A spec version's document as stored, already loaded by the caller in
+	 * this run. Used for that version's declarations instead of loading it
+	 * again; ignored for any other version. Never a copy a run has changed.
+	 */
+	storedDocument?: StoredDocument
 }
+
+/** A spec version's id with its document exactly as stored. */
+export interface StoredDocument {
+	specVersionId: number
+	document: SpecDocument
+}
+
+/** One spec version's declarations and variable keys, walked once per build. */
+type DeclarationWalk = (
+	specVersionId: number
+) => Promise<Awaited<ReturnType<typeof declarationsAndVariableKeys>>>
 
 /**
  * Build the config world for one run.
@@ -183,6 +200,22 @@ export async function buildWorld(
 	db: Db,
 	scope: WorldScope = {}
 ): Promise<ConfigWorld> {
+	const walks = new Map<number, ReturnType<DeclarationWalk>>()
+	const walkOf: DeclarationWalk = (specVersionId) => {
+		let walk = walks.get(specVersionId)
+		if (!walk) {
+			const held = scope.storedDocument
+			walk = declarationsAndVariableKeys(
+				db,
+				specVersionId,
+				held?.specVersionId === specVersionId
+					? { docOf: async () => held.document }
+					: {}
+			)
+			walks.set(specVersionId, walk)
+		}
+		return walk
+	}
 	const oracle =
 		scope.oracleNodeKey ??
 		(scope.specId ? await oracleNodeKeyOf(db, { slug: scope.specId }) : undefined) ??
@@ -246,8 +279,8 @@ export async function buildWorld(
 	// a capability never reads its declarations a second time, and a slot
 	// authored before capabilities existed still gets the answer it always got.
 	const oracleCapability =
-		requiredTransform(await connectionSlotRequires(db, scope, oracle)) ??
-		capabilityForSamplingShape(await connectionSlotShape(db, scope, oracle))
+		requiredTransform(await connectionSlotRequires(db, scope, oracle, walkOf)) ??
+		capabilityForSamplingShape(await connectionSlotShape(db, scope, oracle, walkOf))
 	// `undefined` means the slot's shape names no capability — an embeddings or
 	// MCP connection slot. Those layer NO default: the instance's "default
 	// connection" is a text connection, and handing it to a slot that wanted an
@@ -297,7 +330,7 @@ export async function buildWorld(
 	// one that runs. Without this the panel would edit rows nothing reads, which
 	// is worse than not having it: every screen would agree with the user and
 	// the model would not.
-	if (scope.specId) await applyPipelineLayer(db, overrides, scope)
+	if (scope.specId) await applyPipelineLayer(db, overrides, scope, walkOf)
 
 	// ── loadouts (I12), after the pipeline layer that names them ─────────
 	//
@@ -650,7 +683,8 @@ export async function applyLoadoutLayer(
 async function oracleConnectionDecl(
 	db: Db,
 	scope: WorldScope,
-	oracleKey: string
+	oracleKey: string,
+	walkOf: DeclarationWalk
 ): Promise<Decl | undefined> {
 	if (!scope.specId) return undefined
 	const [spec] = await db
@@ -659,7 +693,7 @@ async function oracleConnectionDecl(
 		.where(eq(schema.pipelineSpecs.slug, scope.specId))
 		.limit(1)
 	if (!spec?.activeVersionId) return undefined
-	const decls = await declarations(db, spec.activeVersionId)
+	const { decls } = await walkOf(spec.activeVersionId)
 	return decls.find(
 		(d) => d.nodeKey === oracleKey && d.control === "connection-ref"
 	)
@@ -677,24 +711,27 @@ async function oracleConnectionDecl(
 async function connectionSlotRequires(
 	db: Db,
 	scope: WorldScope,
-	oracleKey: string
+	oracleKey: string,
+	walkOf: DeclarationWalk
 ): Promise<readonly string[] | undefined> {
-	return (await oracleConnectionDecl(db, scope, oracleKey))?.requires
+	return (await oracleConnectionDecl(db, scope, oracleKey, walkOf))?.requires
 }
 
 /** Which modality that slot speaks. Superseded — see `connectionSlotRequires`. */
 async function connectionSlotShape(
 	db: Db,
 	scope: WorldScope,
-	oracleKey: string
+	oracleKey: string,
+	walkOf: DeclarationWalk
 ): Promise<string | undefined> {
-	return (await oracleConnectionDecl(db, scope, oracleKey))?.shape
+	return (await oracleConnectionDecl(db, scope, oracleKey, walkOf))?.shape
 }
 
 async function applyPipelineLayer(
 	db: Db,
 	overrides: OverrideRow[],
-	scope: WorldScope
+	scope: WorldScope,
+	walkOf: DeclarationWalk
 ): Promise<void> {
 	const [spec] = await db
 		.select()
@@ -776,7 +813,7 @@ async function applyPipelineLayer(
 	// hard-coded `'variables'` would leave a plugin's reference undereferenced —
 	// and the node would receive a row id where it expected a template.
 	const { decls: allDecls, variableKeys } = spec.activeVersionId
-		? await declarationsAndVariableKeys(db, spec.activeVersionId)
+		? await walkOf(spec.activeVersionId)
 		: { decls: [] as Decl[], variableKeys: [] }
 	/**
 	 * Keyed by **address** — `(nodeKey, slot)` — not by slot name alone

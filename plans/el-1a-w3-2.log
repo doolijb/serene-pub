@@ -1,0 +1,45 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/scenes/sceneLock.int.test.ts (9 tests | 1 failed) 5837ms
+     × an update carrying only sceneLock sets and clears it, even with lore writes Off, and changes nothing else 37ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/scenes/sceneLock.int.test.ts > a person's own edit and the door > an update carrying only sceneLock sets and clears it, even with lore writes Off, and changes nothing else
+AssertionError: expected { id: 10, sessionId: 9, …(31) } to deeply equal { id: 10, sessionId: 9, …(31) }
+
+- Expected
++ Received
+
+@@ -29,7 +29,7 @@
+    "selectedMessageIds": [],
+    "sessionId": 9,
+    "summary": null,
+    "summaryOrigin": null,
+    "summaryStatus": "none",
+-   "updatedAt": 2026-11-18T02:49:14.745Z,
++   "updatedAt": 2026-11-18T02:49:14.751Z,
+  }
+
+ ❯ src/lib/server/scenes/sceneLock.int.test.ts:345:43
+    343|   const locked = await sceneRow(scene.id)
+    344|   expect(locked.sceneLock).toBe(true)
+    345|   expect({ ...locked, sceneLock: false }).toEqual(before)
+       |                                           ^
+    346|   const cleared = await sceneUpdateHandler.handler(
+    347|    fakeSocket(w.user.id),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  18:49:07
+   Duration  7.01s (transform 3.32s, setup 13ms, import 1.06s, tests 5.84s, environment 0ms)
+

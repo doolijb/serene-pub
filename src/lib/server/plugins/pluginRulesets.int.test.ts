@@ -48,6 +48,21 @@ describe("publishPluginRulesets", () => {
 		expect((await rowOf(`${slug}:ruleset/b@1`)).retiredAt).not.toBeNull()
 	})
 
+	test("a document whose template field says reach owner is published, with one warning", async () => {
+		const slug = "acme.warn"
+		const doc = docOf(slug, "tpl") as Record<string, any>
+		doc.options = {
+			...(doc.options ?? {}),
+			fields: {
+				template: { type: "enum", label: "Template", members: [{ key: "a", label: "A" }], default: "a", reach: "owner" }
+			}
+		}
+		const r = await publishPluginRulesets(db as never, slug, { rulesets: [doc] })
+		expect(r.refused).toEqual([])
+		expect(r.published).toEqual([`${slug}:ruleset/tpl@1`])
+		expect(r.warnings).toHaveLength(1)
+	})
+
 	test("refuses a document under another owner", async () => {
 		const r = await publishPluginRulesets(db as never, "acme.mine", { rulesets: [docOf("other.owner", "x")] })
 		expect(r.published).toEqual([])

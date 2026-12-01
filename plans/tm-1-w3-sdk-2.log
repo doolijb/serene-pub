@@ -1,0 +1,36 @@
+✔ the story turn: books, resolve, the Planner (retried once), apply, death's door, the books, the world, the Narrator (26.22343ms)
+✔ 🚧 the Planner's grammar (S1): the session's rules' reply schema, the genre's fields and the rules' checks — laid at run time (3.624095ms)
+✔ Rest and the goal: an action each, no model call on Rest, one on a new goal (4.439021ms)
+✔ books: the world from the lorebook, the story so far from the journal, the owners and actions the handler reads (2.714038ms)
+✔ books: the crawl's Day N counts through the calendar — a leap day, a book's own months, no calendar, no session start (1.683773ms)
+✔ books: an older session — its world document read for the bookkeeping only, its places never (0.294259ms)
+✔ the plan check: deltas in the handler's shape; the fate refused; a way out written out; leads are hooks (1.417154ms)
+✔ the turn: the first usable plan, else the retry; its deltas for the handler (2.26582ms)
+✔ the turn: a way out of a place the book holds is an exits piece on that place, and a door that locks is the same door (one exit model, AUDIT A12) (1.663973ms)
+✔ the ruleset fields: the handler's blocks by name, and how this table plays (1.819212ms)
+✔ death's door: a seat the rules left at 0 rolls; fair kills, gentle takes out; prose shows no numbers; the table line (5.133618ms)
+✔ 🚧 death's door under rules with no fall rule (★I): nothing rolled, no die assumed — down and out, told in words (1.882122ms)
+✔ ledger: the clock, the world for the lorebook, the journal, the telling a swipe re-tells — no snapshot (1.796553ms)
+✔ ledger: a way out that leads to a new place says the door and how it stands on the link (walk 6, 2026-10-17) (1.167175ms)
+✔ ledger: a place already in the book is not written again; ⏳ a new way between two known places is not written (2.070491ms)
+✔ ledger: a level the handler applied raises the full health — the hp max, then the health (1.101175ms)
+✔ ledger at prose: the handler recorded words, nothing rolled — the Narrator is told to keep numbers out (0.777847ms)
+✔ goal reached: the Narrator closes the arc, the owner is asked; carry on, new goal, end (2.31821ms)
+✔ rest: full health (the seat's own max), the taken-out back up, eight hours, a journal line (2.44854ms)
+✔ a new character after a death: the interview asks the name again; the sheet makes them alive, with their class's kit (3.078167ms)
+✔ genesis: the bookkeeping, and the world for the session's own lorebook — places with their ways out, people (1.252924ms)
+✔ the journal: a line near-identical to the previous one on the folio is not written (owner screenshot 2026-10-15) (3.775624ms)
+✔ the starting kits: the session's ruleset's class rows — every library id a row of it; six kits; a class no kit names takes the first (0.575298ms)
+✔ the prompts: the Narrator never writes a roll line; the Planner summarises only what is new (2026-10-15) (0.123159ms)
+✔ 🚧 a death marks the seat's cast member deceased and keeps the fallen, writing no lore (owner ruling 2026-11-10) (0.815177ms)
+✔ 🚧 progress.fallen lasts: the arrival is spent, the fallen stays (3.071007ms)
+✔ 🚧 a swipe of a death files the cast change again once, and appends nothing (0.981496ms)
+✔ 🚧 the crib reads progress.fallen, and the people listing leaves out a fallen member's own lore (0.330108ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 442.740469

@@ -18,6 +18,8 @@
 	import { onMount, setContext, onDestroy, untrack, tick } from "svelte"
 	import LoadingState from "$lib/client/components/LoadingState.svelte"
 	import { adminRouter } from "$lib/client/admin/adminRouter.svelte"
+	import { errorToastTitle } from "$lib/client/shell/errorToastTitle"
+	import { restoredShellState } from "$lib/client/shell/shellRestore"
 	import { helpRouter } from "$lib/client/shell/helpRouter.svelte"
 	import {
 		isPlainClick,
@@ -55,6 +57,7 @@
 	import { goto, pushState, replaceState } from "$app/navigation"
 	import {
 		appsAddressVerdict,
+		isAdminOnlyAddress,
 		isAppletLauncherPath,
 		nextWidth,
 		snapWidth,
@@ -131,6 +134,9 @@
 		// say it, so their refusals keep the catch-all toast.
 		// Voice try-out: the control says the refusal in place.
 		"voicebank:preview:error",
+		// The canvas's copy dialog says every refusal in place: beside the owner
+		// field when it names the owner, else in the dialog.
+		"pipelines:fork:error",
 		"conversations:list:error",
 		"conversations:open:error",
 		"conversations:create:error",
@@ -380,6 +386,7 @@
 		"lorebooks:duplicate:error",
 		"entries:update:error",
 		"entries:delete:error",
+		"amendments:update:error",
 		"entryKnowledge:list:error",
 		"entryKnowledge:setCommonKnowledge:error",
 		"entryKnowledge:setTie:error"
@@ -398,41 +405,6 @@
 		"ollama:version:error",
 		"ollama:listRunningModels:error"
 	])
-
-	/**
-	 * 🚧 A refusal whose event name reads as code titled in words instead
-	 * (PLAN-dc-after-walk3 R1-2, the walk's NEW-4: "State Decide failed"
-	 * over "only Maren Holt's player … can change their sheet").
-	 */
-	const ERROR_TITLES: Record<string, string> = {
-		"state:decide:error": "That change was not made",
-		"state:givePiece:error": "Nothing was given",
-		// 🚧 Back · Forward (RF fix 5): the server's sentence under it.
-		"sessions:rewindTurn:error": "Could not go back",
-		"sessions:forwardTurn:error": "Could not go forward",
-		// 🚧 audio.cpp, run by Serene Pub (lane D): the service's own spelling.
-		"audiocpp:start:error": "audio.cpp did not start",
-		"audiocpp:restart:error": "audio.cpp did not restart"
-	}
-
-	// Turns "characters:update:error" into "Characters update failed", etc.
-	// Used only as a fallback title when no specific listener has already
-	// produced a nicer one for a given event.
-	function humanizeErrorEvent(event: string): string {
-		const worded = ERROR_TITLES[event]
-		if (worded) return worded
-		const base = event.replace(/:error$/, "")
-		const words = base
-			.split(":")
-			.flatMap((segment) =>
-				segment.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(" ")
-			)
-			.filter(Boolean)
-			.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-			// A service spelled its own way, never "Audiocpp".
-			.map((word) => (word === "Audiocpp" ? "audio.cpp" : word))
-		return `${words.join(" ")} failed`
-	}
 
 	// Generic catch-all error handler. Socket.IO has no glob/wildcard event
 	// matching (a literal event named "**:error" would never fire), so this
@@ -465,7 +437,7 @@
 		// One source per event: the same refusal twice replaces itself
 		// rather than stacking (L4.4).
 		notify.error({
-			title: humanizeErrorEvent(event),
+			title: errorToastTitle(event),
 			description,
 			source: `socket:${event}`,
 			fromPoll: POLLED_ERROR_EVENTS.has(event)
@@ -905,6 +877,15 @@
 		)
 	})
 	let isAdmin = $derived(!!userCtx.user?.isAdmin)
+	// A member at an address of a view only administrators are given: the
+	// not-found state, decided once the user is known so an administrator
+	// reloading the address never sees it.
+	let addressNotFound = $derived(
+		shouldShowApp &&
+			isAccountsEnabled === true &&
+			!isAdmin &&
+			isAdminOnlyAddress(page.url.pathname)
+	)
 
 	// The one subscriber to the `conversations:` family: the Messages list,
 	// open pages and the unread count the rail's Messages dot reads
@@ -958,6 +939,12 @@
 		const path = page.url.pathname
 		return !path.startsWith("/sessions/") && !path.startsWith("/admin")
 	})
+	/**
+	 * A session route scrolls inside its own panels, so the page's scroll area
+	 * never grows a scrollbar of its own: every width threshold in the session
+	 * reads the width beneath it.
+	 */
+	let onSessionRoute = $derived(page.url.pathname.startsWith("/sessions/"))
 	// The session currently on screen, when there is one. 05 §0a: configuring a
 	// pipeline from the list writes at user scope, and configuring it from
 	// inside a session you own writes at session scope — so the panel has to know
@@ -1571,6 +1558,25 @@
 		).some(visible)
 	}
 
+	/** The Escape whose owner was recorded, and whether something on top had it. */
+	let escapeOwnedBy: { event: KeyboardEvent; onTop: boolean } | null = null
+
+	/**
+	 * Runs first, in the capture phase: a popover or menu closes itself on
+	 * Escape at the document before the shell's bubble handler runs, so asking
+	 * `somethingOnTop()` there would find it already gone.
+	 */
+	function recordEscapeOwner(event: KeyboardEvent) {
+		if (event.key !== "Escape") return
+		escapeOwnedBy = { event, onTop: somethingOnTop() }
+	}
+
+	function escapeOnTop(event: KeyboardEvent): boolean {
+		return escapeOwnedBy?.event === event
+			? escapeOwnedBy.onTop
+			: somethingOnTop()
+	}
+
 	/**
 	 * Ctrl+\ cycles the active view's width, Ctrl+Shift+\ closes it,
 	 * Ctrl/⌘+Shift+F toggles full screen, and Escape steps down ONE layer:
@@ -1600,7 +1606,7 @@
 				event.isComposing ||
 				jumpCtx.isOpen ||
 				layoutEditor.open ||
-				somethingOnTop()
+				escapeOnTop(event)
 			)
 				return
 			event.preventDefault()
@@ -1611,7 +1617,10 @@
 		// 🚧 M2c: an applet's launcher owns Escape (it leaves to Sessions); the views it covers do not step down.
 		if (appletOn) return
 		if (jumpCtx.isOpen || layoutEditor.open) return
-		if (isEditableTarget(event.target) || somethingOnTop()) return
+		if (isEditableTarget(event.target) || escapeOnTop(event)) return
+		// Stepping a view down over its own empty address route (a cold load
+		// of `/characters`) goes Home; Escape never leaves a page.
+		if (viewForPath(page.url.pathname) !== null) return
 		if (fullPageView !== null) {
 			event.preventDefault()
 			void escapeStep(() => setViewWidth(shellPrefs.dockWidth))
@@ -1969,17 +1978,40 @@
 
 	/* ── mobile ────────────────────────────────────────────────────────── */
 
-	// Full page is a desktop shape — below `lg` the view already fills the
-	// screen. Crossing the breakpoint with it set would leave `<main>` hidden
-	// behind a sheet, and closing the sheet would show a blank window.
-	// Leaving Focus this way is not a step down: the view stays open as the
-	// sheet and the address stays, so the "Focus → the address" effect must not
-	// read it as a step down (which, on an address loaded cold, goes Home).
+	/** The view that was in Focus when the window narrowed. Not reactive. */
+	let focusBeforeNarrow: string | null = null
+
+	// Focus is a desktop shape — below `lg` the view already fills the screen.
+	// Crossing the breakpoint with it set would leave `<main>` hidden behind a
+	// sheet, and closing the sheet would show a blank window. The width a
+	// person chose is theirs: narrowing presents the view as the sheet and
+	// remembers it, and widening puts the same view back in Focus while it is
+	// still the open view; closing it or opening another while narrow forgets
+	// it. Neither direction is a step down: the address stays, and
+	// `syncedFocus` follows `fullPageView` so the "Focus → the address" effect
+	// neither goes Home nor pushes a second entry.
 	$effect(() => {
-		if (!desktop.matches && fullPageView !== null) {
-			syncedFocus = null
-			fullPageView = null
-		}
+		const wide = desktop.matches
+		const focused = fullPageView
+		const open = activeView
+		untrack(() => {
+			if (!wide) {
+				if (focused !== null) {
+					focusBeforeNarrow = focused
+					syncedFocus = null
+					fullPageView = null
+				} else if (focusBeforeNarrow !== open) {
+					focusBeforeNarrow = null
+				}
+				return
+			}
+			const remembered = focusBeforeNarrow
+			focusBeforeNarrow = null
+			if (remembered !== null && focused === null && open === remembered) {
+				syncedFocus = remembered
+				fullPageView = remembered
+			}
+		})
 	})
 
 	// Body scroll lock for the Views sheet (moved here from Header.svelte along
@@ -2108,29 +2140,15 @@
 		if (!shouldShowApp || shellRestored) return
 		shellRestored = true
 		try {
-			const raw = localStorage.getItem(SHELL_STATE_KEY)
-			if (!raw) return
-			const saved = JSON.parse(raw) as {
-				openViews?: unknown
-				activeView?: unknown
-			}
-			const keys = Array.isArray(saved.openViews)
-				? saved.openViews
-						.filter(
-							(key): key is string =>
-								typeof key === "string" && isKnownView(key)
-						)
-						.slice(0, MAX_OPEN_VIEWS)
-				: []
-			openViews = keys
+			const restored = restoredShellState(
+				localStorage.getItem(SHELL_STATE_KEY),
+				{ isKnownView, maxOpenViews: MAX_OPEN_VIEWS, desktop: desktop.matches }
+			)
+			openViews = restored.openViews
 			// Oldest last: nothing has been "active" yet this session, so the
 			// order they were opened in is the only recency we have.
-			viewRecency = [...keys].reverse()
-			activeView =
-				typeof saved.activeView === "string" &&
-				keys.includes(saved.activeView)
-					? saved.activeView
-					: null
+			viewRecency = [...restored.openViews].reverse()
+			activeView = restored.activeView
 		} catch {}
 	})
 
@@ -2734,6 +2752,7 @@
 </script>
 
 <svelte:window
+	onkeydowncapture={recordEscapeOwner}
 	onkeydown={(event) => {
 		handleMoreMenuKeydown(event)
 		handleJumpHotkey(event)
@@ -3437,11 +3456,26 @@
 				     margin slot (2026-09-17), so there is nothing left to
 				     reconcile this with. -->
 				<div
-					class="flex-1 overflow-auto {constrainContentWidth
+					class="flex-1 {onSessionRoute
+						? 'overflow-hidden'
+						: 'overflow-auto'} {constrainContentWidth
 						? 'mx-auto w-full max-w-[1120px] min-[2560px]:max-w-[1440px]'
 						: ''}"
 				>
-					{@render children?.()}
+					{#if addressNotFound}
+						<div
+							class="flex h-full flex-col items-center justify-center gap-4"
+							role="alert"
+						>
+							<Icons.FileQuestion size={48} class="opacity-60" />
+							<h1 class="text-lg font-semibold opacity-60">
+								That page doesn't exist
+							</h1>
+							<a href="/" class="btn preset-tonal">Back to Serene Pub</a>
+						</div>
+					{:else}
+						{@render children?.()}
+					{/if}
 				</div>
 			</main>
 
@@ -3450,6 +3484,7 @@
 			     else), replacing the hamburger. -->
 			{#if !fullscreenOn}
 			<nav
+				data-phone-tabbar
 				class="bg-surface-50-950 panel-edge flex shrink-0 items-center justify-around border-t px-1 pt-2 pb-3 lg:hidden"
 				aria-label="Primary navigation"
 			>
@@ -3898,3 +3933,11 @@
 		}
 	}
 </style>
+
+<!-- Last in the shell, so it follows the page's own title: an address a member
+     may not open is titled as not found. -->
+<svelte:head>
+	{#if addressNotFound}
+		<title>Not found — Serene Pub</title>
+	{/if}
+</svelte:head>

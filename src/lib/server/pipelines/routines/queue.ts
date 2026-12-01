@@ -1,6 +1,6 @@
 /**
  * 🚧 **The routine queue** (PLAN-layering D7, R13, R14, R18, §11-6; lane 6,
- * 2026-10-20) — per session, in memory, one routine at a time, in order.
+ * 2026-10-20) — per session, in memory, one group firing at a time, in order.
  *
  * ```
  * a cadence comes due ─▶ a firing (its own cause) ─▶ the session's queue
@@ -10,10 +10,11 @@
  *                                                   run, one at a time, in order (R14)
  * ```
  *
- *  · **Every firing is its own entry** with its own `cause` — nothing is
- *    merged, joined or dropped (R14) — except by Allow stacking (R18).
+ *  · **Every firing is its own entry** (a group firing: one entry for the
+ *    whole routine group, RG2) with its own `cause` — nothing is merged,
+ *    joined or dropped (R14) — except by Allow stacking (R18).
  *  · **Allow stacking off** (the default): a firing that finds the same
- *    registration WAITING (queued, not started) is refused, with an inspector
+ *    group WAITING (queued, not started) is refused, with an inspector
  *    line ("Skipped: already waiting"); one that arrives while it RUNS still
  *    queues one, so changes made during a run get one follow-up. On: every
  *    firing queues.
@@ -21,8 +22,9 @@
  *    only when the session has no `action` or `event` run pending or running
  *    — the run registry, the session's event chain and its generation lock.
  *    A routine run never makes anything else wait.
- *  · Keyed on the **registration key** (§11-6), never a preset slot, so a
- *    registration of any origin gets the same rules.
+ *  · Keyed on the **group key** (a group of one: the registration key,
+ *    §11-6), never a preset slot, so a registration of any origin gets the
+ *    same rules. Stacking compares group keys.
  *
  * The queue is pure over what it is handed (`RoutineQueueDeps`): whether the
  * session is busy, how to wait a beat, how to run a firing, how to say a
@@ -45,12 +47,32 @@ export interface RoutineFiringEntry {
 	firedAt: { turn?: number; round?: number; sceneId?: number }
 	/** 0: a person's moment woke it; 1: a routine's own write did (R19). */
 	depth: number
+	/**
+	 * The chain it belongs to began at a system tick: Keep running while nobody
+	 * is playing governs it. A child that outlives its routine run is found by
+	 * no `routineRunOf`, so it reads as send-started and is not governed.
+	 */
+	startedByTick?: true
 	/** Where its writes are announced — the socket server the moment came through. */
 	io?: SessionIo
 	/** Fired by hand (R39): the person who pressed Run now. */
 	runNow?: { userId: number }
 	queuedAt: number
+	/**
+	 * A declared routine group's firing (RG2): the group's key and its members,
+	 * in `order` then key. `registrationKey` and `pipeline` are then the first
+	 * member's — where a line about the whole firing is kept. Absent: a group of
+	 * one, keyed by `registrationKey`.
+	 */
+	group?: { key: string; members: ReadonlyArray<{ registrationKey: string; pipeline: string }> }
 }
+
+/** The key a firing queues under: its group's, or — a group of one — its registration's. */
+export const groupKeyOf = (f: Pick<RoutineFiringEntry, "group" | "registrationKey">): string =>
+	f.group?.key ?? f.registrationKey
+
+const membersOf = (f: Pick<RoutineFiringEntry, "group" | "registrationKey">): string[] =>
+	f.group ? f.group.members.map((m) => m.registrationKey) : [f.registrationKey]
 
 /** What a queue needs from the runtime. */
 export interface RoutineQueueDeps {
@@ -74,8 +96,8 @@ interface SessionQueue {
 
 /** What the inspector shows of a session's queue (the watch item, §3). */
 export interface RoutineQueueView {
-	running: { registrationKey: string; queuedAt: number } | null
-	waiting: Array<{ registrationKey: string; queuedAt: number; cause: RoutineCause }>
+	running: { registrationKey: string; groupKey: string; members: string[]; queuedAt: number } | null
+	waiting: Array<{ registrationKey: string; groupKey: string; members: string[]; queuedAt: number; cause: RoutineCause }>
 }
 
 /** The sentence a refused firing leaves in the inspector (R18). */
@@ -87,8 +109,8 @@ export class RoutineQueue {
 	constructor(private readonly deps: RoutineQueueDeps) {}
 
 	/**
-	 * Queue a firing — or refuse it when the same registration is already
-	 * WAITING and does not allow stacking (R18). Resolves once it is queued or
+	 * Queue a firing — or refuse it when the same group is already WAITING
+	 * and does not allow stacking (R18). Resolves once it is queued or
 	 * refused; never waits for the run.
 	 */
 	async fire(
@@ -96,7 +118,8 @@ export class RoutineQueue {
 		opts: { allowStacking?: boolean } = {}
 	): Promise<{ queued: true } | { queued: false; reason: string }> {
 		const q = this.queueOf(firing.sessionId)
-		if (!opts.allowStacking && q.waiting.some((w) => w.registrationKey === firing.registrationKey)) {
+		const key = groupKeyOf(firing)
+		if (!opts.allowStacking && q.waiting.some((w) => groupKeyOf(w) === key)) {
 			await this.deps.refused(firing, ALREADY_WAITING).catch(() => undefined)
 			return { queued: false, reason: ALREADY_WAITING }
 		}
@@ -105,22 +128,36 @@ export class RoutineQueue {
 		return { queued: true }
 	}
 
-	/** Is this registration waiting (queued, not started) in its session? */
-	isWaiting(sessionId: number, registrationKey: string): boolean {
-		return !!this.queues.get(sessionId)?.waiting.some((w) => w.registrationKey === registrationKey)
+	/** Is this group waiting (queued, not started) in its session? */
+	isWaiting(sessionId: number, groupKey: string): boolean {
+		return !!this.queues.get(sessionId)?.waiting.some((w) => groupKeyOf(w) === groupKey)
 	}
 
-	/** Is this registration running in its session? */
-	isRunning(sessionId: number, registrationKey: string): boolean {
-		return this.queues.get(sessionId)?.running?.registrationKey === registrationKey
+	/** Is this group running in its session? */
+	isRunning(sessionId: number, groupKey: string): boolean {
+		const running = this.queues.get(sessionId)?.running
+		return !!running && groupKeyOf(running) === groupKey
 	}
 
 	/** The session's queue, for the inspector. */
 	view(sessionId: number): RoutineQueueView {
 		const q = this.queues.get(sessionId)
 		return {
-			running: q?.running ? { registrationKey: q.running.registrationKey, queuedAt: q.running.queuedAt } : null,
-			waiting: (q?.waiting ?? []).map((w) => ({ registrationKey: w.registrationKey, queuedAt: w.queuedAt, cause: w.cause }))
+			running: q?.running
+				? {
+						registrationKey: q.running.registrationKey,
+						groupKey: groupKeyOf(q.running),
+						members: membersOf(q.running),
+						queuedAt: q.running.queuedAt
+					}
+				: null,
+			waiting: (q?.waiting ?? []).map((w) => ({
+				registrationKey: w.registrationKey,
+				groupKey: groupKeyOf(w),
+				members: membersOf(w),
+				queuedAt: w.queuedAt,
+				cause: w.cause
+			}))
 		}
 	}
 

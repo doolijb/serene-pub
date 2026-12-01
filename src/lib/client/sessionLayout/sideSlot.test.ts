@@ -8,6 +8,7 @@ import {
 	sideFlowPx,
 	sidePopulated,
 	sideSlot,
+	sideWidthKeptPx,
 	sideWidthPx,
 	type SideSlotInput
 } from "./sideSlot"
@@ -406,5 +407,38 @@ describe("sidePopulated — one test, on the desktop and in the zone switch", ()
 		expect(sidePopulated({ panels: 0 })).toBe(false)
 		expect(sidePopulated({ panels: 1 })).toBe(true)
 		expect(sidePopulated({ panels: 3 })).toBe(true)
+	})
+})
+
+describe("sideWidthKeptPx — the 1440 step holds still under a wobble", () => {
+	it("keeps the wider step until 8px under the edge", () => {
+		expect(sideWidthKeptPx(1439, 264)).toBe(264)
+		expect(sideWidthKeptPx(1432, 264)).toBe(264)
+		expect(sideWidthKeptPx(1431, 264)).toBe(248)
+	})
+	it("keeps the narrower step until 8px over the edge", () => {
+		expect(sideWidthKeptPx(1440, 248)).toBe(248)
+		expect(sideWidthKeptPx(1447, 248)).toBe(248)
+		expect(sideWidthKeptPx(1448, 248)).toBe(264)
+	})
+	it("no previous width answers sideWidthPx", () => {
+		for (const w of [0, 1439, 1440, 1900, 2400])
+			expect(sideWidthKeptPx(w, null)).toBe(sideWidthPx(w))
+	})
+})
+
+describe("emptyColumnsPx — hysteresis on the grant", () => {
+	const base = { hardLeftPx: 264, hardRightPx: 0, emptyLeftPx: 0, emptyRightPx: 264, gapPx: 8 }
+	// spare = body - 264 - 8 - stage; cost = 272
+	const edge = 264 + 8 + STAGE_MEASURE_PX + 272
+	it("without memory the edge is exact", () => {
+		expect(emptyColumnsPx({ ...base, bodyPx: edge }).right).toBe(264)
+		expect(emptyColumnsPx({ ...base, bodyPx: edge - 1 }).right).toBe(0)
+	})
+	it("a grant is kept 8px under, a refusal held 8px over", () => {
+		expect(emptyColumnsPx({ ...base, bodyPx: edge - 8, wasGranted: true }).right).toBe(264)
+		expect(emptyColumnsPx({ ...base, bodyPx: edge - 9, wasGranted: true }).right).toBe(0)
+		expect(emptyColumnsPx({ ...base, bodyPx: edge + 7, wasGranted: false }).right).toBe(0)
+		expect(emptyColumnsPx({ ...base, bodyPx: edge + 8, wasGranted: false }).right).toBe(264)
 	})
 })

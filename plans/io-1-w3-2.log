@@ -1,0 +1,181 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > old file
+
+=== old file (format 2, 2026-11-16) imported by a fresh user, against a fresh base seed: 20 difference(s) ===
+lorebooks @book: coverMediaId a="file:50ec5226eb3c" b=null
+lorebooks @book: loreWriteMode a="review" b="full"
+lorebook_branches @branch:North road: missing in b
+lorebook_entries @entry:core:entry/world-lore:Ambush camp@North road: missing in b
+lorebook_entries @entry:core:entry/item:Kingsblade@main: provenance a="model" b="human"
+lorebook_entries @entry:core:entry/history:The road splits and the king r@North road: missing in b
+lorebook_entries @entry:core:entry/history:@main: extra in b
+scenes @scene:The open scene@main: historyEntryId a=null b="entry:core:entry/history:@main"
+scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null
+scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null
+scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null
+scene_characters @sceneCast:scene:The meeting@main/member:Hooded figure/mentioned: ordinal a=1 b=0
+narrative_relationships @link:member:Hooded figure->member:Maren:follows@North road~entry:core:entry/history:The road splits and the king r@North road: missing in b
+entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b
+entry_amendments @amend:entry:core:entry/world-lore:City of Ash@main#1200-3-1@North road: missing in b
+character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b="user:6"
+character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b="user:6"
+character_versions @version:member:Maren@North road#1200-3-1/p1: missing in b
+cast_presences @presence:member:Maren@main#1200----: missing in b
+lorebook_tags @tag:fantasy: missing in b
+
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-sHEEN4/data/serene-pub.db
+
+ ❯ |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts (7 tests | 5 failed) 1389ms
+     × the full seed holds a value in every compared column 1039ms
+     × export, then import as a new book 59ms
+     × duplicate 56ms
+     × overwrite 52ms
+     × old file 176ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > the full seed holds a value in every compared column
+Error: Something went wrong on the server. The server log has the details.
+ ❯ PglitePreparedQuery.queryWithCache node_modules/src/pg-core/session.ts:73:10
+ ❯ PglitePreparedQuery.execute node_modules/src/pglite/session.ts:95:17
+ ❯ keepRulesetVersion src/lib/server/rulesets/versions.ts:152:19
+    150|  const { rulesetId, version, document, publishedBy } = args
+    151|  cache.delete(keyOf(rulesetId, version))
+    152|  const inserted = await db
+       |                   ^
+    153|   .insert(schema.rulesetVersions)
+    154|   .values({ rulesetId, version, document, publishedBy })
+ ❯ extendSeed src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:1695:2
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:3184:3
+
+Caused by: error: insert or update on table "ruleset_versions" violates foreign key constraint "ruleset_versions_ruleset_id_rulesets_ruleset_id_fk"
+ ❯ ye.Ve node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540
+ ❯ ye.nt node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926
+ ❯ ye.parse node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678
+ ❯ pe.execProtocol node_modules/@electric-sql/pglite/dist/index.js:3:239489
+ ❯ pe.l node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911
+ ❯ node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 360, severity: 'ERROR', code: '23503', detail: 'Key (ruleset_id)=(core:ruleset/vis-itineris@1) is not present in table "rulesets".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'ruleset_versions', dataType: undefined, constraint: 'ruleset_versions_ruleset_id_rulesets_ruleset_id_fk', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > export, then import as a new book
+Error: Something went wrong on the server. The server log has the details.
+ ❯ PglitePreparedQuery.queryWithCache node_modules/src/pg-core/session.ts:73:10
+ ❯ PglitePreparedQuery.execute node_modules/src/pglite/session.ts:95:17
+ ❯ keepRulesetVersion src/lib/server/rulesets/versions.ts:152:19
+    150|  const { rulesetId, version, document, publishedBy } = args
+    151|  cache.delete(keyOf(rulesetId, version))
+    152|  const inserted = await db
+       |                   ^
+    153|   .insert(schema.rulesetVersions)
+    154|   .values({ rulesetId, version, document, publishedBy })
+ ❯ extendSeed src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:1695:2
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:3193:3
+
+Caused by: error: insert or update on table "ruleset_versions" violates foreign key constraint "ruleset_versions_ruleset_id_rulesets_ruleset_id_fk"
+ ❯ ye.Ve node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540
+ ❯ ye.nt node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926
+ ❯ ye.parse node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678
+ ❯ pe.execProtocol node_modules/@electric-sql/pglite/dist/index.js:3:239489
+ ❯ pe.l node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911
+ ❯ node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 360, severity: 'ERROR', code: '23503', detail: 'Key (ruleset_id)=(core:ruleset/vis-itineris@1) is not present in table "rulesets".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'ruleset_versions', dataType: undefined, constraint: 'ruleset_versions_ruleset_id_rulesets_ruleset_id_fk', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > duplicate
+Error: Something went wrong on the server. The server log has the details.
+ ❯ PglitePreparedQuery.queryWithCache node_modules/src/pg-core/session.ts:73:10
+ ❯ PglitePreparedQuery.execute node_modules/src/pglite/session.ts:95:17
+ ❯ keepRulesetVersion src/lib/server/rulesets/versions.ts:152:19
+    150|  const { rulesetId, version, document, publishedBy } = args
+    151|  cache.delete(keyOf(rulesetId, version))
+    152|  const inserted = await db
+       |                   ^
+    153|   .insert(schema.rulesetVersions)
+    154|   .values({ rulesetId, version, document, publishedBy })
+ ❯ extendSeed src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:1695:2
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:3238:3
+
+Caused by: error: insert or update on table "ruleset_versions" violates foreign key constraint "ruleset_versions_ruleset_id_rulesets_ruleset_id_fk"
+ ❯ ye.Ve node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540
+ ❯ ye.nt node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926
+ ❯ ye.parse node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678
+ ❯ pe.execProtocol node_modules/@electric-sql/pglite/dist/index.js:3:239489
+ ❯ pe.l node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911
+ ❯ node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 360, severity: 'ERROR', code: '23503', detail: 'Key (ruleset_id)=(core:ruleset/vis-itineris@1) is not present in table "rulesets".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'ruleset_versions', dataType: undefined, constraint: 'ruleset_versions_ruleset_id_rulesets_ruleset_id_fk', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > overwrite
+Error: Something went wrong on the server. The server log has the details.
+ ❯ PglitePreparedQuery.queryWithCache node_modules/src/pg-core/session.ts:73:10
+ ❯ PglitePreparedQuery.execute node_modules/src/pglite/session.ts:95:17
+ ❯ keepRulesetVersion src/lib/server/rulesets/versions.ts:152:19
+    150|  const { rulesetId, version, document, publishedBy } = args
+    151|  cache.delete(keyOf(rulesetId, version))
+    152|  const inserted = await db
+       |                   ^
+    153|   .insert(schema.rulesetVersions)
+    154|   .values({ rulesetId, version, document, publishedBy })
+ ❯ extendSeed src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:1695:2
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:3270:3
+
+Caused by: error: insert or update on table "ruleset_versions" violates foreign key constraint "ruleset_versions_ruleset_id_rulesets_ruleset_id_fk"
+ ❯ ye.Ve node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540
+ ❯ ye.nt node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926
+ ❯ ye.parse node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678
+ ❯ pe.execProtocol node_modules/@electric-sql/pglite/dist/index.js:3:239489
+ ❯ pe.l node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911
+ ❯ node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 360, severity: 'ERROR', code: '23503', detail: 'Key (ruleset_id)=(core:ruleset/vis-itineris@1) is not present in table "rulesets".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'ruleset_versions', dataType: undefined, constraint: 'ruleset_versions_ruleset_id_rulesets_ruleset_id_fk', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > old file
+AssertionError: expected { unlisted: [], stale: [ …(2) ] } to deeply equal { unlisted: [], stale: [] }
+
+- Expected
++ Received
+
+  {
+-   "stale": [],
++   "stale": [
++     "/^lorebook_bindings @member:Maren: aliases a=\\[\"the smith\"\\] b=\\[\\]$/",
++     "/^character_versions @version:member:Maren@main#-----\\/p-: aliases a=\\[\"the smith\"\\] b=\\[\\]$/",
++   ],
+    "unlisted": [],
+  }
+
+ ❯ expectOnlyAllowed src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2446:30
+    2444|   .filter((a) => !diff.some((d) => a.match.test(d)))
+    2445|   .map((a) => String(a.match))
+    2446|  expect({ unlisted, stale }).toEqual({ unlisted: [], stale: [] })
+       |                              ^
+    2447| }
+    2448|
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:3342:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 2 passed (7)
+   Start at  12:44:08
+   Duration  5.64s (transform 2.35s, setup 13ms, import 4.14s, tests 1.39s, environment 0ms)
+

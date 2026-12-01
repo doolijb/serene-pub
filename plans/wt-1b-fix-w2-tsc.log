@@ -1,0 +1,15 @@
+src/lib/server/sessions/speakerInCast.test.ts(5,2): error TS2724: '"./speakerInCast"' has no exported member named 'inCastHistoryReason'. Did you mean 'inCastHistoryOf'?
+src/lib/server/sessions/speakerInCast.test.ts(16,30): error TS2322: Type '{ id: number; opened: number | null; closed: number | null; selected: readonly number[] | null; castResolved: boolean; castEmpty?: boolean | undefined; historyEntryId: number | null; summary: string | null; summaryStatus: string | null; }' is not assignable to type 'SpeakerInCastSceneRow'.
+  Types of property 'castEmpty' are incompatible.
+    Type 'boolean | undefined' is not assignable to type 'boolean'.
+      Type 'undefined' is not assignable to type 'boolean'.
+src/lib/server/sessions/speakerInCast.test.ts(150,41): error TS2554: Expected 2 arguments, but got 3.
+src/lib/server/sessions/speakerInCast.test.ts(156,48): error TS2554: Expected 2 arguments, but got 3.
+src/lib/server/sessions/speakerInCast.test.ts(160,48): error TS2554: Expected 2 arguments, but got 3.
+src/lib/server/sessions/speakerInCast.test.ts(166,36): error TS2554: Expected 2 arguments, but got 3.
+src/lib/server/sessions/speakerInCast.test.ts(167,30): error TS2554: Expected 2 arguments, but got 3.
+src/lib/server/sessions/speakerInCast.test.ts(184,10): error TS2554: Expected 4 arguments, but got 3.
+src/lib/server/sessions/speakerInCast.test.ts(187,10): error TS2554: Expected 4 arguments, but got 3.
+src/lib/server/sessions/speakerInCast.test.ts(190,10): error TS2554: Expected 4 arguments, but got 3.
+src/lib/server/sessions/speakerInCast.test.ts(193,10): error TS2554: Expected 4 arguments, but got 3.
+done

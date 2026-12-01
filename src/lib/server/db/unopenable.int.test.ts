@@ -69,6 +69,7 @@ beforeAll(async () => {
 		`CREATE TABLE keepsake (id int); INSERT INTO keepsake VALUES (1);`
 	)
 	await pg.close()
+	fs.cpSync(dbPath, path.join(root, "good-copy"), { recursive: true })
 
 	fs.writeFileSync(path.join(dbPath, "global", "pg_control"), "")
 
@@ -120,22 +121,36 @@ function context(overrides: Record<string, unknown> = {}) {
 }
 
 describe("the failure signature", () => {
-	test("is a RuntimeError raised from _pg_initdb", () => {
+	// The 18 engine's wasm frames are anonymous, so the abort is recognised by
+	// its `__abort_js` frame and the absence of a named engine function.
+	test("is a RuntimeError abort raised while opening", () => {
 		const error = abortError as Error
 		expect(error.name).toBe("RuntimeError")
 		expect(error.message).toContain("Aborted(")
-		expect(error.stack).toContain("_pg_initdb")
+		expect(error.stack).toContain("__abort_js")
 		expect(isPgliteOpenAbort(error)).toBe(true)
 	})
 
-	test("also covers the 'unreachable' trap the same call raises", async () => {
+	test("also covers 'PGlite failed to initialize properly', which a bad PG_VERSION raises", async () => {
 		const shell = path.join(root, "not-a-database")
 		fs.mkdirSync(shell, { recursive: true })
 		fs.writeFileSync(path.join(shell, "PG_VERSION"), "16\n")
 
 		const error = (await captureOpenFailure(shell)) as Error
-		expect(error.message).toContain("unreachable")
-		expect(error.stack).toContain("_pg_initdb")
+		expect(error.message).toBe("PGlite failed to initialize properly")
+		expect(isPgliteOpenAbort(error)).toBe(true)
+	})
+
+	test("also covers a zeroed pg_control", async () => {
+		const zeroed = path.join(root, "zeroed-control")
+		fs.cpSync(path.join(root, "good-copy"), zeroed, { recursive: true })
+		fs.writeFileSync(
+			path.join(zeroed, "global", "pg_control"),
+			Buffer.alloc(8192)
+		)
+
+		const error = (await captureOpenFailure(zeroed)) as Error
+		expect(error.message).toBe("PGlite failed to initialize properly")
 		expect(isPgliteOpenAbort(error)).toBe(true)
 	})
 
@@ -151,6 +166,9 @@ describe("the failure signature", () => {
 		)
 		later.name = "RuntimeError"
 		later.stack = "RuntimeError: Aborted()\n    at Module._pg_exec (pglite)"
+		expect(isPgliteOpenAbort(later)).toBe(false)
+		later.stack =
+			"RuntimeError: Aborted()\n    at __abort_js (pglite)\n    at Module._pg_exec (pglite)"
 		expect(isPgliteOpenAbort(later)).toBe(false)
 	})
 })

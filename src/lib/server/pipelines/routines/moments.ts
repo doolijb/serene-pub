@@ -7,8 +7,8 @@
  *
  * | moment | event | when | payload |
  * |---|---|---|---|
- * | a turn ended | `turn-ended` | a speaker's line landed on a lane (a member's line, a reply, the narrator's) and what it set off settled — after its own event work, the turn-order recompute included | `messageId`, `speaker`, `lane`, `turn`, `round` (story's lane), `turnsBy`, 🚧 `turnSeatChanges` (only when the genre declares `shape.turnSeatChanges: true`) |
- * | a round ended | `round-ended` | on the story's lane, the turn after which every active speaker has had a turn (`turnTally.ts`) | `messageId`, `lane`, `turn`, `round`, `speakers` |
+ * | a turn ended | `turn-ended` | a speaker's line landed on a lane (a member's line, a reply, the narrator's) and what it set off settled — after its own event work, the turn-order recompute included | `messageId`, `speaker`, `lane`, `turn`, `round` (a story lane's), `turnsBy` |
+ * | a round ended | `round-ended` | on a story lane, the turn after which every active speaker has had a turn (`turnTally.ts`) | `messageId`, `lane`, `turn`, `round`, `speakers` |
  * | a scene opened / closed | `scene-opened` · `scene-closed` | `openScene` / `closeScene` (a person, a boundary trigger) | `sceneId`, `messageId` |
  * | the story clock moved | `story-clock-moved` | every move of the session's own clock (a time action, the reckoning, a reply tick, a person's step, an accepted proposal) | `clock { from, to }` |
  *
@@ -19,25 +19,20 @@
  * so a regenerated reply ends its turn again under the same number; each
  * turn records its speaker (`lineSpeaker`: a member's seat or card, a
  * character, an envoy; `narrator` in the tally for the pipeline's own
- * voice) in the session's turn tally. Core's turn cadences count the story's
- * lane (`main`); a line on another lane is still a turn of that lane, which
- * an `onEvent` registration can listen for by its `lane`.
+ * voice) in the session's turn tally. Core's turn cadences count the main
+ * story lane (`main`); a line on another lane is still a turn of that lane,
+ * which an `onEvent` registration can listen for by its `lane`.
  *
- * **Seat changes** (🚧 owner 2026-11-09, "a read genres opt into"). A genre that
- * declares `shape.turnSeatChanges: true` gets `turnSeatChanges` on each `turn-ended`: the
- * seats added, removed or changed since the previous turn of that lane, read from
- * the session's ledger (`seatChangesOfTurn`), `[]` when none. Absent or false, the
- * payload is as before and no ledger query runs (P1).
- *
- * **Rounds** (R52) are the story's lane's: see `turnTally.ts`.
+ * **Rounds** (R52) are each story lane's (`main`, and every further story
+ * channel a genre declares): see `turnTally.ts` and `channels/storyChannels.ts`.
  *
  * **Not on the ledger.** Like `turn-order-changed`, a moment moves no
  * history: what it describes is already there (the line, the clock's
  * `session-updated`, the scene row). Plugins hear it; registrations and
  * cadences answer it.
  */
-import { and, desc, eq, inArray, sql } from "drizzle-orm"
-import { readTurnOrder, sessionEvents as sdkSessionEvents, type EventCause, type TurnSeatChange } from "@serene-pub/sdk"
+import { and, eq, inArray, sql } from "drizzle-orm"
+import { readTurnOrder, sessionEvents as sdkSessionEvents, type EventCause } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
 import { liveMessageWhere } from "$lib/server/messages/store"
 import { speakerRefOf } from "$lib/server/messages/sessionChanges"
@@ -48,18 +43,12 @@ import {
 	readTurnTally,
 	speakerKey,
 	tallyTurn,
-	writeLaneTally,
-	STORY_LANE
+	writeLaneTally
 } from "$lib/server/pipelines/routines/turnTally"
+import { MAIN_STORY_LANE, isStoryLane, laneOf, storyLanesOfGenre } from "$lib/server/channels/storyChannels"
 
-/** The story's lane — `main` and its first lane, as writes canonicalise them. */
+/** The main story lane — `main` and its first lane, as writes canonicalise them. */
 const STORY_LANES = ["main", "main:1"]
-
-/** A line's lane as the tally keys it — its canonical channel (`main:1` is `main`). */
-export const laneOf = (channel: string | null | undefined): string => {
-	const c = (channel ?? "main").trim() || "main"
-	return STORY_LANES.includes(c) ? STORY_LANE : c
-}
 
 /** A message row as the turn rule reads it. */
 interface LineRow {
@@ -106,13 +95,13 @@ async function tallySpeakerOf(db: Db, sessionId: number, speaker: string | null)
 	return (await storedSeatRef(db, sessionId, speaker)) ?? speaker
 }
 
-/** The rule for which lines are turns of a lane (R51) — `turnNumber` counts them, `seatChangesOfTurn` finds the previous one. */
+/** The rule for which lines are turns of a lane (R51) — `turnNumber` counts them. */
 function turnLineWhere(sessionId: number, lane: string) {
 	const m = schema.sessionMessages
 	return and(
 		eq(m.sessionId, sessionId),
 		sql`${m.role} <> 'system'`,
-		lane === STORY_LANE ? inArray(m.channel, STORY_LANES) : eq(m.channel, lane),
+		lane === MAIN_STORY_LANE ? inArray(m.channel, STORY_LANES) : eq(m.channel, lane),
 		sql`coalesce(${m.metadata}::jsonb ->> 'isGreeting', '') <> 'true'`,
 		sql`coalesce(${m.metadata}::jsonb ->> 'goalReached', '') <> 'true'`,
 		sql`not exists (
@@ -134,97 +123,51 @@ async function turnNumber(db: Db, sessionId: number, messageId: number, lane: st
 	return Number(row?.n ?? 0)
 }
 
-/** 🚧 Does this session's genre declare `shape.turnSeatChanges: true` (owner 2026-11-09)? Absent is off (P1). */
-export async function sessionReadsSeatChanges(db: Db, sessionId: number): Promise<boolean> {
-	const { sessionGenreOf } = await import("$lib/server/sessions/annexFields")
-	const { getSessionGenre } = await import("$lib/server/pipelines/entities/sessionGenres")
-	const shape = (await getSessionGenre(db, await sessionGenreOf(db, sessionId)))?.shape
-	return (shape as { turnSeatChanges?: unknown } | null | undefined)?.turnSeatChanges === true
+/** What the turn bookkeeping reads of the session row: the order, the tally and the genre, in one statement. */
+interface SessionCore {
+	turnOrder: unknown
+	turnTally: unknown
+	genreId: string | null
 }
 
-
-/**
- * 🚧 The seats that changed in the turn `messageId` ended on `lane` (owner
- * 2026-11-09). Built from the session's ledger, never by re-diffing seats: the
- * window is the ledger ids after the previous turn-taking line of the lane
- * landed, through this line's latest landing; the seat announcements in it
- * (`member-added`, `member-removed`, `cast-changed`) are netted per seat. An
- * add and a remove inside the window cancel; a seat switched on or off or
- * re-portrayed (not a reorder) with no net add or remove is `changed`.
- * `[]` when the line has no landing on the ledger.
- */
-export async function seatChangesOfTurn(
-	db: Db,
-	at: { sessionId: number; messageId: number; lane: string }
-): Promise<TurnSeatChange[]> {
-	const { latestLandingId, latestChangeIdAtOrBefore, seatEventRowsBetween } = await import(
-		"$lib/server/messages/sessionChanges"
-	)
-	const through = await latestLandingId(db, at.sessionId, at.messageId)
-	if (through == null) return []
-	const m = schema.sessionMessages
-	const [prev] = await db
-		.select({ id: m.id, createdAt: m.createdAt })
-		.from(m)
-		.where(and(sql`${m.id} < ${at.messageId}`, turnLineWhere(at.sessionId, at.lane)))
-		.orderBy(desc(m.id))
-		.limit(1)
-	let after = 0
-	if (prev) {
-		after =
-			(await latestLandingId(db, at.sessionId, prev.id)) ??
-			(await latestChangeIdAtOrBefore(db, at.sessionId, prev.createdAt)) ??
-			0
-	}
-	const rows = await seatEventRowsBetween(db, at.sessionId, after, through)
-	if (rows.length === 0) return []
-	const { seatOf } = await import("$lib/server/sessions/seats")
-	const { hostSeatRefOf } = await import("$lib/server/pipelines/prompt/seatCards")
-	const seats = new Map<
-		string,
-		{ seat: { kind: "character" | "player"; castMemberId: number | null }; sum: number; recast: boolean }
-	>()
-	for (const r of rows) {
-		const seat = await seatOf(db, at.sessionId, r.ref)
-		if (!seat) continue
-		const ref = hostSeatRefOf(seat)
-		if (ref == null) continue
-		const entry = seats.get(ref) ?? { seat, sum: 0, recast: false }
-		if (r.event === sdkSessionEvents.memberAdded) entry.sum += 1
-		else if (r.event === sdkSessionEvents.memberRemoved) entry.sum -= 1
-		else if (r.change !== "position") entry.recast = true
-		seats.set(ref, entry)
-	}
-	const out: TurnSeatChange[] = []
-	for (const [ref, e] of seats) {
-		const change = e.sum > 0 ? "added" : e.sum < 0 ? "removed" : e.recast ? "changed" : null
-		if (change) out.push({ ref, seatKind: e.seat.kind, castMemberId: e.seat.castMemberId, change })
-	}
-	return out
-}
-
-/**
- * The story lane's active seats (R52): the turn order's candidates and the
- * speakers its prepared entries name (`narrator` for an entry in the
- * pipeline's own voice). Read after the line's own event work, so the order
- * is the one its recompute wrote.
- */
-async function seatedOf(db: Db, sessionId: number): Promise<{ seated: string[]; core: { turnOrder: unknown; turnTally: unknown } }> {
+async function sessionCoreOf(db: Db, sessionId: number): Promise<SessionCore> {
 	const [s] = await db
-		.select({ turnOrder: schema.sessions.turnOrder, turnTally: schema.sessions.turnTally })
+		.select({
+			turnOrder: schema.sessions.turnOrder,
+			turnTally: schema.sessions.turnTally,
+			genreId: schema.sessions.genreId
+		})
 		.from(schema.sessions)
 		.where(eq(schema.sessions.id, sessionId))
 		.limit(1)
-	const core = s ?? { turnOrder: null, turnTally: null }
+	return s ?? { turnOrder: null, turnTally: null, genreId: null }
+}
+
+/**
+ * A story lane's active seats (R52), read after the line's own event work, so
+ * the order is the one its recompute wrote. `main`'s: the turn order's
+ * candidates and the speakers its prepared entries name (`narrator` for an
+ * entry in the pipeline's own voice), whatever `entry.channel`. Another story
+ * lane's: only the entries naming that lane (a candidate seats nowhere but
+ * `main`; whoever spoke is added by `tallyTurn`). A lane that is not a story
+ * lane has no rounds and never uses its seats, but they are computed as
+ * `main`'s so the statements a turn sends do not depend on the genre.
+ */
+async function seatedOf(db: Db, sessionId: number, core: SessionCore, lane: string): Promise<string[]> {
 	const order = readTurnOrder(core)
 	const seated = new Set<string>()
 	// ⏳ Flip on: the seats are read in the form the tally keys a speaker by
 	// (a card-form candidate or entry as its seat's member form), whoever
 	// computed the order.
 	const asTallied = async (ref: string) => (await tallySpeakerOf(db, sessionId, ref)) ?? ref
+	if (isStoryLane(storyLanesOfGenre(core.genreId), lane) && lane !== MAIN_STORY_LANE) {
+		for (const e of order.order)
+			if (laneOf(e.channel) === lane) seated.add(await asTallied(speakerKey(e.ref)))
+		return [...seated]
+	}
 	for (const c of order.candidates) seated.add(await asTallied(c.ref))
 	for (const e of order.order) seated.add(await asTallied(speakerKey(e.ref)))
-	return { seated: [...seated], core }
+	return [...seated]
 }
 
 /**
@@ -239,7 +182,8 @@ async function seatedOf(db: Db, sessionId: number): Promise<{ seated: string[]; 
  */
 export async function replayStoryLane(
 	db: Db,
-	sessionId: number
+	sessionId: number,
+	lane: string = MAIN_STORY_LANE
 ): Promise<{ tally: LaneTallyOf | undefined; lines: ReplayedLine[] }> {
 	const m = schema.sessionMessages
 	const rows = await db
@@ -257,7 +201,7 @@ export async function replayStoryLane(
 		.where(
 			and(
 				eq(m.sessionId, sessionId),
-				inArray(m.channel, STORY_LANES),
+				lane === MAIN_STORY_LANE ? inArray(m.channel, STORY_LANES) : eq(m.channel, lane),
 				liveMessageWhere(),
 				sql`not exists (
 					select 1 from ${schema.pipelineRunArtifacts} a
@@ -268,7 +212,7 @@ export async function replayStoryLane(
 			)
 		)
 		.orderBy(m.id)
-	const { seated } = await seatedOf(db, sessionId)
+	const seated = await seatedOf(db, sessionId, await sessionCoreOf(db, sessionId), lane)
 	// ⏳ Flip on: a line from before the stamp is read as its seat's member form.
 	const { loadSeatMap, memberFormOf } = await import("$lib/server/state/seatRefs")
 	const seatMap = memberFormOn() ? await loadSeatMap(db, sessionId) : null
@@ -399,32 +343,29 @@ export async function noteLineLanded(
 		const lane = laneOf(row.channel)
 		const turn = await turnNumber(db, at.sessionId, at.messageId, lane)
 		const speaker = await tallySpeakerOf(db, at.sessionId, lineSpeaker(row as LineRow))
-		const { seated, core } = await seatedOf(db, at.sessionId)
-		const prev = readTurnTally(core).lanes[lane]
+		const core = await sessionCoreOf(db, at.sessionId)
+		const seated = await seatedOf(db, at.sessionId, core, lane)
+		const story = isStoryLane(storyLanesOfGenre(core.genreId), lane)
+		const stored = readTurnTally(core).lanes[lane]
+		// A story lane other than `main` that holds a tally with no round (a
+		// lane that kept turns only) starts its first round on this line.
+		const prev =
+			story && lane !== MAIN_STORY_LANE && stored && stored.round === undefined
+				? { ...stored, turnsBy: {}, spoke: [], persons: [], round: 1 }
+				: stored
 		const step = tallyTurn(
 			prev,
 			{ messageId: at.messageId, turn, speaker: speakerKey(speaker), person: row.role === "user" },
-			lane === STORY_LANE ? seated : null
+			story ? seated : null
 		)
 		if (step.counted) await writeLaneTally(db, at.sessionId, lane, step.next)
-		// 🚧 Off in core until the genre opts in (`shape.turnSeatChanges`): then the
-		// list rides the payload, `[]` when nothing changed. A failed read never
-		// holds back the turn: the payload then goes without it.
-		let turnSeatChanges: TurnSeatChange[] | null = null
-		try {
-			if (await sessionReadsSeatChanges(db, at.sessionId))
-				turnSeatChanges = await seatChangesOfTurn(db, { sessionId: at.sessionId, messageId: at.messageId, lane })
-		} catch (err) {
-			console.warn(`[routines] the seat changes of message ${at.messageId}'s turn were not read:`, err)
-		}
 		await emitMoment(db, at, sdkSessionEvents.turnEnded, {
 			messageId: at.messageId,
 			speaker,
 			lane,
 			turn,
 			...(step.round != null ? { round: step.round } : {}),
-			turnsBy: step.turnsBy,
-			...(turnSeatChanges ? { turnSeatChanges } : {})
+			turnsBy: step.turnsBy
 		})
 		if (step.roundEnded)
 			await emitMoment(db, at, sdkSessionEvents.roundEnded, {

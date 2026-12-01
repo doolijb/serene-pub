@@ -29,11 +29,15 @@ import { loadDocument, saveDocument } from "$lib/server/pipelines/boot/store"
 import { reconcileConfigs } from "$lib/server/pipelines/config/named"
 import { pipelinesDetail } from "./pipelines"
 import { listComposites } from "./pipelineComposites"
+import {
+	OwnerSlugRefusal,
+	ownerSlugForNewItem,
+	writeOwnerSlug
+} from "$lib/server/admin/ownerSlug"
+import { ownerSlugProblem } from "$lib/shared/ownerSlug"
 
 type Emit = (event: string, data: any) => void
 
-/** Plugin slug grammar — the owner segment of an in-app spec's id (§4 rulings). */
-const OWNER_SLUG = /^[a-z0-9]+([.-][a-z0-9]+)*$/
 const SPEC_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 const DENIED = "Access denied. Only admin users can manage pipelines."
@@ -515,17 +519,17 @@ export const pipelinesFork: Handler<
 	handler: async (socket, params, emitToUser) => {
 		const event = "pipelines:fork"
 		if (!socket.user?.isAdmin) return refuse(emitToUser, event, DENIED)
-		const ownerSlug = String(params.ownerSlug ?? "")
 		const name = String(params.name ?? "")
 		const label = String(params.label ?? "").trim()
-		if (!OWNER_SLUG.test(ownerSlug) || ownerSlug === "core")
-			return refuse(
-				emitToUser,
-				event,
-				ownerSlug === "core"
-					? "'core' is Serene Pub's own name — choose an owner name of your own."
-					: "The owner name takes lowercase letters and digits, joined by single dots or hyphens."
-			)
+		let resolved: Awaited<ReturnType<typeof ownerSlugForNewItem>>
+		try {
+			resolved = await ownerSlugForNewItem(db, params.ownerSlug, "a pipeline")
+		} catch (e) {
+			if (e instanceof OwnerSlugRefusal) return refuse(emitToUser, event, e.message)
+			throw e
+		}
+		if (!resolved) return refuse(emitToUser, event, ownerSlugProblem("")!)
+		const ownerSlug = resolved.ownerSlug
 		if (!SPEC_NAME.test(name))
 			return refuse(
 				emitToUser,
@@ -570,6 +574,7 @@ export const pipelinesFork: Handler<
 
 		let saved: Awaited<ReturnType<typeof saveDocument>>
 		try {
+			if (resolved.firstStore) await writeOwnerSlug(db, ownerSlug, "first")
 			saved = await saveDocument(db as any, doc, {
 				publish: true,
 				name: label || newSlug

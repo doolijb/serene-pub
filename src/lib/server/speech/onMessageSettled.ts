@@ -7,6 +7,15 @@
  * its OWN run. The reply's run is over (its receipt closed) before this one
  * begins, so the next reply never waits for speech (fixes lane V's V-5).
  *
+ * ## Only where the genre registers it
+ *
+ * The automatic run starts only for a session whose effective registrations
+ * hold `read-aloud-on-settle` and the Read aloud verb (`sessionReadAloudMode`, which
+ * the session payload's stamp reads too).
+ * A genre or preset that leaves either out reads nothing aloud by itself, and
+ * the message verbs still work. The session's Read aloud setting stays the
+ * person's on and off.
+ *
  * ## Outside every queue the reply uses
  *
  *  · It is not awaited by `emitSessionEvent`, so it never sits on the
@@ -40,8 +49,8 @@
 import { and, eq } from "drizzle-orm"
 import type { MessageSettledPayload } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
-import { sessionSpeechSettings } from "$lib/server/pipelines/speech/sessionSpeech"
 import type { SessionIo } from "$lib/server/pipelines/runtime/liveRow"
+import { sessionReadAloudMode } from "$lib/server/pipelines/registrations/readAloudRegistration"
 
 /** The identity of the ⋮ **Read aloud** verb: `<spec slug>#<key>`. */
 export const READ_ALOUD_ACTION = "core:spec/speak-message#read-aloud"
@@ -193,8 +202,8 @@ export async function endManualSpeech(
 /** Should this settled line be read aloud at all? */
 async function worthSpeaking(db: Db, p: MessageSettledPayload): Promise<boolean> {
 	if (p.kind !== "reply" && p.kind !== "narration") return false
-	const settings = await sessionSpeechSettings(db, p.sessionId)
-	if (settings.readAloud === "off") return false
+	// Checked before the row read and so before `markPending`: a refused run never flickers Speaking….
+	if ((await sessionReadAloudMode(db, p.sessionId)) === "off") return false
 	const [row] = await db
 		.select({
 			content: schema.sessionMessages.content,

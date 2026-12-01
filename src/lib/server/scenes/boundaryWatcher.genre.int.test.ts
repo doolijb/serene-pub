@@ -41,7 +41,10 @@ const LAIR = "core:genre/lair"
 /** The test genre G1 declares its boundary trigger on. */
 const DELVE = "test:genre/delve"
 const DELVE_SUMMARIZE_SCENE = "test:spec/delve-summarize-scene"
-/** The test genre that opts into the first scene and the cast refresh (🚧 `shape.scenes.first`, `castRefresh`). */
+/**
+ * The test genre that opts into the first scene and the cast refresh (🚧 `shape.scenes.first`, `castRefresh`), and
+ * registers the scenes routine: Scene keeping, which the per-line hook needs.
+ */
 const OPENING = "test:genre/opening"
 /** The test genre that registers the scenes routine (only `noteTimeAction` asks). */
 const ROUTINED = "test:genre/routined"
@@ -127,6 +130,9 @@ beforeAll(async () => {
 	await testDb
 		.insert(schema.registrations)
 		.values(rowOfDecl(routineDecl, { kind: "genre", genreId: ROUTINED }, "genre"))
+	await testDb
+		.insert(schema.registrations)
+		.values(rowOfDecl(routineDecl, { kind: "genre", genreId: OPENING }, "genre"))
 	const delveSummarize = summarizeScene(DELVE_SUMMARIZE_SCENE, {
 		version: GENRE_SUMMARIZE_SCENE_VERSION,
 		genre: delve,
@@ -265,7 +271,7 @@ describe("G1 — a genre's declared boundary trigger (★9)", () => {
 		expect(await cuesOf(w.session.id)).toHaveLength(0)
 		await plain(w.session.id, 1)
 		const run = await runRoutine(w.session.id)
-		expect(run.boundaries).toEqual([{ at: m2.id, trigger: "newFloor", reason: "the party reached a new floor" }])
+		expect(run.boundaries).toEqual([{ at: m2.id, trigger: "newFloor", reason: "the party reached a new floor", channel: "main" }])
 		expect(run.outcomes).toMatchObject([{ outcome: "suggested" }])
 		const cues = await cuesOf(w.session.id)
 		expect(cues).toHaveLength(1)
@@ -398,7 +404,7 @@ describe("G2 — the genre's place", () => {
 		expect(await watch(w.session.id, m2.id)).toBeNull()
 		await plain(w.session.id, 1)
 		expect((await found(w.session.id)).boundaries).toEqual([
-			{ at: m2.id, trigger: "placeChanged", reason: "the place changed" }
+			{ at: m2.id, trigger: "placeChanged", reason: "the place changed", channel: "main" }
 		])
 
 		// Back where the open scene opened, before anyone took the cue: no new scene.
@@ -573,7 +579,7 @@ describe("the genre's first scene (🚧 shape.scenes.first)", () => {
 		expect(await cuesOf(w.session.id)).toHaveLength(0)
 		await plain(w.session.id, 1)
 		const run = await runRoutine(w.session.id)
-		expect(run.boundaries).toEqual([{ at: m1.id, trigger: "opening", reason: "the story began" }])
+		expect(run.boundaries).toEqual([{ at: m1.id, trigger: "opening", reason: "the story began", channel: "main" }])
 		expect(run.outcomes).toMatchObject([{ outcome: "suggested" }])
 		const cues = await cuesOf(w.session.id)
 		expect(cues).toHaveLength(1)

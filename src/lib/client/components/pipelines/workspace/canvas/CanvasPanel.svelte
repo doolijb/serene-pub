@@ -24,6 +24,9 @@
 	import { getInterestContext } from "$lib/client/sockets/interest.svelte"
 	import { useTypedSocket } from "$lib/client/sockets/loadSockets.client"
 	import { adminGoto } from "$lib/client/admin/adminRouter.svelte"
+	import { isOwnerSlugSentence, ownerSlugProblem } from "$lib/shared/ownerSlug"
+	import { useOwnerSlug } from "$lib/client/admin/ownerSlug.svelte"
+	import { humanizeName } from "$lib/shared/pipelines/nameInWords"
 	import {
 		clauseStatus,
 		diffOf,
@@ -44,8 +47,6 @@
 	import {
 		bumpPatch,
 		createDraftSession,
-		ownerOf,
-		OWNER_SLUG,
 		SPEC_NAME,
 		type PreviewResult
 	} from "./draft.svelte"
@@ -59,6 +60,8 @@
 
 	interface Props {
 		slug: string
+		/** The pipeline's name as the page shows it; a copy's label starts from it. */
+		name?: string
 		versions: Versions
 		graph: Graph | null
 		runs: Runs
@@ -73,6 +76,7 @@
 
 	let {
 		slug,
+		name = humanizeName(untrack(() => slug).split("/").pop() ?? ""),
 		versions,
 		graph,
 		runs,
@@ -253,8 +257,36 @@
 	let previewing = $state(false)
 	let published = $state<{ semver: string; culled: number; backfilled: number } | null>(null)
 
+	// The pub's owner slug: the field is asked only while none is stored.
+	const pub = useOwnerSlug(interest)
+	const askOwner = $derived(pub.loaded && pub.ownerSlug === null)
+	let ownerPrefilled = false
+	$effect(() => {
+		if (!askOwner || ownerPrefilled) return
+		ownerPrefilled = true
+		if (!untrack(() => forkOwner)) forkOwner = pub.suggested ?? ""
+	})
+
+	/** The server's refusal of the owner slug it was sent, shown with the field until the slug changes. */
+	let forkOwnerRefused = $state<{ owner: string; message: string } | null>(null)
+	/** Why the typed owner slug is unusable: the shared check, or the server's refusal of this very slug. */
+	const forkOwnerRefusal = $derived(
+		!askOwner
+			? null
+			: forkOwnerRefused?.owner === forkOwner
+				? forkOwnerRefused.message
+				: forkOwner.trim()
+					? ownerSlugProblem(forkOwner)
+					: null
+	)
 	const forkValid = $derived(
-		OWNER_SLUG.test(forkOwner) && forkOwner !== "core" && SPEC_NAME.test(forkName) && forkLabel.trim().length > 0
+		(!askOwner || (!ownerSlugProblem(forkOwner) && !forkOwnerRefusal)) &&
+			SPEC_NAME.test(forkName) &&
+			forkLabel.trim().length > 0
+	)
+	/** The id's owner segment in the preview: the stored slug, else the typed one. */
+	const forkPreviewOwner = $derived(
+		pub.ownerSlug ?? (ownerSlugProblem(forkOwner) ? "" : forkOwner.trim())
 	)
 
 	async function startEditing() {
@@ -262,7 +294,7 @@
 		session.error = null
 		if (session.shipped) {
 			forkName = forkName || (slug.split("/").pop() ?? "reply")
-			forkLabel = forkLabel || "Reply (copy)"
+			forkLabel = forkLabel || `${name} (copy)`
 			forkOpen = true
 			return
 		}
@@ -270,8 +302,20 @@
 	}
 	async function confirmFork() {
 		if (!forkValid) return
-		const newSlug = await session.fork(forkOwner, forkName, forkLabel.trim())
-		if (!newSlug) return
+		const owner = forkOwner
+		const newSlug = await session.fork(askOwner ? owner.trim() : undefined, forkName, forkLabel.trim())
+		if (!newSlug) {
+			// A refusal about the owner slug belongs beside that field, and a
+			// stored-slug refusal also refreshes what the form knows of it.
+			if (session.error && isOwnerSlugSentence(session.error)) {
+				if (askOwner) {
+					forkOwnerRefused = { owner, message: session.error }
+					session.error = null
+				}
+				pub.reload()
+			}
+			return
+		}
 		forkOpen = false
 		await adminGoto(`/admin/pipelines/${encodeURIComponent(newSlug)}?tab=canvas`)
 	}
@@ -443,7 +487,8 @@
 					busy={session.busy}
 					catalogue={session.catalogue}
 					composites={session.composites}
-					ownerSlug={ownerOf(slug)}
+					ownerSlug={pub.ownerSlug}
+					ownerSuggested={pub.suggested}
 					findings={session.findings}
 					onEdit={(fn) => session.apply(fn)}
 					onSelect={select}
@@ -464,21 +509,38 @@
 				<Dialog.Description class="text-surface-600-400 text-sm">
 					Shipped pipelines stay as written. Your edits go into a copy under a name of your own, published as its first version. Its contributed actions are not copied: their slash names belong to the original.
 				</Dialog.Description>
-				<label class="flex flex-col gap-1 text-sm">
-					<span class="font-medium">Owner slug</span>
-					<input class="input font-mono" placeholder="acme.lab" bind:value={forkOwner} aria-describedby="fork-owner-hint" />
-					<span id="fork-owner-hint" class="text-surface-600-400 text-xs">Lower-case letters, digits, dots and dashes. Every id you make lives under it, and it never changes.</span>
-				</label>
+				{#if askOwner}
+					<label class="flex flex-col gap-1 text-sm">
+						<span class="font-medium">Owner slug</span>
+						<input
+							id="fork-owner"
+							class="input font-mono"
+							placeholder="acme.lab"
+							bind:value={forkOwner}
+							aria-invalid={!!forkOwnerRefusal}
+							aria-describedby={forkOwnerRefusal ? "fork-owner-hint fork-owner-error" : "fork-owner-hint"}
+						/>
+						<span id="fork-owner-hint" class="text-surface-600-400 text-xs">Asked once and stored for the whole pub: every id made here is named under it.</span>
+						{#if forkOwnerRefusal}
+							<span id="fork-owner-error" class="text-error-600-400 text-xs" role="alert">{forkOwnerRefusal}</span>
+						{/if}
+					</label>
+				{:else if pub.loaded}
+					<p class="text-surface-600-400 text-sm" data-owner-slug-line>
+						Made under this pub's owner slug, <span class="font-mono">{pub.ownerSlug}</span>
+						— change it in <a class="anchor" href="/admin/general">Admin › General</a>.
+					</p>
+				{/if}
 				<label class="flex flex-col gap-1 text-sm">
 					<span class="font-medium">Pipeline name</span>
 					<input class="input font-mono" placeholder="reply" bind:value={forkName} />
 				</label>
 				<label class="flex flex-col gap-1 text-sm">
 					<span class="font-medium">Label</span>
-					<input class="input" placeholder="Reply (copy)" bind:value={forkLabel} onkeydown={(e) => e.key === "Enter" && confirmFork()} />
+					<input class="input" placeholder="{name} (copy)" bind:value={forkLabel} onkeydown={(e) => e.key === "Enter" && confirmFork()} />
 				</label>
-				{#if forkOwner && forkName}
-					<p class="text-surface-600-400 font-mono text-xs">{forkOwner}:spec/{forkName}</p>
+				{#if forkPreviewOwner && forkName}
+					<p class="text-surface-600-400 font-mono text-xs">{forkPreviewOwner}:spec/{forkName}</p>
 				{/if}
 				{#if session.error}<p class="text-error-600-400 text-sm" role="alert">{session.error}</p>{/if}
 				<button class="btn btn-sm preset-filled-primary-500" disabled={!forkValid || session.busy} onclick={confirmFork}>

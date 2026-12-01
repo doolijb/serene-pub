@@ -36,17 +36,74 @@ import {
  *
  * The axis is administrator-vs-everyone, not owner-vs-guest: under the 0.6
  * ruling a non-admin owner has no more relationship to the instance's compute
- * than a guest does, so this is what BOTH of them read. It used to say "ask the
- * session owner to check their connection settings", which was the old axis and
- * is now wrong advice as well as a leak — a non-admin owner has no connection
- * settings to check.
+ * than a guest does, so this is what BOTH of them read. It never sends a member
+ * to connection settings, because a non-admin owner has none to check.
  */
 const OPAQUE_GENERATION_SENTENCE = "Generation failed — the service reported an error."
 const OPAQUE_GENERATION_ERROR_MESSAGE = `${OPAQUE_GENERATION_SENTENCE} ${ADMINISTRATOR_SUGGESTION}`
 
+/**
+ * The sentence for a model server that could not be reached at all, and the two
+ * full texts a row carries for it: everyone who is not an administrator reads
+ * the first (it names no connection, address or Admin page), an administrator
+ * reads the second, which points at Admin › Connections. Neither carries the
+ * service's own words.
+ */
+export const UNREACHABLE_SENTENCE = "Could not reach the model. It may not be running."
+export const UNREACHABLE_MEMBER_MESSAGE = `${UNREACHABLE_SENTENCE} Let whoever runs this pub know.`
+export const UNREACHABLE_ADMIN_MESSAGE = `${UNREACHABLE_SENTENCE} Check its connection in Admin › Connections.`
+
+/** Codes that mean no server answered: nothing is listening, or nothing is routable. */
+const UNREACHABLE_CODES = new Set([
+	"ECONNREFUSED",
+	"ENOTFOUND",
+	"EHOSTUNREACH",
+	"ENETUNREACH",
+	"EAI_AGAIN",
+	"UND_ERR_CONNECT_TIMEOUT"
+])
+
+const UNREACHABLE_TEXT = /\b(ECONNREFUSED|ENOTFOUND|EHOSTUNREACH|ENETUNREACH|EAI_AGAIN)\b/
+
+/**
+ * Whether an error says the model server could not be reached. Reads the error
+ * and its `cause` chain (four levels at most). A code in the unreachable set is
+ * a yes; any other network code (a reset, a dropped socket) is a no, because the
+ * server answered and then went away. With no code anywhere, a message that is
+ * exactly `fetch failed` or that names an unreachable code is a yes. Never throws.
+ */
+export function isUnreachableError(err: unknown): boolean {
+	try {
+		const levels: unknown[] = []
+		let at: unknown = err
+		for (let i = 0; i < 4 && at != null; i++) {
+			levels.push(at)
+			at = (at as { cause?: unknown }).cause
+		}
+		let otherCode = false
+		for (const level of levels) {
+			const code = (level as { code?: unknown }).code
+			if (typeof code !== "string") continue
+			if (UNREACHABLE_CODES.has(code)) return true
+			otherCode = true
+		}
+		if (otherCode) return false
+		for (const level of levels) {
+			const message = (level as { message?: unknown }).message
+			if (typeof message !== "string") continue
+			if (message.trim().toLowerCase() === "fetch failed") return true
+			if (UNREACHABLE_TEXT.test(message)) return true
+		}
+		return false
+	} catch {
+		return false
+	}
+}
+
 export function friendlyErrorFromUnknown(err: unknown): {
 	message: string
 	code?: string
+	unreachable?: true
 } {
 	// A failed query's message is its SQL and the values it wrote — the
 	// reply's own text among them. The row says the plain sentence and keeps
@@ -69,7 +126,11 @@ export function friendlyErrorFromUnknown(err: unknown): {
 		raw && raw !== "[object Object]"
 			? raw
 			: "Generation failed for an unknown reason."
-	return { message, code: code ? String(code) : undefined }
+	return {
+		message,
+		code: code ? String(code) : undefined,
+		...(isUnreachableError(err) ? { unreachable: true as const } : {})
+	}
 }
 
 /**
@@ -151,6 +212,10 @@ export async function persistGenerationStatus(
  * written; anything else came back from a service and is moved into the field.
  * Unmarked therefore degrades to a duller sentence, never to a leak — see
  * `ComposedError`.
+ *
+ * A non-composed error that says the model server could not be reached is the
+ * one exception: it is said in plain words (`UNREACHABLE_*`), carries no
+ * `connection` and no code, and the service's text is only in the server log.
  */
 export async function persistGenerationErrorRow(
 	socketIo: any,
@@ -195,7 +260,10 @@ export async function persistGenerationErrorRow(
 	const sentenceIsMessage = composed && people === err.message
 	// `detail` is free text too, and an administrator reads it on the row: a
 	// failed query in it becomes the plain sentence like everywhere else.
-	const connection: ConnectionIdentity | undefined = composed
+	const unreachable = !composed && raw.unreachable === true
+	const connection: ConnectionIdentity | undefined = unreachable
+		? undefined
+		: composed
 		? sentenceIsMessage
 			? err.connection && typeof err.connection.detail === "string"
 				? { ...err.connection, detail: withoutQueryText(err.connection.detail) }
@@ -216,21 +284,24 @@ export async function persistGenerationErrorRow(
 	// shareable than the sentence it came out of. An administrator reads it
 	// inside `detail` below, where the whole service message is.
 	const error = {
-		message: forPeopleRow
-			? sentenceIsMessage
-				? raw.message
-				: people
-			: composed
-				? plainReplyFailure()
-				: OPAQUE_GENERATION_ERROR_MESSAGE,
+		message: unreachable
+			? UNREACHABLE_MEMBER_MESSAGE
+			: forPeopleRow
+				? sentenceIsMessage
+					? raw.message
+					: people
+				: composed
+					? plainReplyFailure()
+					: OPAQUE_GENERATION_ERROR_MESSAGE,
 		...(sentenceIsMessage && raw.code ? { code: raw.code } : {}),
 		...(connection ? { connection } : {})
 	}
 	// The stored message is one text for every reader; a message that ends with
 	// the suggestion to ask an administrator also carries the sentence without
 	// it, which an administrator is shown instead (`withoutAdministratorSuggestion`).
-	const plainMessage =
-		error.message === plainReplyFailure()
+	const plainMessage = unreachable
+		? UNREACHABLE_ADMIN_MESSAGE
+		: error.message === plainReplyFailure()
 			? plainReplySentence()
 			: error.message === OPAQUE_GENERATION_ERROR_MESSAGE
 				? OPAQUE_GENERATION_SENTENCE
@@ -253,10 +324,10 @@ export async function persistGenerationErrorRow(
 			error: stored
 		}
 	)
-	// One payload for everybody now, where there used to be two. The difference
-	// between what an administrator and a guest receive is made by the walk
-	// inside `broadcastToSessionUsers`, per recipient — which is the same rule,
-	// in the same place, as every other emit on the server.
+	// One payload for everybody. The difference between what an administrator
+	// and a guest receive is made by the walk inside `broadcastToSessionUsers`,
+	// per recipient — the same rule, in the same place, as every other emit on
+	// the server.
 	if (updated && socketIo) {
 		await broadcastToSessionUsers(socketIo, sessionId, "sessionMessage", {
 			sessionMessage: updated

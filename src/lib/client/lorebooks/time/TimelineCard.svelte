@@ -4,7 +4,8 @@
 	 * the book is read as it stands now, written undated, keeps no history and
 	 * its story time does not move; nothing dated is deleted.
 	 *
-	 * Switching on saves at once. Switching off asks first, in place, only when
+	 * Switching on saves at once and says in place how many lines it gave a fork date.
+	 * Switching off asks first, in place, only when
 	 * the book holds something dated (its counts are read fresh, as the switch
 	 * is used). The prompt's recommended way out is **Make a timeless copy**:
 	 * the server makes a new lorebook from the line open in the workspace, and
@@ -64,6 +65,8 @@
 	let error = $state("")
 	/** The counts the off prompt names; null when no prompt is open. */
 	let asking = $state<string | null>(null)
+	/** What the last save that switched the timeline on did to the book's forks; cleared when the next save starts. */
+	let forksDated = $state<{ dated: number; left: number } | null>(null)
 
 	const plural = (n: number, one: string, many: string) =>
 		`${n} ${n === 1 ? one : many}`
@@ -72,8 +75,9 @@
 		const requestId = uuid()
 		saving = true
 		error = ""
+		forksDated = null
 		try {
-			await awaitReply({
+			const reply = await awaitReply({
 				socket,
 				event: "lorebooks:update",
 				params: {
@@ -89,6 +93,7 @@
 					requestId
 			})
 			asking = null
+			forksDated = reply?.forksDated ?? null
 		} catch (err) {
 			error =
 				err instanceof Error && err.message
@@ -238,6 +243,20 @@
 			disabled={saving}
 			{onCheckedChange}
 		/>
+		{#if forksDated && forksDated.dated + forksDated.left > 0}
+			<p class="text-surface-700-300 text-sm" data-lore-book-timeline-forks>
+				{#if forksDated.dated > 0}
+					<!-- 🚧 -->{forksDated.dated === 1
+						? "1 line was given the date it starts."
+						: `${forksDated.dated} lines were given the date they start.`}
+				{/if}
+				{#if forksDated.left > 0}
+					<!-- 🚧 -->{forksDated.left === 1
+						? "1 could not be dated: nothing on it is dated yet."
+						: `${forksDated.left} could not be dated: nothing on them is dated yet.`}
+				{/if}
+			</p>
+		{/if}
 		{#if offByPass && !timelineEnabled}
 			<p class="text-surface-700-300 text-sm" data-lore-book-timeline-by-pass>
 				<!-- 🚧 -->An update switched this off because nothing in this
@@ -260,7 +279,7 @@
 				</p>
 				{#if !sessionNotes && lineCount > 1}
 					<p class="text-sm" data-lore-book-timeline-line>
-						<!-- 🚧 -->The copy is made from the line {branchName ?? "main"}.
+						<!-- 🚧 -->The copy is made from the line {branchName ?? "Main"}.
 					</p>
 				{/if}
 				<div class="flex justify-end gap-2">

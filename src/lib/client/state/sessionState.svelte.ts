@@ -34,6 +34,7 @@
  * requests are not scoped, and a check that costs a comparison is worth keeping
  * in front of a cache that answers for one session.
  */
+import { untrack } from "svelte"
 import { SvelteMap, SvelteSet } from "svelte/reactivity"
 import {
 	declareInterest,
@@ -433,9 +434,19 @@ export function setShowingHiddenStats(ref: string, on: boolean): void {
  * derived that writes state is a Svelte error rather than a style opinion.
  * Idempotent, so every widget on the page calling it costs one read in total.
  */
-export function openSessionState(sessionId: number | null): void {
-	start()
-	if (sessionId === openSessionId) return
+export function openSessionState(requested: number | null): void {
+	// An address that names no session (`NaN`, which never equals itself) opens
+	// none. The comparison is untracked: an effect calling this must not read
+	// the `openSessionId` it writes.
+	const sessionId =
+		requested !== null && Number.isFinite(requested) ? requested : null
+	untrack(() => {
+		start()
+		if (sessionId !== openSessionId) openSession(sessionId)
+	})
+}
+
+function openSession(sessionId: number | null): void {
 	openSessionId = sessionId
 	// Ahead of the reads below: `refresh` flushes an interest sync before it
 	// sends its requests, and that sync should already name the new scope

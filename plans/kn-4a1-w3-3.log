@@ -1,0 +1,45 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/lorebooks/bulkEditBar.dom.test.svelte.ts (25 tests | 1 failed) 190ms
+     × axe finds no violations with the dialog open 37ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/lorebooks/bulkEditBar.dom.test.svelte.ts > mark not common knowledge > axe finds no violations with the dialog open
+AssertionError: expected [ [ 'aria-hidden-focus', …(1) ] ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   [
++     "aria-hidden-focus",
++     [
++       "<div class=\"space-y-2\" data-aria-hidden=\"\" aria-hidden=\"true\">",
++     ],
++   ],
++ ]
+
+ ❯ src/lib/client/lorebooks/bulkEditBar.dom.test.svelte.ts:585:90
+    583|    rules: { "color-contrast": { enabled: false } }
+    584|   })
+    585|   expect(result.violations.map((v) => [v.id, v.nodes.map((n) => n.html…
+       |                                                                                          ^
+    586|  })
+    587| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 24 passed (25)
+   Start at  14:18:27
+   Duration  7.62s (transform 5.46s, setup 15ms, import 7.20s, tests 190ms, environment 114ms)
+

@@ -62,7 +62,8 @@ const LORE_PARAMS = [
  * speaker knows; the bindings read it as `params.knownToSpeaker !== false`.
  */
 // 🚧 `speakerInCast` rides beside `knownToSpeaker` on every lane (wt-1b-fix2, 2026-11-17; was: history alone).
-const LANE_OWN_PARAMS = ["knownToSpeaker", "maxEntries", "priority", "share", "speakerInCast"]
+// 🚧 ★ `speakerMemory` rides beside `speakerInCast` (cm-1-w4, 2026-11-19; was: without it).
+const LANE_OWN_PARAMS = ["knownToSpeaker", "maxEntries", "priority", "share", "speakerInCast", "speakerMemory"]
 /**
  * ⚠ `minScore` was here and is gone (0099), replaced by `similarityFalloff`.
  *
@@ -75,6 +76,7 @@ const VECTOR_PARAMS = [
 	"maxEntries",
 	"similarityFalloff",
 	"speakerInCast",
+	"speakerMemory",
 	"topK"
 ]
 

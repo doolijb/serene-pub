@@ -74,7 +74,7 @@
 		storedGuestSeatSwitches
 	} from "$lib/shared/sessions/guestSeats"
 	import { storedSceneSettings } from "$lib/shared/sessions/sceneSettings"
-	import type { SceneSettingsDecl } from "@serene-pub/sdk"
+	import { provisoFieldOf, type SceneSettingsDecl } from "@serene-pub/sdk"
 	import SessionSceneSettings from "./SessionSceneSettings.svelte"
 	import SessionSettingsForm from "./SessionSettingsForm.svelte"
 	import SessionPresetControl from "./SessionPresetControl.svelte"
@@ -136,6 +136,7 @@
 	import PanelTabStrip from "../panels/PanelTabStrip.svelte"
 	import { actionIdentity } from "$lib/shared/actions/identity"
 	import { isCardlessPlayerSeat } from "$lib/shared/sessions/playerSeat"
+	import { offersScenario } from "./scenarioField"
 	import {
 		castNameOf,
 		seatCardAsShown
@@ -200,12 +201,13 @@
 	let sharedPicks = $state<{ kind: "character" | "player"; card: SeatCard }[]>(
 		[]
 	)
-	const sharedOfKind = (kind: "character" | "player") =>
+	/** One shared card is one copy: a card picked in one picker leaves both. */
+	const sharedOfKind = (_kind: "character" | "player") =>
 		sharedToOffer.filter(
-			(r) => !sharedPicks.some((p) => p.kind === kind && p.card.id === r.id)
+			(r) => !sharedPicks.some((p) => p.card.id === r.id)
 		) as SeatCard[]
 	function addSharedPick(kind: "character" | "player", card: SeatCard) {
-		if (!sharedPicks.some((p) => p.kind === kind && p.card.id === card.id))
+		if (!sharedPicks.some((p) => p.card.id === card.id))
 			sharedPicks = [...sharedPicks, { kind, card }]
 		if (kind === "character") showCharacterModal = false
 		else showPersonaModal = false
@@ -313,6 +315,8 @@
 	// DATA FIELDS
 	let name = $state("")
 	let scenario = $state("")
+	/** The scenario text the session held when it loaded; the Scenario field's held-text test reads this, not the live box. */
+	let loadedScenario = $state("")
 	let lorebookId: number | null = $state(null)
 	/**
 	 * 🚧 Where the session reads its book (ruling 15): the line (null = main)
@@ -327,6 +331,7 @@
 
 	// CHAT MODE (19 §2, U-C2)
 	let modesList: Sockets.Sessions.Genres.Response["genres"] = $state([])
+	let genresLoaded = $state(false)
 	/** 🚧 The genre's session presets (2026-10-19): the Preset control. */
 	let sessionPresetRows: Sockets.SessionAdmin.PresetRow[] = $state([])
 	$effect(() =>
@@ -391,6 +396,8 @@
 	let modeShape = $derived(
 		modesList.find((m) => m.genreId === genreId)?.shape ?? null
 	)
+	/** The genre's field that carries its tool kinds (`provisos.toolKinds`); null: it names none. */
+	const toolKindsField = $derived(provisoFieldOf({ shape: modeShape }, "toolKinds"))
 	/** The genre's `playerLabel` (R4) — absent when it declares none. */
 	let genrePlayerLabel = $derived(
 		modesList.find((m) => m.genreId === genreId)?.playerLabel
@@ -407,6 +414,12 @@
 			(!!modeShape.personas && (modeShape.personas.max ?? 1) !== 0)
 	)
 	let showLorebookField = $derived(!modeShape || !!modeShape.lorebook)
+	/** The Scenario field: the genre declares one, or the session held text at load. */
+	let showScenarioField = $derived(
+		offersScenario(genresLoaded ? modeShape : undefined, loadedScenario)
+	)
+	/** "The story" card holds only the Scenario and the Lorebook fields. */
+	let showStoryCard = $derived(showScenarioField || showLorebookField)
 	/** Naming a seat (`take-seat`) is offered only in a genre of player seats: one with a player label and personas. */
 	let guestsMayNameSeat = $derived(
 		!!genrePlayerLabel?.trim() && showPersonasSection
@@ -550,6 +563,8 @@
 	let benchedMembers: PickMember[] = $state([])
 	/** The session's book's members, for **Add a character**. */
 	let bookMembers: PickMember[] = $state([])
+	/** The shared cards the guest already copied into this session; replaced whole. */
+	let copiedCardIds = $state<number[]>([])
 	/** Only card-less members make the picker multi (★s4-seat-live-1): a carded
 	 *  member travels as its card id, like any card. */
 	const membersToOffer = $derived(
@@ -1019,6 +1034,18 @@
 	 */
 	const seesSessionPipelines: boolean = $derived(!isGuest)
 	/**
+	 * Who may add guests: the session's owner. An administrator picks from
+	 * every account (`users:list`); a member picks from the people they can
+	 * already message (`conversations:people`), which exists only while the
+	 * pub's Messages are on, so a member has no picker with them off (and the
+	 * server refuses the add the same way).
+	 */
+	const canAddGuests: boolean = $derived(
+		!isGuest &&
+			(!!userCtx.user?.isAdmin ||
+				systemSettingsCtx?.settings?.messagingEnabled !== false)
+	)
+	/**
 	 * 🚧 What a guest may do with seats, from the SAVED switches (G3, G4),
 	 * never the owner's draft. The owner is never frozen.
 	 */
@@ -1028,8 +1055,17 @@
 	const canTakeCast: boolean = $derived(
 		!isGuest || storedGuestSeatSwitches(session?.metadata).takeCast
 	)
-	/** Only a guest allowed to bring their own may pick from what others shared. */
-	const sharedToOffer = $derived(isGuest && canBringOwn ? sharedRows : [])
+	/**
+	 * Only a guest allowed to bring their own may pick from what others
+	 * shared, and never a card they already have a copy of in this session.
+	 */
+	const sharedToOffer = $derived(
+		isGuest && canBringOwn
+			? sharedRows.filter(
+					(r) => r.id == null || !copiedCardIds.includes(r.id)
+				)
+			: []
+	)
 	/**
 	 * A session on its own notes reads them on its own line and moment, like
 	 * any book (★bk-fold-1): the own book's reading shows once its notes
@@ -1343,6 +1379,7 @@
 						faceMediaId: m.faceMediaId,
 						cardId: null
 					}))
+					copiedCardIds = msg.copiedCardIds ?? []
 				}
 			)
 			socket.emit("sessions:castToTake", { sessionId })
@@ -2189,6 +2226,7 @@
 			}
 			name = session.name || ""
 			scenario = session.scenario || ""
+			loadedScenario = scenario
 			// Removed rows are in neither list: not in the cast, never shown
 			// (and not re-submitted by the next Save). A benched seat is held
 			// apart from the seats in play, but still goes with Save.
@@ -2315,6 +2353,7 @@
 
 	const handleSessionsModes = (msg: Sockets.Sessions.Genres.Response) => {
 		modesList = msg.genres || []
+		genresLoaded = true
 	}
 
 	const handleAccountVisibility = (
@@ -2821,7 +2860,10 @@
 </script>
 
 {#if data}
-	<div class="flex min-h-full flex-col gap-3">
+	<!-- `shrink-0`: PanelSplit's detail wrapper is bounded (`min-h-0`) and
+	     ends in a 16px spacer; a shrinking root would stop at the pane height
+	     with the form overflowing it, leaving the spacer mid-content. -->
+	<div class="flex min-h-full shrink-0 flex-col gap-3">
 		<PanelNavHeader
 			title={name || session?.name || "Session"}
 			onBack={showBack ? handleCloseForm : undefined}
@@ -3190,7 +3232,7 @@
 								class="mb-3 flex items-center justify-between gap-2"
 							>
 								<h3 class="text-sm font-medium">Guests</h3>
-								{#if !isGuest}
+								{#if canAddGuests}
 									<button
 										class="btn btn-sm preset-tonal shrink-0"
 										onclick={() => (showGuestModal = true)}
@@ -3345,12 +3387,14 @@
 					<p class="text-surface-600-400 text-xs">
 						The story, what your lines are called and the tags wait
 						for Save. Everything marked “Applies at once” — the
-						genre's settings, each pipeline's and the routines —
+						genre's settings and the routines —
 						changes the session as you set it.
 					</p>
+					{#if showStoryCard}
 					<section class={CARD_CLASS}>
 						<h3 class="mb-3 text-sm font-medium">The story</h3>
 						<div class="flex flex-col gap-4">
+							{#if showScenarioField}
 							<div class="flex flex-col">
 								<label
 									class="text-surface-600-400 mb-1.5 flex items-center gap-1 text-xs"
@@ -3376,6 +3420,7 @@
 									disabled={isGuest}
 								></textarea>
 							</div>
+							{/if}
 							{#if showLorebookField}
 								<div class="flex flex-col">
 									<p
@@ -3506,6 +3551,7 @@
 									     (#139), so nothing is asked for on their behalf. -->
 									<SessionLorebookReading
 										{lorebookId}
+										sessionId={editSessionId}
 										timeline={lorebookList.find(
 											(b) => b.id === lorebookId
 										)?.timelineEnabled !== false}
@@ -3521,6 +3567,7 @@
 								{#if showOwnReading && ownReadingBookId != null}
 									<SessionLorebookReading
 										lorebookId={ownReadingBookId}
+										sessionId={editSessionId}
 										bind:branchId={lorebookBranchId}
 										bind:clock={storyClock}
 										readOnly={isGuest || !advanced}
@@ -3545,6 +3592,7 @@
 							{/if}
 						</div>
 					</section>
+					{/if}
 					<!-- What the session tracks (ruled 2026-09-25): applied at once,
 					     not with Save — a pick changes what this session tracks
 					     from now on. -->
@@ -3573,8 +3621,7 @@
 					{/if}
 
 					<!-- Pipeline cards (PLAN-turn-order §4.11): every node the
-					     session's pipelines expose to it — the turn order's
-					     strategy first among them — as a swap picker. -->
+					     session's pipelines expose to it, each as a swap picker. -->
 					{#if advanced && session}
 						<PipelineCards
 							sessionId={session.id}
@@ -3625,10 +3672,11 @@
 								{genreId}
 								presetId={(session as any)?.presetId ?? null}
 								fields={genreFields}
+								{toolKindsField}
 								presets={sessionPresetRows}
 								onapplied={() => {
 									const next = { ...genreFields }
-									delete next.tools
+									if (toolKindsField !== null) delete next[toolKindsField]
 									genreFields = next
 								}}
 							/>
@@ -3930,14 +3978,13 @@
 		? undefined
 		: removeType}
 />
-<!-- Gated on the same condition the Guests section is: the modal asks for
-     `users:list` on mount, and with accounts disabled that request is refused
-     and toasted. Mounting it beside a section that cannot be reached means the
-     refusal arrives every time the edit form opens. A viewer who is not the
-     session's owner adds nobody, and the server refuses `users:list` to a
-     non-admin, so the modal is absent for them. -->
-{#if editSessionId && session && !isGuest && systemSettingsCtx?.settings?.isAccountsEnabled}
+<!-- The modal asks for its roster on mount: `users:list` (an administrator
+     with accounts on) or `conversations:people` (a member, Messages on; it
+     throws with them off). So the modal, and the button that opens it, are
+     mounted only when `canAddGuests` and accounts are on. -->
+{#if editSessionId && session && canAddGuests && systemSettingsCtx?.settings?.isAccountsEnabled}
 	<UserSelectModal
+		source={userCtx.user?.isAdmin ? "users:list" : "conversations:people"}
 		open={showGuestModal}
 		excludeUserIds={[
 			...(session?.userId ? [session.userId] : []),

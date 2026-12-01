@@ -1,0 +1,101 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/server/sockets/sessions.forms.int.test.ts > the review's rulings (2026-09-17) > a block naming another spec's world action by identity is refused at the write (S6), and so is one whose fn disagrees with the named action (S2)
+[generationStatus] generation failed: ComposedError: The reply could not be generated. An administrator can see the details.
+    at Object.finish (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/liveRow.ts:514:19)
+    at Object.onRunEnd (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1250:5)
+    at run (/home/jody/github/serene-pub-sdk/sdk/src/executor.ts:2718:4)
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1116:18)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:611:10)
+    at settleHeld (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1155:14)
+    at settle (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1142:11) {
+  connection: undefined
+}
+
+stderr | src/lib/server/sockets/sessions.forms.int.test.ts > the review's rulings (2026-09-17) > a block naming another spec's world action by identity is refused at the write (S6), and so is one whose fn disagrees with the named action (S2)
+[generationStatus] generation failed: ComposedError: The reply could not be generated. An administrator can see the details.
+    at Object.finish (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/liveRow.ts:514:19)
+    at Object.onRunEnd (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1250:5)
+    at run (/home/jody/github/serene-pub-sdk/sdk/src/executor.ts:2718:4)
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1116:18)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:611:10)
+    at settleHeld (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1155:14)
+    at settle (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/fireAction.ts:1142:11) {
+  connection: undefined
+}
+
+stdout | src/lib/server/sockets/sessions.forms.int.test.ts
+Using PGlite database at: /tmp/serene-pub-forms-int-test-WOPO0q/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.forms.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.forms.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.forms.int.test.ts (46 tests | 1 failed) 73788ms
+     × a block naming another spec's world action by identity is refused at the write (S6), and so is one whose fn disagrees with the named action (S2) 959ms
+stdout | src/lib/server/sockets/sessions.dungeonCrawlerWalk2.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-dungeon-crawler-walk2-xrpv9E/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.dungeonCrawlerWalk2.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.dungeonCrawlerWalk2.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.dungeonCrawlerWalk2.int.test.ts (14 tests | 1 failed) 169765ms
+     × the script failing halts the answer: the question stays open, its to-do stays, and the next press lands 977ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.dungeonCrawlerWalk2.int.test.ts > Q0-1: an answer the interview could not judge is never marked answered (★1) > the script failing halts the answer: the question stays open, its to-do stays, and the next press lands
+AssertionError: expected 'The action could not finish. An admin…' to match /the judge is out/
+
+- Expected:
+/the judge is out/
+
++ Received:
+"The action could not finish. An administrator can see the details."
+
+ ❯ src/lib/server/sockets/sessions.dungeonCrawlerWalk2.int.test.ts:517:22
+    515|    await db.update(schema.pipelineScripts).set({ source: row!.source }…
+    516|   }
+    517|   expect(res?.error).toMatch(/the judge is out/)
+       |                      ^
+    518|   const { formStandingOf } = await import("$lib/server/notifications/o…
+    519|   expect(await formStandingOf(db as any, sessionId, form.messageId, fo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.forms.int.test.ts > the review's rulings (2026-09-17) > a block naming another spec's world action by identity is refused at the write (S6), and so is one whose fn disagrees with the named action (S2)
+AssertionError: expected 'The action could not finish. An admin…' to match /with fn 'something-else', but that ac…/
+
+- Expected:
+/with fn 'something-else', but that action's key is 'wrongfn-answer'/
+
++ Received:
+"The action could not finish. An administrator can see the details."
+
+ ❯ src/lib/server/sockets/sessions.forms.int.test.ts:1803:23
+    1801|    action: `${askId2}#${askFn2}`
+    1802|   })
+    1803|   expect(wrong.error).toMatch(/with fn 'something-else', but that acti…
+       |                       ^
+    1804|   expect(await lastBlockTree(session.id)).toBeNull()
+    1805|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 10 passed (12)
+      Tests  2 failed | 171 passed (173)
+   Start at  17:55:51
+   Duration  207.25s (transform 8.44s, setup 74ms, import 4.97s, tests 612.69s, environment 3ms)
+

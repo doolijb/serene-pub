@@ -10,7 +10,7 @@ import { seatOf } from "$lib/server/sessions/seats"
 import type { Bindings } from "@serene-pub/sdk"
 import { ok, halt, reads, parseParticipantRef } from "@serene-pub/sdk"
 import { pickSpriteBySimilarity } from "$lib/shared/sprites/pick"
-import { speakerInCastQuery } from "./bindings.shared"
+import { speakerInCastQuery, speakerMemoryQuery } from "./bindings.shared"
 import type { SpriteChoicesV1 } from "$lib/server/sprites/choices"
 /**
  * The node declarations themselves, as types.
@@ -34,6 +34,9 @@ import {
 } from "$lib/server/lorebooks/entryKnowledge"
 import { type RenderRun } from "$lib/server/pipelines/prompt/renderers"
 import type { SpeakerInCastRead } from "$lib/server/sessions/speakerInCast"
+import type { StoryDate } from "$lib/shared/lorebooks/storyDate"
+import type { CastMemory } from "$lib/shared/lorebooks/castMemory"
+import type { LineReading } from "$lib/server/state/reading"
 
 /**
  * The card a line's speaker has, when it has one — `character:<id>`'s id, the
@@ -225,7 +228,8 @@ export function outletBindings(run: RenderRun = {}): Bindings {
 			{ ports: ["scope"], params: ["depth"] }
 		),
 		/**
-		 * 🚧 *Earlier in the story*: the session's closed main-channel scenes with a
+		 * 🚧 *Earlier in the story*: the closed scenes of one story channel (the
+		 * `channel` in-port; absent or not a story lane: `main`) with a
 		 * usable summary (`earlierScenesOf`; compiled ones too while the timeline is off), read-only, with
 		 * the block's share of the budget: `maxTokens = floor(share × budget.total)`,
 		 * `null` with no usable budget. Which of them show is Assemble's call, once
@@ -247,7 +251,17 @@ export function outletBindings(run: RenderRun = {}): Bindings {
 						: null
 				const db = (await import("$lib/server/db")).db as never
 				const { earlierScenesOf } = await import("$lib/server/scenes/earlierScenes")
-				let scenes = await earlierScenesOf(db, sessionId)
+				const { MAIN_STORY_LANE, laneOf, isStoryLane, storyLanesOfSession } = await import(
+					"$lib/server/channels/storyChannels"
+				)
+				const channelIn = input?.channel
+				let lane = MAIN_STORY_LANE
+				if (typeof channelIn === "string" && channelIn.trim()) {
+					const asked = laneOf(channelIn.trim())
+					if (asked !== MAIN_STORY_LANE && isStoryLane(await storyLanesOfSession(db, sessionId), asked))
+						lane = asked
+				}
+				let scenes = await earlierScenesOf(db, sessionId, lane)
 				// 🚧 What the speaking character was there for: invoked only when the
 				// `firsthandFor` port is wired (key present, even when null: a
 				// narrator turn reads everything). Unwired: today's scenes, no
@@ -278,6 +292,48 @@ export function outletBindings(run: RenderRun = {}): Bindings {
 						ctx.log("info", scenesReceipt(read.view, leftOut))
 					}
 				}
+				// 🚧 The speaker's judgement over the scenes, asked once of the host
+				// (`speaker_in_cast`), from the per-run load the lore read shares:
+				// for *Only scenes the speaker was in* below.
+				const speakerReadOf = (): Promise<SpeakerInCastRead> =>
+					ctx.read("speaker_in_cast", {
+						sessionId,
+						currentCharacterId: input?.scope?.currentCharacterId ?? null,
+						...(input?.scope?.currentCastMemberId != null
+							? { currentCastMemberId: input.scope.currentCastMemberId }
+							: {})
+					}) as Promise<SpeakerInCastRead>
+				let speakerRead: Promise<SpeakerInCastRead> | undefined
+				// 🚧 The speaker's *Nothing before* (`sessions/speakerMemory.ts`): a
+				// scene that opened earlier is left out; one with no recorded clock
+				// is kept. Whenever the scope speaks, from the host's per-run
+				// resolution of the Memory (`speaker_memory`; none set, no statement
+				// beyond the run's cast read); neither the firsthand port nor the
+				// in-cast judgement is needed.
+				if (
+					scenes.length &&
+					input?.params?.speakerMemory !== false &&
+					(input?.scope?.currentCharacterId != null ||
+						input?.scope?.currentCastMemberId != null)
+				) {
+					const carried = (await ctx.read("speaker_memory", {
+						sessionId,
+						currentCharacterId: input?.scope?.currentCharacterId ?? null,
+						...(input?.scope?.currentCastMemberId != null
+							? { currentCastMemberId: input.scope.currentCastMemberId }
+							: {})
+					})) as { name: string; memory: { nothingBefore: StoryDate | null } } | null
+					const bar = carried?.memory.nothingBefore
+					if (carried && bar) {
+						const { scenesFromBar, scenesBarReceipt } = await import(
+							"$lib/server/sessions/speakerMemory"
+						)
+						const { kept, leftOut } = scenesFromBar(scenes, bar)
+						scenes = kept
+						if (leftOut > 0)
+							ctx.log("info", scenesBarReceipt(carried.name, leftOut, bar))
+					}
+				}
 				// 🚧 Only scenes the speaker was in: on unless a pipeline says `false`
 				// (the param's default is `true`). It runs after firsthand, on what is
 				// left; no scenes, nothing to judge (no read, no receipt). The host
@@ -288,13 +344,7 @@ export function outletBindings(run: RenderRun = {}): Bindings {
 						"$lib/server/sessions/speakerInCast"
 					)
 					const { readsAllReceipt } = await import("$lib/server/sessions/firsthandFilter")
-					const read = (await ctx.read("speaker_in_cast", {
-						sessionId,
-						currentCharacterId: input?.scope?.currentCharacterId ?? null,
-						...(input?.scope?.currentCastMemberId != null
-							? { currentCastMemberId: input.scope.currentCastMemberId }
-							: {})
-					})) as SpeakerInCastRead
+					const read = await (speakerRead ??= speakerReadOf())
 					if (read.kind === "reads-all") ctx.log("info", readsAllReceipt())
 					else {
 						const { keptIds, leftOut } = keptScenesInCast(
@@ -309,8 +359,8 @@ export function outletBindings(run: RenderRun = {}): Bindings {
 				return ok({ main: { maxTokens, scenes } })
 			},
 			{
-				ports: ["scope", "budget", "firsthandFor", "firsthandBy"],
-				params: ["share", "speakerInCast"]
+				ports: ["scope", "budget", "firsthandFor", "firsthandBy", "channel"],
+				params: ["share", "speakerInCast", "speakerMemory"]
 			}
 		),
 		/**
@@ -365,6 +415,7 @@ export function outletBindings(run: RenderRun = {}): Bindings {
 								await ctx.read("lorebook_entries", {
 									knownToSpeaker: true,
 									...speakerInCastQuery(input?.params),
+									...speakerMemoryQuery(input?.params),
 									sessionId,
 									currentCharacterId: input?.scope?.currentCharacterId ?? null,
 									...(input?.scope?.currentCastMemberId != null
@@ -376,9 +427,52 @@ export function outletBindings(run: RenderRun = {}): Bindings {
 							)
 						: undefined
 				const judged = judgement?.kind === "judged" ? judgement : undefined
+				// 🚧 The speaker's Memory, from the host's per-run resolution
+				// (`speaker_memory`): the book read at its line and moment, and
+				// *Nothing before* leaving out earlier History days. Off with
+				// `speakerMemory: false`; none set, nothing changes.
+				// The host answers with the session's reading it read for the Memory,
+				// so the match below does not read it again.
+				const asked =
+					scopeSpeaks &&
+					input?.params?.speakerMemory !== false &&
+					typeof ctx?.read === "function"
+						? ((await ctx.read("speaker_memory", {
+								sessionId,
+								withSessionReading: true,
+								currentCharacterId: input?.scope?.currentCharacterId ?? null,
+								...(input?.scope?.currentCastMemberId != null
+									? { currentCastMemberId: input.scope.currentCastMemberId }
+									: {})
+							})) as {
+								carried: {
+									name: string
+									line: string
+									reading: LineReading
+									memory: CastMemory
+									lived: number[]
+								} | null
+								sessionReading: LineReading | null | undefined
+							})
+						: null
+				const carried = asked?.carried ?? null
 				let skipped: number[] = []
 				let historyLeft = 0
+				let barLeft = 0
 				const rows = await entriesNamedIn(db, sessionId, {
+					...(asked && asked.sessionReading !== undefined
+						? { sessionReading: asked.sessionReading }
+						: {}),
+					...(carried
+						? {
+								speakerMemory: {
+									reading: carried.memory.remembersAsOf ? carried.reading : null,
+									nothingBefore: carried.memory.nothingBefore,
+									lived: carried.lived,
+									onBarLeftOut: (n: number) => (barLeft = n)
+								}
+							}
+						: {}),
 					typeIds: entryTypes,
 					messages: input?.messages,
 					maxEntries,
@@ -394,6 +488,19 @@ export function outletBindings(run: RenderRun = {}): Bindings {
 					)
 					noteHistoryLeftOut(rows, historyLeft)
 					ctx?.log?.("info", historyLeftOutReceipt(rows) as string)
+				}
+				if (carried) {
+					const { rememberedAsReceipt, barReceipt } = await import(
+						"$lib/server/sessions/speakerMemory"
+					)
+					const { remembersAsOf, nothingBefore } = carried.memory
+					if (remembersAsOf)
+						ctx?.log?.(
+							"info",
+							rememberedAsReceipt(carried.name, carried.line, remembersAsOf.date)
+						)
+					if (nothingBefore && barLeft > 0)
+						ctx?.log?.("info", barReceipt(carried.name, barLeft, nothingBefore))
 				}
 				if (judgement) {
 					const causeOf = new Map(judged?.leftOut.map((l) => [l.entryId, l.cause]))
@@ -422,7 +529,7 @@ export function outletBindings(run: RenderRun = {}): Bindings {
 					)
 				return ok({ main: rows, ids })
 			},
-			{ ports: ["scope", "messages", "budget"], params: ["entryTypes", "maxEntries", "share", "knownToSpeaker", "speakerInCast"] }
+			{ ports: ["scope", "messages", "budget"], params: ["entryTypes", "maxEntries", "share", "knownToSpeaker", "speakerInCast", "speakerMemory"] }
 		),
 		/**
 		 * 🚧 Summarize a finished scene: the host's commit starts the genre's own
@@ -536,7 +643,8 @@ export function outletBindings(run: RenderRun = {}): Bindings {
 		 * The audio twin of attach-image. 🚧 Speech (S3/S6): `meta` is the
 		 * `SpokenMeta` the speak step published — the host records it per swipe
 		 * beside the part — and `replace` swaps the line's earlier spoken audio for
-		 * this one. No `audio` (nothing was spoken, or speaking failed and said so
+		 * this take. A non-empty `media` is the take (a line's files in play order);
+		 * otherwise `audio` is a one-file take. Neither (nothing was spoken, or speaking failed and said so
 		 * with null) writes nothing and never throws: the host answers
 		 * `written: false`, so no `message-updated` is caused.
 		 */
@@ -552,7 +660,7 @@ export function outletBindings(run: RenderRun = {}): Bindings {
 				>
 				return ok(ids)
 			},
-			{ ports: ["target", "audio", "meta"], params: ["replace"] }
+			{ ports: ["target", "audio", "media", "meta"], params: ["replace"] }
 		),
 		/**
 		 * The form's answer, committed as a click (U5d). The commit fires the

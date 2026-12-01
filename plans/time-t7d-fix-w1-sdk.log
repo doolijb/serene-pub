@@ -1,0 +1,94 @@
+▶ unknown names, in both engines
+  ✔ Handlebars: an unknown root is named, with its position and what exists (3.087185ms)
+  ✔ Liquid: an unknown root is named, with its position (12.196343ms)
+  ✔ a typed path the declaration contradicts is caught in both engines (0.843516ms)
+  ✔ Liquid answers size/first/last on a list without a declaration (0.378369ms)
+  ✔ a syntax error is the only finding, and carries the engine position (4.934147ms)
+  ✔ an engine it cannot read is 'not checked', never clean (0.08489ms)
+✔ unknown names, in both engines (22.253737ms)
+▶ did you mean
+  ✔ the nearest name rides on the finding and in the message (0.549718ms)
+  ✔ nothing near enough adds no guess (0.231218ms)
+  ✔ nearestName is tight and stable (0.11886ms)
+✔ did you mean (1.038715ms)
+▶ what stays unchecked
+  ✔ an 'any' root, a record key and a dynamic lookup are never guessed at (1.606922ms)
+  ✔ loop bindings, locals, @data and forloop are never scope names (0.547318ms)
+✔ what stays unchecked (2.227ms)
+▶ each/with element scopes
+  ✔ inside an each, a bare name and this.x resolve against the element (0.403128ms)
+  ✔ a block param is bound to the element, the second to nothing checkable (0.439768ms)
+  ✔ with narrows; ../ climbs back out; an else branch is back outside (0.473877ms)
+  ✔ if keeps the reach it was opened in (0.238749ms)
+  ✔ the shared reach reads a path as Handlebars does (0.146859ms)
+✔ each/with element scopes (1.813271ms)
+▶ untyped sources → warnings, never errors
+  ✔ an unknown name is a warning that says who might supply it (0.321779ms)
+  ✔ a contradicted path is a warning too; a syntax error stays an error (0.275638ms)
+  ✔ with no untyped source the same finding is an error (0.12044ms)
+✔ untyped sources → warnings, never errors (0.793057ms)
+▶ helpers are the host’s input
+  ✔ a helper the host passes is a helper; its arguments are still checked (0.507218ms)
+  ✔ without the host’s list, its helpers are unknown — nothing app-specific is hard-coded (0.288358ms)
+  ✔ a misspelled block helper suggests the registered one (0.17217ms)
+  ✔ Liquid block tags and filters the host passes parse; their arguments are read (0.812797ms)
+✔ helpers are the host’s input (1.871382ms)
+▶ shape-mismatch: a typed value treated as a shape it is not
+  ✔ an object, list or record printed bare says what it writes and what to write instead (0.697507ms)
+  ✔ a bare path to a text, number or boolean field is fine; so is a field reached through a path (0.516578ms)
+  ✔ a value with a helper or a filter is not printed bare (0.225419ms)
+  ✔ each over a string, number, boolean or fixed-field object warns; lists and records do not (1.069345ms)
+  ✔ @key inside an each over a list warns once per use; over a record it does not (0.638106ms)
+  ✔ the old keyed History layout is flagged; the shipped-style layouts are clean (0.972976ms)
+  ✔ formatDate and formatDateDelta given the wrong field warn; the right one and unchecked ones do not (0.962895ms)
+  ✔ a plugin-declared date shape is recognised structurally (0.224759ms)
+  ✔ nothing fires for unchecked scopes (0.601957ms)
+  ✔ a Liquid loop variable or assign is never judged against the scope (0.230219ms)
+  ✔ a source that is not a variable layout reports no shape-mismatch (0.379828ms)
+  ✔ it is a warning only: nothing here is an error, with or without untyped sources (1.056935ms)
+✔ shape-mismatch: a typed value treated as a shape it is not (7.865614ms)
+▶ P5 · templateFit
+  ✔ a name nothing supplies is a refusal, with did-you-mean and what is available (6.203391ms)
+  ✔ a context template is not a variable layout: no shape-mismatch, and no refusal (1.364404ms)
+  ✔ a variable layout reports a shape-mismatch as a warning and never refuses (0.380408ms)
+  ✔ a clean template has no refusals (0.552327ms)
+  ✔ an untyped producer upstream turns every name finding into a warning (0.420158ms)
+  ✔ an unknown helper is not a scope refusal by default (host vocabulary) (0.567947ms)
+✔ P5 · templateFit (10.126043ms)
+▶ P5 · law T1 (validate)
+  ✔ a preset's template naming nothing in scope is refused at validate (2.965696ms)
+  ✔ the same template passes when it names what is supplied (0.826726ms)
+  ✔ without a checker, T1 reads no source (0.584357ms)
+  ✔ a band reaching Assemble with an unregistered variable is refused (2.341819ms)
+  ✔ every shipped core spec: zero T1 findings with the checker (119.733021ms)
+  ✔ every shipped core spec: no template reports a shape-mismatch where it renders (43.220029ms)
+✔ P5 · law T1 (validate) (169.918307ms)
+▶ P5 · a plugin's template seeds
+  ✔ a seed naming nothing in scope at a spec of the package is refused (0.661667ms)
+  ✔ a seed that fits is not refused (0.299378ms)
+✔ P5 · a plugin's template seeds (1.037275ms)
+▶ P5 · the packager refuses a template that does not fit
+  ✔ a preset's template and a seed naming nothing in scope are both refused (4.547449ms)
+  ✔ templates that fit package cleanly (0.957575ms)
+✔ P5 · the packager refuses a template that does not fit (5.562414ms)
+▶ P6 · annex references in a template
+  ✔ a declared key of an owner in scope fits, with the annex port wired (0.842686ms)
+  ✔ the same reference is refused when nothing feeds the annex port (0.461488ms)
+  ✔ an undeclared (legacy) key is refused (0.535358ms)
+  ✔ an owner not in scope is refused — its keys never reach this template (0.452198ms)
+✔ P6 · annex references in a template (2.391229ms)
+▶ P6 · law T2 — one road into the annex port
+  ✔ session-annex with view 'template' into Assemble's annex port: clean (0.336778ms)
+  ✔ a view other than 'template' is refused (0.389418ms)
+  ✔ anything but session-annex into the annex port is refused (0.340249ms)
+  ✔ a template-view read feeding anything but an annex port is refused (0.159699ms)
+  ✔ every shipped core spec: zero T2 findings (28.665386ms)
+✔ P6 · law T2 — one road into the annex port (30.00296ms)
+ℹ tests 60
+ℹ suites 13
+ℹ pass 60
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 730.809531

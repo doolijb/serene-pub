@@ -340,6 +340,8 @@ declare global {
 			| "charaVaultEncryptedToken"
 			| "charaVaultTokenIv"
 			| "charaVaultTokenAuthTag"
+			// The pub's owner slug reaches administrators through `systemSettings:getOwnerSlug` only.
+			| "ownerSlug"
 		> & {
 			isAndroidWrapper?: boolean
 			/** Can local ONNX models run here — see `SystemSettings.Get.Response`. */

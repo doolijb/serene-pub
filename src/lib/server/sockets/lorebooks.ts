@@ -17,6 +17,7 @@ import { makeMemberCardless } from "$lib/server/cast/cardless"
 import { cardTakenBy } from "$lib/server/utils/castMemberCards"
 import { sanitizeLikeness } from "$lib/server/characters/likeness"
 import { RETOLD_FIELDS, retoldFieldList } from "$lib/shared/lorebooks/retold"
+import { castMemoryOf } from "$lib/shared/lorebooks/castMemory"
 import {
 	castChangesOfMemberEdit,
 	memberColumnsOfVersion,
@@ -1135,7 +1136,7 @@ export const lorebooksUpdateHandler: Handler<
 			// leaves them alone, an empty list clears them. They were never
 			// written here at all before, so every tag edit in Book settings
 			// was silently discarded (findings #12/#107).
-			const updated = await db.transaction(async (tx) => {
+			const result = await db.transaction(async (tx) => {
 				const [row] = await tx
 					.update(schema.lorebooks)
 					.set({
@@ -1174,6 +1175,23 @@ export const lorebooksUpdateHandler: Handler<
 						.update(schema.lorebooks)
 						.set({ timelineEnabled })
 						.where(eq(schema.lorebooks.overlayOf, row.id))
+				// Switching the Timeline on dates the book's forks that have no fork date, and
+				// those of the notes that follow it, in this same transaction. Off calls nothing.
+				const forks = { dated: 0, left: 0 }
+				if (timelineFlipped && timelineEnabled === true) {
+					const { dateDatelessForks } = await import(
+						"$lib/server/lorebooks/forkDatesPass"
+					)
+					const notes = await tx
+						.select({ id: schema.lorebooks.id })
+						.from(schema.lorebooks)
+						.where(eq(schema.lorebooks.overlayOf, row.id))
+					for (const id of [row.id, ...notes.map((n) => n.id)]) {
+						const r = await dateDatelessForks(tx, id)
+						forks.dated += r.dated
+						forks.left += r.left
+					}
+				}
 				if (Array.isArray(tags))
 					await processLorebookTags(
 						row.id,
@@ -1190,17 +1208,26 @@ export const lorebooksUpdateHandler: Handler<
 					)
 					.where(eq(schema.lorebookTags.lorebookId, row.id))
 				return {
-					...row,
-					tags: tagRows.map((t) => t.name),
-					coverMedia: await coverMediaOf(tx, row.coverMediaId)
+					forks,
+					updated: {
+						...row,
+						tags: tagRows.map((t) => t.name),
+						coverMedia: await coverMediaOf(tx, row.coverMediaId)
+					}
 				}
 			})
+			const { forks, updated } = result
 
 			const res: Sockets.Lorebooks.Update.Response = {
 				lorebook: updated,
-				...askerOf(params)
+				...askerOf(params),
+				...(forks.dated + forks.left > 0 ? { forksDated: forks } : {})
 			}
 			emitToUser("lorebooks:update", res)
+			if (forks.dated > 0) {
+				const { bookLinesReply } = await import("./lorebookStoryTime")
+				await emitToUser("lorebooks:lines", () => bookLinesReply(updated.id))
+			}
 			if (timelineFlipped) await tellTimelineSessions(socket, updated.id)
 			await relistLorebooks(socket, emitToUser) // Refresh list
 			// The people it is shared with read the name and the cover off
@@ -1645,7 +1672,9 @@ async function castMemberRowsOf<
 			)
 		: new Map<number, CharacterRow>()
 
-	return members.map((m) => {
+	return members.map((member) => {
+		// The card a copy came from is the server's: every row sent to a client carries null.
+		const m = { ...member, copiedFromCharacterId: null }
 		const shown = shownBy.get(m.id)
 		const base = baseBy.get(m.id)
 		if (!shown)
@@ -1653,6 +1682,7 @@ async function castMemberRowsOf<
 				...m,
 				castVersionId: null,
 				baseVersionId: base?.id ?? null,
+				baseMemory: base ? castMemoryOf(base) : null,
 				groupOnlyGreetings: [],
 				postHistoryInstructions: null,
 				creatorNotes: null,
@@ -1706,6 +1736,7 @@ async function castMemberRowsOf<
 			characterId,
 			castVersionId: shown.id,
 			baseVersionId: base?.id ?? null,
+			baseMemory: base ? castMemoryOf(base) : null,
 			groupOnlyGreetings: c.groupOnlyGreetings,
 			baseColumns: base
 				? {
@@ -2510,8 +2541,9 @@ export const createLorebookBindingHandler: Handler<
 			absorbedAliases: _ignoredAbsorbedAliases,
 			createdAt: _ignoredCreatedAt,
 			updatedAt: _ignoredUpdatedAt,
-			// Who made the member is the server's; the cast member lock has no door here.
+			// Who made the member, and the card a copy came from, are the server's; the cast member lock has no door here.
 			createdBy: _ignoredCreatedBy,
+			copiedFromCharacterId: _ignoredCopiedFromCharacterId,
 			castMemberLock: _ignoredCastMemberLock,
 			...rest
 		} = params.lorebookBinding
@@ -2801,8 +2833,9 @@ export const updateLorebookBindingHandler: Handler<
 			absorbedAliases: _ignoredAbsorbedAliases,
 			createdAt: _ignoredCreatedAt,
 			updatedAt: _ignoredUpdatedAt,
-			// Who made the member is the server's; the cast member lock is set only by a payload of the lock alone (above).
+			// Who made the member, and the card a copy came from, are the server's; the cast member lock is set only by a payload of the lock alone (above).
 			createdBy: _ignoredCreatedBy,
+			copiedFromCharacterId: _ignoredCopiedFromCharacterId,
 			castMemberLock: _ignoredCastMemberLock,
 			...restUpdate
 		} = params.lorebookBinding

@@ -1,0 +1,17 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+2:47:05 AM [vite] (ssr) warning: invalid import "./${m}". A file extension must be included in the static part of the import. For example: import(`./foo/${bar}.js`).
+  Plugin: vite:dynamic-import-vars
+  File: /home/jody/github/serene-pub/src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts
+
+ Test Files  7 passed (7)
+      Tests  53 passed (53)
+   Start at  02:46:58
+   Duration  18.53s (transform 20.80s, setup 58ms, import 24.37s, tests 20.22s, environment 481ms)
+

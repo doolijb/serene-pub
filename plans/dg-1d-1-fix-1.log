@@ -1,0 +1,153 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/server/utils/generationStatus.replyFailed.int.test.ts > reply-failed > is raised once, by the call that failed the row, and never by a second
+[generationStatus] generation failed: ComposedError: The model returned nothing.
+    at /home/jody/github/serene-pub/src/lib/server/utils/generationStatus.replyFailed.int.test.ts:100:4
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  connection: undefined
+}
+
+stderr | src/lib/server/utils/generationStatus.replyFailed.int.test.ts > reply-failed > says only what the row says, truncated, and names an untitled session
+[generationStatus] generation failed: Error: upstream at http://10.0.0.4:5001 said xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    at /home/jody/github/serene-pub/src/lib/server/utils/generationStatus.replyFailed.int.test.ts:145:4
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/utils/generationStatus.replyFailed.int.test.ts > reply-failed > says only what the row says, truncated, and names an untitled session
+[generationStatus] generation failed: ComposedError: yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+    at /home/jody/github/serene-pub/src/lib/server/utils/generationStatus.replyFailed.int.test.ts:161:4
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  connection: undefined
+}
+
+stderr | src/lib/server/utils/generationStatus.errorRedaction.int.test.ts > a stored generation error > shows this codebase's own sentence verbatim, and the connection it was about to nobody else
+[generationStatus] generation failed: ComposedError: This connection cannot do Image generation. Enable it on the connection, or choose one that can.
+    at /home/jody/github/serene-pub/src/lib/server/utils/generationStatus.errorRedaction.int.test.ts:242:4
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  connection: { id: 7, name: 'Studio', model: 'sd-1.5', type: 'a1111' }
+}
+
+stderr | src/lib/server/utils/generationStatus.replyFailed.int.test.ts > reply-failed > is superseded by a regenerate/swipe/delete of the message, and a later failure raises afresh
+[generationStatus] generation failed: ComposedError: First failure.
+    at /home/jody/github/serene-pub/src/lib/server/utils/generationStatus.replyFailed.int.test.ts:196:4
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  connection: undefined
+}
+
+stderr | src/lib/server/utils/generationStatus.replyFailed.int.test.ts > reply-failed > is superseded by a regenerate/swipe/delete of the message, and a later failure raises afresh
+[generationStatus] generation failed: ComposedError: Unrelated failure.
+    at /home/jody/github/serene-pub/src/lib/server/utils/generationStatus.replyFailed.int.test.ts:203:4
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  connection: undefined
+}
+
+stderr | src/lib/server/utils/generationStatus.replyFailed.int.test.ts > reply-failed > is superseded by a regenerate/swipe/delete of the message, and a later failure raises afresh
+[generationStatus] generation failed: ComposedError: Second failure.
+    at /home/jody/github/serene-pub/src/lib/server/utils/generationStatus.replyFailed.int.test.ts:227:4
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  connection: undefined
+}
+
+ ❯ |int| src/lib/server/utils/generationStatus.replyFailed.int.test.ts (4 tests | 3 failed) 2835ms
+     × is raised once, by the call that failed the row, and never by a second 304ms
+     × says only what the row says, truncated, and names an untitled session 45ms
+     × is superseded by a regenerate/swipe/delete of the message, and a later failure raises afresh 64ms
+ ❯ |int| src/lib/server/utils/generationStatus.errorRedaction.int.test.ts (5 tests | 1 failed) 3888ms
+     × shows this codebase's own sentence verbatim, and the connection it was about to nobody else 26ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/utils/generationStatus.errorRedaction.int.test.ts > a stored generation error > shows this codebase's own sentence verbatim, and the connection it was about to nobody else
+AssertionError: expected 'The reply could not be generated. An …' to match /cannot do Image generation/
+
+- Expected:
+/cannot do Image generation/
+
++ Received:
+"The reply could not be generated. An administrator can see the details."
+
+ ❯ src/lib/server/utils/generationStatus.errorRedaction.int.test.ts:253:30
+    251|   const ownerError =
+    252|    received[`user_${owner.id}`]?.[0].sessionMessage.error
+    253|   expect(ownerError.message).toMatch(/cannot do Image generation/)
+       |                              ^
+    254|   expect(JSON.stringify(ownerError)).not.toContain("Studio")
+    255|   expect(JSON.stringify(ownerError)).not.toContain("sd-1.5")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |int| src/lib/server/utils/generationStatus.replyFailed.int.test.ts > reply-failed > is raised once, by the call that failed the row, and never by a second
+AssertionError: expected { …(2) } to deeply equal { session: 'Harbour Night', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "error": "The model returned nothing.",
++   "error": "The reply could not be generated. An administrator can see the details.",
+    "session": "Harbour Night",
+  }
+
+ ❯ src/lib/server/utils/generationStatus.replyFailed.int.test.ts:111:20
+    109|   )
+    110|   expect(row.href).toBe(sessionHref(session.id, message.id))
+    111|   expect(row.vars).toEqual({
+       |                    ^
+    112|    session: "Harbour Night",
+    113|    error: "The model returned nothing."
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |int| src/lib/server/utils/generationStatus.replyFailed.int.test.ts > reply-failed > says only what the row says, truncated, and names an untitled session
+AssertionError: expected 71 to be 160 // Object.is equality
+
+- Expected
++ Received
+
+- 160
++ 71
+
+ ❯ src/lib/server/utils/generationStatus.replyFailed.int.test.ts:166:23
+    164|   const [longRow] = await rowsOf(long.user.id)
+    165|   const text = (longRow.vars as Record<string, string>).error
+    166|   expect(text.length).toBe(160)
+       |                       ^
+    167|   expect(text.endsWith("…")).toBe(true)
+    168|  }, 60_000)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |int| src/lib/server/utils/generationStatus.replyFailed.int.test.ts > reply-failed > is superseded by a regenerate/swipe/delete of the message, and a later failure raises afresh
+AssertionError: expected 'The reply could not be generated. An …' to be 'Second failure.' // Object.is equality
+
+Expected: "Second failure."
+Received: "The reply could not be generated. An administrator can see the details."
+
+ ❯ src/lib/server/utils/generationStatus.replyFailed.int.test.ts:232:58
+    230|   const open = await openRowsOf(user.id)
+    231|   expect(open).toHaveLength(1)
+    232|   expect((open[0].vars as Record<string, string>).error).toBe(
+       |                                                          ^
+    233|    "Second failure."
+    234|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  4 failed | 13 passed (17)
+   Start at  18:21:53
+   Duration  9.66s (transform 4.23s, setup 42ms, import 3.30s, tests 16.11s, environment 1ms)
+

@@ -20,7 +20,9 @@
  *    the chat wire (Anthropic's prefill), where a trailing assistant turn is
  *    how a continuation is asked for, and stays;
  *  - **a prompt with no conversation at all** (system text only) is handed
- *    the same cue when the seed line it dropped says whose turn it is.
+ *    the same cue: named when the seed line it dropped says whose turn it
+ *    is, bare (*[Your turn]*) when nobody is named (owner 2026-11-25: a
+ *    prompt of instructions alone is allowed).
  *
  * Anything still not ending on a user turn is refused, in a sentence, and
  * logged by the caller: sent, it is an empty reply that reads as a model
@@ -45,6 +47,9 @@ export type EndOnUserTurn =
 export const NO_USER_TURN_REFUSAL =
 	"this prompt has no turn for the model to answer: it ends without a user's turn, and a chat model " +
 	"answers nothing to that. The prompt's template must place the conversation, or a request, after its instructions."
+
+/** The handoff turn when nobody is named. */
+const BARE_HANDOFF = "[Your turn]"
 
 const textOf = (m: ChatTurn | undefined): string => (typeof m?.content === "string" ? m.content : String(m?.content ?? ""))
 
@@ -88,10 +93,12 @@ export function endOnUserTurn(
 	const end = out[out.length - 1]!
 	if (end.role === "assistant" && !opts.prefill) {
 		const name = opts.seedLabel ?? speakerOf(end) ?? null
-		out.push({ role: "user", content: name ? speakerCue(name) : "[Your turn]" })
+		out.push({ role: "user", content: name ? speakerCue(name) : BARE_HANDOFF })
 		repairs.push("the prompt ended on the model's own line, so the handoff turn was added")
-	} else if (end.role === "system" && opts.seedLabel) {
-		out.push({ role: "user", content: speakerCue(opts.seedLabel) })
+	} else if (end.role === "system") {
+		// Instructions alone: the handoff turn, named when the dropped seed
+		// line said whose turn it is, bare when nobody is named.
+		out.push({ role: "user", content: opts.seedLabel ? speakerCue(opts.seedLabel) : BARE_HANDOFF })
 		repairs.push("the prompt held only instructions, so the handoff turn was added")
 	}
 

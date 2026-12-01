@@ -19,6 +19,7 @@ import path from "path"
 import { eq } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import type { TestDb } from "$lib/server/utils/testDb"
+import { HISTORY_TYPE_ID } from "$lib/shared/entries/types"
 import {
 	entryInsert,
 	WORLD_LORE_TYPE_ID
@@ -57,8 +58,12 @@ afterAll(async () => {
 	await fs.rm(dataDir, { recursive: true, force: true })
 })
 
-/** A book with a Fork and a session riding it (it forks its own line on its first write). */
-async function world() {
+/**
+ * A book with a Fork and a session riding it (it forks its own line on its
+ * first write). The session's day is Year 6 (the line's fork date) unless
+ * `dated: false`: a dated book with nothing dated refuses the first write.
+ */
+async function world(opts: { dated?: boolean } = {}) {
 	const suffix = `${++n}`
 	const { createTestUser } = await import("$lib/server/utils/testDb")
 	const user = await createTestUser(db, `host-fork-timing-${suffix}`)
@@ -77,7 +82,8 @@ async function world() {
 			isGroup: false,
 			lorebookId: book!.id,
 			lorebookBranchId: fork!.id,
-			lineOnFirstWrite: true
+			lineOnFirstWrite: true,
+			...(opts.dated === false ? {} : { storyClockYear: 6 })
 		})
 		.returning()
 	const [aerie] = await db
@@ -204,10 +210,176 @@ describe("a session whose scenes do not end by themselves: a pipeline's lore wri
 	})
 })
 
+describe("the line's fork date: the notes' history day and the fork agree, and a book with nothing dated is refused before any work", () => {
+	const HISTORY_SAVE = {
+		key: "save",
+		definitionId: "core:outlet/create-lore-entry"
+	}
+	const historyParams = (year: number) => ({
+		content: `Year ${year}.`,
+		params: { entryType: HISTORY_TYPE_ID },
+		fields: { year }
+	})
+
+	/** A scenes-end-by-themselves session at Full on its owner's book, the fork pending, with the given rung of the fork date set. */
+	async function pending(
+		rung: "session clock" | "line clock" | "latest row" | "nothing"
+	) {
+		const w = await world({ dated: false })
+		scenesEnd.add(w.session.id)
+		await db
+			.insert(schema.userSettings)
+			.values({ userId: w.book.userId, loreWriteMode: "full" })
+		const { insertLegacy } = await import("$lib/server/messages/store")
+		await insertLegacy(
+			db as any,
+			{ sessionId: w.session.id, role: "user", content: "We go." } as any
+		)
+		// The session's notes exist before the write, as a played session's do.
+		const { ownBookFor } = await import("$lib/server/lorebooks/ownBook")
+		await ownBookFor(db as any, w.session.id)
+		if (rung === "session clock")
+			await db
+				.update(schema.sessions)
+				.set({ storyClockYear: 6 })
+				.where(eq(schema.sessions.id, w.session.id))
+		if (rung === "line clock")
+			await db
+				.update(schema.lorebookBranches)
+				.set({ storyClockYear: 6 })
+				.where(eq(schema.lorebookBranches.id, w.fork.id))
+		if (rung === "latest row")
+			await db.insert(schema.lorebookEntries).values({
+				lorebookId: w.book.id,
+				typeId: WORLD_LORE_TYPE_ID,
+				typeVersion: 1,
+				position: 90,
+				title: null,
+				content: "Dated.",
+				fields: { year: 6 },
+				branchId: w.fork.id
+			} as any)
+		const { createHost } = await import("$lib/server/pipelines/runtime/host")
+		const hostFor = async () =>
+			createHost(
+				db as any,
+				{ sessionId: w.session.id, userId: w.book.userId, runId: "r" } as any
+			)
+		return { ...w, hostFor }
+	}
+
+	for (const rung of ["session clock", "line clock", "latest row"] as const) {
+		it(`(${rung}) a history day on the fork date is the notes' and forks nothing; a day after it forks the line at that date`, async () => {
+			const early = await pending(rung)
+			const inNotes: any = await (
+				await early.hostFor()
+			).commit!(historyParams(6), HISTORY_SAVE as any)
+			expect(inNotes.route).toBe("own-book")
+			expect((await sessionOf(early.session.id)).lineOnFirstWrite).toBe(true)
+			expect(await linesOf(early.book.id)).toHaveLength(1)
+
+			const late = await pending(rung)
+			const inBook: any = await (
+				await late.hostFor()
+			).commit!(historyParams(7), HISTORY_SAVE as any)
+			expect(inBook.route).toBe("book")
+			const after = await sessionOf(late.session.id)
+			expect(after.lineOnFirstWrite).toBe(false)
+			const forked = (await linesOf(late.book.id)).find(
+				(l) => l.id === after.lorebookBranchId
+			)
+			expect(forked?.forkYear).toBe(6)
+		})
+	}
+
+	it("a lore write on the book route, with nothing dated, is refused in words before anything is written: no row, no fork, the flag still set", async () => {
+		const w = await pending("nothing")
+		const { sessionLineRefusal } = await import(
+			"$lib/server/lorebooks/sessionLine"
+		)
+		const sentence = await sessionLineRefusal(
+			db as any,
+			w.session.id,
+			w.book.userId
+		)
+		expect(sentence).toBeTruthy()
+		const { peopleSentenceOf, HostScopeError } = await import(
+			"$lib/server/pipelines/runtime/host.types"
+		)
+		const caught = await (await w.hostFor())
+			.commit!({ name: "Watchtower", content: "A tower." }, SAVE as any)
+			.then(
+				() => null,
+				(e: unknown) => e
+			)
+		expect(caught).toBeInstanceOf(HostScopeError)
+		expect(peopleSentenceOf(caught)).toBe(sentence)
+		expect((caught as Error).message).toContain(sentence!)
+		await stays(w)
+		expect(
+			(
+				await db
+					.select({ title: schema.lorebookEntries.title })
+					.from(schema.lorebookEntries)
+					.where(eq(schema.lorebookEntries.lorebookId, w.book.id))
+			).map((r) => r.title)
+		).toEqual(["Aerie"])
+	})
+
+	it("a history write, with nothing dated, is refused too and is not written to the notes", async () => {
+		const w = await pending("nothing")
+		const { ownBookFor } = await import("$lib/server/lorebooks/ownBook")
+		const own = await ownBookFor(db as any, w.session.id)
+		const { peopleSentenceOf } = await import(
+			"$lib/server/pipelines/runtime/host.types"
+		)
+		const caught = await (await w.hostFor())
+			.commit!(historyParams(3), HISTORY_SAVE as any)
+			.then(
+				() => null,
+				(e: unknown) => e
+			)
+		expect(caught).toBeInstanceOf(Error)
+		expect(peopleSentenceOf(caught)).toBeTruthy()
+		await stays(w)
+		expect(
+			await db
+				.select({ id: schema.lorebookEntries.id })
+				.from(schema.lorebookEntries)
+				.where(eq(schema.lorebookEntries.lorebookId, own.id))
+		).toHaveLength(0)
+	})
+
+	it("a book that keeps no timeline is unchanged: the write forks the line at no date", async () => {
+		const w = await pending("nothing")
+		await db
+			.update(schema.lorebooks)
+			.set({ timelineEnabled: false })
+			.where(eq(schema.lorebooks.id, w.book.id))
+		const res: any = await (
+			await w.hostFor()
+		).commit!({ name: "Watchtower", content: "A tower." }, SAVE as any)
+		expect(res.route).toBe("book")
+		const after = await sessionOf(w.session.id)
+		expect(after.lineOnFirstWrite).toBe(false)
+		const forked = (await linesOf(w.book.id)).find(
+			(l) => l.id === after.lorebookBranchId
+		)
+		expect(forked?.forkYear).toBeNull()
+	})
+
+	const stays = async (w: { session: { id: number }; fork: { id: number }; book: { id: number } }) => {
+		const after = await sessionOf(w.session.id)
+		expect(after.lineOnFirstWrite).toBe(true)
+		expect(after.lorebookBranchId).toBe(w.fork.id)
+		expect(await linesOf(w.book.id)).toHaveLength(1)
+	}
+})
+
 describe("a session whose scenes end by themselves, under Full: the lorebook takes the write and the line forks inside its transaction", () => {
 	/** `world()` with the predicate on, a message to anchor to, and the lorebook's owner at Full. */
-	async function meeting() {
-		const w = await world()
+	async function meeting(opts: { dated?: boolean } = {}) {
+		const w = await world(opts)
 		scenesEnd.add(w.session.id)
 		await db
 			.insert(schema.userSettings)

@@ -763,6 +763,8 @@ export async function writePrimerInto(
 ): Promise<{
 	/** Each primer entry, place and lead key → the entry row it became. */
 	entryIds: Record<string, number>
+	/** Each primer cast key → the cast member it became. */
+	memberIds: Record<string, number>
 }> {
 	const { lorebookId, primer } = input
 	const c = primer.content
@@ -801,7 +803,54 @@ export async function writePrimerInto(
 	}
 
 	for (const item of primerItems(c)) entryOf.set(item.key, await insertEntry(item))
+	for (const m of c.cast)
+		memberOf.set(m.key, await insertPrimerMember(tx, lorebookId, m))
+	await writePrimerLinks(tx, { lorebookId, primer, entryOf, memberOf })
+	return {
+		entryIds: Object.fromEntries(entryOf),
+		memberIds: Object.fromEntries(memberOf)
+	}
+}
 
+/**
+ * One primer cast member as a card-less member of `lorebookId`: its name and
+ * description are the member's own words. Returns the member's id. Runs on
+ * `tx` only.
+ */
+export async function insertPrimerMember(
+	tx: Db,
+	lorebookId: number,
+	m: PrimerDecl["content"]["cast"][number]
+): Promise<number> {
+	const { member } = await insertCastMember(tx, {
+		lorebookId,
+		characterId: null,
+		binding: await deriveNextBindingToken(lorebookId, tx),
+		name: m.name,
+		description: m.description
+	})
+	return member.id
+}
+
+/**
+ * The half of a primer that names other rows, written into `lorebookId` once
+ * its entries and members exist (`entryOf`: primer key → entry id; `memberOf`:
+ * primer cast key → member id): the ways out (a lore link each, and the exit
+ * piece on the place), every member's sheet, pieces and where it is found,
+ * the ties and the leads' links. Adds rows only; a refresh clears the old ones
+ * first. Runs on `tx` only.
+ */
+export async function writePrimerLinks(
+	tx: Db,
+	input: {
+		lorebookId: number
+		primer: PrimerDecl
+		entryOf: ReadonlyMap<string, number>
+		memberOf: ReadonlyMap<string, number>
+	}
+): Promise<void> {
+	const { lorebookId, primer, entryOf, memberOf } = input
+	const c = primer.content
 	const values: (typeof schema.attributeValues.$inferInsert)[] = []
 	const stat = (
 		ownerKind: "cast_member" | "location",
@@ -852,16 +901,9 @@ export async function writePrimerInto(
 			stat("location", from, exitsSlot, pieces)
 	}
 
-	// The cast: a card-less member each, with its sheet and pieces.
+	// The cast: each member's sheet and pieces.
 	for (const m of c.cast) {
-		const { member } = await insertCastMember(tx, {
-			lorebookId,
-			characterId: null,
-			binding: await deriveNextBindingToken(lorebookId, tx),
-			name: m.name,
-			description: m.description
-		})
-		memberOf.set(m.key, member.id)
+		const member = { id: memberOf.get(m.key)! }
 		for (const [slotId, v] of Object.entries(m.sheet ?? {}))
 			if (getAttributeSlot(slotId))
 				stat("cast_member", member.id, slotId, v)
@@ -950,5 +992,4 @@ export async function writePrimerInto(
 				.onConflictDoNothing()
 		}
 	}
-	return { entryIds: Object.fromEntries(entryOf) }
 }

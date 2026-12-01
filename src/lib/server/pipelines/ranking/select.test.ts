@@ -182,6 +182,25 @@ describe("select", () => {
 		expect(sel.excluded[0]!.reason).toBe("excluded_token_limit")
 	})
 
+	it("drops a history row larger than its share whole, never shortened", () => {
+		const day = lore({
+			id: "day",
+			source: "history",
+			tokens: 10_000,
+			payload: { content: "every attended scene summary, whole" }
+		})
+		const sel = select([day], {
+			availableTokens: 1000,
+			params: DEFAULT_RANKING
+		})
+		expect(sel.included).toHaveLength(0)
+		expect(sel.excluded[0]!.reason).toBe("excluded_token_limit")
+		expect(sel.excluded[0]!.why).toMatch(
+			/^needs 10000 tokens, \d+ left of \d+ for history$/
+		)
+		expect(sel.excluded[0]!.candidate.payload).toBe(day.payload)
+	})
+
 	it("says how many tokens were left when it dropped something", () => {
 		const sel = select([lore({ id: "big", tokens: 10_000 })], {
 			availableTokens: 1000,

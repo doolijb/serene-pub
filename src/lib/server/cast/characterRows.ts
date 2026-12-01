@@ -32,7 +32,9 @@ import { cardsNow } from "./seatedCast"
 import { membersAsRead, type MemberAsRead } from "./memberAsRead"
 import {
 	genuineProvidedMarkSql,
+	markedBook,
 	providedBooksReadableBy,
+	providedCardProblem,
 	shownLorebook
 } from "$lib/server/plugins/providedMarks"
 import {
@@ -464,7 +466,9 @@ async function buildRows(
 				.select({
 					id: schema.lorebooks.id,
 					name: schema.lorebooks.name,
-					sessionId: schema.lorebooks.sessionId
+					sessionId: schema.lorebooks.sessionId,
+					uuid: schema.lorebooks.uuid,
+					extraJson: schema.lorebooks.extraJson
 				})
 				.from(schema.lorebooks)
 				.where(inArray(schema.lorebooks.id, bookIds))
@@ -635,6 +639,26 @@ async function buildRows(
 		ownerRows.map((u) => [u.id, u.displayName || u.username || null])
 	)
 
+	// Provided cards: a provided card is a hidden carrier (`NOT genuineProvidedMarkSql()` keeps it out of
+	// every card row), so its only row is its member's in the provided lorebook. The pure book mark
+	// picks the candidates; one marked member per book asks `providedCardProblem` (owner present,
+	// sentence), since the answer is the book's.
+	const readOnlyOf = new Map<Key, string>()
+	const reasonOfBook = new Map<number, string | null>()
+	for (const key of scan) {
+		if (key.k !== 1) continue
+		const stored = storedMembers.find((m) => m.id === key.i)
+		const book = stored ? bookById.get(stored.lorebookId) : undefined
+		if (!stored || !book || !markedBook(book.extraJson, book.uuid)) continue
+		if (!reasonOfBook.has(book.id))
+			reasonOfBook.set(
+				book.id,
+				await providedCardProblem(db, { castMemberId: stored.id })
+			)
+		const reason = reasonOfBook.get(book.id)
+		if (reason) readOnlyOf.set(key, reason)
+	}
+
 	const ownWords = (m: MemberAsRead) =>
 		m.cardless || m.followsCard.length < RETOLD_FIELDS.length
 
@@ -728,7 +752,10 @@ async function buildRows(
 				isSharedWithMe: false,
 				ownerName: null,
 				readableMember: null,
-				tags: []
+				tags: [],
+				...(readOnlyOf.has(key)
+					? { readOnly: { reason: readOnlyOf.get(key)! } }
+					: {})
 			})
 		}
 	}

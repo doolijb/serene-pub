@@ -7,10 +7,12 @@
  * config's prompt text across from the attic, idempotent by its marker. What
  * is left here:
  *
- *   · a chat's reply strategy, when it was not the default, becomes a rebind
- *     of its session's turn-order strategy node (D8): `manual` →
- *     `core:task/turn-manual@1`, `userSplit` → `core:task/turn-user-split@1`;
- *     `ordered` and none are the spec's own round robin and write nothing;
+ *   · a chat's reply strategy, when it was not the default, becomes its
+ *     session's turn order option (D8): `userSplit` → the option that runs the
+ *     user-split strategy, where its genre offers one; `manual` is Auto-advance
+ *     off on its session's genre fields (the default option runs) and says so in
+ *     a note;
+ *     `ordered` and none are the default option and write nothing;
  *   · a chat's own sampling config becomes its session's sampling pick, the
  *     config's live id read through the restore's id map: in the session's
  *     registration values, on the `sampling` slot of each text-writing step
@@ -30,6 +32,7 @@
  * Anything thrown here leaves the attic in place, and the next start runs the
  * wiring again; every step of it is idempotent.
  */
+import { CORE_EVENTS, eventIdOf, registrationKeyOf } from "@serene-pub/sdk"
 import { eq, inArray, isNotNull, isNull } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import { atticExists, atticRestoredAt, dropAttic } from "./index"
@@ -185,10 +188,12 @@ async function rebindStrategies(db: Db, notes: UpgradeNotes): Promise<number> {
 		.where(inArray(attic.chats.groupReplyStrategy, Object.keys(STRATEGY_REBINDS)))
 	if (!chats.length) return 0
 
-	const [{ setSessionNodeRebind }, { TURN_ORDER_BY_GENRE }] = await Promise.all([
-		import("$lib/server/pipelines/entities/bindings"),
+	const [{ setTurnOrderOption }, { turnOrderOfOldShape }, { TURN_ORDER_BY_GENRE }] = await Promise.all([
+		import("$lib/server/sessions/settings"),
+		import("$lib/server/sessions/turnControlsMapping"),
 		import("@serene-pub/core-catalog")
 	])
+	const askedKey = eventIdOf(CORE_EVENTS.turnOrderAsked)
 	let written = 0
 	for (const c of chats) {
 		const [session] = await db
@@ -198,16 +203,36 @@ async function rebindStrategies(db: Db, notes: UpgradeNotes): Promise<number> {
 			.limit(1)
 		if (!session) continue
 		const turnOrder = TURN_ORDER_BY_GENRE.find((t) => t.genre.id === session.genreId)
-		const definitionId = STRATEGY_REBINDS[c.strategy!]
-		const result = turnOrder
-			? await setSessionNodeRebind(db, {
-					sessionId: c.id,
-					userId: session.userId,
-					spec: turnOrder.spec,
-					nodeKey: turnOrder.strategyNode,
-					definitionId
-				})
-			: { error: "its genre has no turn order to set" }
+		// The session's turn order option is the one running the strategy 0.5.3 named;
+		// Manual writes Auto-advance off instead (the default option runs), and a
+		// genre with no such option writes nothing.
+		const mapped = turnOrder
+			? turnOrderOfOldShape(
+					{ rebind: STRATEGY_REBINDS[c.strategy!] },
+					turnOrder.options.map((o) => ({
+						key: registrationKeyOf({ family: "event", event: askedKey }, o.spec),
+						strategy: o.strategy
+					}))
+				)
+			: null
+		if (mapped?.manual) {
+			const { writeGenreFields } = await import("$lib/server/sessions/settingsWrite")
+			await db.transaction(async (tx) => {
+				await writeGenreFields(tx as unknown as Db, c.id, (cur) => ({ ...cur, autoAdvance: false }))
+			})
+			notes.add({
+				topic: "wiring",
+				objectLabel: c.name ?? `chat ${c.id}`,
+				summary: `The chat "${c.name ?? c.id}" took turns "manual" in 0.5.3; its session has Auto-advance off, so nothing replies until you press Continue or pick who speaks.`
+			})
+			written++
+			continue
+		}
+		const result = !turnOrder
+			? { error: "its genre has no turn order to set" }
+			: mapped?.option
+				? await setTurnOrderOption(db, c.id, mapped.option)
+				: { error: "its genre has no such turn order option" }
 		if (result.error)
 			notes.add({
 				topic: "wiring",

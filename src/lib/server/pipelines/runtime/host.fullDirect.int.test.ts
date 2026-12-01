@@ -392,7 +392,7 @@ describe("a change that waits", () => {
 	})
 
 	it("a session whose line is still to be forked: a match without links waits, never refused, and forks nothing", async () => {
-		const w = await world({ pending: true })
+		const w = await world({ pending: true, clock: { year: 9, month: 1, day: 1 } })
 		const vault = await place(w.book.id, "The Vault")
 		await messageIn(w.session.id)
 		const h = await hostOf(w)
@@ -409,7 +409,7 @@ describe("a change that waits", () => {
 	})
 
 	it("a session whose line is still to be forked: a match that names links forks the line, puts the link on it, holds the matched entry's change, never refused", async () => {
-		const w = await world({ pending: true })
+		const w = await world({ pending: true, clock: { year: 9, month: 1, day: 1 } })
 		const vault = await place(w.book.id, "The Vault")
 		const hall = await place(w.book.id, "The Hall")
 		await messageIn(w.session.id)

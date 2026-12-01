@@ -1,0 +1,196 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/state/ownNotesLine.int.test.ts (18 tests | 1 failed) 3512ms
+     × with no clock a cast version on main is dated at the notes' newest history day (lane tl-2c: was undated) 49ms
+stdout | src/lib/server/sockets/sessions.timePasses.int.test.ts
+Using PGlite database at: /tmp/serene-pub-time-passes-int-test-qPar22/data/serene-pub.db
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.timePasses.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+ ❯ |int| src/lib/server/sockets/sessions.timePasses.int.test.ts (4 tests | 1 failed) 9653ms
+     × 🚧 a story with no clock: the press starts it on the first day and moves it, and the ledger head reads as any move (§15 G13) 225ms
+ ❯ |int| src/lib/server/state/loreWriteDate.int.test.ts (11 tests | 1 failed) 1088ms
+     × a session on its own notes (no attached lorebook) with a dated notes history entry: dated 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/state/loreWriteDate.int.test.ts > loreWriteDateOf > a session on its own notes (no attached lorebook) with a dated notes history entry: dated
+AssertionError: expected { kind: 'dated', …(2) } to deeply equal { kind: 'dated', …(2) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,8 @@
+  {
+    "date": {
++     "day": null,
+      "month": 3,
+      "year": 15,
+    },
+    "hangsOn": 8,
+    "kind": "dated",
+
+ ❯ src/lib/server/state/loreWriteDate.int.test.ts:170:37
+    168|   const own = await ownBookFor(db(), session!.id)
+    169|   const entry = await dated(own.id, { year: 15, month: 3 })
+    170|   expect(await kindOf(session!.id)).toEqual({
+       |                                     ^
+    171|    kind: "dated",
+    172|    date: { year: 15, month: 3 },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |int| src/lib/server/state/ownNotesLine.int.test.ts > a session on its notes' main writes exactly as before > with no clock a cast version on main is dated at the notes' newest history day (lane tl-2c: was undated)
+AssertionError: expected null to be 25 // Object.is equality
+
+- Expected:
+25
+
++ Received:
+null
+
+ ❯ src/lib/server/state/ownNotesLine.int.test.ts:446:31
+    444|    expect(row.branchId).toBeNull()
+    445|    expect(row.year).toBe(15)
+    446|    expect(row.historyEntryId).toBe(s.mainFifteen.id)
+       |                               ^
+    447|   },
+    448|   T
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.timePasses.int.test.ts > Time passes… in Chat > 🚧 a story with no clock: the press starts it on the first day and moves it, and the ledger head reads as any move (§15 G13)
+AssertionError: expected { year: null, month: null, …(3) } to deeply equal { year: 1, month: 1, day: 1, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "day": 1,
+-   "hour": 2,
+-   "minute": 0,
+-   "month": 1,
+-   "year": 1,
++   "day": null,
++   "hour": null,
++   "minute": null,
++   "month": null,
++   "year": null,
+  }
+
+ ❯ src/lib/server/sockets/sessions.timePasses.int.test.ts:161:17
+    159|    .from(schema.sessions)
+    160|    .where(eq(schema.sessions.id, session!.id))
+    161|   expect(clock).toEqual({ year: 1, month: 1, day: 1, hour: 2, minute: …
+       |                 ^
+    162|   // Applied, in the ledger, from 00:00: before any line, so at its he…
+    163|   const rows = await testDb
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 10 passed (13)
+      Tests  3 failed | 204 passed (207)
+   Start at  19:55:05
+   Duration  16.07s (transform 6.51s, setup 89ms, import 9.04s, tests 36.65s, environment 3ms)
+

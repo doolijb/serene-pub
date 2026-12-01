@@ -1,0 +1,4391 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stdout | src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+PROMPTS_TABLE [
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/assistant-answer-form",
+  "triggers": [
+   "event"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Answer a question"
+  ],
+  "inForce": "Answer a question",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/assistant-memory",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "memory.due.memoryContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Assistant: remember things"
+  ],
+  "inForce": "Assistant: remember things",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/assistant-respond",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "mode.agentic.tools.item.prompt",
+  "call": "Assemble · Prompts",
+  "offered": [
+   "Assistant, with tools"
+  ],
+  "inForce": "Assistant, with tools",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/speak-message",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "spoken.words.speak",
+  "call": "Speak the line · Prompts",
+  "offered": [
+   "Speech direction"
+  ],
+  "inForce": "Speech direction",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-agentic",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/assistant-answer-form",
+  "triggers": [
+   "event"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Answer a question"
+  ],
+  "inForce": "Answer a question",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/assistant-memory",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "memory.due.memoryContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Assistant: remember things"
+  ],
+  "inForce": "Assistant: remember things",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/assistant-respond",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "mode.agentic.tools.item.prompt",
+  "call": "Assemble · Prompts",
+  "offered": [
+   "Assistant, with tools"
+  ],
+  "inForce": "Assistant, with tools",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/speak-message",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "spoken.words.speak",
+  "call": "Speak the line · Prompts",
+  "offered": [
+   "Speech direction"
+  ],
+  "inForce": "Speech direction",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/chat",
+  "preset": "core-chat-basic",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-answer-form",
+  "triggers": [
+   "event"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Roleplay - Plain"
+  ],
+  "inForce": "Roleplay - Plain",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-goal",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "route.closing.context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Dungeon Crawler Narrator: the round"
+  ],
+  "inForce": "Dungeon Crawler Narrator: the round",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-goal",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "route.renew.goalContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Dungeon Crawler Planner: a new goal"
+  ],
+  "inForce": "Dungeon Crawler Planner: a new goal",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-interview",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "route.classes.classContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Dungeon Crawler Planner: classes"
+  ],
+  "inForce": "Dungeon Crawler Planner: classes",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-interview",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "route.sheet.after.begin.genesisContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Dungeon Crawler Planner: build the world"
+  ],
+  "inForce": "Dungeon Crawler Planner: build the world",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-interview",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "route.sheet.after.begin.sceneContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Dungeon Crawler Narrator: opening scene"
+  ],
+  "inForce": "Dungeon Crawler Narrator: opening scene",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-interview",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "route.sheet.sheetContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Dungeon Crawler Planner: character sheet"
+  ],
+  "inForce": "Dungeon Crawler Planner: character sheet",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-respond",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "channel.parley.editsContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Dungeon Crawler Planner: sheet edits"
+  ],
+  "inForce": "Dungeon Crawler Planner: sheet edits",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-respond",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "channel.parley.talkContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Dungeon Crawler Planner: talk"
+  ],
+  "inForce": "Dungeon Crawler Planner: talk",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-respond",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "channel.story.context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Dungeon Crawler Narrator: the round"
+  ],
+  "inForce": "Dungeon Crawler Narrator: the round",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-respond",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "channel.story.plan.fresh.again.retry.replanContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Dungeon Crawler Planner: the round's books"
+  ],
+  "inForce": "Dungeon Crawler Planner: the round's books",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-respond",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "channel.story.plan.fresh.planContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Dungeon Crawler Planner: the round's books"
+  ],
+  "inForce": "Dungeon Crawler Planner: the round's books",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-respond",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "channel.story.plan.words.again.retry.replanContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Dungeon Crawler Planner: the round's books"
+  ],
+  "inForce": "Dungeon Crawler Planner: the round's books",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-respond",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "channel.story.plan.words.planContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Dungeon Crawler Planner: the round's books"
+  ],
+  "inForce": "Dungeon Crawler Planner: the round's books",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Scene Summarization (transcript)",
+  "row": true
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/dungeon-crawler-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/speak-message",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "spoken.words.speak",
+  "call": "Speak the line · Prompts",
+  "offered": [
+   "Speech direction"
+  ],
+  "inForce": "Speech direction",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/dungeon-crawler",
+  "preset": "core-dungeon-crawler-default",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/guide",
+  "preset": "core-guide-default",
+  "pipeline": "core:spec/guide-answer-form",
+  "triggers": [
+   "event"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Answer a question"
+  ],
+  "inForce": "Answer a question",
+  "row": false
+ },
+ {
+  "genre": "core:genre/guide",
+  "preset": "core-guide-default",
+  "pipeline": "core:spec/guide-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Scene Summarization (transcript)",
+  "row": true
+ },
+ {
+  "genre": "core:genre/guide",
+  "preset": "core-guide-default",
+  "pipeline": "core:spec/guide-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/guide",
+  "preset": "core-guide-default",
+  "pipeline": "core:spec/guide-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/guide",
+  "preset": "core-guide-default",
+  "pipeline": "core:spec/speak-message",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "spoken.words.speak",
+  "call": "Speak the line · Prompts",
+  "offered": [
+   "Speech direction"
+  ],
+  "inForce": "Speech direction",
+  "row": false
+ },
+ {
+  "genre": "core:genre/guide",
+  "preset": "core-guide-default",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/guide",
+  "preset": "core-guide-default",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/guide",
+  "preset": "core-guide-default",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/guide",
+  "preset": "core-guide-default",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/guide",
+  "preset": "core-guide-default",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/guide",
+  "preset": "core-guide-default",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/guide",
+  "preset": "core-guide-default",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/guide",
+  "preset": "core-guide-default",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/guide",
+  "preset": "core-guide-default",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-answer-form",
+  "triggers": [
+   "event"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Answer a question"
+  ],
+  "inForce": "Answer a question",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-build-room",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair build room"
+  ],
+  "inForce": "Lair build room",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-file-current-room",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "described.prose.draftContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair: file the current room"
+  ],
+  "inForce": "Lair: file the current room",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-file-room",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "room.new.context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair file room"
+  ],
+  "inForce": "Lair file room",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-keeper",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "reckon.on.reckonContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair: keep the books"
+  ],
+  "inForce": "Lair: keep the books",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-reply",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "via.narrate.context",
+  "call": "Build scene context · Prompts",
+  "offered": [
+   "Lair Castellan narration"
+  ],
+  "inForce": "Lair Castellan narration",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-reply",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "via.turn.channel.story.pick.picked.context",
+  "call": "Build side character context · Prompts",
+  "offered": [
+   "Lair voice"
+  ],
+  "inForce": "Lair voice",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-reply",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "via.turn.channel.story.pick.planned.planContext",
+  "call": "Build planner context · Prompts",
+  "offered": [
+   "Lair planner"
+  ],
+  "inForce": "Lair planner",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-reveal",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair reveal"
+  ],
+  "inForce": "Lair reveal",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-room-answer",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "room.drafted.context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair knock build"
+  ],
+  "inForce": "Lair knock build",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-scratchpad",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "notesContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair Castellan scratchpad"
+  ],
+  "inForce": "Lair Castellan scratchpad",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Lair Scene Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Lair Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/lair-trap",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair trap"
+  ],
+  "inForce": "Lair trap",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/speak-message",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "spoken.words.speak",
+  "call": "Speak the line · Prompts",
+  "offered": [
+   "Speech direction"
+  ],
+  "inForce": "Speech direction",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-default",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-answer-form",
+  "triggers": [
+   "event"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Answer a question"
+  ],
+  "inForce": "Answer a question",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-build-room",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair build room"
+  ],
+  "inForce": "Lair build room",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-file-current-room",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "described.prose.draftContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair: file the current room"
+  ],
+  "inForce": "Lair: file the current room",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-file-room",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "room.new.context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair file room"
+  ],
+  "inForce": "Lair file room",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-keeper",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "reckon.on.reckonContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair: keep the books"
+  ],
+  "inForce": "Lair: keep the books",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-reply",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "via.narrate.context",
+  "call": "Build scene context · Prompts",
+  "offered": [
+   "Lair Castellan narration"
+  ],
+  "inForce": "Lair Castellan narration",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-reply",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "via.turn.channel.story.pick.picked.context",
+  "call": "Build side character context · Prompts",
+  "offered": [
+   "Lair voice"
+  ],
+  "inForce": "Lair voice",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-reply",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "via.turn.channel.story.pick.planned.planContext",
+  "call": "Build planner context · Prompts",
+  "offered": [
+   "Lair planner"
+  ],
+  "inForce": "Lair planner",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-reveal",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair reveal"
+  ],
+  "inForce": "Lair reveal",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-room-answer",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "room.drafted.context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair knock build"
+  ],
+  "inForce": "Lair knock build",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-scratchpad",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "notesContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair Castellan scratchpad"
+  ],
+  "inForce": "Lair Castellan scratchpad",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Lair Scene Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Lair Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/lair-trap",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair trap"
+  ],
+  "inForce": "Lair trap",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/speak-message",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "spoken.words.speak",
+  "call": "Speak the line · Prompts",
+  "offered": [
+   "Speech direction"
+  ],
+  "inForce": "Speech direction",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-rules-and-dice",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/lair-answer-form",
+  "triggers": [
+   "event"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Answer a question"
+  ],
+  "inForce": "Answer a question",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/lair-keeper",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "reckon.on.reckonContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair: keep the books"
+  ],
+  "inForce": "Lair: keep the books",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/lair-reply",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "via.narrate.context",
+  "call": "Build scene context · Prompts",
+  "offered": [
+   "Lair Castellan narration"
+  ],
+  "inForce": "Lair Castellan narration",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/lair-reply",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "via.turn.channel.story.pick.picked.context",
+  "call": "Build side character context · Prompts",
+  "offered": [
+   "Lair voice"
+  ],
+  "inForce": "Lair voice",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/lair-reply",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "via.turn.channel.story.pick.planned.planContext",
+  "call": "Build planner context · Prompts",
+  "offered": [
+   "Lair planner"
+  ],
+  "inForce": "Lair planner",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/lair-reveal",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair reveal"
+  ],
+  "inForce": "Lair reveal",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/lair-scratchpad",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "notesContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair Castellan scratchpad"
+  ],
+  "inForce": "Lair Castellan scratchpad",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/lair-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Lair Scene Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Lair Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/lair-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/lair-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/lair-trap",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Lair trap"
+  ],
+  "inForce": "Lair trap",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/speak-message",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "spoken.words.speak",
+  "call": "Speak the line · Prompts",
+  "offered": [
+   "Speech direction"
+  ],
+  "inForce": "Speech direction",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/lair",
+  "preset": "core-lair-words-only",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/speak-message",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "spoken.words.speak",
+  "call": "Speak the line · Prompts",
+  "offered": [
+   "Speech direction"
+  ],
+  "inForce": "Speech direction",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-answer-form",
+  "triggers": [
+   "event"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Answer a question"
+  ],
+  "inForce": "Answer a question",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-generate-image",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "render",
+  "call": "Generate image · Prompts",
+  "offered": [
+   "Prompt as written",
+   "Prompt with quality tags"
+  ],
+  "inForce": "Prompt as written",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-illustrate-new-scene",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "captionPrompt",
+  "call": "Assemble · Prompts",
+  "offered": [
+   "Scene caption"
+  ],
+  "inForce": "Scene caption",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-illustrate-new-scene",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "context",
+  "call": "Build narrator context · Prompts",
+  "offered": [
+   "Narrator"
+  ],
+  "inForce": "Narrator",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-illustrate-new-scene",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "draw",
+  "call": "Picture · Prompts",
+  "offered": [
+   "Prompt as written"
+  ],
+  "inForce": "Prompt as written",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-illustrate-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "captionPrompt",
+  "call": "Assemble · Prompts",
+  "offered": [
+   "Scene caption"
+  ],
+  "inForce": "Scene caption",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-illustrate-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build narrator context · Prompts",
+  "offered": [
+   "Scene prompt from the last lines",
+   "Scene prompt, prose"
+  ],
+  "inForce": "Scene prompt from the last lines",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-illustrate-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "draw",
+  "call": "Picture · Prompts",
+  "offered": [
+   "Prompt as written"
+  ],
+  "inForce": "Prompt as written",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-look",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build scene context · Prompts",
+  "offered": [
+   "Story look"
+  ],
+  "inForce": "Story look",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-narrate",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build narrator context · Prompts",
+  "offered": [
+   "Narrator"
+  ],
+  "inForce": "Narrator",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-reckoning",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "reckon.on.reckonContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Story: what the reply changed"
+  ],
+  "inForce": "Story: what the reply changed",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-respond",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Roleplay - Brief",
+   "Roleplay - Living Scene",
+   "Roleplay - Plain",
+   "Writer"
+  ],
+  "inForce": "Roleplay - Living Scene",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-rest",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build state keeper context · Prompts",
+  "offered": [
+   "Story rest"
+  ],
+  "inForce": "Story rest",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-side-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build side character context · Prompts",
+  "offered": [
+   "Side Character"
+  ],
+  "inForce": "Side Character",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Scene Summarization (transcript)",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-sweep",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "sweep.due.sweepContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Story: every few turns"
+  ],
+  "inForce": "Story: every few turns",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/story-turn-order",
+  "triggers": [
+   "event"
+  ],
+  "nodeKey": "decide.model.advise",
+  "call": "Model decides who speaks · Prompts",
+  "offered": [
+   "Default Turn Order Advice"
+  ],
+  "inForce": "Default Turn Order Advice",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-living",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/speak-message",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "spoken.words.speak",
+  "call": "Speak the line · Prompts",
+  "offered": [
+   "Speech direction"
+  ],
+  "inForce": "Speech direction",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/story-answer-form",
+  "triggers": [
+   "event"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Answer a question"
+  ],
+  "inForce": "Answer a question",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/story-generate-image",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "render",
+  "call": "Generate image · Prompts",
+  "offered": [
+   "Prompt as written",
+   "Prompt with quality tags"
+  ],
+  "inForce": "Prompt as written",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/story-illustrate-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "captionPrompt",
+  "call": "Assemble · Prompts",
+  "offered": [
+   "Scene caption"
+  ],
+  "inForce": "Scene caption",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/story-illustrate-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build narrator context · Prompts",
+  "offered": [
+   "Scene prompt from the last lines",
+   "Scene prompt, prose"
+  ],
+  "inForce": "Scene prompt from the last lines",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/story-illustrate-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "draw",
+  "call": "Picture · Prompts",
+  "offered": [
+   "Prompt as written"
+  ],
+  "inForce": "Prompt as written",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/story-look",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build scene context · Prompts",
+  "offered": [
+   "Story look"
+  ],
+  "inForce": "Story look",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/story-narrate",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build narrator context · Prompts",
+  "offered": [
+   "Narrator"
+  ],
+  "inForce": "Narrator",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/story-respond",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Roleplay - Brief",
+   "Roleplay - Living Scene",
+   "Roleplay - Plain",
+   "Writer"
+  ],
+  "inForce": "Roleplay - Living Scene",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/story-rest",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build state keeper context · Prompts",
+  "offered": [
+   "Story rest"
+  ],
+  "inForce": "Story rest",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/story-side-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build side character context · Prompts",
+  "offered": [
+   "Side Character"
+  ],
+  "inForce": "Side Character",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/story-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Scene Summarization (transcript)",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/story-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/story-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/story-turn-order",
+  "triggers": [
+   "event"
+  ],
+  "nodeKey": "decide.model.advise",
+  "call": "Model decides who speaks · Prompts",
+  "offered": [
+   "Default Turn Order Advice"
+  ],
+  "inForce": "Default Turn Order Advice",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-minimal",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/speak-message",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "spoken.words.speak",
+  "call": "Speak the line · Prompts",
+  "offered": [
+   "Speech direction"
+  ],
+  "inForce": "Speech direction",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-answer-form",
+  "triggers": [
+   "event"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Answer a question"
+  ],
+  "inForce": "Answer a question",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-generate-image",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "render",
+  "call": "Generate image · Prompts",
+  "offered": [
+   "Prompt as written",
+   "Prompt with quality tags"
+  ],
+  "inForce": "Prompt as written",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-illustrate-new-scene",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "captionPrompt",
+  "call": "Assemble · Prompts",
+  "offered": [
+   "Scene caption"
+  ],
+  "inForce": "Scene caption",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-illustrate-new-scene",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "context",
+  "call": "Build narrator context · Prompts",
+  "offered": [
+   "Narrator"
+  ],
+  "inForce": "Narrator",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-illustrate-new-scene",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "draw",
+  "call": "Picture · Prompts",
+  "offered": [
+   "Prompt as written"
+  ],
+  "inForce": "Prompt as written",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-illustrate-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "captionPrompt",
+  "call": "Assemble · Prompts",
+  "offered": [
+   "Scene caption"
+  ],
+  "inForce": "Scene caption",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-illustrate-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build narrator context · Prompts",
+  "offered": [
+   "Scene prompt from the last lines",
+   "Scene prompt, prose"
+  ],
+  "inForce": "Scene prompt from the last lines",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-illustrate-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "draw",
+  "call": "Picture · Prompts",
+  "offered": [
+   "Prompt as written"
+  ],
+  "inForce": "Prompt as written",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-look",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build scene context · Prompts",
+  "offered": [
+   "Story look"
+  ],
+  "inForce": "Story look",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-narrate",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build narrator context · Prompts",
+  "offered": [
+   "Narrator"
+  ],
+  "inForce": "Narrator",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-reckoning",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "reckon.on.reckonContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Story: what the reply changed"
+  ],
+  "inForce": "Story: what the reply changed",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-respond",
+  "triggers": [
+   "reply"
+  ],
+  "nodeKey": "context",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Roleplay - Brief",
+   "Roleplay - Living Scene",
+   "Roleplay - Plain",
+   "Writer"
+  ],
+  "inForce": "Roleplay - Living Scene",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-rest",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build state keeper context · Prompts",
+  "offered": [
+   "Story rest"
+  ],
+  "inForce": "Story rest",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-side-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "context",
+  "call": "Build side character context · Prompts",
+  "offered": [
+   "Side Character"
+  ],
+  "inForce": "Side Character",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Scene Summarization (transcript)",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-summarize-scene",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-sweep",
+  "triggers": [
+   "routine"
+  ],
+  "nodeKey": "sweep.due.sweepContext",
+  "call": "Build template context · Prompts",
+  "offered": [
+   "Story: every few turns"
+  ],
+  "inForce": "Story: every few turns",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/story-turn-order",
+  "triggers": [
+   "event"
+  ],
+  "nodeKey": "decide.model.advise",
+  "call": "Model decides who speaks · Prompts",
+  "offered": [
+   "Default Turn Order Advice"
+  ],
+  "inForce": "Default Turn Order Advice",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/summarize-character",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Character Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Character Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/summarize-history",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default Scene Summarization",
+  "row": false
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "drafting.item.draft",
+  "call": "Drafting · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization",
+   "Scene Summarization (transcript)"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "naming",
+  "call": "Naming · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ },
+ {
+  "genre": "core:genre/story",
+  "preset": "core-story-rule-based",
+  "pipeline": "core:spec/summarize-world",
+  "triggers": [
+   "action"
+  ],
+  "nodeKey": "synth",
+  "call": "Combining · Prompts",
+  "offered": [
+   "Default World Summarization",
+   "Default Scene Summarization"
+  ],
+  "inForce": "Default World Summarization",
+  "row": true
+ }
+]
+PROMPTS_REMOVED [
+ {
+  "pipeline": "core:spec/dungeon-crawler-goal",
+  "nodeKey": "route.closing.context",
+  "names": [
+   "Dungeon Crawler Planner: a new goal"
+  ]
+ },
+ {
+  "pipeline": "core:spec/dungeon-crawler-interview",
+  "nodeKey": "route.classes.classContext",
+  "names": [
+   "Dungeon Crawler Narrator: opening scene",
+   "Dungeon Crawler Planner: build the world",
+   "Dungeon Crawler Planner: character sheet"
+  ]
+ },
+ {
+  "pipeline": "core:spec/dungeon-crawler-interview",
+  "nodeKey": "route.sheet.after.begin.genesisContext",
+  "names": [
+   "Dungeon Crawler Narrator: opening scene",
+   "Dungeon Crawler Planner: character sheet",
+   "Dungeon Crawler Planner: classes"
+  ]
+ },
+ {
+  "pipeline": "core:spec/dungeon-crawler-interview",
+  "nodeKey": "route.sheet.after.begin.sceneContext",
+  "names": [
+   "Dungeon Crawler Planner: build the world",
+   "Dungeon Crawler Planner: character sheet",
+   "Dungeon Crawler Planner: classes"
+  ]
+ },
+ {
+  "pipeline": "core:spec/dungeon-crawler-interview",
+  "nodeKey": "route.sheet.sheetContext",
+  "names": [
+   "Dungeon Crawler Narrator: opening scene",
+   "Dungeon Crawler Planner: build the world",
+   "Dungeon Crawler Planner: classes"
+  ]
+ },
+ {
+  "pipeline": "core:spec/dungeon-crawler-respond",
+  "nodeKey": "channel.parley.editsContext",
+  "names": [
+   "Dungeon Crawler Narrator: the round",
+   "Dungeon Crawler Planner: talk",
+   "Dungeon Crawler Planner: the round's books"
+  ]
+ },
+ {
+  "pipeline": "core:spec/dungeon-crawler-respond",
+  "nodeKey": "channel.parley.talkContext",
+  "names": [
+   "Dungeon Crawler Narrator: the round",
+   "Dungeon Crawler Planner: sheet edits",
+   "Dungeon Crawler Planner: the round's books"
+  ]
+ },
+ {
+  "pipeline": "core:spec/dungeon-crawler-respond",
+  "nodeKey": "channel.story.context",
+  "names": [
+   "Dungeon Crawler Planner: sheet edits",
+   "Dungeon Crawler Planner: talk",
+   "Dungeon Crawler Planner: the round's books"
+  ]
+ },
+ {
+  "pipeline": "core:spec/dungeon-crawler-respond",
+  "nodeKey": "channel.story.plan.fresh.again.retry.replanContext",
+  "names": [
+   "Dungeon Crawler Narrator: the round",
+   "Dungeon Crawler Planner: sheet edits",
+   "Dungeon Crawler Planner: talk"
+  ]
+ },
+ {
+  "pipeline": "core:spec/dungeon-crawler-respond",
+  "nodeKey": "channel.story.plan.fresh.planContext",
+  "names": [
+   "Dungeon Crawler Narrator: the round",
+   "Dungeon Crawler Planner: sheet edits",
+   "Dungeon Crawler Planner: talk"
+  ]
+ },
+ {
+  "pipeline": "core:spec/dungeon-crawler-respond",
+  "nodeKey": "channel.story.plan.words.again.retry.replanContext",
+  "names": [
+   "Dungeon Crawler Narrator: the round",
+   "Dungeon Crawler Planner: sheet edits",
+   "Dungeon Crawler Planner: talk"
+  ]
+ },
+ {
+  "pipeline": "core:spec/dungeon-crawler-respond",
+  "nodeKey": "channel.story.plan.words.planContext",
+  "names": [
+   "Dungeon Crawler Narrator: the round",
+   "Dungeon Crawler Planner: sheet edits",
+   "Dungeon Crawler Planner: talk"
+  ]
+ }
+]
+PROMPTS_COUNTS raw -> note-37 -> offered
+core:genre/story | core-story-minimal | core:spec/speak-message | Speak the line · Prompts [spoken.words.speak]: 1 -> 1 -> 1
+core:genre/story | core-story-minimal | core:spec/story-answer-form | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/story | core-story-minimal | core:spec/story-generate-image | Generate image · Prompts [render]: 5 -> 2 -> 2
+core:genre/story | core-story-minimal | core:spec/story-illustrate-scene | Build narrator context · Prompts [context]: 4 -> 2 -> 2
+core:genre/story | core-story-minimal | core:spec/story-illustrate-scene | Picture · Prompts [draw]: 5 -> 1 -> 1
+core:genre/story | core-story-minimal | core:spec/story-illustrate-scene | Assemble · Prompts [captionPrompt]: 2 -> 1 -> 1
+core:genre/story | core-story-minimal | core:spec/story-look | Build scene context · Prompts [context]: 2 -> 1 -> 1
+core:genre/story | core-story-minimal | core:spec/story-narrate | Build narrator context · Prompts [context]: 4 -> 1 -> 1
+core:genre/story | core-story-minimal | core:spec/story-respond | Build template context · Prompts [context]: 25 -> 4 -> 4
+core:genre/story | core-story-minimal | core:spec/story-rest | Build state keeper context · Prompts [context]: 1 -> 1 -> 1
+core:genre/story | core-story-minimal | core:spec/story-side-character | Build side character context · Prompts [context]: 2 -> 1 -> 1
+core:genre/story | core-story-minimal | core:spec/story-summarize-scene | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/story | core-story-minimal | core:spec/story-summarize-scene | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/story | core-story-minimal | core:spec/story-summarize-scene | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/story | core-story-minimal | core:spec/story-turn-order | Model decides who speaks · Prompts [decide.model.advise]: 1 -> 1 -> 1
+core:genre/story | core-story-minimal | core:spec/summarize-character | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/story | core-story-minimal | core:spec/summarize-character | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/story | core-story-minimal | core:spec/summarize-character | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/story | core-story-minimal | core:spec/summarize-history | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/story | core-story-minimal | core:spec/summarize-history | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/story | core-story-minimal | core:spec/summarize-history | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/story | core-story-minimal | core:spec/summarize-world | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/story | core-story-minimal | core:spec/summarize-world | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/story | core-story-minimal | core:spec/summarize-world | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/story | core-story-living | core:spec/speak-message | Speak the line · Prompts [spoken.words.speak]: 1 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-answer-form | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-generate-image | Generate image · Prompts [render]: 5 -> 2 -> 2
+core:genre/story | core-story-living | core:spec/story-illustrate-new-scene | Build narrator context · Prompts [context]: 4 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-illustrate-new-scene | Picture · Prompts [draw]: 5 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-illustrate-new-scene | Assemble · Prompts [captionPrompt]: 2 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-illustrate-scene | Build narrator context · Prompts [context]: 4 -> 2 -> 2
+core:genre/story | core-story-living | core:spec/story-illustrate-scene | Picture · Prompts [draw]: 5 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-illustrate-scene | Assemble · Prompts [captionPrompt]: 2 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-look | Build scene context · Prompts [context]: 2 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-narrate | Build narrator context · Prompts [context]: 4 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-reckoning | Build template context · Prompts [reckon.on.reckonContext]: 25 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-respond | Build template context · Prompts [context]: 25 -> 4 -> 4
+core:genre/story | core-story-living | core:spec/story-rest | Build state keeper context · Prompts [context]: 1 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-side-character | Build side character context · Prompts [context]: 2 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-summarize-scene | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/story | core-story-living | core:spec/story-summarize-scene | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-summarize-scene | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-sweep | Build template context · Prompts [sweep.due.sweepContext]: 25 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/story-turn-order | Model decides who speaks · Prompts [decide.model.advise]: 1 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/summarize-character | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/story | core-story-living | core:spec/summarize-character | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/story | core-story-living | core:spec/summarize-character | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/story | core-story-living | core:spec/summarize-history | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/story | core-story-living | core:spec/summarize-history | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/summarize-history | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/story | core-story-living | core:spec/summarize-world | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/story | core-story-living | core:spec/summarize-world | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/story | core-story-living | core:spec/summarize-world | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/story | core-story-rule-based | core:spec/speak-message | Speak the line · Prompts [spoken.words.speak]: 1 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-answer-form | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-generate-image | Generate image · Prompts [render]: 5 -> 2 -> 2
+core:genre/story | core-story-rule-based | core:spec/story-illustrate-new-scene | Build narrator context · Prompts [context]: 4 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-illustrate-new-scene | Picture · Prompts [draw]: 5 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-illustrate-new-scene | Assemble · Prompts [captionPrompt]: 2 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-illustrate-scene | Build narrator context · Prompts [context]: 4 -> 2 -> 2
+core:genre/story | core-story-rule-based | core:spec/story-illustrate-scene | Picture · Prompts [draw]: 5 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-illustrate-scene | Assemble · Prompts [captionPrompt]: 2 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-look | Build scene context · Prompts [context]: 2 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-narrate | Build narrator context · Prompts [context]: 4 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-reckoning | Build template context · Prompts [reckon.on.reckonContext]: 25 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-respond | Build template context · Prompts [context]: 25 -> 4 -> 4
+core:genre/story | core-story-rule-based | core:spec/story-rest | Build state keeper context · Prompts [context]: 1 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-side-character | Build side character context · Prompts [context]: 2 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-summarize-scene | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/story | core-story-rule-based | core:spec/story-summarize-scene | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-summarize-scene | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-sweep | Build template context · Prompts [sweep.due.sweepContext]: 25 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/story-turn-order | Model decides who speaks · Prompts [decide.model.advise]: 1 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/summarize-character | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/story | core-story-rule-based | core:spec/summarize-character | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/story | core-story-rule-based | core:spec/summarize-character | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/story | core-story-rule-based | core:spec/summarize-history | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/story | core-story-rule-based | core:spec/summarize-history | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/summarize-history | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/story | core-story-rule-based | core:spec/summarize-world | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/story | core-story-rule-based | core:spec/summarize-world | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/story | core-story-rule-based | core:spec/summarize-world | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/chat | core-chat-basic | core:spec/assistant-answer-form | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/chat | core-chat-basic | core:spec/assistant-memory | Build template context · Prompts [memory.due.memoryContext]: 25 -> 1 -> 1
+core:genre/chat | core-chat-basic | core:spec/assistant-respond | Assemble · Prompts [mode.agentic.tools.item.prompt]: 2 -> 1 -> 1
+core:genre/chat | core-chat-basic | core:spec/speak-message | Speak the line · Prompts [spoken.words.speak]: 1 -> 1 -> 1
+core:genre/chat | core-chat-basic | core:spec/summarize-character | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/chat | core-chat-basic | core:spec/summarize-character | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/chat | core-chat-basic | core:spec/summarize-character | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/chat | core-chat-basic | core:spec/summarize-history | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/chat | core-chat-basic | core:spec/summarize-history | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/chat | core-chat-basic | core:spec/summarize-history | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/chat | core-chat-basic | core:spec/summarize-scene | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/chat | core-chat-basic | core:spec/summarize-scene | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/chat | core-chat-basic | core:spec/summarize-scene | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/chat | core-chat-basic | core:spec/summarize-world | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/chat | core-chat-basic | core:spec/summarize-world | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/chat | core-chat-basic | core:spec/summarize-world | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/chat | core-chat-agentic | core:spec/assistant-answer-form | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/chat | core-chat-agentic | core:spec/assistant-memory | Build template context · Prompts [memory.due.memoryContext]: 25 -> 1 -> 1
+core:genre/chat | core-chat-agentic | core:spec/assistant-respond | Assemble · Prompts [mode.agentic.tools.item.prompt]: 2 -> 1 -> 1
+core:genre/chat | core-chat-agentic | core:spec/speak-message | Speak the line · Prompts [spoken.words.speak]: 1 -> 1 -> 1
+core:genre/chat | core-chat-agentic | core:spec/summarize-character | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/chat | core-chat-agentic | core:spec/summarize-character | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/chat | core-chat-agentic | core:spec/summarize-character | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/chat | core-chat-agentic | core:spec/summarize-history | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/chat | core-chat-agentic | core:spec/summarize-history | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/chat | core-chat-agentic | core:spec/summarize-history | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/chat | core-chat-agentic | core:spec/summarize-scene | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/chat | core-chat-agentic | core:spec/summarize-scene | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/chat | core-chat-agentic | core:spec/summarize-scene | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/chat | core-chat-agentic | core:spec/summarize-world | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/chat | core-chat-agentic | core:spec/summarize-world | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/chat | core-chat-agentic | core:spec/summarize-world | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/guide | core-guide-default | core:spec/guide-answer-form | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/guide | core-guide-default | core:spec/guide-summarize-scene | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/guide | core-guide-default | core:spec/guide-summarize-scene | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/guide | core-guide-default | core:spec/guide-summarize-scene | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/guide | core-guide-default | core:spec/speak-message | Speak the line · Prompts [spoken.words.speak]: 1 -> 1 -> 1
+core:genre/guide | core-guide-default | core:spec/summarize-character | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/guide | core-guide-default | core:spec/summarize-character | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/guide | core-guide-default | core:spec/summarize-character | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/guide | core-guide-default | core:spec/summarize-history | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/guide | core-guide-default | core:spec/summarize-history | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/guide | core-guide-default | core:spec/summarize-history | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/guide | core-guide-default | core:spec/summarize-world | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/guide | core-guide-default | core:spec/summarize-world | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/guide | core-guide-default | core:spec/summarize-world | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/lair | core-lair-words-only | core:spec/lair-answer-form | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-words-only | core:spec/lair-keeper | Build template context · Prompts [reckon.on.reckonContext]: 25 -> 1 -> 1
+core:genre/lair | core-lair-words-only | core:spec/lair-reply | Build scene context · Prompts [via.narrate.context]: 2 -> 1 -> 1
+core:genre/lair | core-lair-words-only | core:spec/lair-reply | Build side character context · Prompts [via.turn.channel.story.pick.picked.context]: 2 -> 1 -> 1
+core:genre/lair | core-lair-words-only | core:spec/lair-reply | Build planner context · Prompts [via.turn.channel.story.pick.planned.planContext]: 1 -> 1 -> 1
+core:genre/lair | core-lair-words-only | core:spec/lair-reveal | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-words-only | core:spec/lair-scratchpad | Build template context · Prompts [notesContext]: 25 -> 1 -> 1
+core:genre/lair | core-lair-words-only | core:spec/lair-summarize-scene | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/lair | core-lair-words-only | core:spec/lair-summarize-scene | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/lair | core-lair-words-only | core:spec/lair-summarize-scene | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/lair | core-lair-words-only | core:spec/lair-trap | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-words-only | core:spec/speak-message | Speak the line · Prompts [spoken.words.speak]: 1 -> 1 -> 1
+core:genre/lair | core-lair-words-only | core:spec/summarize-character | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/lair | core-lair-words-only | core:spec/summarize-character | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/lair | core-lair-words-only | core:spec/summarize-character | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/lair | core-lair-words-only | core:spec/summarize-history | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/lair | core-lair-words-only | core:spec/summarize-history | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/lair | core-lair-words-only | core:spec/summarize-history | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/lair | core-lair-words-only | core:spec/summarize-world | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/lair | core-lair-words-only | core:spec/summarize-world | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/lair | core-lair-words-only | core:spec/summarize-world | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/lair | core-lair-default | core:spec/lair-answer-form | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/lair-build-room | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/lair-file-current-room | Build template context · Prompts [described.prose.draftContext]: 25 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/lair-file-room | Build template context · Prompts [room.new.context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/lair-keeper | Build template context · Prompts [reckon.on.reckonContext]: 25 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/lair-reply | Build scene context · Prompts [via.narrate.context]: 2 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/lair-reply | Build side character context · Prompts [via.turn.channel.story.pick.picked.context]: 2 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/lair-reply | Build planner context · Prompts [via.turn.channel.story.pick.planned.planContext]: 1 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/lair-reveal | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/lair-room-answer | Build template context · Prompts [room.drafted.context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/lair-scratchpad | Build template context · Prompts [notesContext]: 25 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/lair-summarize-scene | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/lair | core-lair-default | core:spec/lair-summarize-scene | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/lair-summarize-scene | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/lair-trap | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/speak-message | Speak the line · Prompts [spoken.words.speak]: 1 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/summarize-character | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/lair | core-lair-default | core:spec/summarize-character | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/lair | core-lair-default | core:spec/summarize-character | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/lair | core-lair-default | core:spec/summarize-history | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/lair | core-lair-default | core:spec/summarize-history | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/summarize-history | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/lair | core-lair-default | core:spec/summarize-world | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/lair | core-lair-default | core:spec/summarize-world | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/lair | core-lair-default | core:spec/summarize-world | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-answer-form | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-build-room | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-file-current-room | Build template context · Prompts [described.prose.draftContext]: 25 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-file-room | Build template context · Prompts [room.new.context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-keeper | Build template context · Prompts [reckon.on.reckonContext]: 25 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-reply | Build scene context · Prompts [via.narrate.context]: 2 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-reply | Build side character context · Prompts [via.turn.channel.story.pick.picked.context]: 2 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-reply | Build planner context · Prompts [via.turn.channel.story.pick.planned.planContext]: 1 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-reveal | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-room-answer | Build template context · Prompts [room.drafted.context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-scratchpad | Build template context · Prompts [notesContext]: 25 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-summarize-scene | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-summarize-scene | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-summarize-scene | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-trap | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/speak-message | Speak the line · Prompts [spoken.words.speak]: 1 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-character | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-character | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-character | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-history | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-history | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-history | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-world | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-world | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-world | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-answer-form | Build template context · Prompts [context]: 25 -> 1 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-goal | Build template context · Prompts [route.closing.context]: 25 -> 2 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-goal | Build template context · Prompts [route.renew.goalContext]: 25 -> 1 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-interview | Build template context · Prompts [route.classes.classContext]: 25 -> 4 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-interview | Build template context · Prompts [route.sheet.sheetContext]: 25 -> 4 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-interview | Build template context · Prompts [route.sheet.after.begin.genesisContext]: 25 -> 4 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-interview | Build template context · Prompts [route.sheet.after.begin.sceneContext]: 25 -> 4 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-respond | Build template context · Prompts [channel.story.plan.fresh.planContext]: 25 -> 4 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-respond | Build template context · Prompts [channel.story.plan.fresh.again.retry.replanContext]: 25 -> 4 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-respond | Build template context · Prompts [channel.story.plan.words.planContext]: 25 -> 4 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-respond | Build template context · Prompts [channel.story.plan.words.again.retry.replanContext]: 25 -> 4 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-respond | Build template context · Prompts [channel.story.context]: 25 -> 4 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-respond | Build template context · Prompts [channel.parley.talkContext]: 25 -> 4 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-respond | Build template context · Prompts [channel.parley.editsContext]: 25 -> 4 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-summarize-scene | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-summarize-scene | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-summarize-scene | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/speak-message | Speak the line · Prompts [spoken.words.speak]: 1 -> 1 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-character | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-character | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-character | Naming · Prompts [naming]: 3 -> 2 -> 2
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-history | Drafting · Prompts [drafting.item.draft]: 5 -> 2 -> 2
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-history | Combining · Prompts [synth]: 3 -> 1 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-history | Naming · Prompts [naming]: 3 -> 1 -> 1
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-world | Drafting · Prompts [drafting.item.draft]: 5 -> 3 -> 3
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-world | Combining · Prompts [synth]: 3 -> 2 -> 2
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-world | Naming · Prompts [naming]: 3 -> 2 -> 2
+
+stdout | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+Using PGlite database at: /tmp/serene-pub-prompts-offered-int-test-QWu62H/data/serene-pub.db
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/promptsOffered.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+ ❯ |int| src/lib/server/pipelines/entities/promptsOffered.int.test.ts (1 test | 1 failed) 22252ms
+     × the table, the removed list and the stops 13035ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/entities/promptsOffered.int.test.ts > the prompts each call offers (Step 0) > the table, the removed list and the stops
+AssertionError: expected [ { …(3) }, { …(3) }, { …(3) }, …(9) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "names": [
++       "Dungeon Crawler Planner: a new goal",
++     ],
++     "nodeKey": "route.closing.context",
++     "pipeline": "core:spec/dungeon-crawler-goal",
++   },
++   {
++     "names": [
++       "Dungeon Crawler Narrator: opening scene",
++       "Dungeon Crawler Planner: build the world",
++       "Dungeon Crawler Planner: character sheet",
++     ],
++     "nodeKey": "route.classes.classContext",
++     "pipeline": "core:spec/dungeon-crawler-interview",
++   },
++   {
++     "names": [
++       "Dungeon Crawler Narrator: opening scene",
++       "Dungeon Crawler Planner: character sheet",
++       "Dungeon Crawler Planner: classes",
++     ],
++     "nodeKey": "route.sheet.after.begin.genesisContext",
++     "pipeline": "core:spec/dungeon-crawler-interview",
++   },
++   {
++     "names": [
++       "Dungeon Crawler Planner: build the world",
++       "Dungeon Crawler Planner: character sheet",
++       "Dungeon Crawler Planner: classes",
++     ],
++     "nodeKey": "route.sheet.after.begin.sceneContext",
++     "pipeline": "core:spec/dungeon-crawler-interview",
++   },
++   {
++     "names": [
++       "Dungeon Crawler Narrator: opening scene",
++       "Dungeon Crawler Planner: build the world",
++       "Dungeon Crawler Planner: classes",
++     ],
++     "nodeKey": "route.sheet.sheetContext",
++     "pipeline": "core:spec/dungeon-crawler-interview",
++   },
++   {
++     "names": [
++       "Dungeon Crawler Narrator: the round",
++       "Dungeon Crawler Planner: talk",
++       "Dungeon Crawler Planner: the round's books",
++     ],
++     "nodeKey": "channel.parley.editsContext",
++     "pipeline": "core:spec/dungeon-crawler-respond",
++   },
++   {
++     "names": [
++       "Dungeon Crawler Narrator: the round",
++       "Dungeon Crawler Planner: sheet edits",
++       "Dungeon Crawler Planner: the round's books",
++     ],
++     "nodeKey": "channel.parley.talkContext",
++     "pipeline": "core:spec/dungeon-crawler-respond",
++   },
++   {
++     "names": [
++       "Dungeon Crawler Planner: sheet edits",
++       "Dungeon Crawler Planner: talk",
++       "Dungeon Crawler Planner: the round's books",
++     ],
++     "nodeKey": "channel.story.context",
++     "pipeline": "core:spec/dungeon-crawler-respond",
++   },
++   {
++     "names": [
++       "Dungeon Crawler Narrator: the round",
++       "Dungeon Crawler Planner: sheet edits",
++       "Dungeon Crawler Planner: talk",
++     ],
++     "nodeKey": "channel.story.plan.fresh.again.retry.replanContext",
++     "pipeline": "core:spec/dungeon-crawler-respond",
++   },
++   {
++     "names": [
++       "Dungeon Crawler Narrator: the round",
++       "Dungeon Crawler Planner: sheet edits",
++       "Dungeon Crawler Planner: talk",
++     ],
++     "nodeKey": "channel.story.plan.fresh.planContext",
++     "pipeline": "core:spec/dungeon-crawler-respond",
++   },
++   {
++     "names": [
++       "Dungeon Crawler Narrator: the round",
++       "Dungeon Crawler Planner: sheet edits",
++       "Dungeon Crawler Planner: talk",
++     ],
++     "nodeKey": "channel.story.plan.words.again.retry.replanContext",
++     "pipeline": "core:spec/dungeon-crawler-respond",
++   },
++   {
++     "names": [
++       "Dungeon Crawler Narrator: the round",
++       "Dungeon Crawler Planner: sheet edits",
++       "Dungeon Crawler Planner: talk",
++     ],
++     "nodeKey": "channel.story.plan.words.planContext",
++     "pipeline": "core:spec/dungeon-crawler-respond",
++   },
++ ]
+
+ ❯ src/lib/server/pipelines/entities/promptsOffered.int.test.ts:326:23
+    324|    `calls offering another call's shipped default:\n${[...new Set(stop…
+    325|   ).toEqual([])
+    326|   expect(removedList).toEqual(REMOVED_ON_ADMIN_SCREENS)
+       |                       ^
+    327|   expect(table).toEqual(EXPECTED)
+    328|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  03:46:54
+   Duration  22.73s (transform 2.82s, setup 12ms, import 362ms, tests 22.25s, environment 0ms)
+

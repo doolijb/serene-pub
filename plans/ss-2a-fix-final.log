@@ -1,0 +1,638 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+tar: Removing leading `/' from member names
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-8PXCGw/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/pipelines/config/panel/groups.int.test.ts (19 tests | 19 skipped) 1974ms
+stdout | src/lib/server/pipelines/boot/replyTickDrop.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-reply-tick-drop-mXnup6/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/replyTickDrop.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/boot/replyTickDrop.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/boot/replyTickDrop.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/boot/replyTickDrop.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/boot/replyTickDrop.int.test.ts (3 tests | 3 skipped) 14085ms
+tar: Removing leading `/' from member names
+stdout | src/lib/server/sockets/sessions.lairUnknownEntries.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-jk2Xq6/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.lairUnknownEntries.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.lairUnknownEntries.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.lairUnknownEntries.int.test.ts (5 tests | 5 skipped) 519ms
+stdout | src/lib/server/sessions/settingsForm.int.test.ts
+Using PGlite database at: /tmp/serene-pub-settings-form-int-test-sAeQJI/data/serene-pub.db
+
+ ❯ |int| src/lib/server/sessions/settingsForm.int.test.ts (23 tests | 23 skipped) 1238ms
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-WMydKD/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/pipelines/config/panel/index.int.test.ts (44 tests | 44 skipped) 735ms
+stdout | src/lib/server/pipelines/runtime/unknownEntries.reply.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-8GCUY8/data/serene-pub.db
+
+ ❯ |int| src/lib/server/pipelines/runtime/unknownEntries.reply.int.test.ts (5 tests | 5 skipped) 361ms
+stdout | src/lib/server/sockets/pipelines.scoping.int.test.ts
+Using PGlite database at: /tmp/serene-pub-pipelines-scoping-int-test-bro9lA/data/serene-pub.db
+
+ ❯ |int| src/lib/server/sockets/pipelines.scoping.int.test.ts (35 tests | 35 skipped) 410ms
+stdout | src/lib/server/pipelines/config/panel/sessionValues.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-session-values-QS0Miu/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/panel/sessionValues.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/panel/sessionValues.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/config/panel/sessionValues.int.test.ts (10 tests | 10 skipped) 1109ms
+stdout | src/lib/server/pipelines/config/panel/scriptsChain.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-bpEY9A/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/panel/scriptsChain.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/config/panel/scriptsChain.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/config/panel/scriptsChain.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/panel/scriptsChain.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/pipelines/config/panel/scriptsChain.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/pipelines/config/panel/scriptsChain.int.test.ts (12 tests | 12 skipped) 734ms
+stdout | src/lib/server/pipelines/boot/bootstrap.queries.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-XaPhjt/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/bootstrap.queries.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/boot/bootstrap.queries.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/boot/bootstrap.queries.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/boot/bootstrap.queries.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/pipelines/boot/bootstrap.queries.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/pipelines/boot/bootstrap.queries.int.test.ts (2 tests | 2 skipped) 723ms
+stdout | src/lib/server/pipelines/boot/sessionOverrideFold.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-Fb4bbD/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/sessionOverrideFold.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/boot/sessionOverrideFold.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/boot/sessionOverrideFold.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/boot/sessionOverrideFold.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/pipelines/boot/sessionOverrideFold.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/pipelines/boot/sessionOverrideFold.int.test.ts (12 tests | 12 skipped) 798ms
+stdout | src/lib/server/pipelines/config/worldPipelineLayer.int.test.ts
+Using PGlite database at: /tmp/serene-pub-world-layer-test-2wD0Jd/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/worldPipelineLayer.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/worldPipelineLayer.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/config/worldPipelineLayer.int.test.ts (9 tests | 9 skipped) 1157ms
+stdout | src/lib/server/pipelines/config/panel/loadoutRow.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-zfDIYr/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/panel/loadoutRow.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/config/panel/loadoutRow.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/config/panel/loadoutRow.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/panel/loadoutRow.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/pipelines/config/panel/loadoutRow.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/pipelines/config/panel/loadoutRow.int.test.ts (9 tests | 9 skipped) 755ms
+stdout | src/lib/server/pipelines/config/sessionConnection.int.test.ts
+Using PGlite database at: /tmp/serene-pub-session-connection-jYc0YM/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/sessionConnection.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/sessionConnection.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/config/sessionConnection.int.test.ts (6 tests | 6 skipped) 1143ms
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-tR7vMp/data/serene-pub.db
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+Database backed up before migrating: /tmp/serene-pub-vitest-tR7vMp/data/backups/serene-pub-0.5.3-beta-2026-11-16T21-41-50-554.tgz (10.6 MB)
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0095_schema_0_6_0
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0107_story_genre
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade 0108] registrations: 0 session, 0 preset, 0 genre row(s); 0 configuration(s) kept as disabled presets; 0 pub binding(s) dropped
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0108_layering_registrations
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0109_omni_model_kinds
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade 0110] 0 pipeline(s) took the pub's configuration as instance values; applyActionChanges removed from 0 row(s)
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0110_layering_follow_ups
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0112_lair_rewrite
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0118_rulesets_check_methods
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0119_rulesets_functions
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0120_rulesets_reply_changes
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0123_story_reply_tail
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0126_genre_slots_retire
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0127_pr6_settle_line
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0128_pr6s2_core_annex
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0130_m0_sdk_gaps
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0135_voicebank_loadout
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0137_loadout_voices
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0139_m2b_permission_model
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0142_scenes_unfiled_default_names
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0149_familiar_silk_fever
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0151_shallow_marvel_zombies
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0152_overjoyed_magik
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[data-upgrade] ran 0155_chubby_lockjaw
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+Migrations applied. Data upgrades run: 0095_schema_0_6_0, 0107_story_genre, 0108_layering_registrations, 0109_omni_model_kinds, 0110_layering_follow_ups, 0112_lair_rewrite, 0118_rulesets_check_methods, 0119_rulesets_functions, 0120_rulesets_reply_changes, 0123_story_reply_tail, 0126_genre_slots_retire, 0127_pr6_settle_line, 0128_pr6s2_core_annex, 0130_m0_sdk_gaps, 0135_voicebank_loadout, 0137_loadout_voices, 0139_m2b_permission_model, 0142_scenes_unfiled_default_names, 0149_familiar_silk_fever, 0151_shallow_marvel_zombies, 0152_overjoyed_magik, 0155_chubby_lockjaw.
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[upgrade 0152] benched 1 removed character seat(s) and 0 removed player seat(s)
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+[connections] OpenAI-compatible is one connection per service: renamed 1 openai-embeddings row(s) onto openai.
+
+stdout | src/lib/server/attic/upgrade.faithful.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/attic/upgrade.faithful.int.test.ts (16 tests | 16 skipped) 336960ms
+stdout | src/lib/server/attic/upgrade.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-oHuTUA/data/serene-pub.db
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+Database backed up before migrating: /tmp/serene-pub-vitest-oHuTUA/data/backups/serene-pub-0.5.3-beta-2026-11-16T21-42-06-377.tgz (10.6 MB)
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0095_schema_0_6_0
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0107_story_genre
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade 0108] registrations: 0 session, 0 preset, 0 genre row(s); 0 configuration(s) kept as disabled presets; 0 pub binding(s) dropped
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0108_layering_registrations
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0109_omni_model_kinds
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade 0110] 0 pipeline(s) took the pub's configuration as instance values; applyActionChanges removed from 0 row(s)
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0110_layering_follow_ups
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0112_lair_rewrite
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0118_rulesets_check_methods
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0119_rulesets_functions
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0120_rulesets_reply_changes
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0123_story_reply_tail
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0126_genre_slots_retire
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0127_pr6_settle_line
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0128_pr6s2_core_annex
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0130_m0_sdk_gaps
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0135_voicebank_loadout
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0137_loadout_voices
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0139_m2b_permission_model
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0142_scenes_unfiled_default_names
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0149_familiar_silk_fever
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0151_shallow_marvel_zombies
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0152_overjoyed_magik
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[data-upgrade] ran 0155_chubby_lockjaw
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+Migrations applied. Data upgrades run: 0095_schema_0_6_0, 0107_story_genre, 0108_layering_registrations, 0109_omni_model_kinds, 0110_layering_follow_ups, 0112_lair_rewrite, 0118_rulesets_check_methods, 0119_rulesets_functions, 0120_rulesets_reply_changes, 0123_story_reply_tail, 0126_genre_slots_retire, 0127_pr6_settle_line, 0128_pr6s2_core_annex, 0130_m0_sdk_gaps, 0135_voicebank_loadout, 0137_loadout_voices, 0139_m2b_permission_model, 0142_scenes_unfiled_default_names, 0149_familiar_silk_fever, 0151_shallow_marvel_zombies, 0152_overjoyed_magik, 0155_chubby_lockjaw.
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[upgrade 0152] benched 1 removed character seat(s) and 0 removed player seat(s)
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+[connections] OpenAI-compatible is one connection per service: renamed 1 openai-embeddings row(s) onto openai.
+
+stdout | src/lib/server/attic/upgrade.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/attic/upgrade.int.test.ts (44 tests | 44 skipped) 332358ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 16 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/attic/upgrade.faithful.int.test.ts [ src/lib/server/attic/upgrade.faithful.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ Module.runUpgradeTasks src/lib/server/attic/testFixture.ts:89:20
+ ❯ src/lib/server/attic/upgrade.faithful.int.test.ts:100:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  |int| src/lib/server/attic/upgrade.int.test.ts [ src/lib/server/attic/upgrade.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ runUpgradeTasks src/lib/server/attic/testFixture.ts:89:20
+ ❯ src/lib/server/attic/upgrade.int.test.ts:83:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  |int| src/lib/server/sessions/settingsForm.int.test.ts [ src/lib/server/sessions/settingsForm.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ src/lib/server/sessions/settingsForm.int.test.ts:43:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  |int| src/lib/server/sockets/pipelines.scoping.int.test.ts [ src/lib/server/sockets/pipelines.scoping.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ src/lib/server/sockets/pipelines.scoping.int.test.ts:56:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.lairUnknownEntries.int.test.ts [ src/lib/server/sockets/sessions.lairUnknownEntries.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ src/lib/server/sockets/sessions.lairUnknownEntries.int.test.ts:165:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/sessionConnection.int.test.ts [ src/lib/server/pipelines/config/sessionConnection.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ src/lib/server/pipelines/config/sessionConnection.int.test.ts:64:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/worldPipelineLayer.int.test.ts [ src/lib/server/pipelines/config/worldPipelineLayer.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ src/lib/server/pipelines/config/worldPipelineLayer.int.test.ts:64:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  |int| src/lib/server/pipelines/boot/bootstrap.queries.int.test.ts [ src/lib/server/pipelines/boot/bootstrap.queries.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ Module.bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ src/lib/server/pipelines/boot/bootstrap.queries.int.test.ts:45:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  |int| src/lib/server/pipelines/boot/replyTickDrop.int.test.ts [ src/lib/server/pipelines/boot/replyTickDrop.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ bootstrap src/lib/server/pipelines/boot/replyTickDrop.int.test.ts:56:9
+ ❯ src/lib/server/pipelines/boot/replyTickDrop.int.test.ts:97:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  |int| src/lib/server/pipelines/boot/sessionOverrideFold.int.test.ts [ src/lib/server/pipelines/boot/sessionOverrideFold.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ src/lib/server/pipelines/boot/sessionOverrideFold.int.test.ts:136:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/unknownEntries.reply.int.test.ts [ src/lib/server/pipelines/runtime/unknownEntries.reply.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ src/lib/server/pipelines/runtime/unknownEntries.reply.int.test.ts:254:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/groups.int.test.ts [ src/lib/server/pipelines/config/panel/groups.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ src/lib/server/pipelines/config/panel/groups.int.test.ts:39:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/index.int.test.ts [ src/lib/server/pipelines/config/panel/index.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ src/lib/server/pipelines/config/panel/index.int.test.ts:50:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/loadoutRow.int.test.ts [ src/lib/server/pipelines/config/panel/loadoutRow.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ src/lib/server/pipelines/config/panel/loadoutRow.int.test.ts:71:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/scriptsChain.int.test.ts [ src/lib/server/pipelines/config/panel/scriptsChain.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ src/lib/server/pipelines/config/panel/scriptsChain.int.test.ts:65:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/sessionValues.int.test.ts [ src/lib/server/pipelines/config/panel/sessionValues.int.test.ts ]
+Error: core publishes 1 definition(s) no handler runs and no plan claims:
+ · core:outlet/note-entry-knowledge@1 is published with no handler behind it and no plan claiming it — declared, not bound (R-2) — bind it in bindings.ts, mark it `provisional: true` under the plan that owns it, or cull it
+ ❯ assertCoreDefinitionsBound src/lib/server/pipelines/boot/bindingCompat.ts:202:28
+    200|   `core publishes ${unbound.length} definition(s) no handler runs and …
+    201|   `claims:\n · ${refusals.map(([, refusal]) => refusal).join("\n · ")}`
+    202|  if (mode === "dev") throw new Error(message)
+       |                            ^
+    203|  console.error(`[pipelines] ${message}`)
+    204|  return unbound
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:324:3
+ ❯ src/lib/server/pipelines/config/panel/sessionValues.int.test.ts:43:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  16 failed | 6 passed (22)
+      Tests  60 passed | 254 skipped (314)
+   Start at  13:41:49
+   Duration  373.26s (transform 8.08s, setup 146ms, import 112.52s, tests 708.18s, environment 5ms)
+

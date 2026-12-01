@@ -1,0 +1,152 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/sessions.timelineDefault.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-timeline-default-gpKiOG/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.creationModes.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-creation-modes-vXIJAF/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.storyUndated.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-story-undated-lJ6s1f/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.storyUndated.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.timelineDefault.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.creationModes.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.timelineDefault.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/sockets/sessions.storyUndated.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/sockets/sessions.creationModes.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > no mode > is today's create: a new session, the book attached as given 943ms
+ ✓ |int| src/lib/server/sockets/sessions.timelineDefault.int.test.ts > a new session's own notes > core-story-minimal starts them without a timeline 933ms
+ ✓ |int| src/lib/server/sockets/sessions.timelineDefault.int.test.ts > a new session's own notes > core-story-living starts them without a timeline 191ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > new-world > copies the book and attaches the copy 262ms
+ ✓ |int| src/lib/server/sockets/sessions.timelineDefault.int.test.ts > a new session's own notes > core-story-rule-based starts them without a timeline 193ms
+ ✓ |int| src/lib/server/sockets/sessions.timelineDefault.int.test.ts > a new session's own notes > core-chat-basic starts them without a timeline 199ms
+ ✓ |int| src/lib/server/sockets/sessions.timelineDefault.int.test.ts > a new session's own notes > core-chat-agentic starts them without a timeline 194ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > new-world > refuses without a world to copy 6ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > branch > forks at the newest live message: a branch marker and the history up to it 697ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > branch > refuses: no session chosen, and someone else's 50ms
+ ✓ |int| src/lib/server/sockets/sessions.timelineDefault.int.test.ts > a new session's own notes > core-guide-default starts them without a timeline 548ms
+ ✓ |int| src/lib/server/sockets/sessions.timelineDefault.int.test.ts > a new session's own notes > core-lair-words-only starts them with a timeline 630ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > next-chapter > closes out the old session, continues the book and line, seeds only what is declared nextChapter 1357ms
+ ✓ |int| src/lib/server/sockets/sessions.timelineDefault.int.test.ts > a new session's own notes > core-lair-default starts them with a timeline 596ms
+stdout | src/lib/server/sockets/sessions.storyUndated.int.test.ts > a first Story turn with the notes undated > core-story-minimal: one reply, the card's calls, no failed run, no refusal, notes and clock unmoved
+[story-undated] core-story-minimal: runs=6 timelineSentences=[]
+
+ ✓ |int| src/lib/server/sockets/sessions.storyUndated.int.test.ts > a first Story turn with the notes undated > core-story-minimal: one reply, the card's calls, no failed run, no refusal, notes and clock unmoved 3756ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > next-chapter > with no greeting at all: the system row is still first and the seed is anchored to it 489ms
+ ✓ |int| src/lib/server/sockets/sessions.timelineDefault.int.test.ts > a new session's own notes > core-lair-rules-and-dice starts them with a timeline 589ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > next-chapter > an archived session is not closed out again 325ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > next-chapter > a next chapter starts at the followed session's clock 378ms
+ ✓ |int| src/lib/server/sockets/sessions.timelineDefault.int.test.ts > a new session's own notes > core-dungeon-crawler-default starts them with a timeline 926ms
+ × |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > next-chapter > a following session is followed by a following one 387ms
+   → expected [ 2026, 11, 16, null, null ] to deeply equal [ null, null, null, null, null ]
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > next-chapter > refuses: no session chosen, and someone else's 18ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > next-chapter > follows a session with no lorebook: its own book is shared, and both read it 441ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > a surfaced book (★B-3) > the owner's plain create on it starts on the book, on its most recently played line 241ms
+ ✓ |int| src/lib/server/sockets/sessions.timelineDefault.int.test.ts > an existing Story session (a boot of an install that kept notes on) > an existing Story session's own notes keep their timeline across a boot, the pass not yet run and run again 277ms
+ ✓ |int| src/lib/server/sockets/sessions.timelineDefault.int.test.ts > an attached lorebook > keeps its switch (true) under Story Minimal and Living 398ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > a surfaced book (★B-3) > the owner's branch off: that line, that clock, the flag; the first write forks a line from it 235ms
+ ✓ |int| src/lib/server/sockets/sessions.timelineDefault.int.test.ts > an attached lorebook > keeps its switch (false) under Story Minimal and Living 390ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > a surfaced book (★B-3) > another user's surfaced book, shared with them: a plain create is refused, a copy starts on a copy 255ms
+ ✓ |int| src/lib/server/sockets/sessions.timelineDefault.int.test.ts > the start form's preset rows > carry the resolved default 707ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > a surfaced book (★B-3) > lineOnFirstWrite is refused on a copy, with no book, and on a book the asker does not own 50ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > a surfaced book (★B-3) > a next chapter of the surfacing session starts on the book, and so does the chapter after that 828ms
+stdout | src/lib/server/sockets/sessions.storyUndated.int.test.ts > a first Story turn with the notes undated > core-story-living: one reply, the card's calls, no failed run, no refusal, notes and clock unmoved
+[story-undated] core-story-living: runs=7 timelineSentences=[]
+
+ ✓ |int| src/lib/server/sockets/sessions.storyUndated.int.test.ts > a first Story turn with the notes undated > core-story-living: one reply, the card's calls, no failed run, no refusal, notes and clock unmoved 3395ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > a surfaced book (★B-3) > a copy (new-world) starts on a copy, and the original stays surfaced 259ms
+ ✓ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > a surfaced book (★B-3) > a branch of the surfacing session reads it 290ms
+stdout | src/lib/server/sockets/sessions.createStoryStart.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-create-story-start-tXeO4L/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.createStoryStart.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.createStoryStart.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > an unresolved genre, preset false 1ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > an undefined genre, no preset 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > a required genre, no preset 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > a required genre, preset false 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > a required genre, preset true 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > a required genre that keeps real time, preset false 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > a story genre, preset false 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > a story genre, preset true 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > a story genre, nothing 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > a story genre, a preset with no defaults 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > a real genre, nothing 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > a real genre, preset true 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > a real genre, preset false 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > no keepsTime, nothing 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > a story genre, a non-boolean preset value 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > a real genre, a non-boolean preset value 0ms
+ ✓ |unit| src/lib/server/lorebooks/timelineDefault.test.ts > timelineDefaultFor > a story genre, null defaults 0ms
+stdout | src/lib/server/sockets/sessions.storyUndated.int.test.ts > a first Story turn with the notes undated > core-story-rule-based: one reply, the card's calls, no failed run, no refusal, notes and clock unmoved
+[story-undated] core-story-rule-based: runs=7 timelineSentences=[]
+
+ ✓ |int| src/lib/server/sockets/sessions.storyUndated.int.test.ts > a first Story turn with the notes undated > core-story-rule-based: one reply, the card's calls, no failed run, no refusal, notes and clock unmoved 3294ms
+ ✓ |int| src/lib/server/sockets/sessions.createStoryStart.int.test.ts > a new dated session with no lorebook > starts today, in its owner's time zone 528ms
+ ✓ |int| src/lib/server/sockets/sessions.createStoryStart.int.test.ts > a new dated session with no lorebook > writes nothing with the timeline off 177ms
+ ✓ |int| src/lib/server/sockets/sessions.createStoryStart.int.test.ts > a new session on an existing lorebook > follows a present and stores nothing 189ms
+ ✓ |int| src/lib/server/sockets/sessions.createStoryStart.int.test.ts > a new session on an existing lorebook > starts at the latest dated row when there is no present (unchanged) 196ms
+ ✓ |int| src/lib/server/sockets/sessions.createStoryStart.int.test.ts > a new session on an existing lorebook > starts today on a free-form book with neither 191ms
+ ✓ |int| src/lib/server/sockets/sessions.createStoryStart.int.test.ts > a new session on an existing lorebook > refuses when today does not land on the calendar, and makes nothing 23ms
+ ✓ |int| src/lib/server/sockets/sessions.createStoryStart.int.test.ts > a new session on an existing lorebook > accepts the date the form names 189ms
+ ✓ |int| src/lib/server/sockets/sessions.createStoryStart.int.test.ts > a date the genre's create pipeline sets > wins over today's: the crawler's create moves a clock standing at 03:30 to 08:00 891ms
+ ✓ |int| src/lib/server/sockets/sessions.createStoryStart.int.test.ts > a date the genre's create pipeline sets > starts a date with no time of day, so the 08:00 move lands whatever the real hour 808ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > next-chapter > a following session is followed by a following one
+AssertionError: expected [ 2026, 11, 16, null, null ] to deeply equal [ null, null, null, null, null ]
+
+- Expected
++ Received
+
+  [
+-   null,
+-   null,
+-   null,
++   2026,
++   11,
++   16,
+    null,
+    null,
+  ]
+
+ ❯ src/lib/server/sockets/sessions.creationModes.int.test.ts:346:119
+    344|   expect(res.error ?? null).toBeNull()
+    345|   const [next] = await testDb.select().from(schema.sessions).where(eq(…
+    346|   expect([next.storyClockYear, next.storyClockMonth, next.storyClockDa…
+       |                                                                                                                       ^
+    347|  }, 60_000)
+    348|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 61 passed (62)
+   Start at  19:35:22
+   Duration  25.43s (transform 9.13s, setup 53ms, import 3.55s, tests 59.85s, environment 1ms)
+

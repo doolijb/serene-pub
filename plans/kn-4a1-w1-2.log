@@ -1,0 +1,287 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-ijHH75/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-nDtDdB/data/serene-pub.db
+
+stdout | src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > export then re-import unchanged reports status unchanged
+Using PGlite database at: /tmp/serene-pub-lorebooks-int-test-9yNQ1x/data/serene-pub.db
+
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > export then re-import unchanged reports status unchanged 924ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > an entry's condition survives export then re-import, through the real handlers 39ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > two different users importing the same lorebook payload (shared uuid) both succeed and each keep that uuid 32ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > editing an entry then re-importing conflicts, then resolves via overwrite/createNew 313ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > export with bound characters/personas, delete everything, re-import restores characters/personas/bindings/entry-binding-scoping 98ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > a member's own name and nickname travel with the book; a file without them imports as before (§0-D) 134ms
+ ✓ |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > the lorebook comparison's column classification > every column of the book row and of every table the book owns is classified, and every classified column exists 1ms
+ ✓ |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > the lorebook comparison's column classification > a compared column that is a foreign key names what it points at 1ms
+ ✓ |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > the full seed holds a value in every compared column 1561ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > include flags toggled off omit characters/personas/narrativeGraph from export, bindings restore as empty slots 25ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > a background binding's name/aliases survive export then re-import 35ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > a character-linked binding exported with includeCharacters off still restores its name/aliases from the narrative graph node 35ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > absorbedAliases survive export then re-import after a graph absorb 246ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/world-lore lane > a marked entry the speaker is not tied to is absent, and the note counts it 197ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/world-lore lane > present when the pipeline turns knownToSpeaker off 74ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > imports a legacy-format lorebook (object-keyed entries, singular key/keysecondary) via the real handler 7ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > rejects a lorebook import that exceeds the entry count cap, before any DB work 4ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > narrative graph restoration drops a self-referencing node and a 3rd alias level, restoring the rest 20ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > import restore is transactional (Round-10 audit fix) > overwrite: a mid-rebuild failure leaves the original content untouched 65ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > import restore is transactional (Round-10 audit fix) > create: a mid-rebuild failure leaves no orphaned lorebook row 24ms
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > export, then import as a new book
+
+=== export -> import as a new book: 62 difference(s) ===
+lorebooks @book: coverMediaId a="file:50ec5226eb3c" b=null
+lorebooks @book: loreWriteMode a="review" b="full"
+lorebooks @book: kind a="starter_kit" b="book"
+lorebooks @book: annex a={"tavern-rumours":{"heard":2}} b={}
+lorebooks @book: annexAudiences a={"tavern-rumours":{"heard":["Maren"]}} b={}
+lorebooks @book: annexVersions a={"tavern-rumours":3} b={}
+lorebook_branches @branch:North road: missing in b
+lorebook_branches @branch:Ambush: missing in b
+lorebook_bindings @member:The Crow: nodeState a="missing" b="active"
+lorebook_bindings @member:The Crow: nodeVisibility a="hidden" b="normal"
+lorebook_bindings @member:The Crow: faceMediaId a="file:c9c8bfd7947f" b=null
+lorebook_entries @entry:core:entry/world-lore:Ambush camp@North road: missing in b
+lorebook_entries @entry:core:entry/history:The road splits and the king r@North road: missing in b
+lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: position a=5 b=4
+lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: derivedFrom a={"compendium":"test:compendium/rumours@1","piece":"dragon","version":"1.0"} b=null
+lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: extraJson a={"note":"heard at the tavern"} b={"note":"heard at the tavern","selectiveLogic":3}
+lorebook_entries @entry:core:entry/history:@main: extra in b
+lorebook_entry_vectors @vector:entry:core:entry/world-lore:Dragon rumour@main/core:vec/default@1#0: missing in b
+lorebook_entry_vectors @vector:entry:core:entry/world-lore:Dragon rumour@main/core:vec/default@1#1: missing in b
+entry_annotations @annotation:entry:core:entry/world-lore:Dragon rumour@main/entry:entry:core:entry/location:The Tavern@main/Tavern: missing in b
+entry_annotations @annotation:entry:core:entry/world-lore:Dragon rumour@main/character:3/Maren: missing in b
+entry_annotations @annotation:entry:core:entry/world-lore:Dragon rumour@main/cast_member:member:The Crow/Rook: missing in b
+lore_redlines @redline:entry:core:entry/location:The Tavern@main/save/saved by hand: missing in b
+scenes @scene:The open scene@main: historyEntryId a=null b="entry:core:entry/history:@main"
+scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null
+scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null
+scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null
+scenes @scene:The ambush@North road: missing in b
+scene_characters @sceneCast:scene:The ambush@North road/member:Maren/participant: missing in b
+scene_characters @sceneCast:scene:The ambush@North road/member:The Crow/participant: missing in b
+scene_characters @sceneCast:scene:The ambush@North road/member:Hooded figure/mentioned: missing in b
+narrative_relationships @link:member:Hooded figure->member:Maren:follows@North road~entry:core:entry/history:The road splits and the king r@North road: missing in b
+narrative_relationships @link:member:Maren->member:The Crow:trusts@main~entry:core:entry/history:The city was founded on the ri@main: rulesRunId a="run-3" b=null
+entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b
+entry_amendments @amend:entry:core:entry/world-lore:City of Ash@main#1200-3-1@North road: missing in b
+entry_amendments @amend:entry:core:entry/location:The Tavern@main#1202-3-4@main: missing in b
+cast_amendments @castAmendment:member:The Crow#1200-3-1@North road: missing in b
+character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b="user:3"
+character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b="user:3"
+character_versions @version:member:Maren@North road#1200-3-1/p1: missing in b
+character_versions @version:member:The Crow@main#-----/p-: writtenBy a=null b="user:3"
+character_versions @version:member:The Crow@main#-----/p-: writeOrder a="rank 4" b="rank 3"
+character_versions @version:member:The Crow@main#-----/p-: faceMediaId a="file:c9c8bfd7947f" b=null
+character_versions @version:member:Maren@main#1202-1-5/p2: missing in b
+character_versions @version:member:Maren@main#1199-6-1/p1: missing in b
+cast_presences @presence:member:Maren@main#1200----: missing in b
+cast_presences @presence:member:The Crow@North road#1200-2-3: missing in b
+sprite_sets @spriteSet:member:The Crow/winter: missing in b
+sprite_sets @spriteSet:member:The Crow/summer: missing in b
+sprites @sprite:spriteSet:member:The Crow/winter/joy/file:02b1a20dfc39: missing in b
+sprites @sprite:spriteSet:member:The Crow/winter/grim/file:239cc70c5976: missing in b
+sprites @sprite:spriteSet:member:The Crow/summer/joy/file:1040f6641fdb: missing in b
+cast_member_files @gallery:member:The Crow/file:0536810516de: missing in b
+cast_member_files @gallery:member:The Crow/file:a6bde98bc4ba: missing in b
+lorebook_tags @tag:fantasy: missing in b
+dismissed_duplicate_pairs @dismissed:member:Hooded figure|member:Maren: missing in b
+binding_suggestions @suggestion:open:the ferryman: missing in b
+binding_merge_logs @mergeLog:member:Hooded figure/Gone: missing in b
+attribute_configs @attribute_configs:member:The Crow/core:slot/mana@1@North road: missing in b
+attribute_values @attribute_values:member:The Crow/core:slot/mana@1@North road: missing in b
+owner_sheets @owner_sheets:member:Maren/test:sheet/round-trip@1@main: missing in b
+owner_sheets @owner_sheets:entry:core:entry/location:The Tavern@main/test:sheet/round-trip@1@main: missing in b
+
+
+ ✓ |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > export, then import as a new book 344ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/world-lore lane > present for a run that speaks as nobody, with the reads-all note 73ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/world-lore lane > absent for a card-less seat's turn, present once tied 139ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > an own empty nickname travels as "" (★L-3b) 41ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > a member's own sheet and aliases travel with the book (io-1-w4) > a card-less member's sheet survives export then import as a new book, on the row and its base 37ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > a member's own sheet and aliases travel with the book (io-1-w4) > a card-less member's base name and nickname survive, the row holding the shown name 56ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/world-lore lane > an unmarked entry a kept-from tie wins for is absent 80ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/world-lore lane > nothing marked says so 68ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > a member's own sheet and aliases travel with the book (io-1-w4) > a carded member's retold fields and own aliases survive, the card's names merged in 48ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > a member's own sheet and aliases travel with the book (io-1-w4) > a carded member's text in a field it follows stays out of the file; a retold field's goes 16ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > a member's own sheet and aliases travel with the book (io-1-w4) > a card another user owns exports no card text beyond what the member retells 15ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > a member's own sheet and aliases travel with the book (io-1-w4) > a book whose members set none of the sheet exports no new binding keys 17ms
+ ✓ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > a member's own sheet and aliases travel with the book (io-1-w4) > oversized or wrongly typed sheet values are dropped, and the import still succeeds 33ms
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > duplicate
+
+=== duplicate: 6 difference(s) ===
+lore_redlines @redline:entry:core:entry/location:The Tavern@main/save/saved by hand: missing in b
+scenes @scene:The ambush@North road: nameIsDefault a=true b=false
+scenes @scene:The ambush@North road: selectedMessageIds a=[7,8] b=[]
+entry_amendments @amend:entry:core:entry/location:The Tavern@main#1202-3-4@main: missing in b
+cast_amendments @castAmendment:member:The Crow#1200-3-1@North road: missing in b
+binding_merge_logs @mergeLog:member:Hooded figure/Gone: missing in b
+
+
+ ✓ |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > duplicate 263ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/character-lore lane > a marked entry the speaker is not tied to is absent, and the note counts it 74ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/character-lore lane > present when the pipeline turns knownToSpeaker off 70ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/character-lore lane > present for a run that speaks as nobody, with the reads-all note 68ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/character-lore lane > absent for a card-less seat's turn, present once tied 134ms
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > overwrite
+
+=== overwrite (main line, against the snapshot taken right after the export): 41 difference(s) ===
+lorebook_bindings @member:The Crow: nodeState a="missing" b="active"
+lorebook_bindings @member:The Crow: nodeVisibility a="hidden" b="normal"
+lorebook_bindings @member:The Crow: faceMediaId a="file:c9c8bfd7947f" b=null
+lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: position a=5 b=4
+lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: derivedFrom a={"compendium":"test:compendium/rumours@1","piece":"dragon","version":"1.0"} b=null
+lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: extraJson a={"note":"heard at the tavern"} b={"note":"heard at the tavern","selectiveLogic":3}
+lorebook_entries @entry:core:entry/history:@main: extra in b
+lorebook_entry_vectors @vector:entry:core:entry/world-lore:Dragon rumour@main/core:vec/default@1#0: missing in b
+lorebook_entry_vectors @vector:entry:core:entry/world-lore:Dragon rumour@main/core:vec/default@1#1: missing in b
+entry_annotations @annotation:entry:core:entry/world-lore:Dragon rumour@main/entry:entry:core:entry/location:The Tavern@main/Tavern: missing in b
+entry_annotations @annotation:entry:core:entry/world-lore:Dragon rumour@main/character:5/Maren: missing in b
+entry_annotations @annotation:entry:core:entry/world-lore:Dragon rumour@main/cast_member:member:The Crow/Rook: missing in b
+lore_redlines @redline:entry:core:entry/location:The Tavern@main/save/saved by hand: missing in b
+scenes @scene:The open scene@main: historyEntryId a=null b="entry:core:entry/history:@main"
+scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null
+scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null
+scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null
+narrative_relationships @link:member:Maren->member:The Crow:trusts@main~entry:core:entry/history:The city was founded on the ri@main: rulesRunId a="run-3" b=null
+entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b
+entry_amendments @amend:entry:core:entry/location:The Tavern@main#1202-3-4@main: missing in b
+character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b="user:5"
+character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b="user:5"
+character_versions @version:member:The Crow@main#-----/p-: writtenBy a=null b="user:5"
+character_versions @version:member:The Crow@main#-----/p-: writeOrder a="rank 4" b="rank 3"
+character_versions @version:member:The Crow@main#-----/p-: faceMediaId a="file:c9c8bfd7947f" b=null
+character_versions @version:member:Maren@main#1202-1-5/p2: missing in b
+character_versions @version:member:Maren@main#1199-6-1/p1: missing in b
+cast_presences @presence:member:Maren@main#1200----: missing in b
+sprite_sets @spriteSet:member:The Crow/winter: missing in b
+sprite_sets @spriteSet:member:The Crow/summer: missing in b
+sprites @sprite:spriteSet:member:The Crow/winter/joy/file:02b1a20dfc39: missing in b
+sprites @sprite:spriteSet:member:The Crow/winter/grim/file:239cc70c5976: missing in b
+sprites @sprite:spriteSet:member:The Crow/summer/joy/file:1040f6641fdb: missing in b
+cast_member_files @gallery:member:The Crow/file:0536810516de: missing in b
+cast_member_files @gallery:member:The Crow/file:a6bde98bc4ba: missing in b
+dismissed_duplicate_pairs @dismissed:member:Hooded figure|member:Maren: missing in b
+binding_suggestions @suggestion:open:the ferryman: missing in b
+binding_merge_logs @mergeLog:member:Hooded figure/Gone: missing in b
+binding_merge_logs @mergeLog:-/Gone: extra in b
+owner_sheets @owner_sheets:member:Maren/test:sheet/round-trip@1@main: missing in b
+owner_sheets @owner_sheets:entry:core:entry/location:The Tavern@main/test:sheet/round-trip@1@main: missing in b
+
+
+ ✓ |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > overwrite 326ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/character-lore lane > an unmarked entry a kept-from tie wins for is absent 73ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/character-lore lane > nothing marked says so 65ms
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > old file
+
+=== old file (format 2, 2026-11-16) imported by a fresh user, against a fresh base seed: 20 difference(s) ===
+lorebooks @book: coverMediaId a="file:50ec5226eb3c" b=null
+lorebooks @book: loreWriteMode a="review" b="full"
+lorebook_branches @branch:North road: missing in b
+lorebook_entries @entry:core:entry/world-lore:Ambush camp@North road: missing in b
+lorebook_entries @entry:core:entry/item:Kingsblade@main: provenance a="model" b="human"
+lorebook_entries @entry:core:entry/history:The road splits and the king r@North road: missing in b
+lorebook_entries @entry:core:entry/history:@main: extra in b
+scenes @scene:The open scene@main: historyEntryId a=null b="entry:core:entry/history:@main"
+scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null
+scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null
+scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null
+scene_characters @sceneCast:scene:The meeting@main/member:Hooded figure/mentioned: ordinal a=1 b=0
+narrative_relationships @link:member:Hooded figure->member:Maren:follows@North road~entry:core:entry/history:The road splits and the king r@North road: missing in b
+entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b
+entry_amendments @amend:entry:core:entry/world-lore:City of Ash@main#1200-3-1@North road: missing in b
+character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b="user:6"
+character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b="user:6"
+character_versions @version:member:Maren@North road#1200-3-1/p1: missing in b
+cast_presences @presence:member:Maren@main#1200----: missing in b
+lorebook_tags @tag:fantasy: missing in b
+
+
+ ✓ |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > old file 149ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/history lane > a marked entry the speaker is not tied to is absent, and the note counts it 76ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/history lane > present when the pipeline turns knownToSpeaker off 64ms
+stdout | src/lib/server/lorebooks/entryKnowledge.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-n4VKQJ/data/serene-pub.db
+
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/history lane > present for a run that speaks as nobody, with the reads-all note 64ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/history lane > absent for a card-less seat's turn, present once tied 125ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/history lane > an unmarked entry a kept-from tie wins for is absent 74ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/history lane > nothing marked says so 60ms
+ ✓ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > two lanes in one run load the knowledge once 139ms
+stdout | src/lib/server/lorebooks/knowledgeTiesTravel.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-3zayKV/data/serene-pub.db
+
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.int.test.ts > loadEntryKnowledge > nothing marked and nothing kept from reads in exactly one statement 66ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.int.test.ts > loadEntryKnowledge > a narrator and an envoy read everything 48ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.int.test.ts > loadEntryKnowledge > a marked entry is left out until the member is tied to it 114ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.int.test.ts > loadEntryKnowledge > each knowing kind lets a marked entry in 56ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.int.test.ts > loadEntryKnowledge > an ordinary tie lets a marked entry in 37ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.int.test.ts > loadEntryKnowledge > kept from leaves out an unmarked entry 44ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.int.test.ts > loadEntryKnowledge > an ended tie does not count 58ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.int.test.ts > loadEntryKnowledge > the date of a tie is its history entry's date 63ms
+stdout | src/lib/server/lorebooks/entryKnowledge.door.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-Rnuz7h/data/serene-pub.db
+
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.int.test.ts > loadEntryKnowledge > a tie kept in the session's notes counts, for an entry of the attached book 57ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.int.test.ts > loadEntryKnowledge > reports the statements of a judged read with rows 37ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.int.test.ts > the writers > refuse a non-owner 32ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.int.test.ts > the writers > set and clear the mark 29ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.int.test.ts > the writers > writeKnowledgeTie refuses a binding or an entry of another book 26ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.int.test.ts > the writers > endKnowledgeTie refuses an ordinary row 24ms
+ ✓ |int| src/lib/server/lorebooks/knowledgeTiesTravel.int.test.ts > export and import > the mark and every knowledge tie come back with kind and words 350ms
+ ✓ |int| src/lib/server/lorebooks/knowledgeTiesTravel.int.test.ts > export and import > a file from before (no kind, no mark) imports as ordinary, unmarked 90ms
+ ✓ |int| src/lib/server/lorebooks/knowledgeTiesTravel.int.test.ts > export and import > a mark that is not a literal true does not mark 84ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > readBookKnowledge: the judged result > an ordinary relationship knows, with no kind 97ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > readBookKnowledge: the judged result > a dated was_told beats a hand kept_from 52ms
+ ✓ |int| src/lib/server/lorebooks/knowledgeTiesTravel.int.test.ts > export and import > a knowledge kind on entry-to-entry ends is skipped, never an ordinary tie 67ms
+ ✓ |int| src/lib/server/lorebooks/knowledgeTiesTravel.int.test.ts > timeless copy and duplicate > the timeless copy keeps the mark and both kinds between one pair 88ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > readBookKnowledge: the judged result > a hand knows and a hand kept_from, both live: kept from wins 44ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > readBookKnowledge: the judged result > a common entry with a hand kept_from is not known 38ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > readBookKnowledge: the judged result > a marked entry with no tie is not known and has no winner 37ms
+ ✓ |int| src/lib/server/lorebooks/knowledgeTiesTravel.int.test.ts > timeless copy and duplicate > a duplicate keeps the mark and every tie 60ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > readBookKnowledge: the judged result > a common entry with no tie is known and has no winner 29ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > readBookKnowledge: the judged result > a place entry says so 37ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > readBookKnowledge: the judged result > member mode lists marked and tied entries; entry mode lists every member; both ids, one row 53ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > readBookKnowledge: the judged result > refuses an entry or a member outside the book 26ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > setHandKnowledgeTie > leaves exactly one live hand tie, null ends them all, play's rows stay 56ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > setHandKnowledgeTie > refuses a kind that is not a hand 20ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > setBookCommonKnowledge > is one transaction: a foreign entry in the list marks none 26ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > setBookCommonKnowledge > marks and clears several, and writes no edit history 31ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > the owner-only gate > another user, an administrator and a session member are refused by the read and both writers 33ms
+ ✓ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > the hand switch against the prompt's judgement > kept_from leaves the entry out for that member's speaker; knows on a marked entry brings it back 68ms
+stdout | src/lib/server/sockets/entryKnowledge.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-ZE5Yry/data/serene-pub.db
+
+ ✓ |int| src/lib/server/sockets/entryKnowledge.int.test.ts > entryKnowledge door > every reply carries the scope key and the requestId 76ms
+ ✓ |int| src/lib/server/sockets/entryKnowledge.int.test.ts > entryKnowledge door > a non-owner gets the error with the sentence, the ids, and no reply 14ms
+ ✓ |int| src/lib/server/sockets/entryKnowledge.int.test.ts > entryKnowledge door > refuses a bad lorebook id and a bad line 8ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > assertNoRunawayPatterns > refuses a new regex entry holding a runaway pattern 2ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > assertNoRunawayPatterns > lets ordinary patterns, and runaway-looking literals, through 1ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > assertNoRunawayPatterns > refuses a key an update adds to a regex entry 0ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > assertNoRunawayPatterns > refuses switching an entry to regex when its stored keys would run away 0ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > assertNoRunawayPatterns > does not re-judge a pattern the row already held, so its other fields stay editable 0ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > assertNoRunawayPatterns > across an entry's amendments > refuses a later overlay switching to regex when an earlier one stored the keys 0ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > assertNoRunawayPatterns > across an entry's amendments > refuses keys an overlay adds when another overlay made the entry regex 0ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > assertNoRunawayPatterns > across an entry's amendments > refuses switching the row to regex while an overlay holds the keys 0ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > assertNoRunawayPatterns > across an entry's amendments > reads a mode an overlay sets back to plain as plain 0ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > assertNoRunawayPatterns > across an entry's amendments > does not re-judge a key some reading already ran as a pattern 0ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > a derived entry type's piece half (checkPiece) > accepts a whole piece, nested object fields included 0ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > a derived entry type's piece half (checkPiece) > refuses a create missing a required piece field 0ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > a derived entry type's piece half (checkPiece) > refuses a malformed nested field, whole or patched 0ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > a derived entry type's piece half (checkPiece) > checks a patch key by key, so a partial edit passes 0ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > a derived entry type's piece half (checkPiece) > leaves core's five to the scalar check 0ms
+ ✓ |unit| src/lib/server/utils/lorebookEntries.test.ts > a derived entry type's piece half (checkPiece) > stores the piece name as the title and nested fields in `fields`, and reads them back 2ms
+
+ Test Files  8 passed (8)
+      Tests  103 passed (103)
+   Start at  13:49:17
+   Duration  10.80s (transform 7.75s, setup 64ms, import 17.17s, tests 12.31s, environment 2ms)
+

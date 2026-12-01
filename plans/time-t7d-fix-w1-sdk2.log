@@ -1,0 +1,224 @@
+▶ the docs dialect
+  ✔ slugifyHeading is GitHub’s rule — underscores kept, each space a hyphen (0.758247ms)
+  ✔ a heading’s text is plain, but its id still comes from the raw markdown (7.711904ms)
+  ✔ repeated headings get -1, -2 ids from the page’s slugger, first keeps the bare one (0.731207ms)
+  ✔ rewriteDocHref keeps its one-argument form, and gains a contextual one (0.314089ms)
+  ✔ an absolute http(s) link opens in a new window; a link between pages does not (1.834962ms)
+  ✔ admonitions carry their kind, their title and markdown bodies (1.670262ms)
+  ✔ a playground fence carries its own source beside the highlighted block (98.60549ms)
+  ✔ a fence body cannot close its own source carrier (0.432958ms)
+  ✔ a fence carries both themes as CSS variables; an unknown language stays plain (29.732251ms)
+  ✔ a table is wrapped for horizontal scrolling, its own markup untouched (0.723197ms)
+✔ the docs dialect (143.48908ms)
+▶ compiling a docs site
+  ✔ two sources compile into one reading order, and cross-link (39.658395ms)
+  ✔ a banner is prepended to its own source’s pages and to nobody else’s (21.071072ms)
+  ✔ `order` is the reading order, and a page missing from it warns (16.840521ms)
+  ✔ a grouped `order` fills several nav groups from one source, in order (21.272881ms)
+  ✔ a grouped `order` appends unlisted pages to a declared group named like the source (20.859063ms)
+  ✔ a grouped `order` refuses a duplicate group name or a mix of slugs and groups (1.554683ms)
+  ✔ search.json is one entry per heading, with previews capped at 180 chars and search text at 1200 (21.31451ms)
+  ✔ a long description is cut at a word boundary, not mid-word (21.270781ms)
+✔ compiling a docs site (164.273224ms)
+▶ writing the docs-dist
+  ✔ a page dropped from the source is pruned on the next compile (38.65918ms)
+  ✔ prune reaches into pages/ and the assets dir, and stops at the root of out/ (64.583148ms)
+  ✔ out, out/pages and the assets dir keep their inode across two compiles (64.605769ms)
+✔ writing the docs-dist (168.065936ms)
+▶ what stops a docs compile
+  ✔ a link to a page no source has is named and fails the compile (16.849771ms)
+  ✔ a link to a heading the target page does not have is named and fails (29.395283ms)
+  ✔ a bare `#anchor` is checked against the page that wrote it, and lands (16.399764ms)
+  ✔ a bare `#anchor` no heading on the page has is named and fails (13.638367ms)
+  ✔ a link inside a fenced block is not a link, so it cannot fail the compile (27.278553ms)
+  ✔ a referenced image that is not on disk is named and fails (17.741337ms)
+✔ what stops a docs compile (121.576473ms)
+▶ images
+  ✔ a PNG is downscaled, encoded to webp, hashed and wrapped in a figure (61.914661ms)
+  ✔ an empty caption means no figcaption and an empty alt (23.045012ms)
+  ✔ going over the asset budget fails the compile and says by how much (49.932927ms)
+✔ images (135.13773ms)
+▶ pipeline graphs
+  ✔ a fence becomes one figure per node, edge and kind (211.013666ms)
+  ✔ a fence no resolver answers names the page and the id, and fails (37.438365ms)
+  ✔ two graphs on one page define their own marker and title ids (28.003999ms)
+  ✔ a label too wide for its card is cut, and keeps the whole of itself in a title (3.209215ms)
+✔ pipeline graphs (279.908204ms)
+▶ loading a generated markdown tree
+  ✔ every .md under the directory comes back, nested paths and all (1.654263ms)
+  ✔ a prefix is prepended to every path, and the pages compile as a source (17.773817ms)
+  ✔ a directory that was never generated throws rather than compiling to nothing (0.378808ms)
+✔ loading a generated markdown tree (19.931507ms)
+✔ every nocheck fence says why (0.752457ms)
+✔ every plain ts fence in guides/ type-checks against the SDK (1713.781415ms)
+guide channels: 0 runnable fences
+guide coming-from-sillytavern-extensions: 0 runnable fences
+guide events: 0 runnable fences
+guide extending: 0 runnable fences
+guide forms-and-effects: 0 runnable fences
+guide frames: 0 runnable fences
+guide genres-presets-and-routines: 0 runnable fences
+guide plugin-permissions: 0 runnable fences
+guide rulesets: 0 runnable fences
+guide stability: 0 runnable fences
+guide storage: 0 runnable fences
+guide time: 0 runnable fences
+guide vocabulary: 0 runnable fences
+guide where-values-come-from: 0 runnable fences
+guide widget-examples: 0 runnable fences
+guide widgets: 0 runnable fences
+guide writing-lore-from-a-pipeline: 0 runnable fences
+▶ the hand-written guides
+  ✔ there is at least one, so this suite is proving something (0.640007ms)
+✔ the hand-written guides (1.314734ms)
+▶ guide channels
+  ✔ has an H1 (0.117279ms)
+  ✔ has no runnable fences yet (0.417928ms)
+✔ guide channels (0.628087ms)
+▶ guide coming-from-sillytavern-extensions
+  ✔ has an H1 (0.058139ms)
+  ✔ has no runnable fences yet (0.07152ms)
+✔ guide coming-from-sillytavern-extensions (0.221229ms)
+▶ guide events
+  ✔ has an H1 (0.08222ms)
+  ✔ has no runnable fences yet (0.085119ms)
+✔ guide events (0.280359ms)
+▶ guide extending
+  ✔ has an H1 (0.073449ms)
+  ✔ has no runnable fences yet (0.07435ms)
+✔ guide extending (0.217769ms)
+▶ guide forms-and-effects
+  ✔ has an H1 (0.067519ms)
+  ✔ has no runnable fences yet (0.05444ms)
+✔ guide forms-and-effects (0.166609ms)
+▶ guide frames
+  ✔ has an H1 (0.03519ms)
+  ✔ has no runnable fences yet (0.04261ms)
+✔ guide frames (0.11387ms)
+▶ guide genres-presets-and-routines
+  ✔ has an H1 (0.03111ms)
+  ✔ has no runnable fences yet (0.03688ms)
+✔ guide genres-presets-and-routines (0.10942ms)
+▶ guide plugin-permissions
+  ✔ has an H1 (0.05739ms)
+  ✔ has no runnable fences yet (0.063629ms)
+✔ guide plugin-permissions (0.167499ms)
+▶ guide rulesets
+  ✔ has an H1 (0.0418ms)
+  ✔ has no runnable fences yet (0.070519ms)
+✔ guide rulesets (0.159529ms)
+▶ guide stability
+  ✔ has an H1 (0.03302ms)
+  ✔ has no runnable fences yet (0.05661ms)
+✔ guide stability (0.13347ms)
+▶ guide storage
+  ✔ has an H1 (0.031519ms)
+  ✔ has no runnable fences yet (0.041ms)
+✔ guide storage (0.105879ms)
+▶ guide time
+  ✔ has an H1 (0.05289ms)
+  ✔ has no runnable fences yet (0.04016ms)
+✔ guide time (0.130969ms)
+▶ guide vocabulary
+  ✔ has an H1 (0.02778ms)
+  ✔ has no runnable fences yet (0.03243ms)
+✔ guide vocabulary (0.09059ms)
+▶ guide where-values-come-from
+  ✔ has an H1 (0.03677ms)
+  ✔ has no runnable fences yet (0.035379ms)
+✔ guide where-values-come-from (0.113219ms)
+▶ guide widget-examples
+  ✔ has an H1 (0.02632ms)
+  ✔ has no runnable fences yet (0.03356ms)
+✔ guide widget-examples (0.09526ms)
+▶ guide widgets
+  ✔ has an H1 (0.02577ms)
+  ✔ has no runnable fences yet (0.02509ms)
+✔ guide widgets (0.07874ms)
+▶ guide writing-lore-from-a-pipeline
+  ✔ has an H1 (0.02497ms)
+  ✔ has no runnable fences yet (0.02385ms)
+✔ guide writing-lore-from-a-pipeline (0.075909ms)
+▶ guide your-first-plugin
+  ✔ has an H1 (0.02923ms)
+  ✔ playground fence 0 runs (45.851346ms)
+  ✔ playground fence 1 runs (3.954831ms)
+✔ guide your-first-plugin (49.948767ms)
+canon words with no entry of their own yet: event, conformance
+▶ the modder vocabulary (guides/vocabulary.md)
+  ✔ has at most 28 words (R36, R59) (0.848296ms)
+  ✔ 'plugin' has a sentence, an example and a link to its canon entry (0.194129ms)
+  ✔ 'genre' has a sentence, an example and a link to its canon entry (0.10171ms)
+  ✔ 'spec' has a sentence, an example and a link to its canon entry (0.06122ms)
+  ✔ 'node' has a sentence, an example and a link to its canon entry (0.06113ms)
+  ✔ 'inlet' has a sentence, an example and a link to its canon entry (0.113829ms)
+  ✔ 'query' has a sentence, an example and a link to its canon entry (0.101489ms)
+  ✔ 'task' has a sentence, an example and a link to its canon entry (0.10431ms)
+  ✔ 'oracle' has a sentence, an example and a link to its canon entry (0.07501ms)
+  ✔ 'outlet' has a sentence, an example and a link to its canon entry (0.122019ms)
+  ✔ 'port' has a sentence, an example and a link to its canon entry (0.09915ms)
+  ✔ 'node definition' has a sentence, an example and a link to its canon entry (0.038809ms)
+  ✔ 'handler' has a sentence, an example and a link to its canon entry (0.03079ms)
+  ✔ 'pin' has a sentence, an example and a link to its canon entry (0.03888ms)
+  ✔ 'swap' has a sentence, an example and a link to its canon entry (0.03061ms)
+  ✔ 'receipt' has a sentence, an example and a link to its canon entry (0.04455ms)
+  ✔ 'event' has a sentence, an example and a link to its canon entry (0.03749ms)
+  ✔ 'action' has a sentence, an example and a link to its canon entry (0.0296ms)
+  ✔ 'registration' has a sentence, an example and a link to its canon entry (0.02916ms)
+  ✔ 'routine' has a sentence, an example and a link to its canon entry (0.02753ms)
+  ✔ 'cadence' has a sentence, an example and a link to its canon entry (0.02864ms)
+  ✔ 'declared setting' has a sentence, an example and a link to its canon entry (0.032899ms)
+  ✔ 'annex' has a sentence, an example and a link to its canon entry (0.03014ms)
+  ✔ 'turn order' has a sentence, an example and a link to its canon entry (0.02763ms)
+  ✔ 'turn strategy' has a sentence, an example and a link to its canon entry (0.02419ms)
+  ✔ 'widget' has a sentence, an example and a link to its canon entry (0.02429ms)
+  ✔ 'component' has a sentence, an example and a link to its canon entry (0.024639ms)
+  ✔ 'host element' has a sentence, an example and a link to its canon entry (0.03666ms)
+  ✔ 'conformance' has a sentence, an example and a link to its canon entry (0.02442ms)
+  ✔ every canon link lands on a heading the canon has (12.656561ms)
+  ✔ the canon lists the same words, and marks each one (15.10769ms)
+✔ the modder vocabulary (guides/vocabulary.md) (31.324994ms)
+▶ guides/your-first-plugin.md keeps to the vocabulary
+  ✖ every canon term outside the vocabulary is linked where it first appears (30.810426ms)
+✖ guides/your-first-plugin.md keeps to the vocabulary (31.012125ms)
+ℹ tests 109
+ℹ suites 28
+ℹ pass 108
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2144.586856
+
+✖ failing tests:
+
+test at vocabulary.test.ts:195:2
+✖ every canon term outside the vocabulary is linked where it first appears (30.810426ms)
+  AssertionError [ERR_ASSERTION]: your-first-plugin.md uses canon terms outside the vocabulary without linking them the first time:
+    'characters' (near prose line 168: " - A secret shorter than four characters is refused when it ")
+    'run' (near prose line 19: "eads data. Your handlers then run in a sandbox : a separa")
+  + actual - expected
+  
+  + [
+  +   `'characters' (near prose line 168: " - A secret shorter than four characters is refused when it ")`,
+  +   `'run' (near prose line 19: "eads data. Your handlers then run in a sandbox : a separa")`
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/home/jody/github/serene-pub-sdk/sdk-tests/vocabulary.test.ts:217:10)
+      at Test.runInAsyncScope (node:async_hooks:213:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at node:internal/test_runner/test:1516:71
+      at node:internal/per_context/primordials:466:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:435:3)
+      at node:internal/per_context/primordials:466:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ `'characters' (near prose line 168: " - A secret shorter than four characters is refused when it ")`, `'run' (near prose line 19: "eads data. Your handlers then run in a sandbox : a separa")` ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

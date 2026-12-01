@@ -1,0 +1,38 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/pipelines/runtime/host.sessionCastMemo.int.test.ts (9 tests | 1 failed) 3558ms
+     × a read is as the database holds it after every kind of write 269ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.sessionCastMemo.int.test.ts > session_cast per-run memo > a read is as the database holds it after every kind of write
+AssertionError: expected undefined to be NaN // Object.is equality
+
+- Expected:
+NaN
+
++ Received:
+undefined
+
+ ❯ src/lib/server/pipelines/runtime/host.sessionCastMemo.int.test.ts:377:32
+    375|    callHost.call!({ __test: "message" }, castNode, {} as never)
+    376|   )
+    377|   expect(afterCall.replyCount).toBe(countBefore + 1)
+       |                                ^
+    378|
+    379|   // the apply-state-changes write, through `bindings.state.ts`
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 12 passed (13)
+   Start at  06:01:35
+   Duration  9.30s (transform 3.26s, setup 22ms, import 2.00s, tests 12.39s, environment 0ms)
+

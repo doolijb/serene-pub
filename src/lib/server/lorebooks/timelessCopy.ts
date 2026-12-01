@@ -426,7 +426,15 @@ export async function makeTimelessCopy(
 				sourceMessageId: null,
 				validFromMessageId: null,
 				retiredOrder: keptBase ? v.retiredOrder : null,
-				liftedFromAmendmentId: null
+				liftedFromAmendmentId: null,
+				// A timeless copy has no story dates, so no Memory.
+				remembersAsOfBranchId: null,
+				remembersAsOfYear: null,
+				remembersAsOfMonth: null,
+				remembersAsOfDay: null,
+				nothingBeforeYear: null,
+				nothingBeforeMonth: null,
+				nothingBeforeDay: null
 			}
 		]
 	})

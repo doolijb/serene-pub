@@ -1,0 +1,300 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sprites/memberGenerate.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-memberGenerate-Qf4qHk/data/serene-pub.db
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sprites/memberGenerate.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+ ❯ |int| src/lib/server/sprites/memberGenerate.int.test.ts (13 tests | 2 failed) 7129ms
+     × a session's notes editor who is not the book owner leaves the book owner's copy 83ms
+     × a notes editor leaves the book owner's copies; a reader is refused 83ms
+ ❯ |int| src/lib/server/sockets/sessions.applyLists.int.test.ts (6 tests | 1 failed) 1716ms
+     × appliesItself is true only under Full for the owner's own session (a property of the session, the same for every member) 47ms
+ ❯ |int| src/lib/server/sockets/entries.earmark.int.test.ts (14 tests | 1 failed) 1719ms
+     × a guest of the session answers for an entry of the session's own book, with no refusal 16ms
+ ❯ |int| src/lib/server/lorebooks/ownBook.int.test.ts (22 tests | 1 failed) 1913ms
+     × readable by the session's members and nobody else; never read into another session 16ms
+ ❯ |int| src/lib/server/sockets/entries.redlines.int.test.ts (13 tests | 2 failed) 1537ms
+     × names the session to a viewer who may open it, hides it from one who may not, and survives a delete 33ms
+     × a member who is not the owner cannot clear or count 19ms
+ ❯ |int| src/lib/server/cast/characterRows.int.test.ts (16 tests | 1 failed) 1477ms
+     × permission matrix 140ms
+stdout | src/lib/server/lorebooks/entryKnowledge.door.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-cbJpEX/data/serene-pub.db
+
+ ❯ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts (19 tests | 1 failed) 948ms
+     × another user, an administrator and a session member are refused by the read and both writers 30ms
+ ❯ |int| src/lib/server/cast/memberAccess.int.test.ts (6 tests | 1 failed) 115ms
+     × a member of the session whose own notes hold the member reads and edits 10ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/cast/characterRows.int.test.ts > characterRowsPage: who may see what > permission matrix
+AssertionError: expected [ 'pm1 carrier', 'pm1 copy', …(3) ] to include 'pm1 story note'
+ ❯ src/lib/server/cast/characterRows.int.test.ts:243:52
+    241|
+    242|   const withStories = await page(me.id, p, { inMyStories: true })
+    243|   expect(withStories.rows.map((r) => r.shownName)).toContain(
+       |                                                    ^
+    244|    `${p} story note`
+    245|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  |int| src/lib/server/cast/memberAccess.int.test.ts > canReadCastMember / canEditCastMember > a member of the session whose own notes hold the member reads and edits
+AssertionError: expected null not to be null
+ ❯ src/lib/server/cast/memberAccess.int.test.ts:136:9
+    134|   expect(
+    135|    await canReadCastMember(db(), member.id, guest.id)
+    136|   ).not.toBeNull()
+       |         ^
+    137|   expect(
+    138|    await canEditCastMember(db(), member.id, guest.id)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > the owner-only gate > another user, an administrator and a session member are refused by the read and both writers
+AssertionError: expected [Function] to throw error including 'Only the lorebook\'s owner can say wh…' but got 'Lorebook not found.'
+
+Expected: "Only the lorebook's owner can say who knows what."
+Received: "Lorebook not found."
+
+ ❯ src/lib/server/lorebooks/entryKnowledge.door.int.test.ts:553:3
+    551|     moment: null
+    552|    })
+    553|   ).rejects.toThrow(sentence)
+       |   ^
+    554|   await expect(
+    555|    setBookCommonKnowledge(db(), { ...notesAsked, entryIds: [e], notCom…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  |int| src/lib/server/lorebooks/ownBook.int.test.ts > the session's own notes > readable by the session's members and nobody else; never read into another session
+AssertionError: expected null to be 'owner' // Object.is equality
+
+- Expected:
+"owner"
+
++ Received:
+null
+
+ ❯ src/lib/server/lorebooks/ownBook.int.test.ts:166:78
+    164|   const { lorebookAccessFor, findOwnedBook } = await import("$lib/serv…
+    165|   expect(await lorebookAccessFor(notes.id, w.user.id, { db: testDb as …
+    166|   expect(await lorebookAccessFor(notes.id, guest.id, { db: testDb as a…
+       |                                                                              ^
+    167|   expect(await lorebookAccessFor(notes.id, stranger.id, { db: testDb a…
+    168|   expect(await findOwnedBook(testDb as any, guest.id, notes.id)).toBeT…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  |int| src/lib/server/sprites/memberGenerate.int.test.ts > a sprite fill on a cast member > a session's notes editor who is not the book owner leaves the book owner's copy
+AssertionError: "attach: refused — only someone who can edit this cast member's lorebook can add sprites to it.": expected 'err' to be 'ok' // Object.is equality
+
+Expected: "ok"
+Received: "err"
+
+ ❯ src/lib/server/sprites/memberGenerate.int.test.ts:348:63
+    346|    fields: { setName: "default", labels: ["joy"] }
+    347|   })
+    348|   expect(receipt.outcome, JSON.stringify(receipt.haltReason)).toBe("ok…
+       |                                                               ^
+    349|   const joy = (await spritesOf(set.id)).find((r) => r.label === "joy")!
+    350|   expect(joy.fileId).not.toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  |int| src/lib/server/sprites/memberGenerate.int.test.ts > a portrait on a cast member > a notes editor leaves the book owner's copies; a reader is refused
+AssertionError: "offer: refused — only someone who can edit this cast member's lorebook can add pictures to its gallery.": expected 'err' to be 'ok' // Object.is equality
+
+Expected: "ok"
+Received: "err"
+
+ ❯ src/lib/server/sprites/memberGenerate.int.test.ts:516:63
+    514|    w.guest.id
+    515|   )
+    516|   expect(receipt.outcome, JSON.stringify(receipt.haltReason)).toBe("ok…
+       |                                                               ^
+    517|   const links = await db
+    518|    .select()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  |int| src/lib/server/sockets/entries.earmark.int.test.ts > entries:earmark > a guest of the session answers for an entry of the session's own book, with no refusal
+AssertionError: promise rejected "Error: Entry not found or access denied." instead of resolving
+ ❯ src/lib/server/sockets/entries.earmark.int.test.ts:370:22
+    368|   await testDb.insert(schema.sessionGuests).values({ sessionId: w.sess…
+    369|   const { r, result } = await ask(guest.id, note.id)
+    370|   await expect(result).resolves.toEqual({ entryId: note.id, lorebookId…
+       |                      ^
+    371|   expect(r.sent.map((s) => s.event)).toEqual(["entries:earmark"])
+    372|  })
+
+Caused by: Error: Entry not found or access denied.
+ ❯ entryEarmarkHandler.entryId src/lib/server/sockets/entries.ts:2714:10
+ ❯ Object.handler src/lib/server/sockets/refusable.ts:56:12
+ ❯ src/lib/server/sockets/entries.earmark.int.test.ts:370:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  |int| src/lib/server/sockets/entries.redlines.int.test.ts > entries:redlines > names the session to a viewer who may open it, hides it from one who may not, and survives a delete
+Error: Entry not found or access denied.
+ ❯ entryAndBook src/lib/server/sockets/redlines.ts:70:9
+     68|   .where(eq(schema.lorebookEntries.id, entryId as number))
+     69|  if (!row || !(await findOwnedBook(db, userId, row.lorebookId)))
+     70|   throw new Error(NOT_YOURS)
+       |         ^
+     71|  return row
+     72| }
+ ❯ buildRedlines src/lib/server/sockets/redlines.ts:171:16
+ ❯ entryRedlinesHandler.entryId src/lib/server/sockets/redlines.ts:245:15
+ ❯ Object.handler src/lib/server/sockets/refusable.ts:56:12
+ ❯ src/lib/server/sockets/entries.redlines.int.test.ts:281:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  |int| src/lib/server/sockets/entries.redlines.int.test.ts > count and clear > a member who is not the owner cannot clear or count
+AssertionError: expected [Function] to throw error including 'Only the lorebook\'s owner can clear …' but got 'Entry not found or access denied.'
+
+Expected: "Only the lorebook's owner can clear its edit history."
+Received: "Entry not found or access denied."
+
+ ❯ src/lib/server/sockets/entries.redlines.int.test.ts:480:4
+    478|      recorder().emit
+    479|     )
+    480|    ).rejects.toThrow(OWNER_ONLY)
+       |    ^
+    481|    await expect(
+    482|     entryRedlineCountHandler.handler(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.applyLists.int.test.ts > the two lists: who reads, who presses > appliesItself is true only under Full for the owner's own session (a property of the session, the same for every member)
+AssertionError: expected { sessionId: 3, items: [], …(2) } to match object { Object (mayApply, appliesItself) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "appliesItself": false,
+-   "mayApply": true,
++   "mayApply": false,
+  }
+
+ ❯ src/lib/server/sockets/sessions.applyLists.int.test.ts:277:19
+    275|   )
+    276|   // The lorebook's owner in the session as a guest still reads the re…
+    277|   expect(asGuest).toMatchObject({ mayApply: true, appliesItself: false…
+       |                   ^
+    278|   expect(asGuest.items).toHaveLength(3)
+    279|   const { sessionsAppliedBatchesHandler: batches } = await import("./s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  8 failed | 17 passed (25)
+      Tests  10 failed | 273 passed (283)
+   Start at  02:21:19
+   Duration  44.37s (transform 9.81s, setup 158ms, import 13.60s, tests 115.75s, environment 6ms)
+

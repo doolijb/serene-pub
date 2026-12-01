@@ -163,6 +163,113 @@ describe("who made a cast member", () => {
 			.from(schema.lorebookBindings)
 			.where(eq(schema.lorebookBindings.id, copied.castMemberId))
 		expect(member!.createdBy).toBe(copier.id)
+		expect(member!.copiedFromCharacterId).toBe(card.id)
+	})
+
+	test("a lorebook duplicate nulls the card a copy came from", async () => {
+		const owner = await mkUser()
+		const copier = owner
+		const sharer = await mkUser()
+		const { insertCard } = await import("$lib/server/characters/versions")
+		const { card } = await insertCard(testDb, {
+			userId: sharer.id,
+			name: "Dup Sam",
+			description: "A person."
+		})
+		await testDb
+			.insert(schema.characterShares)
+			.values({ characterId: card.id, userId: copier.id })
+		const [own] = await testDb
+			.insert(schema.lorebooks)
+			.values({ name: "Dup Source", userId: owner.id })
+			.returning()
+		await testDb.insert(schema.lorebookBindings).values({
+			lorebookId: own!.id,
+			binding: "{{char:1}}",
+			name: "Dup Copy",
+			createdBy: copier.id,
+			copiedFromCharacterId: card.id
+		})
+		const { lorebooksDuplicateHandler } = await import(
+			"$lib/server/sockets/lorebooks"
+		)
+		const { lorebook: dup } = await lorebooksDuplicateHandler.handler(
+			{ user: { id: owner.id }, id: `s-${owner.id}` } as any,
+			{ lorebookId: own!.id },
+			() => {}
+		)
+		const rows = await testDb
+			.select()
+			.from(schema.lorebookBindings)
+			.where(eq(schema.lorebookBindings.lorebookId, dup.id))
+		expect(rows.length).toBeGreaterThan(0)
+		for (const r of rows) expect(r.copiedFromCharacterId).toBeNull()
+	})
+
+	test("a client-sent copiedFromCharacterId is never written or sent", async () => {
+		const owner = await mkUser()
+		const other = await mkUser()
+		const { insertCard } = await import("$lib/server/characters/versions")
+		const { card } = await insertCard(testDb, {
+			userId: other.id,
+			name: "Forged Fay",
+			description: "A person."
+		})
+		const [book] = await testDb
+			.insert(schema.lorebooks)
+			.values({ name: "Forge Book", userId: owner.id })
+			.returning()
+		const handlers = await import("$lib/server/sockets/lorebooks")
+		const sock = { user: { id: owner.id } } as any
+		const created = await handlers.createLorebookBindingHandler.handler(
+			sock,
+			{
+				lorebookBinding: {
+					lorebookId: book!.id,
+					name: "Forged",
+					copiedFromCharacterId: card.id
+				} as any
+			},
+			() => {}
+		)
+		expect(created.lorebookBinding.copiedFromCharacterId).toBeNull()
+		const stored = async () =>
+			(await memberNamed(book!.id, "Forged"))!.copiedFromCharacterId
+		expect(await stored()).toBeNull()
+
+		await handlers.updateLorebookBindingHandler.handler(
+			sock,
+			{
+				lorebookBinding: {
+					id: created.lorebookBinding.id,
+					lorebookId: book!.id,
+					copiedFromCharacterId: card.id
+				} as any
+			},
+			() => {}
+		)
+		expect(await stored()).toBeNull()
+
+		// A real copy stores the card id; the list sends null.
+		await testDb
+			.insert(schema.characterShares)
+			.values({ characterId: card.id, userId: owner.id })
+		const { session, own } = await mkSession(owner.id)
+		const { copySharedCard } = await import("$lib/server/cast/sharedCardCopy")
+		const copied = await copySharedCard(db(), {
+			sessionId: session.id,
+			cardId: card.id,
+			userId: owner.id
+		})
+		const [stored2] = await testDb
+			.select()
+			.from(schema.lorebookBindings)
+			.where(eq(schema.lorebookBindings.id, copied.castMemberId))
+		expect(stored2!.copiedFromCharacterId).toBe(card.id)
+		const list = await handlers.buildLorebookBindingList(owner.id, own!.id)
+		expect(list.lorebookBindingList.length).toBeGreaterThan(0)
+		for (const row of list.lorebookBindingList)
+			expect(row.copiedFromCharacterId).toBeNull()
 	})
 
 	test("the owner seating a guest by name is the maker; the guest is only its person", async () => {

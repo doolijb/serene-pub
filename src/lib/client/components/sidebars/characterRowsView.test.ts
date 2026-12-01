@@ -76,7 +76,7 @@ describe("reachLine", () => {
 				}
 			}
 		})
-		expect(reachLine(r)).toBe("In Crawl 4b's notes")
+		expect(reachLine(r)).toBe("In the session 'Crawl 4b'")
 	})
 	test("a session's notes with no session name", () => {
 		const r = member({
@@ -100,7 +100,7 @@ describe("reachLine", () => {
 				}
 			}
 		})
-		expect(reachLine(r)).toBe("In Rainy night's notes")
+		expect(reachLine(r)).toBe("In the session 'Rainy night'")
 	})
 	test("no lorebook, notes of two sessions", () => {
 		const r = row({

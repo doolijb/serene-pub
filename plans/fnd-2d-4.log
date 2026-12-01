@@ -1,0 +1,43 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |unit| src/lib/shared/conformance/wiring.test.ts (15 tests | 1 failed) 106ms
+     × every RunOptions member has been ruled on 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/shared/conformance/wiring.test.ts > §3 executor options — the app supplies what the SDK expects > every RunOptions member has been ruled on
+AssertionError: The SDK declares executor option(s) this app has not ruled on:
+  • stepTimeLimitsOff
+
+Add each to RUN_OPTIONS: `true` if the app must pass it (then pass it), or the reason it deliberately does not. An option nobody rules on is how `cancelSignal` stayed unwired.: expected [ 'stepTimeLimitsOff' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "stepTimeLimitsOff",
++ ]
+
+ ❯ src/lib/shared/conformance/wiring.test.ts:1222:5
+    1220|       `stayed unwired.`
+    1221|     : undefined
+    1222|   ).toEqual([])
+       |     ^
+    1223|
+    1224|   const gone = Object.keys(RUN_OPTIONS).filter(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 50 passed (51)
+      Tests  1 failed | 506 passed (507)
+   Start at  12:14:41
+   Duration  54.17s (transform 7.66s, setup 308ms, import 35.13s, tests 115.53s, environment 11ms)
+

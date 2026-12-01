@@ -1,0 +1,268 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/boot/lorebookTriggerControls.int.test.ts
+Using PGlite database at: /tmp/serene-pub-lorebook-trigger-controls-s1PMOi/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/lorebookTriggerControls.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/boot/lorebookTriggerControls.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/boot/lorebookTriggerControls.int.test.ts (2 tests | 1 failed) 7776ms
+     × declares none of the four controls nothing read 15ms
+stdout | src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts
+Using PGlite database at: /tmp/serene-pub-retrieval-mode-cull-79jrdu/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts (2 tests | 1 failed) 7811ms
+     × keeps exactly the controls that are read, and no more — declared ONCE, on the owner lane 16ms
+ ❯ |unit| src/lib/server/pipelines/boot/registryHashes.test.ts (8 tests | 1 failed) 36ms
+     × resolves every recorded pin to the hash recorded for it 6ms
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-7rGVpy/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/pipelines/config/panel/index.int.test.ts (47 tests | 1 failed) 28465ms
+     × shows the seven lore knobs once, on the world-lore lane, and the embed switch once, on the semantic embed 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/server/pipelines/boot/registryHashes.test.ts > published type content hashes > resolves every recorded pin to the hash recorded for it
+AssertionError: 
+
+A pin now means something different from what it meant at this commit. That is shippable — the slug's pointer moves at the next boot and no migration is involved — but it must be deliberate: either bump the version (the honest answer when the change breaks the specs pinning it), or record the new hash here in the same commit as the edit. Read the comment above PUBLISHED_HASHES before editing it.: expected [ …(9) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "core:query/world-lore@1: recorded 2d6c79205a8a5, code 10470d82c74e65",
++   "core:query/character-lore@1: recorded 1e39536e4c1f9d, code 194231eec16f7a",
++   "core:query/relationship-search@1: recorded 1b81c3ff16d8fe, code 1a5fd6b54189fd",
++   "core:query/lorebook-triggers@1: recorded 16fd141a62a540, code 1408f4f7947c",
++   "core:query/lorebook-entries@1: recorded 1d216a5ff76edb, code 22fb8e73e9705",
++   "core:query/vector-search@1: recorded 821f094ea983f, code c895bfa8b3ca",
++   "core:query/entity-search@1: recorded 3c5fd0b2bbc57, code 1999d3190ce309",
++   "core:query/entity-link@1: recorded 81843215bfe37, code 13527111b3ff52",
++   "core:query/entries-named@1: recorded 135590a5eb0239, code 15e306b5646f3c",
++ ]
+
+ ❯ src/lib/server/pipelines/boot/registryHashes.test.ts:2063:60
+    2061|    .map(([pin, hash]) => `${pin}: recorded ${hash}, code ${now[pin]}`)
+    2062|
+    2063|   expect(drifted, drifted.length ? WHAT_TO_DO : undefined).toEqual([])
+       |                                                            ^
+    2064|  })
+    2065|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |int| src/lib/server/pipelines/boot/lorebookTriggerControls.int.test.ts > the narrator's lore node after the change > declares none of the four controls nothing read
+AssertionError: expected [ 'admitThreshold', …(17) ] to deeply equal [ 'admitThreshold', …(16) ]
+
+- Expected
++ Received
+
+@@ -9,10 +9,11 @@
+    "historyShare",
+    "knownToSpeaker",
+    "lexicalScoring",
+    "maxRecursionDepth",
+    "scanDepth",
++   "speakerInCast",
+    "titleWeight",
+    "trigramFolding",
+    "worldLoreMaxEntries",
+    "worldLorePriority",
+    "worldLoreShare",
+
+ ❯ src/lib/server/pipelines/boot/lorebookTriggerControls.int.test.ts:88:29
+     86|   // `retrievalParamsFrom`, and `loreLexicalQuality.int.test.ts` is wh…
+     87|   // proves each one changes what a run retrieves.
+     88|   expect([...paths].sort()).toEqual([
+       |                             ^
+     89|    "admitThreshold",
+     90|    // The three bands' intents (R-7 P5; U3b review W1), namespaced
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |int| src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts > the four retrieval query types after the cull > keeps exactly the controls that are read, and no more — declared ONCE, on the owner lane
+AssertionError: expected [ 'admitThreshold', …(11) ] to deeply equal [ 'admitThreshold', …(10) ]
+
+- Expected
++ Received
+
+@@ -6,8 +6,9 @@
+    "maxEntries",
+    "maxRecursionDepth",
+    "priority",
+    "scanDepth",
+    "share",
++   "speakerInCast",
+    "titleWeight",
+    "trigramFolding",
+  ]
+
+ ❯ src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts:168:57
+    166|   // carries its own three alone (R-7 P5 — the shared half is the
+    167|   // owner's, the per-source half is each lane's).
+    168|   expect(await declaredParams("core:query/world-lore")).toEqual(
+       |                                                         ^
+    169|    [...LORE_PARAMS, ...LANE_OWN_PARAMS].sort()
+    170|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/index.int.test.ts > a shared slot renders once, on its owner > shows the seven lore knobs once, on the world-lore lane, and the embed switch once, on the semantic embed
+AssertionError: gather.characterLore.read offers a shared knob: expected [ Array(5) ] to deeply equal [ Array(4) ]
+
+- Expected
++ Received
+
+  [
+    "knownToSpeaker",
+    "maxEntries",
+    "priority",
+    "share",
++   "speakerInCast",
+  ]
+
+ ❯ src/lib/server/pipelines/config/panel/index.int.test.ts:1074:6
+    1072|     paramsOn(loser).map((d) => d.path).sort(),
+    1073|     `${loser} offers a shared knob`
+    1074|    ).toEqual(own)
+       |      ^
+    1075|   // `enabled` is the embed pair's one field and it is shared, so the
+    1076|   // loser embed node renders nothing at all.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  4 failed | 55 passed (59)
+   Start at  05:02:50
+   Duration  30.59s (transform 7.54s, setup 44ms, import 7.67s, tests 44.09s, environment 1ms)
+

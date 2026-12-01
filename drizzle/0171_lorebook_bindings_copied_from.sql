@@ -1,0 +1,2 @@
+ALTER TABLE "lorebook_bindings" ADD COLUMN "copied_from_character_id" integer;--> statement-breakpoint
+ALTER TABLE "lorebook_bindings" ADD CONSTRAINT "lorebook_bindings_copied_from_character_id_characters_id_fk" FOREIGN KEY ("copied_from_character_id") REFERENCES "public"."characters"("id") ON DELETE set null ON UPDATE no action;

@@ -1,0 +1,38 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/pipelines/runtime/host.historyWrites.int.test.ts (21 tests | 1 failed) 5077ms
+     × a month or a day without a year is refused, and nothing is written 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.historyWrites.int.test.ts > create-lore-entry with the history entry type (a session whose scenes do not end by themselves) > a month or a day without a year is refused, and nothing is written
+AssertionError: expected [Function] to throw error matching /a history date needs a year/ but got 'file: the fields do not fit core:entr…'
+
+- Expected:
+/a history date needs a year/
+
++ Received:
+"file: the fields do not fit core:entry/history — 'year' is required and not set (set it in plugin settings — the plugin stays installed and listed until then, it is not broken)."
+
+ ❯ src/lib/server/pipelines/runtime/host.historyWrites.int.test.ts:209:3
+    207|   await expect(
+    208|    (await w.host()).commit!({ content: "Rain.", params: HISTORY, field…
+    209|   ).rejects.toThrow(/a history date needs a year/)
+       |   ^
+    210|   expect(await rows(w.book.id)).toHaveLength(1)
+    211|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 42 passed (43)
+   Start at  19:53:24
+   Duration  96.20s (transform 4.73s, setup 40ms, import 1.69s, tests 99.95s, environment 1ms)
+

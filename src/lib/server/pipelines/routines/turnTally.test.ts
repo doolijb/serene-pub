@@ -4,7 +4,7 @@
  * order's seats and every person who spoke — has had a turn.
  */
 import { describe, expect, it } from "vitest"
-import { NARRATOR_SPEAKER, publishedTurns, readTurnTally, speakerKey, tallyTurn, type LaneTally } from "./turnTally"
+import { NARRATOR_SPEAKER, publishedRounds, publishedTurns, readTurnTally, speakerKey, tallyTurn, type LaneTally } from "./turnTally"
 
 const P = "character:9" // the member's persona
 const A = "character:4"
@@ -107,5 +107,14 @@ describe("turns (R51)", () => {
 		expect(publishedTurns({ turnTally: tally })).toEqual({ turn: 7, round: 3, lastSpeaker: A, turnsBy: { [A]: 1 } })
 		expect(publishedTurns({})).toEqual({ turn: 0, round: 1, lastSpeaker: null, turnsBy: {} })
 		expect(readTurnTally({ turnTally: "garbage" })).toEqual({ v: 1, lanes: {} })
+	})
+
+	it("publishes the round of each listed story lane, and no other", () => {
+		const lane = (round?: number) => ({ turn: 2, lastMessageId: 9, lastSpeaker: A, turnsBy: {}, spoke: [], persons: [], ...(round ? { round } : {}) })
+		const core = { turnTally: { v: 1, lanes: { main: lane(3), side: lane(), aside: lane(5) } } }
+		expect(publishedRounds(core, ["main", "side"])).toEqual({ main: 3, side: 1 })
+		expect(publishedRounds(core, ["main", "den"])).toEqual({ main: 3, den: 1 })
+		expect(publishedRounds({}, ["main"])).toEqual({ main: 1 })
+		expect(publishedRounds(core, [])).toEqual({})
 	})
 })

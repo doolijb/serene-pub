@@ -104,10 +104,10 @@ async function everyDeclaration(db: Db): Promise<AnnexDeclaration[]> {
 	return out
 }
 
-/** Every declared annex field in force for a session of `genreId`: unscoped, or scoped to this genre. */
+/** Every declared annex field in force for a session of `genreId`: unscoped, or scoped to this genre. With no `genreId` (no session), every field, whatever genre it is scoped to. */
 export async function declaredAnnexFields(
 	db: Db,
-	genreId: string
+	genreId?: string
 ): Promise<DeclaredAnnexField[]> {
 	const out: DeclaredAnnexField[] = []
 	for (const { owner, fields } of await everyDeclaration(db))
@@ -140,7 +140,7 @@ export async function settableAnnexFields(
 /** The one declared field an identity names for this session's genre, settable or not — or null. */
 export async function annexFieldFor(
 	db: Db,
-	genreId: string,
+	genreId: string | undefined,
 	identity: string
 ): Promise<DeclaredAnnexField | null> {
 	return (await declaredAnnexFields(db, genreId)).find((f) => f.identity === identity) ?? null
@@ -154,7 +154,7 @@ export async function annexFieldFor(
  */
 export async function annexFieldsOfOwner(
 	db: Db,
-	genreId: string,
+	genreId: string | undefined,
 	owner: string,
 	scope: "session" | "lorebook" = "session"
 ): Promise<AnnexFieldDecl[]> {

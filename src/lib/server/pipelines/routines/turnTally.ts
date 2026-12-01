@@ -16,9 +16,14 @@
  *    with no rounds: every turn of the lane);
  *  · `spoke` — this round's speakers in order of first turn, and `persons`
  *    those of them who are people (a member's line);
- *  · `round` — the round in progress, from 1 (the story's lane only).
+ *  · `round` — the round in progress, from 1 (a story lane only).
  *
- * **A round** (R52) is a layer over the turns, on the story's lane: it ends
+ * **Story lanes.** Each story channel's lane 1 (the bare slug; `main` always,
+ * others a genre declares — `channels/storyChannels.ts`) keeps its own turns
+ * and rounds. `main` is where `session.round` reads and core's cadences
+ * count; another story lane's round is read by name (`publishedRounds`).
+ *
+ * **A round** (R52) is a layer over the turns, on a story lane: it ends
  * with the turn after which every ACTIVE speaker has had one — the turn
  * order's seated participants (its candidates, and whoever its prepared
  * entries name, the narrator included) plus every person who spoke this
@@ -34,12 +39,10 @@ import { sql } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import { rawRows } from "$lib/server/db/rawRows"
 import { lockSessionAnnex } from "$lib/server/sessions/coreAnnex"
+import { MAIN_STORY_LANE } from "$lib/server/channels/storyChannels"
 
 /** The speaker key of the pipeline's own voice — a narrator line names no participant. */
 export const NARRATOR_SPEAKER = "narrator"
-
-/** The story's lane — the one with rounds (where the turn order applies). */
-export const STORY_LANE = "main"
 
 /** One lane's tally — see the module note. */
 export interface LaneTally {
@@ -49,7 +52,7 @@ export interface LaneTally {
 	turnsBy: Record<string, number>
 	spoke: string[]
 	persons: string[]
-	/** The round in progress — the story's lane only. */
+	/** The round in progress — a story lane only (`channels/storyChannels.ts`); `main`'s is the session's round. */
 	round?: number
 }
 
@@ -102,8 +105,9 @@ export interface TallyStep {
 
 /**
  * Note one turn on a lane (pure). `seated` is the active seat list of the
- * story's lane (the turn order's candidates and entry speakers) — `null` on
- * a lane with no rounds. A line at or before the last one noted counts
+ * story lane (the turn order's candidates and entry speakers; a story lane
+ * other than `main` seats only the entries naming it) — `null` on a lane
+ * with no rounds. A line at or before the last one noted counts
  * nothing (a regenerate ends its turn again under the same number).
  */
 export function tallyTurn(
@@ -187,11 +191,19 @@ export function publishedTurns(core: unknown): {
 	lastSpeaker: string | null
 	turnsBy: Record<string, number>
 } {
-	const lane = readTurnTally(core).lanes[STORY_LANE]
+	const lane = readTurnTally(core).lanes[MAIN_STORY_LANE]
 	return {
 		turn: lane?.turn ?? 0,
 		round: lane?.round ?? 1,
 		lastSpeaker: lane?.lastSpeaker ?? null,
 		turnsBy: { ...(lane?.turnsBy ?? {}) }
 	}
+}
+
+/** The round in progress on each of `storyLanes` (from 1); nothing for a lane not listed. */
+export function publishedRounds(core: unknown, storyLanes: readonly string[]): Record<string, number> {
+	const lanes = readTurnTally(core).lanes
+	const out: Record<string, number> = {}
+	for (const lane of storyLanes) out[lane] = lanes[lane]?.round ?? 1
+	return out
 }

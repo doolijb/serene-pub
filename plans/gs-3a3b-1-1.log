@@ -1,0 +1,44 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sessions/seatOf.int.test.ts (17 tests | 1 failed) 823ms
+     × within a kind a live seat wins over a departed one 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sessions/seatOf.int.test.ts > opts.kind searches one table > within a kind a live seat wins over a departed one
+Error: Something went wrong on the server. The server log has the details.
+ ❯ PglitePreparedQuery.queryWithCache node_modules/src/pg-core/session.ts:73:10
+ ❯ PglitePreparedQuery.execute node_modules/src/pglite/session.ts:95:17
+ ❯ characterSeat src/lib/server/sessions/seatOf.int.test.ts:107:16
+    105|  p: Partial<typeof schema.sessionCharacters.$inferInsert>
+    106| ) {
+    107|  const [row] = await testDb
+       |                ^
+    108|   .insert(schema.sessionCharacters)
+    109|   .values({ sessionId, ...p })
+ ❯ src/lib/server/sessions/seatOf.int.test.ts:419:16
+
+Caused by: error: duplicate key value violates unique constraint "session_characters_pk"
+ ❯ ye.Ve node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540
+ ❯ ye.nt node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926
+ ❯ ye.parse node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678
+ ❯ pe.execProtocol node_modules/@electric-sql/pglite/dist/index.js:3:239489
+ ❯ pe.l node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911
+ ❯ node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 242, severity: 'ERROR', code: '23505', detail: 'Key (session_id, character_id)=(17, 18) already exists.', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'session_characters', dataType: undefined, constraint: 'session_characters_pk', file: 'nbtinsert.c', routine: '_bt_check_unique' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 13 passed (14)
+      Tests  1 failed | 121 passed (122)
+   Start at  19:10:58
+   Duration  21.74s (transform 6.83s, setup 136ms, import 7.61s, tests 46.03s, environment 3ms)
+

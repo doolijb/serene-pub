@@ -1,0 +1,90 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/boot/contentAddressing.int.test.ts > specs: an edit under an unchanged semver publishes > lands as a new version row and moves the active pointer
+Using PGlite database at: /tmp/serene-pub-vitest-oMndo3/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/contentAddressing.int.test.ts > specs: an edit under an unchanged semver publishes > lands as a new version row and moves the active pointer
+[db] previous shutdown: unknown
+
+ ❯ |int| src/lib/server/pipelines/boot/contentAddressing.int.test.ts (9 tests | 4 failed) 7324ms
+     × lands as a new version row and moves the active pointer 3633ms
+     × retires the version it moved off, so one row per slug is published 3ms
+     × re-saving the same document is idempotent 9ms
+     × republishes tampered rows and archives what they held 1746ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/boot/contentAddressing.int.test.ts > specs: an edit under an unchanged semver publishes > lands as a new version row and moves the active pointer
+ FAIL  |int| src/lib/server/pipelines/boot/contentAddressing.int.test.ts > specs: an edit under an unchanged semver publishes > re-saving the same document is idempotent
+ FAIL  |int| src/lib/server/pipelines/boot/contentAddressing.int.test.ts > a boot brings every shipped slug onto this build's declaration > republishes tampered rows and archives what they held
+TransactionDeadlockError: a statement was executed on the OUTER database handle while a transaction is open on it — on PGlite that waits on the transaction's own mutex forever. Use the transaction's `tx` handle for every query inside it (and pass `tx` to every helper it calls), or run this after the transaction returns.
+The query was issued at:
+    at refuse (/home/jody/github/serene-pub/src/lib/server/db/transactionGuard.ts:123:19)
+    at pe.client.exec (/home/jody/github/serene-pub/src/lib/server/db/transactionGuard.ts:174:3)
+    at pe.qe (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/index.js:3:244021)
+    at openDatabase (/home/jody/github/serene-pub/src/lib/server/db/index.ts:476:3)
+    at runInitialisation (/home/jody/github/serene-pub/src/lib/server/db/index.ts:573:17)
+    at initialiseDatabase (/home/jody/github/serene-pub/src/lib/server/db/index.ts:541:3)
+The transaction was opened at:
+    at PgliteSession.transaction (file:///home/jody/github/serene-pub/node_modules/drizzle-orm/pglite/session.js:115:24)
+    at PgliteDatabase.transaction (file:///home/jody/github/serene-pub/node_modules/drizzle-orm/pg-core/db.js:290:25)
+    at saveDocument (/home/jody/github/serene-pub/src/lib/server/pipelines/boot/store.ts:100:25)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at /home/jody/github/serene-pub/src/lib/server/pipelines/boot/contentAddressing.int.test.ts:227:18
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+ ❯ refuse src/lib/server/db/transactionGuard.ts:123:19
+    121|   const opened = context.getStore()
+    122|   if (!opened?.open) return
+    123|   const message = sentence(what, opened)
+       |                   ^
+    124|   if (mode === "throw") throw new TransactionDeadlockError(message)
+    125|   console.error(`[db] ${message}`)
+ ❯ pe.client.exec src/lib/server/db/transactionGuard.ts:174:3
+ ❯ pe.qe node_modules/@electric-sql/pglite/src/pglite.ts:437:15
+ ❯ openDatabase src/lib/server/db/index.ts:476:3
+ ❯ runInitialisation src/lib/server/db/index.ts:573:17
+ ❯ initialiseDatabase src/lib/server/db/index.ts:541:3
+ ❯ PgliteSession.transaction node_modules/src/pglite/session.ts:174:39
+ ❯ PgliteDatabase.transaction node_modules/src/pg-core/db.ts:640:22
+ ❯ saveDocument src/lib/server/pipelines/boot/store.ts:100:25
+ ❯ src/lib/server/pipelines/boot/contentAddressing.int.test.ts:227:18
+ ❯ refuse src/lib/server/db/transactionGuard.ts:124:31
+ ❯ pe.client.exec src/lib/server/db/transactionGuard.ts:174:3
+ ❯ pe.qe node_modules/@electric-sql/pglite/src/pglite.ts:437:15
+ ❯ openDatabase src/lib/server/db/index.ts:476:3
+ ❯ runInitialisation src/lib/server/db/index.ts:573:17
+ ❯ initialiseDatabase src/lib/server/db/index.ts:541:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |int| src/lib/server/pipelines/boot/contentAddressing.int.test.ts > specs: an edit under an unchanged semver publishes > retires the version it moved off, so one row per slug is published
+AssertionError: expected [ { id: 2, semver: '1.0.0', …(2) } ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/lib/server/pipelines/boot/contentAddressing.int.test.ts:243:16
+    241|  it("retires the version it moved off, so one row per slug is publishe…
+    242|   const rows = await versionsOf("chariot.demo:reply")
+    243|   expect(rows).toHaveLength(2)
+       |                ^
+    244|   expect(rows.map((r) => r.status)).toEqual(["retired", "published"])
+    245|   // Every reader asking for `status = 'published'` still gets one row.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 5 passed (9)
+   Start at  21:43:01
+   Duration  9.37s (transform 1.59s, setup 14ms, import 1.93s, tests 7.32s, environment 0ms)
+

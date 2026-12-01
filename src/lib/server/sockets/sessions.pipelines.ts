@@ -1156,7 +1156,8 @@ export const sessionsPipelinesHandler: Handler<
 /**
  * 🚧 Switch a session to another of its genre's **session presets**, or back
  * to its own (PLAN-genre-restructure §3-5/§5-3, ruled 2026-10-19). The
- * person's own choices that a preset pins (`tasks`, `tools`) are cleared, so
+ * person's own choices that a preset pins (`tasks`, and the genre's tool-kinds
+ * field named in `provisos.toolKinds`) are cleared, so
  * the new preset's pins apply — "Custom" ends here. A pinned `rigour` is a
  * column and is written (only one the session's ruleset plays); the ruleset
  * stays the one the session started with. Owner only; the preset must be the
@@ -1205,7 +1206,12 @@ export const sessionsSetSessionPresetHandler: Handler<
 		 * registration rows stay too: values of a pipeline the new preset does
 		 * not run lie dormant and come back with it (A9).
 		 */
-		const { getGenre, getRuleset, settingValueOf } = await import("@serene-pub/sdk")
+		const { getGenre, getRuleset, provisoFieldOf, settingValueOf } = await import("@serene-pub/sdk")
+		const { getSessionGenre, STANDARD_GENRE_ID } = await import("$lib/server/pipelines/entities/sessionGenres")
+		const toolKinds = provisoFieldOf(
+			await getSessionGenre(db, session.genreId ?? STANDARD_GENRE_ID),
+			"toolKinds"
+		)
 		const { rigoursPlayed } = await import("$lib/shared/rulesets/rulesOffer")
 		const { rulesetDecides } = await import("$lib/server/rulesets/methods")
 		const rigourOptions: readonly string[] = (getGenre(session.genreId) as any)?.rigour?.options ?? ["prose"]
@@ -1217,7 +1223,8 @@ export const sessionsSetSessionPresetHandler: Handler<
 		await db.transaction(async (tx) => {
 			await tx.update(schema.sessions).set({ presetId: preset.id }).where(eq(schema.sessions.id, params.sessionId))
 			await writeGenreFields(tx, params.sessionId, (cur) => {
-				for (const k of ["tasks", "tools"]) delete cur[k]
+				delete cur.tasks
+				if (toolKinds !== null) delete cur[toolKinds]
 				return cur
 			})
 			if (rigour) await writeRigour(tx, params.sessionId, rigour)

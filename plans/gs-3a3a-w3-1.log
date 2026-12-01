@@ -1,0 +1,85 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/client/components/sessionForms/editSessionSeatsForPeople.dom.test.svelte.ts > Edit Session — seats for other people (the owner) > a card added in the owner's own group sends no playerSeatsFor
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+
+ ❯ |dom| src/lib/client/components/sessionForms/editSessionSeatsForPeople.dom.test.svelte.ts (6 tests | 4 failed) 372ms
+     × a group for each player guest, even empty; none for a watcher 132ms
+     × Add a persona for bo: the card is a pending row in bo's group and saves for bo 50ms
+     × a card added in the owner's own group sends no playerSeatsFor 53ms
+     × it is in their own group with no bench, remove or reorder control 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionSeatsForPeople.dom.test.svelte.ts > Edit Session — seats for other people (the owner) > a group for each player guest, even empty; none for a watcher
+AssertionError: expected 'This is a disabled drag and drop list…' not to contain 'wes'
+
+Expected: "wes"
+Received: "This is a disabled drag and drop listTab to one the items and press space-bar or enter to start dragging it The crawl Save Name Session name Participants Settings Privacy Changes here wait for Save — adding, benching, bringing back and reordering. Reassigning a benched seat's lines happens at once. Characters Add a character Personas You Pip Played by Add a persona Add a cast member Add a seatbo Quin Add a persona Add a cast member Add a seat Benched In the session, out of the turns. Their lines stay theirs. Guests Add guests @bo @wes Guests can bring their own characters Guests add, remove and bench characters and personas they own, and can name a seat. Off keeps their seats as they are. Guests can take cast members Guests take or leave the seat of a cast member without a card whom nobody plays. Off keeps their seats as they are. The story, what your lines are called and the tags wait for Save. Everything marked “Applies at once” — the genre's settings, each pipeline's and the routines — changes the session as you set it. The story Scenario Attributes Loading… Tags Some controls are hidden. Show advanced controls What this session sees of your data Anything you own and add here becomes visible to this session's other participants, and is read by the pipelines that generate its replies. This shows only your own data — never what anyone else has shared. Loading… Add characters Select persona Show all characters No personas yet — turn on Show all characters, or flag a character as a persona in the Characters view. New persona Select character Cancel Continue Cancel Continue Remove character? Are you sure you want to remove this character from the session? It takes effect when you save the session. Cancel Remove Discard unsaved changes? Your session has unsaved changes. Are you sure you want to discard them? Cancel Discard You bo Add guests to session Select users to add as guests. Guests can view and participate in the session. No users found Cancel Add 0 guests Tess Tess"
+
+ ❯ src/lib/client/components/sessionForms/editSessionSeatsForPeople.dom.test.svelte.ts:253:22
+    251|   await openForm()
+    252|   expect(headings()).toEqual(["You", "bo"])
+    253|   expect(BODY()).not.toContain("wes")
+       |                      ^
+    254|   expect(byLabel("Add a persona for bo")).not.toBeNull()
+    255|   expect(byLabel("Add a persona")).not.toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionSeatsForPeople.dom.test.svelte.ts > Edit Session — seats for other people (the owner) > Add a persona for bo: the card is a pending row in bo's group and saves for bo
+TypeError: Cannot read properties of undefined (reading 'click')
+ ❯ pickCard src/lib/client/components/sessionForms/editSessionSeatsForPeople.dom.test.svelte.ts:221:6
+    219|   b.textContent?.includes("Orla")
+    220|  ) as HTMLButtonElement
+    221|  row.click()
+       |      ^
+    222|  await flush()
+    223| }
+ ❯ Module.track_reactivity_loss node_modules/svelte/src/internal/client/reactivity/async.js:213:14
+ ❯ src/lib/client/components/sessionForms/editSessionSeatsForPeople.dom.test.svelte.ts:257:4
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionSeatsForPeople.dom.test.svelte.ts > Edit Session — seats for other people (the owner) > a card added in the owner's own group sends no playerSeatsFor
+TypeError: Cannot read properties of undefined (reading 'click')
+ ❯ pickCard src/lib/client/components/sessionForms/editSessionSeatsForPeople.dom.test.svelte.ts:221:6
+    219|   b.textContent?.includes("Orla")
+    220|  ) as HTMLButtonElement
+    221|  row.click()
+       |      ^
+    222|  await flush()
+    223| }
+ ❯ Module.track_reactivity_loss node_modules/svelte/src/internal/client/reactivity/async.js:213:14
+ ❯ src/lib/client/components/sessionForms/editSessionSeatsForPeople.dom.test.svelte.ts:270:4
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionSeatsForPeople.dom.test.svelte.ts > Edit Session — the guest's view of the owner's card seated for them > it is in their own group with no bench, remove or reorder control
+Error: nothing listens on lorebooks:bindingList#5
+ ❯ deliver src/lib/client/components/sessionForms/editSessionSeatsForPeople.dom.test.svelte.ts:79:30
+     77| function deliver(key: string, msg: unknown) {
+     78|  const handlers = listeners.get(key) ?? []
+     79|  if (!handlers.length) throw new Error(`nothing listens on ${key}`)
+       |                              ^
+     80|  for (const h of [...handlers]) h(msg)
+     81|  flushSync()
+ ❯ openForm src/lib/client/components/sessionForms/editSessionSeatsForPeople.dom.test.svelte.ts:169:2
+ ❯ src/lib/client/components/sessionForms/editSessionSeatsForPeople.dom.test.svelte.ts:320:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  4 failed | 14 passed (18)
+   Start at  14:52:19
+   Duration  9.33s (transform 8.04s, setup 39ms, import 10.38s, tests 380ms, environment 126ms)
+

@@ -8,10 +8,21 @@
  * it shows that session (`sessionPageInbox.svelte.ts`), on every socket it
  * runs on. So a person is **here** while any connected socket of theirs
  * holds that key, and **away** otherwise — a closed tab, a navigation to
- * another page or session, a dropped connection. No second signal and no
- * heartbeat: the interest set is already kept per socket, cleared on
+ * another page or session, a dropped connection. Here needs no second signal
+ * and no heartbeat: the interest set is already kept per socket, cleared on
  * disconnect (`sockets/interest.ts`), and synced again on every reconnect.
  * A tab in the background is still here; it still has the session open.
+ *
+ * ## Playing
+ *
+ * Here is not **playing**. A session with a routine on the real clock tells its
+ * pages so in the attendance frame (`realTimeRoutines`); such a page reports
+ * `sessions:playing` — its tab on screen or not, and whether the person did
+ * something. The server keeps the latest report on the socket, in memory
+ * (`heldOpen.ts`, which owns the rule): with **Keep running while nobody is
+ * playing** off, those routines run only while a person of the session is
+ * playing it. A report is taken only from a socket holding the session's key
+ * whose user may open the session; the rest is ignored without a word.
  *
  * ## When it is pushed
  *
@@ -35,10 +46,19 @@
 import { eq } from "drizzle-orm"
 import { db } from "$lib/server/db"
 import * as schema from "$lib/server/db/schema"
+import { checkSessionAccess } from "$lib/server/utils/sessionAccess"
 import { broadcastToSessionUsers } from "$lib/server/sockets/utils/broadcastHelpers"
 import {
+	ATTENDANCE_EVENT,
+	acceptPlayingReport,
+	forgetPlaying,
+	installHeldOpen,
+	usersHere
+} from "$lib/server/sessions/heldOpen"
+import { PLAYING_EVENT } from "$lib/shared/sessions/playing"
+import { scopeOfPayload } from "$lib/shared/sockets/interest"
+import {
 	observeInterestChanges,
-	scopesWantedAnywhere,
 	type InterestIo,
 	type InterestSocket
 } from "$lib/server/sockets/interest"
@@ -48,7 +68,7 @@ import {
 } from "$lib/shared/sockets/interest"
 import type { AuthenticatedSocket } from "$lib/server/sockets/auth"
 
-export const ATTENDANCE_EVENT = "sessions:attendance"
+export { ATTENDANCE_EVENT, usersHere }
 
 /** How long a burst of joins and leaves runs before the session's attendance is read. */
 export const ATTENDANCE_PUSH_DELAY_MS = 250
@@ -68,14 +88,6 @@ export function sessionsHeldOpen(keys: Iterable<InterestKey>): Set<number> {
 	return out
 }
 
-/** Who has this session open now: every user with a connected socket holding its key. */
-export function usersHere(io: InterestIo, sessionId: number): Set<number> {
-	const here = new Set<number>()
-	for (const [userId, scopes] of scopesWantedAnywhere(io, ATTENDANCE_EVENT))
-		if (scopes.has(String(sessionId))) here.add(userId)
-	return here
-}
-
 /** When each person last came or went, per session (ms). Memory only — a restart forgets. */
 const lastSeen = new Map<number, Map<number, number>>()
 
@@ -83,6 +95,49 @@ function stamp(sessionId: number, userId: number, at: number): void {
 	let people = lastSeen.get(sessionId)
 	if (!people) lastSeen.set(sessionId, (people = new Map()))
 	people.set(userId, at)
+}
+
+const realTime = new Map<number, { genreId: string; presetId: number | null; value: boolean }>()
+let realTimeGeneration = 0
+let listening = false
+
+/**
+ * Whether the session has a routine the system tick wakes — `wakesOnSystemTick`
+ * in `routines/tick.ts`, the test `systemTick` runs. The answer is kept per session with the
+ * genre and preset it was read for, and forgotten whenever registrations change,
+ * so a warm answer costs no statement.
+ */
+export async function hasRealTimeRoutines(
+	handle: Db,
+	sessionId: number,
+	genreId: string,
+	presetId: number | null
+): Promise<boolean> {
+	const { effectiveRegistrations, onRegistrationsChanged } = await import(
+		"$lib/server/pipelines/registrations/resolve"
+	)
+	if (!listening) {
+		listening = true
+		onRegistrationsChanged(() => {
+			realTimeGeneration++
+			realTime.clear()
+		})
+	}
+	const kept = realTime.get(sessionId)
+	if (kept && kept.genreId === genreId && kept.presetId === presetId) return kept.value
+	const generation = realTimeGeneration
+	const { wakesOnSystemTick } = await import("$lib/server/pipelines/routines/tick")
+	const { declaredGroupsOf, routineUnitsOf, wakeableUnits } = await import(
+		"$lib/server/pipelines/routines/evaluate"
+	)
+	const resolved = await effectiveRegistrations(handle, sessionId)
+	let value = false
+	if (resolved) {
+		const groups = await declaredGroupsOf(handle, resolved)
+		value = wakesOnSystemTick(wakeableUnits(routineUnitsOf(resolved.effective, groups?.groups)))
+	}
+	if (generation === realTimeGeneration) realTime.set(sessionId, { genreId, presetId, value })
+	return value
 }
 
 /**
@@ -101,7 +156,9 @@ export async function sessionAttendanceFrame(
 		.select({
 			userId: schema.users.id,
 			username: schema.users.username,
-			displayName: schema.users.displayName
+			displayName: schema.users.displayName,
+			genreId: schema.sessions.genreId,
+			presetId: schema.sessions.presetId
 		})
 		.from(schema.sessions)
 		.innerJoin(schema.users, eq(schema.users.id, schema.sessions.userId))
@@ -142,7 +199,10 @@ export async function sessionAttendanceFrame(
 			...guests
 				.filter((g) => g.userId !== owner.userId)
 				.map((g) => person(g, "guest"))
-		]
+		],
+		...((await hasRealTimeRoutines(handle, sessionId, owner.genreId, owner.presetId))
+			? { realTimeRoutines: true as const }
+			: {})
 	}
 }
 
@@ -199,6 +259,7 @@ export function noteAttendanceChange(
 	if (!moved.length) return
 	const userId = socket.user?.id
 	const at = Date.now()
+	for (const sessionId of was) if (!is.has(sessionId)) forgetPlaying(socket, sessionId)
 	for (const sessionId of new Set(moved)) {
 		if (typeof userId === "number") stamp(sessionId, userId, at)
 		broadcastSessionAttendance(socket.io, sessionId)
@@ -206,8 +267,26 @@ export function noteAttendanceChange(
 }
 
 /** Bound from `connectSockets`: start hearing who opens and leaves a session. */
-export function installAttendance(): void {
+export function installAttendance(io?: InterestIo): void {
+	if (io) {
+		installHeldOpen({
+			io,
+			mayOpen: async (sessionId, userId) => (await checkSessionAccess(sessionId, userId, db as unknown as Db)).hasAccess,
+			ask: (id) => broadcastSessionAttendance(io as unknown as AttendanceIo, id)
+		})
+	}
 	observeInterestChanges("attendance", noteAttendanceChange)
+}
+
+/**
+ * A page's `sessions:playing` report (`sockets/sessionsPlaying.ts` hands it
+ * here). A session known to have no real-time routine takes none; every other
+ * goes to `acceptPlayingReport`, which ignores what it may not keep.
+ */
+export async function takePlayingReport(socket: Parameters<typeof acceptPlayingReport>[0], raw: unknown): Promise<void> {
+	const scope = scopeOfPayload(PLAYING_EVENT, raw)
+	if (scope !== null && realTime.get(Number(scope))?.value === false) return
+	await acceptPlayingReport(socket, raw)
 }
 
 /** Drop every pending push and every last-seen time. Shutdown, and the reset a test needs. */
@@ -215,6 +294,7 @@ export function __resetAttendanceForTests(): void {
 	for (const timer of pending.values()) clearTimeout(timer)
 	pending.clear()
 	lastSeen.clear()
+	realTime.clear()
 }
 
 process.once("exit", () => {

@@ -41,7 +41,18 @@ vi.mock("$lib/server/sockets/scenes", async (importOriginal) => ({
 	runSceneSummaries: (...args: any[]) => summaries(...args)
 }))
 
-const CARRIED_SLOT = "acme.saga:slot/renown@1"
+// Where the summarizer is switched off by the preset, so the refusal's wording depends on who asks.
+const presetOff = vi.hoisted(() => ({ on: false }))
+vi.mock("$lib/server/pipelines/registrations/summaryRegistration", async (importOriginal) => {
+	const original = await importOriginal<typeof import("$lib/server/pipelines/registrations/summaryRegistration")>()
+	return {
+		...original,
+		summaryRegistrationStateOf: (...args: Parameters<typeof original.summaryRegistrationStateOf>) =>
+			presetOff.on ? Promise.resolve({ state: "switchedOff" as const, by: "preset" as const }) : original.summaryRegistrationStateOf(...args)
+	}
+})
+
+const CARRIED_SLOT ="acme.saga:slot/renown@1"
 const LEFT_SLOT = "acme.saga:slot/mood@1"
 const STORY_GENRE = "core:genre/story"
 const PLUGIN = "acme.saga"
@@ -92,8 +103,8 @@ afterAll(async () => {
 
 beforeEach(() => summaries.mockReset())
 
-const fakeSocket = (userId: number) =>
-	({ user: { id: userId, isAdmin: false }, io: { to: () => ({ emit: () => {} }) } }) as any
+const fakeSocket = (userId: number, isAdmin = false) =>
+	({ user: { id: userId, isAdmin }, io: { to: () => ({ emit: () => {} }) } }) as any
 const noEmit = () => {}
 
 let seq = 0
@@ -125,10 +136,15 @@ async function world(opts: { lines?: number } = {}) {
 	return { owner, stranger, book, session, lines }
 }
 
-const create = async (userId: number, params: Record<string, unknown>, emit: (e: string, d: any) => void = noEmit) => {
+const create = async (
+	userId: number,
+	params: Record<string, unknown>,
+	emit: (e: string, d: any) => void = noEmit,
+	isAdmin = false
+) => {
 	const { sessionsCreateHandler } = await import("./sessions")
 	return (await sessionsCreateHandler.handler(
-		fakeSocket(userId),
+		fakeSocket(userId, isAdmin),
 		{ characterIds: [], personaIds: [], ...params } as any,
 		emit
 	)) as any
@@ -315,6 +331,22 @@ describe("next-chapter", () => {
 		const oath = imprints.find((r) => r.subjectKind === "annex" && r.subjectKey === `${PLUGIN}/oath`)
 		expect(oath!.messageId).toBe(held.messages[0]!.id)
 		expect(oath!.after).toEqual({ v: "to the ford" })
+	})
+
+	test("a switched-off close-out refuses an administrator with where to switch it on, a member briefly", async () => {
+		const { SUMMARIZER_OFF } = await import("$lib/server/pipelines/registrations/summaryRegistration")
+		const w = await world({ lines: 2 })
+		presetOff.on = true
+		try {
+			expect((await create(w.owner.id, { mode: "next-chapter", from: w.session.id, session: { name: "A" } }, noEmit, true)).error).toBe(
+				SUMMARIZER_OFF.full["close-out"]
+			)
+			expect((await create(w.owner.id, { mode: "next-chapter", from: w.session.id, session: { name: "B" } })).error).toBe(
+				SUMMARIZER_OFF.short["close-out"]
+			)
+		} finally {
+			presetOff.on = false
+		}
 	})
 
 	test("an archived session is not closed out again", async () => {

@@ -46,7 +46,12 @@ import {
 	relationshipReading,
 	relationshipSentence
 } from "$lib/shared/lorebooks/linkVocabulary"
-import { castEntityRefs, speakerInCastQuery } from "./bindings.shared"
+import {
+	castEntityRefs,
+	speakerInCastQuery,
+	speakerMemoryQuery
+} from "./bindings.shared"
+import { speakerMemoryReceiptsOf } from "$lib/server/sessions/speakerMemory"
 
 /**
  * How one tie reads once it is in the prompt.
@@ -135,7 +140,8 @@ const secrecyLabel = (visibility: string): string =>
  */
 async function chosenEntryIds(
 	input: NodeInput<typeof C.relationshipSearch>,
-	ctx: CoreQueryCtx
+	ctx: CoreQueryCtx,
+	logged: Set<string>
 ): Promise<{ chosen: Set<number>; visible: Set<number> }> {
 	// On unless a pipeline says `false` (the param's default is `true`).
 	const knownToSpeaker = input?.params?.knownToSpeaker !== false
@@ -143,6 +149,7 @@ async function chosenEntryIds(
 		ctx.read("lorebook_entries", {
 			knownToSpeaker,
 			...speakerInCastQuery(input?.params),
+			...speakerMemoryQuery(input?.params),
 			sessionId: input?.scope?.sessionId,
 			currentCharacterId: input?.scope?.currentCharacterId ?? null,
 			// A card-less seat is judged as itself, not as nobody.
@@ -159,6 +166,11 @@ async function chosenEntryIds(
 	if (knownToSpeaker) {
 		const drop = knowledgeDropOf(entries)
 		if (drop) ctx.log("info", knowledgeDropReceipt(drop))
+	}
+	for (const line of speakerMemoryReceiptsOf(entries)) {
+		if (logged.has(line)) continue
+		logged.add(line)
+		ctx.log("info", line)
 	}
 	const result = keywordQuery({
 		entries: entries ?? [],
@@ -346,19 +358,23 @@ export function relationshipSearchBindings(): Bindings {
 				 * narrator, reads how every member regards the others, a
 				 * member's secrets withheld.
 				 */
+				// The speaker, so a Memory (unless `speakerMemory: false`) reads the
+				// ties and links as of its moment.
+				const speaker = {
+					...speakerMemoryQuery(input?.params),
+					sessionId: input?.scope?.sessionId,
+					currentCharacterId: input?.scope?.currentCharacterId ?? null,
+					...(input?.scope?.currentCastMemberId != null
+						? { currentCastMemberId: input.scope.currentCastMemberId }
+						: {})
+				}
 				const [rows, links]: [
 					GraphRelationshipRow[] | null,
 					GraphEntryLink[] | null
 				] = await Promise.all([
-					ctx.read("graph_relationships", {
-						sessionId: input?.scope?.sessionId,
-						currentCharacterId:
-							input?.scope?.currentCharacterId ?? null
-					}),
+					ctx.read("graph_relationships", speaker),
 					loreLinks
-						? ctx.read("graph_entry_links", {
-								sessionId: input?.scope?.sessionId
-							})
+						? ctx.read("graph_entry_links", speaker)
 						: Promise.resolve(null)
 				])
 
@@ -378,8 +394,16 @@ export function relationshipSearchBindings(): Bindings {
 				 * that return would be unreachable in exactly the book it was
 				 * written for.
 				 */
+				const logged = new Set<string>()
+				const ownReceipts = speakerMemoryReceiptsOf(rows)
+				for (const line of ownReceipts.length
+					? ownReceipts
+					: speakerMemoryReceiptsOf(links)) {
+					logged.add(line)
+					ctx.log("info", line)
+				}
 				const linked = links?.length
-					? linkedRows(links, await chosenEntryIds(input, ctx))
+					? linkedRows(links, await chosenEntryIds(input, ctx, logged))
 					: []
 
 				// `null` and `[]` are different answers and the receipt says which:
@@ -602,7 +626,7 @@ export function relationshipSearchBindings(): Bindings {
 			// (R-7 P5), read here and published, not on the ranker.
 			{
 				ports: ["scope"],
-				params: ["maxEntries", "share", "priority", "loreLinks", "knownToSpeaker", "speakerInCast"]
+				params: ["maxEntries", "share", "priority", "loreLinks", "knownToSpeaker", "speakerInCast", "speakerMemory"]
 			}
 		)
 	}

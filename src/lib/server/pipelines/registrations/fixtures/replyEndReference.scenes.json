@@ -1,0 +1,1139 @@
+{
+  "storyAutomatic": [
+    {
+      "send": "s1",
+      "linesMade": 3,
+      "asked": [
+        "reply",
+        "reply",
+        "reckoning"
+      ],
+      "runs": [
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/story-reckoning routine ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok"
+      ],
+      "statements": 2920,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": []
+    },
+    {
+      "action": "open at s1.reply2",
+      "frames": [],
+      "cues": [],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "none",
+          "castParticipants": [
+            "Joss Story Automatic"
+          ],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "send": "s2",
+      "linesMade": 3,
+      "asked": [
+        "reply",
+        "reply",
+        "sweep",
+        "reckoning"
+      ],
+      "runs": [
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/scene-boundaries routine ok",
+        "core:spec/scene-summaries routine ok",
+        "core:spec/story-reckoning routine ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-sweep routine ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok"
+      ],
+      "statements": 3701,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner scenes:list",
+        "guest scenes:list",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "none",
+          "castParticipants": [
+            "Joss Story Automatic",
+            "Maren Story Automatic"
+          ],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "action": "end scene at s2.reply2",
+      "frames": [],
+      "cues": [
+        {
+          "channel": "main",
+          "trigger": "endedHere",
+          "state": "pending",
+          "atMessage": "none"
+        }
+      ],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "s2.reply2",
+          "castParticipants": [
+            "Joss Story Automatic",
+            "Maren Story Automatic"
+          ],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "send": "s3",
+      "linesMade": 3,
+      "asked": [
+        "reply",
+        "reply",
+        "reckoning"
+      ],
+      "runs": [
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/story-reckoning routine ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok"
+      ],
+      "statements": 3235,
+      "frames": [
+        "owner scenes:list",
+        "guest scenes:list",
+        "owner scenes:scenedMessageIds",
+        "guest scenes:scenedMessageIds",
+        "owner scenes:cues",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner scenes:list",
+        "guest scenes:list",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner scenes:list",
+        "guest scenes:list",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [
+        {
+          "channel": "main",
+          "trigger": "endedHere",
+          "state": "placed",
+          "atMessage": "s3.line"
+        }
+      ],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "s2.reply2",
+          "castParticipants": [
+            "Joss Story Automatic",
+            "Maren Story Automatic"
+          ],
+          "castMentioned": []
+        },
+        {
+          "channel": "main",
+          "opened": "s3.line",
+          "closed": "none",
+          "castParticipants": [
+            "Maren Story Automatic",
+            "Joss Story Automatic"
+          ],
+          "castMentioned": []
+        }
+      ]
+    }
+  ],
+  "storySuggested": [
+    {
+      "send": "s1",
+      "linesMade": 3,
+      "asked": [
+        "reply",
+        "reply",
+        "reckoning"
+      ],
+      "runs": [
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/story-reckoning routine ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok"
+      ],
+      "statements": 2919,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": []
+    },
+    {
+      "action": "open at s1.reply2",
+      "frames": [],
+      "cues": [],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "none",
+          "castParticipants": [
+            "Joss Story Suggested"
+          ],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "send": "s2",
+      "linesMade": 3,
+      "asked": [
+        "reply",
+        "reply",
+        "sweep",
+        "reckoning"
+      ],
+      "runs": [
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/scene-boundaries routine ok",
+        "core:spec/scene-summaries routine ok",
+        "core:spec/story-reckoning routine ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-sweep routine ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok"
+      ],
+      "statements": 3701,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner scenes:list",
+        "guest scenes:list",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "none",
+          "castParticipants": [
+            "Joss Story Suggested",
+            "Maren Story Suggested"
+          ],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "action": "end scene at s2.reply2",
+      "frames": [],
+      "cues": [
+        {
+          "channel": "main",
+          "trigger": "endedHere",
+          "state": "pending",
+          "atMessage": "none"
+        }
+      ],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "s2.reply2",
+          "castParticipants": [
+            "Joss Story Suggested",
+            "Maren Story Suggested"
+          ],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "send": "s3",
+      "linesMade": 3,
+      "asked": [
+        "reply",
+        "reply",
+        "reckoning"
+      ],
+      "runs": [
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/story-reckoning routine ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok"
+      ],
+      "statements": 3034,
+      "frames": [
+        "owner scenes:cues",
+        "guest scenes:cues",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [
+        {
+          "channel": "main",
+          "trigger": "endedHere",
+          "state": "open",
+          "atMessage": "s3.line"
+        }
+      ],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "s2.reply2",
+          "castParticipants": [
+            "Joss Story Suggested",
+            "Maren Story Suggested"
+          ],
+          "castMentioned": []
+        }
+      ]
+    }
+  ],
+  "storyManual": [
+    {
+      "send": "s1",
+      "linesMade": 3,
+      "asked": [
+        "reply",
+        "reply",
+        "reckoning"
+      ],
+      "runs": [
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/story-reckoning routine ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok"
+      ],
+      "statements": 2898,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": []
+    },
+    {
+      "action": "open at s1.reply2",
+      "frames": [],
+      "cues": [],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "none",
+          "castParticipants": [
+            "Joss Story Manual"
+          ],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "send": "s2",
+      "linesMade": 3,
+      "asked": [
+        "reply",
+        "reply",
+        "sweep",
+        "reckoning"
+      ],
+      "runs": [
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/scene-boundaries routine ok",
+        "core:spec/scene-summaries routine ok",
+        "core:spec/story-reckoning routine ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-sweep routine ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok"
+      ],
+      "statements": 3581,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "none",
+          "castParticipants": [
+            "Joss Story Manual"
+          ],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "action": "end scene at s2.reply2",
+      "frames": [],
+      "cues": [],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "s2.reply2",
+          "castParticipants": [
+            "Joss Story Manual",
+            "Maren Story Manual"
+          ],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "send": "s3",
+      "linesMade": 3,
+      "asked": [
+        "reply",
+        "reply",
+        "reckoning"
+      ],
+      "runs": [
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/story-reckoning routine ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok"
+      ],
+      "statements": 2996,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "s2.reply2",
+          "castParticipants": [
+            "Joss Story Manual",
+            "Maren Story Manual"
+          ],
+          "castMentioned": []
+        }
+      ]
+    }
+  ],
+  "livingTimeAction": [
+    {
+      "send": "s1",
+      "linesMade": 3,
+      "asked": [
+        "reply",
+        "reply",
+        "reckoning"
+      ],
+      "runs": [
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/story-reckoning routine ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok"
+      ],
+      "statements": 2919,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": []
+    },
+    {
+      "action": "time passes",
+      "frames": [],
+      "cues": [
+        {
+          "channel": "main",
+          "trigger": "timeAction",
+          "state": "pending",
+          "atMessage": "none"
+        }
+      ],
+      "scenes": []
+    },
+    {
+      "send": "s2",
+      "linesMade": 3,
+      "asked": [
+        "reply",
+        "reply",
+        "sweep",
+        "reckoning"
+      ],
+      "runs": [
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/scene-boundaries routine ok",
+        "core:spec/scene-summaries routine ok",
+        "core:spec/story-reckoning routine ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-sweep routine ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok"
+      ],
+      "statements": 3780,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner scenes:list",
+        "guest scenes:list",
+        "owner scenes:scenedMessageIds",
+        "guest scenes:scenedMessageIds",
+        "owner scenes:cues"
+      ],
+      "cues": [
+        {
+          "channel": "main",
+          "trigger": "timeAction",
+          "state": "pending",
+          "atMessage": "s2.line"
+        },
+        {
+          "channel": "main",
+          "trigger": "opening",
+          "state": "placed",
+          "atMessage": "s1.line"
+        }
+      ],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.line",
+          "closed": "none",
+          "castParticipants": [
+            "Joss Living Time",
+            "Maren Living Time"
+          ],
+          "castMentioned": []
+        }
+      ]
+    }
+  ],
+  "storyMinimal": [
+    {
+      "send": "s1",
+      "linesMade": 3,
+      "asked": [
+        "reply",
+        "reply"
+      ],
+      "runs": [
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok"
+      ],
+      "statements": 2514,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": []
+    },
+    {
+      "action": "open at s1.reply2",
+      "frames": [],
+      "cues": [],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "none",
+          "castParticipants": [
+            "Joss Story Minimal"
+          ],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "send": "s2",
+      "linesMade": 3,
+      "asked": [
+        "reply",
+        "reply"
+      ],
+      "runs": [
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok"
+      ],
+      "statements": 2654,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner scenes:list",
+        "guest scenes:list",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "none",
+          "castParticipants": [
+            "Joss Story Minimal",
+            "Maren Story Minimal"
+          ],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "action": "end scene at s2.reply2",
+      "frames": [],
+      "cues": [
+        {
+          "channel": "main",
+          "trigger": "endedHere",
+          "state": "pending",
+          "atMessage": "none"
+        }
+      ],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "s2.reply2",
+          "castParticipants": [
+            "Joss Story Minimal",
+            "Maren Story Minimal"
+          ],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "send": "s3",
+      "linesMade": 3,
+      "asked": [
+        "reply",
+        "reply"
+      ],
+      "runs": [
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-respond event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok",
+        "core:spec/story-turn-order event ok"
+      ],
+      "statements": 2820,
+      "frames": [
+        "owner scenes:list",
+        "guest scenes:list",
+        "owner scenes:scenedMessageIds",
+        "guest scenes:scenedMessageIds",
+        "owner scenes:cues",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner scenes:list",
+        "guest scenes:list",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner scenes:list",
+        "guest scenes:list",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [
+        {
+          "channel": "main",
+          "trigger": "endedHere",
+          "state": "placed",
+          "atMessage": "s3.line"
+        }
+      ],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply2",
+          "closed": "s2.reply2",
+          "castParticipants": [
+            "Joss Story Minimal",
+            "Maren Story Minimal"
+          ],
+          "castMentioned": []
+        },
+        {
+          "channel": "main",
+          "opened": "s3.line",
+          "closed": "none",
+          "castParticipants": [
+            "Maren Story Minimal",
+            "Joss Story Minimal"
+          ],
+          "castMentioned": []
+        }
+      ]
+    }
+  ],
+  "lair": [
+    {
+      "send": "s1",
+      "linesMade": 4,
+      "asked": [
+        "reply",
+        "reply",
+        "reply",
+        "reply"
+      ],
+      "runs": [
+        "core:spec/lair-keeper routine ok",
+        "core:spec/lair-reply event ok",
+        "core:spec/lair-reply event ok",
+        "core:spec/lair-reply event ok",
+        "core:spec/lair-turn-order event ok",
+        "core:spec/lair-turn-order event ok",
+        "core:spec/lair-turn-order event ok",
+        "core:spec/lair-turn-order event ok",
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok"
+      ],
+      "statements": 3852,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": []
+    },
+    {
+      "action": "open at s1.reply3",
+      "frames": [],
+      "cues": [],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply3",
+          "closed": "none",
+          "castParticipants": [
+            "Joss Lair"
+          ],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "action": "end scene at s1.reply3",
+      "frames": [],
+      "cues": [
+        {
+          "channel": "main",
+          "trigger": "endedHere",
+          "state": "pending",
+          "atMessage": "none"
+        }
+      ],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply3",
+          "closed": "s1.reply3",
+          "castParticipants": [
+            "Joss Lair"
+          ],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "send": "s2",
+      "linesMade": 4,
+      "asked": [
+        "reply",
+        "reply",
+        "reply",
+        "reply"
+      ],
+      "runs": [
+        "core:spec/lair-keeper routine ok",
+        "core:spec/lair-reply event ok",
+        "core:spec/lair-reply event ok",
+        "core:spec/lair-reply event ok",
+        "core:spec/lair-turn-order event ok",
+        "core:spec/lair-turn-order event ok",
+        "core:spec/lair-turn-order event ok",
+        "core:spec/lair-turn-order event ok",
+        "core:spec/round-tick event ok",
+        "core:spec/save-message event ok",
+        "core:spec/scene-boundaries routine ok",
+        "core:spec/scene-summaries routine ok"
+      ],
+      "statements": 4326,
+      "frames": [
+        "owner scenes:list",
+        "guest scenes:list",
+        "owner scenes:scenedMessageIds",
+        "guest scenes:scenedMessageIds",
+        "owner scenes:cues",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [
+        {
+          "channel": "main",
+          "trigger": "endedHere",
+          "state": "placed",
+          "atMessage": "s2.line"
+        }
+      ],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply3",
+          "closed": "s1.reply3",
+          "castParticipants": [
+            "Joss Lair"
+          ],
+          "castMentioned": []
+        },
+        {
+          "channel": "main",
+          "opened": "s2.line",
+          "closed": "none",
+          "castParticipants": [],
+          "castMentioned": []
+        }
+      ]
+    }
+  ],
+  "dungeonCrawler": [
+    {
+      "send": "s1",
+      "linesMade": 2,
+      "asked": [
+        "reply",
+        "reply",
+        "reply"
+      ],
+      "runs": [
+        "core:spec/dungeon-crawler-respond event ok",
+        "core:spec/dungeon-crawler-turn-order event ok",
+        "core:spec/dungeon-crawler-turn-order event ok",
+        "core:spec/dungeon-crawler-turn-order event ok",
+        "core:spec/save-message event ok"
+      ],
+      "statements": 1804,
+      "frames": [
+        "owner sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "owner sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": []
+    },
+    {
+      "action": "open at s1.reply",
+      "frames": [],
+      "cues": [],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply",
+          "closed": "none",
+          "castParticipants": [],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "action": "end scene at s1.reply",
+      "frames": [],
+      "cues": [
+        {
+          "channel": "main",
+          "trigger": "endedHere",
+          "state": "pending",
+          "atMessage": "none"
+        }
+      ],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply",
+          "closed": "s1.reply",
+          "castParticipants": [],
+          "castMentioned": []
+        }
+      ]
+    },
+    {
+      "send": "s2",
+      "linesMade": 2,
+      "asked": [
+        "reply",
+        "reply",
+        "reply"
+      ],
+      "runs": [
+        "core:spec/dungeon-crawler-respond event ok",
+        "core:spec/dungeon-crawler-turn-order event ok",
+        "core:spec/dungeon-crawler-turn-order event ok",
+        "core:spec/dungeon-crawler-turn-order event ok",
+        "core:spec/save-message event ok",
+        "core:spec/scene-boundaries routine ok",
+        "core:spec/scene-summaries routine ok"
+      ],
+      "statements": 2217,
+      "frames": [
+        "owner scenes:list",
+        "owner scenes:scenedMessageIds",
+        "owner scenes:cues",
+        "owner sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "owner sessions:turnOrder"
+      ],
+      "cues": [
+        {
+          "channel": "main",
+          "trigger": "endedHere",
+          "state": "placed",
+          "atMessage": "s2.line"
+        }
+      ],
+      "scenes": [
+        {
+          "channel": "main",
+          "opened": "s1.reply",
+          "closed": "s1.reply",
+          "castParticipants": [],
+          "castMentioned": []
+        },
+        {
+          "channel": "main",
+          "opened": "s2.line",
+          "closed": "none",
+          "castParticipants": [
+            "Ann the Bold"
+          ],
+          "castMentioned": []
+        }
+      ]
+    }
+  ],
+  "chat": [
+    {
+      "send": "s1",
+      "linesMade": 2,
+      "asked": [
+        "reply"
+      ],
+      "runs": [
+        "core:spec/assistant-respond event ok",
+        "core:spec/assistant-turn-order event ok",
+        "core:spec/assistant-turn-order event ok",
+        "core:spec/save-message event ok"
+      ],
+      "statements": 970,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": []
+    },
+    {
+      "send": "s2",
+      "linesMade": 2,
+      "asked": [
+        "reply"
+      ],
+      "runs": [
+        "core:spec/assistant-respond event ok",
+        "core:spec/assistant-turn-order event ok",
+        "core:spec/assistant-turn-order event ok",
+        "core:spec/save-message event ok"
+      ],
+      "statements": 970,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": []
+    }
+  ],
+  "guide": [
+    {
+      "send": "s1",
+      "linesMade": 2,
+      "asked": [
+        "reply"
+      ],
+      "runs": [
+        "core:spec/guide-respond event ok",
+        "core:spec/guide-turn-order event ok",
+        "core:spec/guide-turn-order event ok",
+        "core:spec/save-message event ok"
+      ],
+      "statements": 967,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": []
+    },
+    {
+      "send": "s2",
+      "linesMade": 2,
+      "asked": [
+        "reply"
+      ],
+      "runs": [
+        "core:spec/guide-respond event ok",
+        "core:spec/guide-turn-order event ok",
+        "core:spec/guide-turn-order event ok",
+        "core:spec/save-message event ok"
+      ],
+      "statements": 967,
+      "frames": [
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder",
+        "owner sessions:turnOrder",
+        "guest sessions:turnOrder"
+      ],
+      "cues": [],
+      "scenes": []
+    }
+  ]
+}

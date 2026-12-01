@@ -13,11 +13,15 @@ In the Lair, a guest takes a seat by naming the character they'll play (or bring
 
 In [Dungeon Crawler](./genre-dungeon-crawler.md) each person at the table plays one seat, and a guest needs no persona: the Planner's interview names their character on their own Planner tab. Until that character is made, their Story composer and **Continue** are greyed with what they wait on (*Waiting: Make your character on the Planner tab first.*), never *add a persona first*. See [Rounds with friends](./genre-dungeon-crawler.md#rounds-with-friends).
 
+A person who holds several seats picks which one they write as from the composer (see [Switch which persona you write as](./sessions.md#switch-which-persona-you-write-as)).
+
 A cast member seated with no character card takes turns like any character: **Continue**, **Pick who speaks** and the turn order name it, and its reply is its own, not the narrator's.
 
 ## The basics
 
 Guests play; the session's settings and its prompts are the owner's, and in **Edit session** a guest sees only the participants list (see [Guests](./sessions.md#guests)). **Prompt details** on a reply, and the token count, are an administrator's who is in the session; an administrator who is a guest in someone else's session is a guest there, except that they also get them.
+
+A session's owner adds guests with **Add guests** in **Edit session › Participants**. An administrator picks from every account on the pub; anyone else picks from the people they can already message, so it needs the pub's **Messages between people** switch on: with it off, the button is not there and the pub refuses the add (*Messages between people are turned off on this pub.*).
 
 The session's notes (its own lorebook) are the owner's: a guest doesn't open or change them, and a guest's turns still write to them. On the session page a guest sees a scene's name, a date or a place's name as plain text, and the controls that open the notes (the scene name, **Start a new entry**, date markers, **Open in lorebook**, **Open entry**, **Select for summary**) are not there. What a guest may seat is up to the owner: two switches under **Guests** in **Edit session › Participants**, both on until switched off. **Guests can bring their own characters** lets a guest add, remove and bench characters and personas they own, and name a seat as in the Lair; it also lets a guest pick a character someone shared with them, which joins as a copy in the session's notes, with no link back to the original. **Guests can take cast members** lets a guest take the seat of a cast member with no character card whom nobody plays: one with no seat, or one the owner seated (a benched seat still counts as taken). Switching one off keeps guests' seats of that kind as they are; nobody is unseated. The owner can hand a seat to a guest with **Played by**: a character or a persona seated with the owner's own card, a cast member with no card, or a seat with a name but no card. The owner can also move a seat between a person's personas and the characters the story plays, both ways, with **Played by**; a guest's own card moves only between the story and that guest, and earlier lines stay as they were (see [Participants](./sessions.md#participants)). In a guest's group under **Personas** the owner can also add one of their own cards, a cast member with no card, or a new seat by name, for that guest. A guest who plays one of the owner's cards writes as it and takes its turns; the card stays the owner's (the guest can't open or change it), and only the owner changes its sheet; changes the model proposes to that character's sheet wait for the owner too. A guest's own card stays theirs. See [What guests may seat](./sessions.md#what-guests-may-seat).
 
@@ -37,7 +41,8 @@ The right half of the **turn line**, just above the composer, shows whose turn i
 - *Narrator is ready to continue* in a narrated genre (*Castellan* in the Lair), also with **Continue**;
 - *Your turn* when it's yours, or *Sable's turn* for someone else's persona. A person's turn is taken by writing, so there's no Continue;
 - *Waiting for Maren* in the Lair, when the Castellan's plan has reached a seated player's delver. The game master also gets **Continue** there, with *Continue moves past Maren: their turn is skipped this round.*;
-- *Waiting for a message — or pick who speaks next* when nobody is lined up, because the round is over or the strategy is **Manual**.
+- *Waiting for a message — or pick who speaks next* when nobody is lined up because the round is over (on a phone: *Your move, or pick who speaks*);
+- *This genre sets no turn order. Pick who speaks, or press Continue.* in a genre that registers no turn order, to the session's owner (see [Genres](./genres.md#how-a-genre-plays-its-turns)).
 
 It hides while you have a draft or while you're editing a message. While a reply is being written, **Stop** stands in its place, and **Try again** after a reply fails. After a reply it waits until the turn order has worked out who's next, so the one who just spoke isn't offered again. **Someone else** (or **Pick**) beside it opens *Who speaks next?*, listing everyone who can speak, with the next one marked. Who else is typing shows beside it too.
 
@@ -58,22 +63,21 @@ Neither starts anything by itself: each press is one turn.
 
 ## Choose how the turn order works
 
-The turn order is set in **Edit session › Settings**, under **How replies are made**, on the Story turn order's **Strategy**. **Pipeline default (Round robin)** is what you get if you change nothing. Choose another and press **Apply now** (it applies at once, not with **Save**):
+The session's owner picks the turn order in **Edit session › Settings**: **Turn order**, in the genre's settings, above **Auto-advance**. It appears when the genre offers two or more, which today means Story. It applies at once, not with **Save**. **Round robin** is what you get if you change nothing; picking it again, or **Reset**, goes back to it. Each option keeps its own **Characters**, **Personas**, **Envoys** and **Messages scanned** settings (see [Pipeline settings in a session](./sessions.md#pipeline-settings-in-a-session)). A turn order a plugin adds is listed under the plugin's name, and one an administrator's preset added under **Made on this pub**, after the genre's own. A genre made on this pub lists its turn orders as any genre does, under no heading.
 
-- **Round robin**: after each of your messages, every character in play speaks once, in order. The default.
+- **Round robin**: after each of your messages, every character in play speaks once, in the order they're listed. The default.
 - **Round robin by user**: the characters belonging to whoever sent the last message go first. Only useful with several people in one session; alone, it's the same as round robin.
-- **Random**: a random character in play speaks.
-- **Scripted**: round robin, with scripts in charge. An administrator attaches [scripts](./scripts.md) at the seam on the turn order's **Order the turns** step, in that step's Advanced box in **Admin › Pipelines**; the first script to name someone wins, and if none does, round robin decides.
-- **Manual**: nobody replies by themselves. Use **Pick who speaks** or **Continue** each time.
+- **Model decides who speaks**: see [Let the model decide](#let-the-model-decide).
 - **Narrator replies**: a narrator answers each of your messages instead of a character.
+- **Random**: one character who hasn't spoken since your last message is picked at random.
 
-A plugin can add strategies of its own to this list.
+Chat, the Guide, the Lair and Dungeon Crawler offer one turn order each, so there is nothing to choose. A plugin's genre can offer its own.
 
-Who may take a turn at all, and how far back a mention moves someone up, are the turn order's own settings, on the **Turn order** card in the same place: **Characters** (active ones, all, or none; a benched character is out of the turns whichever is picked), **Personas**, **Envoys** and **Messages scanned**. Each applies at once (see [Pipeline settings in a session](./sessions.md#pipeline-settings-in-a-session)).
+Who may take a turn at all, and how far back a mention moves someone up, are the option's own settings: **Characters** (active ones, all, or none; a benched character is out of the turns whichever is picked), **Personas**, **Envoys** and **Messages scanned**.
 
 ### Let the model decide
 
-Story's **Who speaks next is decided by** setting (in **Genre settings**) offers **The turn order rules** (the default) or **The model**. With the model, each time the order is worked out, the model reads the recent conversation and orders who speaks next among those who haven't spoken since your last message, so a round still ends. It costs one extra model call each time. If the model's answer names nobody who can speak, round robin decides instead.
+With **Model decides who speaks**, each time the order is worked out, the model reads the recent conversation and orders who speaks next among those who haven't spoken since your last message, so a round still ends. It costs one extra model call each time. If the model's answer names nobody who can speak, round robin decides instead.
 
 ### How round robin counts
 
@@ -83,11 +87,14 @@ It's worked out from the conversation itself each time, so nothing gets stuck: p
 
 ## Auto-advance
 
-**Auto-advance** (in **Genre settings**) decides what happens after you send:
+**Auto-advance** (in **Genre settings**, for the session's owner) is one switch: *After you send, the next reply starts by itself. Off: nothing starts until you press Continue.* Off is how you decide when anyone speaks; nothing replies until you press **Continue** or pick someone.
 
-- **Off**: nothing replies until you press **Continue** or pick someone. That's the point of it: you decide when anyone speaks.
+When it is on, how far it goes depends on the genre. Story shows **Auto-advance runs** under the switch, only while the switch is on:
+
 - **Next turn**: the next character in line speaks once.
 - **Whole round**: Story's default. The next character speaks, then the next, until the round is over, it reaches a person's turn, or it has run 12 turns for your one message.
+
+The other genres run one turn and show no choice. A genre that never declared the switch reads as off, and the turn line tells the session's owner so.
 
 Only your own message starts this. Editing or deleting a message, or changing settings, works out the order again but makes nobody speak. **Stop ends the round**: a reply you stop doesn't hand on to the next character.
 

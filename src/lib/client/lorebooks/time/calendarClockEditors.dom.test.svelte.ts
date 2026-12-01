@@ -103,6 +103,60 @@ describe("the calendar editor", () => {
 		})
 	})
 
+	test("while a leap row is invalid the example keeps the last valid calendar's wording", async () => {
+		openBookTime.calendar = REAL
+		const target = document.createElement("div")
+		document.body.append(target)
+		app = mount(StoryCalendarEditor, {
+			target,
+			props: { lorebookId: 7, sample: { year: 2026, month: 1, day: 1 } }
+		})
+		flushSync()
+		button("Edit the calendar").click()
+		await tick()
+		await tick()
+		const name = q('input[aria-label="Month 1 name"]')!
+		name.value = "Firstmonth"
+		name.dispatchEvent(new Event("input", { bubbles: true }))
+		await tick()
+		const row = q('input[aria-label="Except every how many years"]')!
+		row.value = "150"
+		row.dispatchEvent(new Event("input", { bubbles: true }))
+		await tick()
+		await tick()
+		const example = document.body.querySelector("[data-lore-calendar-example]")?.textContent ?? ""
+		expect(example.includes("Firstmonth")).toBe(true)
+		expect(example.includes("Mo.")).toBe(false)
+		const words = document.body.textContent ?? ""
+		expect(words.includes("A leap day in February every 4 years")).toBe(true)
+	})
+
+	test.each([
+		["real-calendar", REAL],
+		[
+			"twelve-months",
+			STORY_CALENDAR_PRESETS.find((p) => p.id === "twelve-months")!.calendar
+		]
+	])("opening and cancelling the stored %s leaves nothing unsaved", async (_id, cal) => {
+		openBookTime.calendar = cal
+		const target = document.createElement("div")
+		document.body.append(target)
+		const props = $state({
+			lorebookId: 7,
+			sample: { year: 2026, month: 1, day: 1 },
+			hasUnsavedChanges: false
+		})
+		app = mount(StoryCalendarEditor, { target, props })
+		flushSync()
+		button("Edit the calendar").click()
+		await tick()
+		await tick()
+		expect(props.hasUnsavedChanges).toBe(false)
+		button("Cancel").click()
+		await tick()
+		expect(props.hasUnsavedChanges).toBe(false)
+	})
+
 	test("with no sample the example starts at where a new session would start, else today, never Year 1", async () => {
 		openBookTime.start = {
 			branchId: null,
@@ -180,5 +234,23 @@ describe("the clock editor", () => {
 		button("Set the clock").click()
 		await tick()
 		expect(q("input[type=number]")!.value).toBe("")
+	})
+
+	test("an emptied year says a date needs a year and blocks Set the clock", async () => {
+		const sets = draw({ date: { year: 5, month: null, day: null }, from: "clock" })
+		button("Move the clock").click()
+		await tick()
+		const year = q("input[type=number]")!
+		year.value = ""
+		year.dispatchEvent(new Event("input", { bubbles: true }))
+		await tick()
+		expect(document.body.querySelector("[role=alert]")?.textContent).toContain(
+			"A date needs a year."
+		)
+		const set = [...document.body.querySelectorAll("button")]
+			.filter((b) => b.textContent?.includes("Set the clock"))
+			.at(-1)!
+		expect(set.disabled).toBe(true)
+		expect(sets).toEqual([])
 	})
 })

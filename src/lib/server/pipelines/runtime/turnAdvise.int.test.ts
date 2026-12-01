@@ -1,7 +1,8 @@
 /**
- * The optional model path (PLAN-turn-order R41, M4): chat's turn-order spec
- * branches on the genre field `turnMode`. `rules` (the default) runs the
- * strategy; `model` runs `core:oracle/turn-advise@1`, whose answer is held
+ * The optional model path (PLAN-turn-order R41, M4): Story's model turn order
+ * option runs `core:oracle/turn-advise@1`; a session on the genre field
+ * `turnMode` `model` is on it, and `rules` (the default) runs the round robin
+ * option. The advise answer is held
  * to the candidates not yet heard from this round and falls back to round
  * robin — noted, never a halt — when it names nobody seatable.
  *
@@ -12,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import fs from "fs/promises"
 import os from "os"
 import path from "path"
-import { and, desc, eq } from "drizzle-orm"
+import { and, desc, eq, like } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import type { TestDb } from "$lib/server/utils/testDb"
 import { readTurnOrder, sessionEvents } from "@serene-pub/sdk"
@@ -122,7 +123,7 @@ const chatPresetId = async () =>
 	)[0]?.id ?? null
 
 /** A chat session with Alice and Bram seated, one person's line, and a reply from `spoke` if given. */
-async function makeSession(turnMode?: "rules" | "model", spoke?: number) {
+async function makeSession(turnMode?: "rules" | "model", spoke?: number, turnOrderOption?: string) {
 	const [session] = await db
 		.insert(schema.sessions)
 		.values({
@@ -130,7 +131,8 @@ async function makeSession(turnMode?: "rules" | "model", spoke?: number) {
 			isGroup: true,
 			name: "advise",
 			presetId: await chatPresetId(),
-			genreFields: turnMode ? { turnMode } : {}
+			genreFields: turnMode ? { turnMode } : {},
+			...(turnOrderOption ? { turnOrderOption } : {})
 		})
 		.returning()
 	for (const [i, characterId] of [alice, bram].entries())
@@ -171,7 +173,7 @@ async function recompute(sessionId: number) {
 		.where(
 			and(
 				eq(schema.pipelineRuns.sessionId, sessionId),
-				eq(schema.pipelineRuns.specSlug, "core:spec/story-turn-order")
+				like(schema.pipelineRuns.specSlug, "core:spec/story-turn-order%")
 			)
 		)
 		.orderBy(desc(schema.pipelineRuns.id))
@@ -190,49 +192,34 @@ describe("M4 · the optional model path", () => {
 	it("rules by default: the strategy runs, the model is never asked", async () => {
 		answer = '{"order": ["character:999"]}'
 		const out = await recompute(await makeSession())
-		expect(out.ran).toContain("decide.rules.strategy")
-		expect(out.ran).not.toContain("decide.model.advise")
+		expect(out.ran).toContain("strategy")
+		expect(out.ran).not.toContain("advise")
 		expect(out.turnOrder.order.map((e) => e.ref)).toEqual([`character:${alice}`, `character:${bram}`])
 		expect(out.turnOrder.order.every((e) => e.via === "strategy")).toBe(true)
 		expect(out.turnOrder.strategy).toBe("core:task/turn-round-robin@1")
-		// The stored receipt says the pin ran — `null`, not merely absent.
-		expect(out.row("decide.rules.strategy").swap).toBeNull()
+		// The stored receipt says the pin ran — no swap, not merely absent.
+		expect(out.row("strategy").swap ?? null).toBeNull()
 	})
 
-	it("the order names the strategy that ran — a pub-scope swap included (A7r)", async () => {
-		const { setNodeRebind } = await import("$lib/server/pipelines/entities/bindings")
-		const set = await setNodeRebind(db as any, {
-			scope: { kind: "pub", id: 0 },
-			specSlug: "core:spec/story-turn-order",
-			nodeKey: "decide.rules.strategy",
-			definitionId: "core:task/turn-random@1",
-			userId
-		})
-		expect(set.error).toBeUndefined()
-		try {
-			answer = '{"order": []}'
-			const out = await recompute(await makeSession())
-			expect(out.turnOrder.strategy).toBe("core:task/turn-random@1")
-			// …and its receipt row names the pin it replaced and whose swap it was.
-			const row = out.row("decide.rules.strategy")
-			expect(row.definitionId).toBe("core:task/turn-random@1")
-			expect(row.swap).toEqual({ pin: "core:task/turn-round-robin@1", by: "pub" })
-		} finally {
-			await setNodeRebind(db as any, {
-				scope: { kind: "pub", id: 0 },
-				specSlug: "core:spec/story-turn-order",
-				nodeKey: "decide.rules.strategy",
-				definitionId: null,
-				userId
-			})
-		}
+	// Moved 2026-11-18 (tc-1d): a different strategy is a different option, never a swap of the node. (was "the order names the strategy that ran — a pub-scope swap included (A7r)")
+	it("the order names the strategy that ran — the stored option's (A7r)", async () => {
+		const { registrationKeyOf, coreEvents, eventIdOf } = await import("@serene-pub/sdk")
+		const random = registrationKeyOf(
+			{ family: "event", event: eventIdOf(coreEvents.turnOrderAsked) },
+			"core:spec/story-turn-order-random"
+		)
+		answer = '{"order": []}'
+		const out = await recompute(await makeSession(undefined, undefined, random))
+		expect(out.turnOrder.strategy).toBe("core:task/turn-random@1")
+		expect(out.row("strategy").definitionId).toBe("core:task/turn-random@1")
+		expect(out.row("strategy").swap ?? null).toBeNull()
 	})
 
 	it("turnMode model: the model's order stands, via model, and the receipt names the oracle", async () => {
 		answer = `{"order": ["character:${bram}", "character:${alice}"]}`
 		const out = await recompute(await makeSession("model"))
-		expect(out.ran).toContain("decide.model.advise")
-		expect(out.ran).not.toContain("decide.rules.strategy")
+		expect(out.ran).toContain("advise")
+		expect(out.ran).not.toContain("strategy")
 		expect(out.turnOrder.order).toEqual([
 			{ ref: `character:${bram}`, via: "model" },
 			{ ref: `character:${alice}`, via: "model" }
@@ -243,7 +230,7 @@ describe("M4 · the optional model path", () => {
 		// configuration held — PLAN-layering D5 reads it at `author`, no
 		// configuration layer), the review switch from the node definition's
 		// own default.
-		const layers = out.row("decide.model.advise").configLayers
+		const layers = out.row("advise").configLayers
 		expect(layers?.prompts?.turnAdvice).toBe("author")
 		expect(layers?.settings?.review).toBe("author")
 	})
@@ -303,7 +290,13 @@ describe("M4 · the optional model path", () => {
 		expect(replies[0]!.characterId).toBe(bram)
 	})
 
-	it("a plugin's model strategy cannot stand in for decide.model.advise: plugins never touch a connection (R53)", async () => {
+	// Moved 2026-11-18 (tc-1d): no core node offers swaps, so the check runs against the test-only model-calling pipeline. (was Story's turn order `decide.model.advise`)
+	it("a plugin's model strategy cannot stand in for a model-calling node: plugins never touch a connection (R53)", async () => {
+		const { SWAP_TARGET_MODEL_NODE, SWAP_TARGET_MODEL_SPEC, swapTargetModelSpec } = await import(
+			"$lib/server/pipelines/entities/swapTarget.fixture"
+		)
+		const { saveDocument } = await import("$lib/server/pipelines/boot/store")
+		await saveDocument(db as any, swapTargetModelSpec(), { publish: true })
 		const ports = {
 			in: { candidates: "core:shape/turn-candidates@1", messages: "core:shape/messages@1" },
 			out: { main: "core:shape/turn-entries@1", order: "core:shape/turn-entries@1" }
@@ -318,7 +311,7 @@ describe("M4 · the optional model path", () => {
 			nodeDefinitions: [
 				{ id: "acme:oracle/turn-natural@1", declaration: { id: "acme:oracle/turn-natural@1", kind: "oracle", ports, slots } }
 			],
-			swaps: [{ spec: "core:spec/story-turn-order", node: "decide.model.advise", definition: "acme:oracle/turn-natural@1" }]
+			swaps: [{ spec: SWAP_TARGET_MODEL_SPEC, node: SWAP_TARGET_MODEL_NODE, definition: "acme:oracle/turn-natural@1" }]
 		}
 		const { swapContributionProblems } = await import("$lib/server/plugins/swaps")
 		const problems = await swapContributionProblems(db as any, manifest)
@@ -345,11 +338,11 @@ describe("M4 · the optional model path", () => {
 		const [spec] = await db
 			.select()
 			.from(schema.pipelineSpecs)
-			.where(eq(schema.pipelineSpecs.slug, "core:spec/story-turn-order"))
+			.where(eq(schema.pipelineSpecs.slug, SWAP_TARGET_MODEL_SPEC))
 		const { listSessionNodeSwaps } = await import("$lib/server/pipelines/entities/bindings")
 		const offered = await listSessionNodeSwaps(db as any, {
-			spec: "core:spec/story-turn-order",
-			nodeKey: "decide.model.advise",
+			spec: SWAP_TARGET_MODEL_SPEC,
+			nodeKey: SWAP_TARGET_MODEL_NODE,
 			specVersionId: spec!.activeVersionId!
 		})
 		expect(offered.map((o) => o.definitionId)).toEqual(["core:oracle/turn-advise@1"])

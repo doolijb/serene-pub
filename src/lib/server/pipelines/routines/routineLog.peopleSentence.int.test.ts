@@ -49,6 +49,12 @@ beforeAll(async () => {
 	await routineLine(db as never, { firing: firing("p-idle"), reason: "Paused: no one has played for 2 hours", kind: "paused", forPeople: true })
 	await routineLine(db as never, { firing: firing("p-jump"), reason: "Skipped: the clock jumped more than 12 hours", kind: "skipped", forPeople: true })
 	await routineLine(db as never, { firing: firing("w-when"), reason: "Skipped: its `when` condition does not hold now", kind: "skipped" })
+	await routineLine(db as never, {
+		firing: firing("w-when-people"),
+		reason: "Skipped: its `when` condition does not hold now",
+		peopleSentence: PEOPLE["w-when-people"],
+		kind: "skipped"
+	})
 	await routineLine(db as never, { firing: firing("d-unpublished"), reason: "Skipped: 'x/y' is not published on this pub", kind: "skipped" })
 	await routineLine(db as never, { firing: firing("old-line"), reason: "Skipped: already waiting", kind: "skipped" })
 })
@@ -58,6 +64,7 @@ const MARKED = {
 	"p-idle": "Paused: no one has played for 2 hours",
 	"p-jump": "Skipped: the clock jumped more than 12 hours"
 }
+const PEOPLE = { "w-when-people": "Skipped: its condition does not hold now." }
 const UNMARKED = {
 	"w-when": "Skipped: its `when` condition does not hold now",
 	"d-unpublished": "Skipped: 'x/y' is not published on this pub",
@@ -65,6 +72,15 @@ const UNMARKED = {
 }
 
 describe("routineLog reasons per reader", () => {
+	it("a line with a people sentence reads it for every reader, and the run record keeps the technical text", async () => {
+		expect((await reasonsFor({ isAdmin: false }))["w-when-people"]).toBe(PEOPLE["w-when-people"])
+		expect((await reasonsFor({ isAdmin: true }))["w-when-people"]).toBe(PEOPLE["w-when-people"])
+		const rows = await db.select().from(schema.pipelineRuns)
+		expect(rows.find((r) => r.registrationKey === "w-when-people")?.haltReason).toBe(
+			"Skipped: its `when` condition does not hold now"
+		)
+	})
+
 	it("stamps the sentence only on a marked line", async () => {
 		const rows = await db.select().from(schema.pipelineRuns)
 		const stamp = (key: string) => (rows.find((r) => r.registrationKey === key)?.receipt as any)?.meta?.peopleSentence
@@ -73,7 +89,7 @@ describe("routineLog reasons per reader", () => {
 	})
 
 	it("an administrator reads every reason as stored", async () => {
-		expect(await reasonsFor({ isAdmin: true })).toEqual({ ...MARKED, ...UNMARKED })
+		expect(await reasonsFor({ isAdmin: true })).toEqual({ ...MARKED, ...PEOPLE, ...UNMARKED })
 	})
 
 	it.each([
@@ -83,6 +99,7 @@ describe("routineLog reasons per reader", () => {
 		const got = await reasonsFor(reader())
 		expect(got).toEqual({
 			...MARKED,
+			...PEOPLE,
 			...Object.fromEntries(Object.keys(UNMARKED).map((k) => [k, PLAIN]))
 		})
 	})
@@ -128,4 +145,21 @@ describe("routineLog reasons per reader", () => {
 		expect((await ask(guestId, false))["w-when"]).toBe(PLAIN)
 		expect((await ask(guestId, false))["p-wait"]).toBe(MARKED["p-wait"])
 	})
+})
+
+describe("a note the pub wrote into the routine log", () => {
+	const SENTENCE =
+		"“Scene boundaries” and “Scene summaries” now run together, with the settings of “Scene boundaries”."
+
+	it("reads as a remarked line, its sentence as written, for every reader", async () => {
+		const { routineLine } = await import("./run")
+		const { routineLog } = await import("./log")
+		await routineLine(db as never, { firing: firing("fold-note"), kind: "remarked", forPeople: true, reason: SENTENCE })
+		for (const reader of [{ isAdmin: false }, { isAdmin: true }]) {
+			const entries = await routineLog(db as never, sessionId, { reader })
+			const note = entries.find((e) => e.registrationKey === "fold-note")
+			expect(note?.kind).toBe("remarked")
+			expect(note?.reason).toBe(SENTENCE)
+		}
+	}, 60_000)
 })

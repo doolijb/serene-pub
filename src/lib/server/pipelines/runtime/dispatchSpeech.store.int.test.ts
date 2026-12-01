@@ -20,6 +20,8 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
 
 const synth = vi.hoisted(() => vi.fn())
 const resolveSpy = vi.hoisted(() => vi.fn())
+/** What the fake service answers: a WAV, or MP3 bytes. */
+const answers = vi.hoisted(() => ({ mp3: false }))
 
 function wav(seed: number): Buffer {
 	const samples = 80
@@ -62,7 +64,11 @@ vi.mock("$lib/server/connectionAdapters/speech/getSpeechAdapter", () => ({
 					applied: ["voice"],
 					ignored: [],
 					spokenAs: { voice: req.voice ?? "v", model: "tts-1" },
-					media: [{ kind: "audio", mime: "audio/wav", base64: wav(synth.mock.calls.length).toString("base64") }]
+					media: [
+						answers.mp3
+							? { kind: "audio", mime: "audio/mpeg", base64: Buffer.from(`ID3 frames ${synth.mock.calls.length}`).toString("base64") }
+							: { kind: "audio", mime: "audio/wav", base64: wav(synth.mock.calls.length).toString("base64") }
+					]
 				}
 			}
 		}
@@ -204,5 +210,66 @@ describe("dispatchSpeech storage", () => {
 		expect(b!.uuid).toBe(a!.uuid)
 		const rows = await db.select().from(schema.files).where(eq(schema.files.uuid, a!.uuid))
 		expect(rows).toHaveLength(1)
+	})
+})
+
+describe("dispatchSpeech: one file per voice group", () => {
+	const TWO_GROUPS = [
+		{ text: "The door creaked slowly open", kind: "narration", voice: "narrator" },
+		{ text: "Hello there my old friend", kind: "dialogue", voice: "speaker" },
+		{ text: "Rain fell on the old mill", kind: "narration", voice: "narrator" }
+	]
+	const fileOf = async (uuid: string) => (await db.select().from(schema.files).where(eq(schema.files.uuid, uuid)))[0]!
+
+	it("every group is a file in order, with its own words as transcript and its own span", async () => {
+		answers.mp3 = false
+		const res = await speak(await makeSession(null), { cues: TWO_GROUPS })
+		expect(res.media).toHaveLength(3)
+		expect(res.audio).toEqual(res.media[0])
+		expect(res.plan!.files).toBe(3)
+		expect(res.plan!.joined).toBe("single")
+		const rows = await Promise.all(res.media.map((m) => fileOf(m.uuid)))
+		expect(rows.map((r) => r.transcript)).toEqual([
+			expect.stringContaining("door creaked"),
+			expect.stringContaining("Hello there"),
+			expect.stringContaining("Rain fell")
+		])
+		expect(res.cueMap.source).toBe("concatenated")
+		expect(res.cueMap.spans.map((s) => [s.cue, s.startMs, s.endMs, s.assetIndex])).toEqual([
+			[0, 0, 10, undefined],
+			[1, 0, 10, 1],
+			[2, 0, 10, 2]
+		])
+	})
+
+	it("the pause is silence at the end of each group's file but the last group's", async () => {
+		answers.mp3 = false
+		const res = await speak(await makeSession(null), { cues: TWO_GROUPS, gapMs: 200 })
+		const durations = (await Promise.all(res.media.map((m) => fileOf(m.uuid)))).map((r) => r.durationMs)
+		expect(durations).toEqual([210, 210, 10])
+		const none = await speak(await makeSession(null), { cues: TWO_GROUPS, gapMs: 0 })
+		expect((await Promise.all(none.media.map((m) => fileOf(m.uuid)))).map((r) => r.durationMs)).toEqual([10, 10, 10])
+	})
+
+	it("a format that cannot carry silence gets none, and the log says so once", async () => {
+		answers.mp3 = true
+		try {
+			const res = await speak(await makeSession(null), { cues: TWO_GROUPS })
+			expect(res.media).toHaveLength(3)
+			expect(res.notes.filter((n) => n.startsWith("the pause between parts was not added"))).toEqual([
+				"the pause between parts was not added: the model returns audio/mpeg"
+			])
+			expect(res.cueMap.source).toBe("none")
+		} finally {
+			answers.mp3 = false
+		}
+	})
+
+	it("one group is one file whose record equals a single-file line's", async () => {
+		answers.mp3 = false
+		const res = await speak(await makeSession(null))
+		expect(res.media).toHaveLength(1)
+		expect(res.plan!.files).toBe(1)
+		expect(res.cueMap.spans.every((s) => s.assetIndex === undefined && s.startMs === 0)).toBe(true)
 	})
 })

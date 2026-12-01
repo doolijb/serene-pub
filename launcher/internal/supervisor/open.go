@@ -64,7 +64,7 @@ func (s *Supervisor) openAfter(rt *runtimefile.Runtime, why string) {
 			}
 			return h.Clients
 		},
-		Grace: ClientGrace,
+		Grace: s.grace(),
 		Every: 500 * time.Millisecond,
 	})
 	if !open {
@@ -72,4 +72,11 @@ func (s *Supervisor) openAfter(rt *runtimefile.Runtime, why string) {
 		return
 	}
 	s.OpenDefault("")
+}
+
+func (s *Supervisor) grace() time.Duration {
+	if s.openGrace > 0 {
+		return s.openGrace
+	}
+	return ClientGrace
 }

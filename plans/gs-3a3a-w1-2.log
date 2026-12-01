@@ -1,0 +1,109 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/server/sockets/sessions.seatHandover.int.test.ts > the owner hands over > refusals say why and write nothing, not even a seat change sent in the same save
+Error updating session: Error: G1card is someone else's character card, so its seat stays with the person who seated it.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.update.ts:319:29
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at update (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.seatHandover.int.test.ts:145:3)
+    at refused (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.seatHandover.int.test.ts:164:20)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.seatHandover.int.test.ts:408:4
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/sessions.seatHandover.int.test.ts > the owner hands over > refusals say why and write nothing, not even a seat change sent in the same save
+Error updating session: Error: G1card is someone else's character card, so its seat stays with the person who seated it.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.update.ts:319:29
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at update (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.seatHandover.int.test.ts:145:3)
+    at refused (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.seatHandover.int.test.ts:164:20)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.seatHandover.int.test.ts:408:4
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts > the owner opens their card for a guest > 2. the guest sends as the card; the owner is refused with it
+[offerMessage] the save pipeline failed: ReferenceError: Cannot access 'automaticSeedKeys' before initialization
+    at isAutomaticRow (/home/jody/github/serene-pub/src/lib/server/pipelines/config/variableLayoutsView.ts:255:2)
+    at /home/jody/github/serene-pub/src/lib/server/pipelines/config/world.ts:1285:4
+    at Object.automatic (/home/jody/github/serene-pub/src/lib/server/pipelines/config/world.ts:1620:20)
+    at onceDefault (/home/jody/github/serene-pub/src/lib/server/pipelines/config/world.ts:1317:28)
+    at applyPipelineLayer (/home/jody/github/serene-pub/src/lib/server/pipelines/config/world.ts:1411:24)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at buildWorld (/home/jody/github/serene-pub/src/lib/server/pipelines/config/world.ts:300:20)
+    at narratorNameFor (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/host.helpers.ts:268:16)
+
+stdout | src/lib/server/sockets/sessions.seatHandover.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-seathandover-JM9PMP/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.seatHandover.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.seatHandover.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.seatHandover.int.test.ts (13 tests | 1 failed) 11016ms
+     × refusals say why and write nothing, not even a seat change sent in the same save 88ms
+stdout | src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-ownercardguest-0V01BR/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts (11 tests | 1 failed) 16582ms
+     × 2. the guest sends as the card; the owner is refused with it 421ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts > the owner opens their card for a guest > 2. the guest sends as the card; the owner is refused with it
+AssertionError: expected 'Your message could not be saved. Your…' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"Your message could not be saved. Your text was kept."
+
+ ❯ src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts:217:23
+    215|   const { card: c } = await ownerCardForG1(t)
+    216|   const res = await send(t.g1.id, t.sessionId, c.id)
+    217|   expect(res.refused).toBeUndefined()
+       |                       ^
+    218|   expect(res.sessionMessage?.personaId).toBe(c.id)
+    219|   const [row] = await testDb
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.seatHandover.int.test.ts > the owner hands over > refusals say why and write nothing, not even a seat change sent in the same save
+AssertionError: expected null to be 'Ownerpersona is a persona with a card…' // Object.is equality
+
+- Expected:
+"Ownerpersona is a persona with a card, so its seat stays with the card's owner."
+
++ Received:
+null
+
+ ❯ refused src/lib/server/sockets/sessions.seatHandover.int.test.ts:165:16
+    163|  const before = await snapshot(sessionId)
+    164|  const { error } = await update(userId, sessionId, body)
+    165|  expect(error).toBe(sentence)
+       |                ^
+    166|  expect(await snapshot(sessionId)).toBe(before)
+    167| }
+ ❯ src/lib/server/sockets/sessions.seatHandover.int.test.ts:408:4
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 5 passed (7)
+      Tests  2 failed | 84 passed (86)
+   Start at  14:38:08
+   Duration  22.08s (transform 9.91s, setup 67ms, import 5.16s, tests 52.64s, environment 2ms)
+

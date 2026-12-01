@@ -389,7 +389,7 @@ describe("bulkMoveProblem", () => {
 	test("a main row", () => {
 		expect(
 			bulkMoveProblem([1], [t(1, { branchId: null })], branches, words)
-		).toBe("E1 is on main, the bottom of the tree.")
+		).toBe("E1 is on Main, the bottom of the tree.")
 	})
 	test("a History row", () => {
 		expect(

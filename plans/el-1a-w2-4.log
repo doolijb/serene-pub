@@ -1,0 +1,35 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/lorebooks/entryLock.int.test.ts (6 tests | 1 failed) 5626ms
+     × close-out skips a locked entry's held change and a locked note, lists them entryLocked, and settles past them; a person's Apply then lands 446ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/lorebooks/entryLock.int.test.ts > the automatic Apply and the settle line > close-out skips a locked entry's held change and a locked note, lists them entryLocked, and settles past them; a person's Apply then lands
+AssertionError: expected 'Locked.' to be 'Sealed.' // Object.is equality
+
+Expected: "Sealed."
+Received: "Locked."
+
+ ❯ src/lib/server/lorebooks/entryLock.int.test.ts:301:46
+    299|   })
+    300|   expect(person.appliedChanges).toEqual([held!.id])
+    301|   expect((await entry(w.vault.id))!.content).toBe("Sealed.")
+       |                                              ^
+    302|  })
+    303| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  18:51:33
+   Duration  6.11s (transform 2.82s, setup 13ms, import 368ms, tests 5.63s, environment 0ms)
+

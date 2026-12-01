@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/doolijb/serene-pub/launcher/internal/runtimefile"
@@ -78,4 +79,45 @@ func (c caseTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	r = r.Clone(r.Context())
 	r.Header.Set("X-Case", c.which)
 	return http.DefaultTransport.RoundTrip(r)
+}
+
+func TestHealthStartupStepAndAttention(t *testing.T) {
+	bodies := map[string]string{
+		"/step": `{"version":"0.6.1","ready":false,"state":"starting","pid":7,"startedAt":"x",` +
+			`"startupStep":{"key":"engine","label":"Moving your pub to a newer database engine","index":2,"count":4,"startedAt":"y","detail":"Step 3 of 8: copying your data out."},"attention":null}`,
+		"/attn":      `{"version":"0.6.1","ready":true,"state":"ready","pid":7,"startedAt":"x","startupStep":null,"attention":"engine-stopped"}`,
+		"/none":      `{"version":"0.6.0","ready":true,"state":"ready","pid":7,"startedAt":"x"}`,
+		"/unknown":   `{"version":"0.7.0","ready":true,"state":"ready","pid":7,"startedAt":"x","attention":"something-new"}`,
+		"/malformed": `{"version":"0.7.0","ready":false,"state":"starting","pid":7,"startedAt":"x","startupStep":"nope","attention":5}`,
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(bodies[strings.TrimSuffix(r.URL.Path, "/api/launcher/health")]))
+	}))
+	defer srv.Close()
+	get := func(name string) Health {
+		c := New(&runtimefile.Runtime{ControlURL: srv.URL + name, Token: tok})
+		h, err := c.Health(context.Background())
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		return h
+	}
+	if h := get("/step"); h.StartupStep == nil || h.StartupStep.Key != "engine" || h.StartupStep.Index != 2 ||
+		h.StartupStep.Count != 4 || h.StartupStep.Detail != "Step 3 of 8: copying your data out." ||
+		h.StartupStep.Label != "Moving your pub to a newer database engine" || h.Attention != "" {
+		t.Errorf("step %+v", h)
+	}
+	if h := get("/attn"); h.StartupStep != nil || h.Attention != AttentionEngineStopped || h.State != StateReady {
+		t.Errorf("attention %+v", h)
+	}
+	if h := get("/none"); h.StartupStep != nil || h.Attention != "" || h.State != StateReady {
+		t.Errorf("an older server %+v", h)
+	}
+	if h := get("/unknown"); h.Attention != "" || h.State != StateReady {
+		t.Errorf("unknown attention must be ignored: %+v", h)
+	}
+	// A malformed field never fails the body; the step has no label.
+	if h := get("/malformed"); h.State != StateStarting || h.Attention != "" || (h.StartupStep != nil && h.StartupStep.Label != "") {
+		t.Errorf("malformed %+v", h)
+	}
 }

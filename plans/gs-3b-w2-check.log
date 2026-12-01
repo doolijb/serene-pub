@@ -1,0 +1,26 @@
+
+> serene-pub@0.6.0-pr-8 check
+> svelte-kit sync && svelte-check --tsconfig ./tsconfig.app.json
+
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+1794953215546 START "/home/jody/github/serene-pub"
+1794953215550 ERROR "src/lib/server/utils/generationStatus.ts" 39:56 "Cannot find name 'ADMINISTRATOR_SUGGESTION'."
+1794953215550 ERROR "src/lib/server/utils/activityStore.ts" 20:36 "Cannot find name 'ADMINISTRATOR_SUGGESTION'."
+1794953215557 WARNING "src/lib/client/components/modals/NewNameModal.svelte" 48:23 "This reference only captures the initial value of `checkboxChecked`. Did you mean to reference it inside a closure instead?\nhttps://svelte.dev/e/state_referenced_locally"
+1794953215558 WARNING "src/lib/client/components/connections/QuantPicker.svelte" 184:1 "Non-interactive element `<section>` should not be assigned mouse or keyboard event listeners\nhttps://svelte.dev/e/a11y_no_noninteractive_element_interactions"
+1794953215558 ERROR "src/lib/client/components/sessionForms/CharacterPickRow.svelte" 147:18 "Property 'isSharedWithMe' does not exist on type 'Row'."
+1794953215558 ERROR "src/lib/client/components/sessionForms/CharacterPickRow.svelte" 152:21 "Type 'Row' has no properties in common with type 'MaybeSharedRow'."
+1794953215558 ERROR "src/lib/client/components/sessionForms/CharacterPickRow.svelte" 102:15 "Property 'isSharedWithMe' does not exist on type 'Row'."
+1794953215558 WARNING "src/lib/client/components/modals/SummarizeLoreModal.svelte" 141:57 "This reference only captures the initial value of `initialLoreType`. Did you mean to reference it inside a closure instead?\nhttps://svelte.dev/e/state_referenced_locally"
+1794953215558 WARNING "src/lib/client/components/pipelines/RunProgressCard.svelte" 324:4 "Screenreaders already announce `<img>` elements as an image\nhttps://svelte.dev/e/a11y_img_redundant_alt"
+1794953215558 ERROR "src/lib/client/components/sessionForms/EditSessionForm.svelte" 197:33 "Block-scoped variable 'isGuest' used before its declaration."
+1794953215558 ERROR "src/lib/client/components/sessionForms/EditSessionForm.svelte" 197:33 "Variable 'isGuest' is used before being assigned."
+1794953215558 ERROR "src/lib/client/components/sessionForms/EditSessionForm.svelte" 197:44 "Block-scoped variable 'canBringOwn' used before its declaration."
+1794953215558 ERROR "src/lib/client/components/sessionForms/EditSessionForm.svelte" 197:44 "Variable 'canBringOwn' is used before being assigned."
+1794953215559 WARNING "src/lib/client/components/media/MediaManagerTab.svelte" 1094:8 "Screenreaders already announce `<img>` elements as an image\nhttps://svelte.dev/e/a11y_img_redundant_alt"
+1794953215559 WARNING "src/lib/client/components/settingsTabs/ImportSettingsTab.svelte" 580:6 "A form label must be associated with a control\nhttps://svelte.dev/e/a11y_label_has_associated_control"
+1794953215559 WARNING "src/lib/client/lorebooks/bookTimelineProbe.svelte" 5:2 "This reference only captures the initial value of `out`. Did you mean to reference it inside a closure instead?\nhttps://svelte.dev/e/state_referenced_locally"
+1794953215560 WARNING "src/lib/client/components/Layout.svelte" 3283:6 "Non-interactive element `<div>` should not be assigned mouse or keyboard event listeners\nhttps://svelte.dev/e/a11y_no_noninteractive_element_interactions"
+1794953215560 WARNING "src/lib/client/components/modals/OllamaInstallModal.svelte" 14:26 "This reference only captures the initial value of `modelName`. Did you mean to reference it inside a closure instead?\nhttps://svelte.dev/e/state_referenced_locally"
+1794953215560 COMPLETED 10564 FILES 9 ERRORS 9 WARNINGS 13 FILES_WITH_PROBLEMS

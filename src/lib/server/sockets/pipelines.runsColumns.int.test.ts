@@ -98,4 +98,90 @@ describe("pipelines:runs columns", () => {
 		})
 		expect("receipt" in row).toBe(false)
 	}, 60_000)
+
+	test("a routine line carries its kind, and every line is listed", async () => {
+		const line = (runId: string, routine: Record<string, unknown>, family = "routine") =>
+			testDb.insert(schema.pipelineRuns).values({
+				runId,
+				specSlug: STORY_RESPOND_SPEC_ID,
+				specVersion: "1.0.0",
+				sessionId,
+				userId: admin.id,
+				outcome: routine.ran === true ? "ok" : "halt",
+				triggerSource: "schedule",
+				triggerFamily: family,
+				seed: "s",
+				startedAt: new Date("2026-11-07T10:00:00.000Z"),
+				endedAt: new Date("2026-11-07T10:00:01.000Z"),
+				elapsedMs: 1000,
+				receipt: { nodes: [], meta: { routine } }
+			})
+		await line("kind-ran", { ran: true })
+		await line("kind-paused", { paused: true })
+		await line("kind-note", { remarked: true })
+		await line("kind-skip", { skipped: true })
+		await testDb.insert(schema.pipelineRuns).values({
+			runId: "kind-plain",
+			specSlug: STORY_RESPOND_SPEC_ID,
+			specVersion: "1.0.0",
+			sessionId,
+			userId: admin.id,
+			outcome: "ok",
+			triggerSource: "user",
+			seed: "s",
+			startedAt: new Date("2026-11-07T10:00:00.000Z"),
+			endedAt: new Date("2026-11-07T10:00:01.000Z"),
+			elapsedMs: 1000,
+			receipt: { nodes: [] }
+		})
+		const { pipelinesRuns } = await import("./pipelines")
+		const all: any = await pipelinesRuns.handler(
+			socketFor(admin.id, true),
+			{ sessionId, limit: 100 },
+			() => {}
+		)
+		const kindOf = (res: any, id: string) =>
+			res.runs.find((r: any) => r.runId === id)?.routineKind
+		expect(kindOf(all, "kind-ran")).toBe("ran")
+		expect(kindOf(all, "kind-paused")).toBe("paused")
+		expect(kindOf(all, "kind-note")).toBe("remarked")
+		expect(kindOf(all, "kind-skip")).toBe("skipped")
+		expect(kindOf(all, "kind-plain")).toBeNull()
+		const ids = all.runs.map((r: any) => r.runId)
+		for (const id of ["kind-ran", "kind-paused", "kind-note", "kind-skip", "kind-plain"])
+			expect(ids).toContain(id)
+	}, 60_000)
+
+	test("a routine run that did not halt has its receipt left unread", async () => {
+		await testDb.insert(schema.pipelineRuns).values({
+			runId: "kind-big",
+			specSlug: STORY_RESPOND_SPEC_ID,
+			specVersion: "1.0.0",
+			sessionId,
+			userId: admin.id,
+			outcome: "ok",
+			triggerSource: "schedule",
+			triggerFamily: "routine",
+			seed: "s",
+			startedAt: new Date("2026-11-08T10:00:00.000Z"),
+			endedAt: new Date("2026-11-08T10:00:01.000Z"),
+			elapsedMs: 1000,
+			receipt: {
+				nodes: [{ pad: "x".repeat(200_000) }],
+				meta: { routine: { paused: true } }
+			}
+		})
+		const { pipelinesRuns } = await import("./pipelines")
+		const res: any = await pipelinesRuns.handler(
+			socketFor(admin.id, true),
+			{ sessionId, limit: 100 },
+			() => {}
+		)
+		const row = res.runs.find((r: any) => r.runId === "kind-big")
+		// The `routine` column reads the receipt only on a halted routine row:
+		// this row's `paused` flag is never read, so its kind comes from the
+		// outcome.
+		expect(row).toBeDefined()
+		expect(row.routineKind).toBe("ran")
+	}, 60_000)
 })

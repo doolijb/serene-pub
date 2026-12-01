@@ -77,6 +77,26 @@ import { MessageStreamer } from "$lib/server/rulesets/replies"
 /** Where a session's rows are announced. Absent, nothing is broadcast. */
 export type SessionIo = AuthenticatedSocket["io"] | undefined
 
+type MessageMetadata = typeof schema.sessionMessages.$inferInsert["metadata"]
+
+/**
+ * The write that finishes a reply stores when it was written:
+ * `metadata.replyWrittenAt`, an ISO-8601 time, set whenever a row leaves
+ * generating with its text, completed or stopped. One row-level time, whichever
+ * version is shown. `createdAt` is never touched (it is the row's place in
+ * order); the message shows this time when present and its creation time when
+ * the row has none. A failure write does not stamp.
+ *
+ * With the metadata the write already holds, returns it with the key set (other
+ * keys kept). Without, returns a SQL expression merging the key into the stored
+ * value, so keys a run changed meanwhile are not written over.
+ */
+export function stampReplyWritten(metadata?: MessageMetadata | null): MessageMetadata {
+	const iso = new Date().toISOString()
+	if (metadata) return { ...metadata, replyWrittenAt: iso } as MessageMetadata
+	return sql`(coalesce(${schema.sessionMessages.metadata}::jsonb, '{}'::jsonb) || jsonb_build_object('replyWrittenAt', ${iso}::text))::json` as unknown as MessageMetadata
+}
+
 /** Mid-stream persistence cadence — well below what reads as choppy. */
 const STREAM_PERSIST_THROTTLE_MS = 120
 
@@ -542,9 +562,12 @@ export function createLiveRow(opts: LiveRowOptions): LiveRow {
 				// The partial's reasoning onto its swipe slot as well as the
 				// fold — the frames merged only `metadata.reasoning`, and a
 				// settled row is drawn from its parts, which read the slot.
-				...(partial.reasoning !== undefined
-					? { metadata: await settledReasoning(row, partial) }
-					: {}),
+				// Stamped with when it was written (`stampReplyWritten`).
+				metadata: stampReplyWritten(
+					partial.reasoning !== undefined
+						? await settledReasoning(row, partial)
+						: undefined
+				),
 				isGenerating: false,
 				generationStatus: null,
 				queueItemId: null,

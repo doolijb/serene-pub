@@ -182,6 +182,8 @@ function benchAt(route: LoreRoute, filters: PoolFilters): LensBench {
 		queue: null,
 		focusField: null,
 		suggestionsRequest: null,
+		memoryLinesOpen: false,
+		setMemoryLinesOpen: () => {},
 		onSaved: undefined,
 		resolveRows: (rows) => [...rows],
 		resolveCast: (rows) => [...rows],

@@ -34,7 +34,7 @@ import {
 	attachmentKindOf
 } from "$lib/shared/attachments/caps"
 import { TRAY_ITEM_GONE, TrayRefusal } from "./tray"
-import { KIND_NOT_READ, NO_READING_CALLS, type AttachmentReaders } from "./readers"
+import { KIND_NOT_READ, KIND_PLURAL, NO_READING_CALLS, type AttachmentReaders } from "./readers"
 import { mediaPartFor } from "./partData"
 
 export const TRAY_ITEM_STILL_UPLOADING =
@@ -132,6 +132,8 @@ export async function commitTraySend(
 					!!verdict?.reason &&
 					verdict.reason !== NO_READING_CALLS(kind) &&
 					verdict.reason !== KIND_NOT_READ(kind)
+				if (refusal.namesPlumbing)
+					refusal.peopleSentence = `This session can't read ${KIND_PLURAL[kind]} right now. Remove them and try again.`
 				throw refusal
 			}
 			// The tray kept the name the person's file had; the store kept the

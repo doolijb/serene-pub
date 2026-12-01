@@ -37,6 +37,7 @@ import { eq } from "drizzle-orm"
 import {
 	genreDefaultsOf,
 	getGenre,
+	isModelPlumbing,
 	resolveExposure,
 	settingValueOf,
 	type ExposureLayer,
@@ -166,7 +167,7 @@ export async function genreSettingsCascade(db: Db, input: GenreCascadeInput): Pr
 	return resolveGenreSettings(fields, genreLayer, presetLayer, input.stored ?? {}, input.stage ?? "session", rules)
 }
 
-/** The pure half of `genreSettingsCascade`. */
+/** The pure half of `genreSettingsCascade`. A template field is an administrator's: its reach is `admin` whatever the genre declares (G7). */
 export function resolveGenreSettings(
 	fields: Readonly<Record<string, FieldDecl>>,
 	genreLayer: Readonly<Record<string, SettingValue>>,
@@ -189,7 +190,7 @@ export function resolveGenreSettings(
 	return Object.entries(fields).map(([key, decl]) => ({
 		key,
 		decl,
-		reach: (decl.reach ?? "owner") as "owner" | "admin",
+		reach: (isModelPlumbing(key, decl) ? "admin" : (decl.reach ?? "owner")) as "owner" | "admin",
 		...resolved[key]!,
 		inherited: inheritedOf[key]!.value,
 		...(key in rules ? { rules: true as const } : {})

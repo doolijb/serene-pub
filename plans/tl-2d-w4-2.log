@@ -1,0 +1,38 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sockets/lorebooks.unfiledScenesExport.int.test.ts (9 tests | 1 failed) 3403ms
+     × an undated scene rides an entry that carries no year, month or day 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.unfiledScenesExport.int.test.ts > a history entry with no year > an undated scene rides an entry that carries no year, month or day
+AssertionError: year: expected null to be undefined
+
+- Expected:
+undefined
+
++ Received:
+null
+
+ ❯ src/lib/server/sockets/lorebooks.unfiledScenesExport.int.test.ts:229:28
+    227|   expect(ext.scenes.map((s: any) => s.name)).toEqual(["Undated"])
+    228|   for (const part of ["year", "month", "day"])
+    229|    expect(ext[part], part).toBeUndefined()
+       |                            ^
+    230|  })
+    231|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 37 passed (38)
+   Start at  18:58:03
+   Duration  5.81s (transform 5.19s, setup 43ms, import 6.50s, tests 3.46s, environment 1ms)
+

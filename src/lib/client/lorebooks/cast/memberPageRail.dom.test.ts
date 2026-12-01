@@ -661,16 +661,16 @@ describe("a version's date and deletion", () => {
 describe("a version that is not the page's to change", () => {
 	test("on a fork a main version says from main, offers Open on main, and its Save is off with the sentence", async () => {
 		await mountMember(SERVER, ROWS, { line: FORK })
-		expect(bodyText()).toContain("from main")
+		expect(bodyText()).toContain("from Main")
 		expect(
 			[...document.body.querySelectorAll("button")].some(
-				(b) => norm(b.textContent) === "Open on main"
+				(b) => norm(b.textContent) === "Open on Main"
 			)
 		).toBe(true)
 		const save = button("Save")!
 		expect(save.disabled).toBe(true)
 		expect(save.getAttribute("title")).toBe(
-			"This version is main's; open it on main to change it."
+			"This version belongs to Main; open it on Main to change it."
 		)
 	})
 

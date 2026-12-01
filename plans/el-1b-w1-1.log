@@ -1,0 +1,58 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/cast/castMemberLock.int.test.ts (13 tests | 2 failed) 5872ms
+     × a person's hand edit lands; a person's Accept of a proposal made before the lock lands 126ms
+     × notes overlay: skipped too, no overlay entry made 108ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/cast/castMemberLock.int.test.ts > set-state@1 on a locked member's durable sheet > a person's hand edit lands; a person's Accept of a proposal made before the lock lands
+AssertionError: expected 'superseded' to be 'accepted' // Object.is equality
+
+Expected: "accepted"
+Received: "superseded"
+
+ ❯ src/lib/server/cast/castMemberLock.int.test.ts:371:26
+    369|
+    370|   const decided = await decideProposal(db(), proposalId, true, w.user.…
+    371|   expect(decided.status).toBe("accepted")
+       |                          ^
+    372|   expect(await hpOf(w, castMember(w))).toBe(9)
+    373|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/cast/castMemberLock.int.test.ts > a cast-state landing from the rules > notes overlay: skipped too, no overlay entry made
+AssertionError: expected null to deeply equal { entryFields: {}, castStates: {} }
+
+- Expected:
+{
+  "castStates": {},
+  "entryFields": {},
+}
+
++ Received:
+null
+
+ ❯ src/lib/server/cast/castMemberLock.int.test.ts:452:65
+    450|   expect(landing.overlaid).toBeUndefined()
+    451|   const { ruleFedOverlayOf } = await import("$lib/server/rulesets/ties…
+    452|   expect(await ruleFedOverlayOf(testDb as never, w.session.id)).toEqua…
+       |                                                                 ^
+    453|    entryFields: {},
+    454|    castStates: {}
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+   Start at  19:30:29
+   Duration  7.64s (transform 3.50s, setup 12ms, import 1.66s, tests 5.87s, environment 0ms)
+

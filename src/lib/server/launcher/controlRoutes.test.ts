@@ -18,7 +18,16 @@ const startup = vi.hoisted(() => ({
 vi.mock("$lib/server/startup", () => startup)
 
 import {
+	beginStartupProgress,
+	endStartupProgress,
+	listStartupStep,
+	markStartupFreshInstall,
+	startStartupStep
+} from "$lib/server/startup/progress"
+import { setActiveEngineConversion } from "$lib/server/db/engineConversion/state"
+import {
 	handleControlRequest,
+	healthStartupStep,
 	healthStateOf,
 	hostHeaderHostname,
 	isControlPath,
@@ -199,14 +208,21 @@ function deferred() {
 	return { promise, resolve, reject }
 }
 
+/** What `getDatabaseState()` answers, as the health route reads it. */
+type DbState = { ok: boolean; engine?: { kind: string } }
+
 /** A startup module as the health route sees it. */
 function mod(
 	appReady: Promise<void>,
-	{ dbOk = true, failures = [] as string[] } = {}
+	{
+		dbOk = true,
+		failures = [] as string[],
+		state = undefined as DbState | undefined
+	} = {}
 ) {
 	return {
 		appReady,
-		getDatabaseState: () => ({ ok: dbOk }),
+		getDatabaseState: () => state ?? { ok: dbOk },
 		getStartupFailures: () => failures
 	}
 }
@@ -232,6 +248,31 @@ describe("health states", () => {
 		broken.resolve()
 		await broken.promise
 		expect(healthStateOf(rec)).toBe("recovery")
+	})
+
+	test("each database state's health", async () => {
+		const read = async (state: DbState) => {
+			const settled = deferred()
+			const m = mod(settled.promise, { state })
+			healthStateOf(m)
+			settled.resolve()
+			await settled.promise
+			return healthStateOf(m)
+		}
+		const engine = (kind: string): DbState => ({ ok: false, engine: { kind } })
+
+		expect(await read({ ok: true })).toBe("ready")
+		// An unopenable database.
+		expect(await read({ ok: false })).toBe("recovery")
+		// PG8: a stopped conversion stays up on its failure page, never rolled back.
+		expect(await read(engine("failed"))).toBe("ready")
+		// A running conversion is a long start-up the launcher's gate waits on.
+		expect(await read(engine("converting"))).toBe("starting")
+		expect(await read(engine("latched"))).toBe("recovery")
+
+		const pending = deferred()
+		const m = mod(pending.promise, { state: engine("failed") })
+		expect(healthStateOf(m)).toBe("starting")
 	})
 
 	test("a startup that threw is failed, not starting: the launcher would wait forever", async () => {
@@ -285,6 +326,7 @@ describe("handleControlRequest", () => {
 			startup: () => null,
 			shutdown: vi.fn(),
 			clients: () => null,
+			startupStep: () => null,
 			...over
 		}
 	}
@@ -316,7 +358,9 @@ describe("handleControlRequest", () => {
 			pid: 4242,
 			startedAt: "2026-10-01T12:00:00.000Z",
 			failedTasks: [],
-			clients: null
+			clients: null,
+			startupStep: null,
+			attention: null
 		})
 	})
 
@@ -336,6 +380,121 @@ describe("handleControlRequest", () => {
 			state: "failed",
 			failedTasks: ["pipelines"],
 			clients: 2
+		})
+	})
+
+	describe("startupStep and attention", () => {
+		function clearRecord() {
+			beginStartupProgress()
+			endStartupProgress("ok")
+			setActiveEngineConversion(null)
+		}
+		afterEach(clearRecord)
+
+		async function health(m: ReturnType<typeof mod> | null) {
+			const res = handleControlRequest(
+				event("GET", "/api/launcher/health", goodHeaders()),
+				"0.6.1",
+				deps({ startup: () => m, startupStep: healthStartupStep })
+			)
+			return res.json()
+		}
+
+		async function settled(m: ReturnType<typeof mod>) {
+			healthStateOf(m)
+			await m.appReady
+			await Promise.resolve()
+		}
+
+		const converting = {
+			kind: "converting" as const,
+			stage: "swap" as const,
+			dataDir: "/d",
+			dbPath: "/d/db",
+			archive: "/d/a",
+			keptAs: "/d/k",
+			lowMemory: false,
+			startedAt: "2026-11-24T00:00:00.000Z"
+		}
+
+		test("startupStep is null with no pass", async () => {
+			clearRecord()
+			expect((await health(null)).startupStep).toBeNull()
+		})
+
+		test("the running step comes with its index, count and label", async () => {
+			beginStartupProgress()
+			listStartupStep("update")
+			startStartupStep("update")
+			const body = await health(null)
+			expect(body.startupStep).toMatchObject({
+				key: "update",
+				label: "Updating the database for this version",
+				index: 1,
+				count: 2,
+				detail: null
+			})
+			expect(typeof body.startupStep.startedAt).toBe("string")
+		})
+
+		test("a fresh install's update step says Setting up your pub", async () => {
+			beginStartupProgress()
+			markStartupFreshInstall()
+			startStartupStep("update")
+			expect((await health(null)).startupStep.label).toBe(
+				"Setting up your pub"
+			)
+		})
+
+		test("detail is the conversion's stage for engine only", async () => {
+			beginStartupProgress()
+			startStartupStep("engine")
+			expect((await health(null)).startupStep.detail).toBeNull()
+			setActiveEngineConversion(converting)
+			expect((await health(null)).startupStep.detail).toBe(
+				"Finishing: putting the converted database in place."
+			)
+			startStartupStep("update")
+			// Both are running; the first in order is the engine.
+			expect((await health(null)).startupStep.key).toBe("engine")
+		})
+
+		test("a stopped conversion needs attention while state stays ready", async () => {
+			const m = mod(Promise.resolve(), {
+				state: { ok: false, engine: { kind: "failed" } }
+			})
+			await settled(m)
+			expect(await health(m)).toMatchObject({
+				ready: true,
+				state: "ready",
+				attention: "engine-stopped"
+			})
+		})
+
+		test("attention is null for ready, recovery, failed and starting", async () => {
+			const ready = mod(Promise.resolve())
+			await settled(ready)
+			expect((await health(ready)).attention).toBeNull()
+
+			const recovery = mod(Promise.resolve(), { dbOk: false })
+			await settled(recovery)
+			const r = await health(recovery)
+			expect(r.state).toBe("recovery")
+			expect(r.attention).toBeNull()
+
+			const failed = mod(Promise.resolve(), { failures: ["pipelines"] })
+			await settled(failed)
+			const f = await health(failed)
+			expect(f.state).toBe("failed")
+			expect(f.attention).toBeNull()
+
+			const starting = mod(new Promise<void>(() => {}), {
+				state: { ok: false, engine: { kind: "failed" } }
+			})
+			const s = await health(starting)
+			expect(s.state).toBe("starting")
+			expect(s.attention).toBeNull()
+			expect((await health(null)).attention).toBeNull()
 		})
 	})
 

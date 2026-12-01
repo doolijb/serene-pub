@@ -190,3 +190,109 @@ describe("databaseQuiet", () => {
 		await client.close()
 	})
 })
+
+// A statement that fails inside a transaction aborts it; a body that catches the
+// failure and carries on loses its writes at commit. The guard reports it.
+describe("swallowed statement failures", () => {
+	const failing = sql`insert into things (id, name) values (1, 'dup')`
+
+	test("a body that catches a failed statement and returns is refused, naming statement and cause", async () => {
+		const { client, db } = await freshDb()
+		guardTransactions(client, "throw")
+		await db.execute(failing)
+		const road = db.transaction(async (tx) => {
+			try {
+				await tx.execute(failing)
+			} catch {
+				// swallowed on purpose
+			}
+		})
+		await expect(road).rejects.toThrow(
+			/continued after a failed statement.*insert into "?things|continued after a failed statement.*insert into things/s
+		)
+		await expect(road).rejects.toThrow(/duplicate key|unique/i)
+	})
+
+	test("a failure that propagates is the original error", async () => {
+		const { client, db } = await freshDb()
+		guardTransactions(client, "throw")
+		await db.execute(failing)
+		const err = await db
+			.transaction(async (tx) => {
+				await tx.execute(failing)
+			})
+			.catch((e) => e)
+		expect(String(err?.message)).not.toMatch(/continued after a failed statement/)
+		expect(err).toBeInstanceOf(DrizzleQueryError)
+	})
+
+	test("a nested transaction that fails and is caught commits the outer write", async () => {
+		const { client, db } = await freshDb()
+		guardTransactions(client, "throw")
+		await db.execute(failing)
+		await db.transaction(async (tx) => {
+			try {
+				await tx.transaction(async (inner) => {
+					await inner.execute(failing)
+				})
+			} catch {
+				// the savepoint rolled back; the outer transaction is intact
+			}
+			await tx.execute(sql`insert into things (id, name) values (2, 'outer')`)
+		})
+		const rows = await db.execute(
+			sql`select count(*)::int as n from things where name = 'outer'`
+		)
+		expect((rows.rows[0] as { n: number }).n).toBe(1)
+	})
+
+	test("a clean body commits and the wrap adds no statement", async () => {
+		const { client, db } = await freshDb()
+		// Counted at the engine's own door: what reaches the transaction handle.
+		const seen: string[] = []
+		const originalTransaction = client.transaction.bind(client)
+		client.transaction = ((cb: (tx: any) => Promise<any>) =>
+			originalTransaction((tx: any) => {
+				const query = tx.query.bind(tx)
+				tx.query = (...args: any[]) => {
+					seen.push(String(args[0]))
+					return query(...args)
+				}
+				return cb(tx)
+			})) as typeof client.transaction
+		guardTransactions(client, "throw")
+		await db.transaction(async (tx) => {
+			await tx.execute(sql`insert into things (name) values ('a')`)
+			await tx.execute(sql`insert into things (name) values ('b')`)
+		})
+		expect(seen.length).toBe(2)
+		const rows = await db.execute(sql`select count(*)::int as n from things`)
+		expect((rows.rows[0] as { n: number }).n).toBe(2)
+	})
+
+	// The 18 engine itself refuses to commit a transaction Postgres has already
+	// rolled back, so the guard's warning is followed by the engine's rejection.
+	test("in production mode it logs one warning, and the engine rejects the commit", async () => {
+		const { client, db } = await freshDb()
+		guardTransactions(client, "warn")
+		await db.execute(failing)
+		const warned = vi.spyOn(console, "error").mockImplementation(() => {})
+		try {
+			await expect(
+				db.transaction(async (tx) => {
+					try {
+						await tx.execute(failing)
+					} catch {
+						// swallowed on purpose
+					}
+				})
+			).rejects.toThrow(/rolled back instead of committed/)
+			expect(warned).toHaveBeenCalledTimes(1)
+			expect(String(warned.mock.calls[0]![0])).toMatch(
+				/continued after a failed statement/
+			)
+		} finally {
+			warned.mockRestore()
+		}
+	})
+})

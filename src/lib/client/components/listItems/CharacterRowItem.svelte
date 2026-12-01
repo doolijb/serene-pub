@@ -61,6 +61,9 @@
 	const lead = $derived(rowLead(row))
 	const reach = $derived(reachLine(row))
 	const chips = $derived(chipsOf(row))
+	/** What the Card chip marks: a row with a character card. */
+	const CARD_CHIP_TITLE =
+		"Has a character card. One without a card exists only in its lorebook."
 	const hasMenu = $derived(
 		!!(
 			onclick ||
@@ -77,19 +80,24 @@
 		row.isDefaultPersona ? "Default persona" : "Persona"
 	)
 
+	// A provided card (`row.readOnly`) is never changed by a person: the verbs that save or delete
+	// the card (Edit, Use as persona / Not a persona through `characters:update`, Delete) are absent.
+	// Default persona and Move to folder write library facts the doors accept, so they stay.
 	const menuItems: RowMenuEntries = $derived([
 		onclick && { label: "View", icon: Icons.Eye, onSelect: handleClick },
 		onEdit &&
-			row.cardId != null && {
+			row.cardId != null &&
+			!row.readOnly && {
 				label: "Edit",
 				icon: Icons.Pencil,
 				onSelect: () => onEdit?.(row.cardId!)
 			},
-		onTogglePersona && {
-			label: row.isPersona ? "Not a persona" : "Use as persona",
-			icon: Icons.UserRound,
-			onSelect: () => onTogglePersona?.(row)
-		},
+		onTogglePersona &&
+			!row.readOnly && {
+				label: row.isPersona ? "Not a persona" : "Use as persona",
+				icon: Icons.UserRound,
+				onSelect: () => onTogglePersona?.(row)
+			},
 		onSetDefaultPersona &&
 			row.cardId != null && {
 				label: row.isDefaultPersona
@@ -114,9 +122,12 @@
 			icon: Icons.Download,
 			onSelect: () => onExport?.(row)
 		},
-		onDelete && row.cardId != null && { separator: true as const },
 		onDelete &&
-			row.cardId != null && {
+			row.cardId != null &&
+			!row.readOnly && { separator: true as const },
+		onDelete &&
+			row.cardId != null &&
+			!row.readOnly && {
 				label: "Delete",
 				icon: Icons.Trash2,
 				destructive: true,
@@ -185,7 +196,13 @@
 				</div>
 				{#if chips.first}
 					<span class="flex shrink-0 items-center gap-1">
-						<Badge size="sm" tone="surface">{chips.first}</Badge>
+						<Badge
+							size="sm"
+							tone="surface"
+							title={row.hasCard ? CARD_CHIP_TITLE : undefined}
+						>
+							{chips.first}
+						</Badge>
 						{#if chips.rest.length > 0}
 							<span
 								class="text-surface-600-400 text-meta"
@@ -277,10 +294,17 @@
 						{lead}
 					</span>
 				{/if}
-				<span class="flex items-center gap-1.5 text-xs text-white/70">
-					<span class="truncate">{reach}</span>
+				<span
+					class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-white/70"
+				>
+					<span class="min-w-0 break-words">{reach}</span>
 					{#if chips.first}
-						<Badge size="sm" tone="surface" class="shrink-0">
+						<Badge
+							size="sm"
+							tone="surface"
+							class="shrink-0"
+							title={row.hasCard ? CARD_CHIP_TITLE : undefined}
+						>
 							{chips.first}
 						</Badge>
 						{#if chips.rest.length > 0}

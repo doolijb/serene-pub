@@ -144,6 +144,11 @@ const button = (label: string) =>
 const sentOf = (event: string) => emitted.filter(([e]) => e === event)
 
 async function moveClockTo(year: number) {
+	button("Pick a line and date")!.click()
+	flushSync()
+	await tick()
+	await new Promise((r) => setTimeout(r, 0))
+	flushSync()
 	const input = document.querySelector(
 		'[data-testid="session-story-clock"] input[type="number"]'
 	) as HTMLInputElement
@@ -151,6 +156,11 @@ async function moveClockTo(year: number) {
 	input.dispatchEvent(new Event("input", { bubbles: true }))
 	flushSync()
 	await tick()
+	button("Use this date")!.click()
+	flushSync()
+	await tick()
+	await new Promise((r) => setTimeout(r, 0))
+	flushSync()
 }
 async function save() {
 	button("Save")!.click()

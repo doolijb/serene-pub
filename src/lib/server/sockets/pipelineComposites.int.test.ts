@@ -35,6 +35,7 @@ beforeAll(async () => {
 	process.env.SERENE_PUB_DATA_DIR = dataDir
 	const dbModule = await import("$lib/server/db")
 	testDb = dbModule.db as unknown as TestDb
+	await testDb.insert(schema.systemSettings).values({ id: 1 }).onConflictDoNothing()
 	const { bootstrapPipelines } = await import(
 		"$lib/server/pipelines/boot/bootstrap"
 	)
@@ -205,7 +206,7 @@ describe("refusals", () => {
 		return res.error as string
 	}
 
-	test("a bad slug, the core owner, an empty label, and an empty document", async () => {
+	test("a bad slug, another owner than the pub's, an empty label, and an empty document", async () => {
 		const document = await fixture()
 		expect(await refused({ slug: "Acme:composite/x", label: "X", document })).toMatch(
 			/not a composite step id/
@@ -213,15 +214,16 @@ describe("refusals", () => {
 		expect(await refused({ slug: "acme:spec/x", label: "X", document })).toMatch(
 			/not a composite step id/
 		)
+		// The first save in this file stored `acme.lab`; the pub's owner slug is the only owner a new step takes.
 		expect(await refused({ slug: "core:composite/x", label: "X", document })).toMatch(
-			/core/
+			/This pub's owner slug is 'acme\.lab'/
 		)
-		expect(await refused({ slug: "acme:composite/x", label: "  ", document })).toMatch(
+		expect(await refused({ slug: "acme.lab:composite/x", label: "  ", document })).toMatch(
 			/label/
 		)
 		expect(
 			await refused({
-				slug: "acme:composite/x",
+				slug: "acme.lab:composite/x",
 				label: "X",
 				document: { nodes: [], clauses: [], reads: [] }
 			})
@@ -233,7 +235,7 @@ describe("refusals", () => {
 		const [a, b] = document.nodes
 		expect(
 			await refused({
-				slug: "acme:composite/x",
+				slug: "acme.lab:composite/x",
 				label: "X",
 				document: {
 					...document,
@@ -244,14 +246,14 @@ describe("refusals", () => {
 		const { kind: _k, ...noKind } = a as any
 		expect(
 			await refused({
-				slug: "acme:composite/x",
+				slug: "acme.lab:composite/x",
 				label: "X",
 				document: { ...document, nodes: [noKind, b] }
 			})
 		).toMatch(/kind/)
 		expect(
 			await refused({
-				slug: "acme:composite/x",
+				slug: "acme.lab:composite/x",
 				label: "X",
 				document: { ...document, nodes: [a, { ...b, key: a.key }] }
 			})
@@ -259,7 +261,7 @@ describe("refusals", () => {
 		const rows = await testDb
 			.select()
 			.from(schema.pipelineComposites)
-			.where(eq(schema.pipelineComposites.slug, "acme:composite/x"))
+			.where(eq(schema.pipelineComposites.slug, "acme.lab:composite/x"))
 		expect(rows).toHaveLength(0)
 	}, 60_000)
 })

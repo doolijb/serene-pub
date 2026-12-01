@@ -1,0 +1,43 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.12 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/db/castMemory0174.int.test.ts (1 test | 1 failed) 1921ms
+     × keeps 0173 rows with the Memory empty, enforces the check, and a second boot changes nothing 1916ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/db/castMemory0174.int.test.ts > 0174: a cast version's Memory > keeps 0173 rows with the Memory empty, enforces the check, and a second boot changes nothing
+Error: Something went wrong on the server. The server log has the details.
+ ❯ PglitePreparedQuery.queryWithCache node_modules/src/pg-core/session.ts:73:10
+ ❯ q src/lib/server/db/castMemory0174.int.test.ts:40:18
+     38|    const db = drizzle(client)
+     39|    const q = async (s: string) =>
+     40|     rawRows<any>(await db.execute(sql.raw(s)))
+       |                  ^
+     41|    await migrate(db, { migrationsFolder: folder })
+     42|
+ ❯ src/lib/server/db/castMemory0174.int.test.ts:58:4
+
+Caused by: error: null value in column "binding" of relation "lorebook_bindings" violates not-null constraint
+ ❯ ye.Ve node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540
+ ❯ ye.nt node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926
+ ❯ ye.parse node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678
+ ❯ pe.execProtocol node_modules/@electric-sql/pglite/dist/index.js:3:239489
+ ❯ pe.l node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911
+ ❯ node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 463, severity: 'ERROR', code: '23502', detail: 'Failing row contains (1, 1, null, null, null, null, , active, normal, [], null, null, null, null, null, 2026-11-19 11:21:48.278, 2026-11-19 11:21:48.278, [], null, null, e3b0c44298fc1c14, null, null, null, null, [], null, null, {}, null, null, null, null, f, null, null).', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'lorebook_bindings', dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecConstraints' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 18 passed (19)
+   Start at  03:21:45
+   Duration  6.33s (transform 3.37s, setup 35ms, import 2.52s, tests 6.93s, environment 1ms)
+

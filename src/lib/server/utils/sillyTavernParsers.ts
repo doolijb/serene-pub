@@ -374,11 +374,11 @@ export function normalizeTimestamp(timestamp: number | string): Date {
  * Map SillyTavern activation strategy to Serene Pub group reply strategy
  */
 /**
- * SillyTavern's group `activation_strategy`, as the next-speaker strategy
- * pin the imported session is rebound to — or null to inherit the respond
- * spec's own (round robin), which is where `list_order`, `pooled_order` and
- * the mention-driven `natural_order` all land: the closest thing core ships
- * to each. Only `manual` is a rebind.
+ * SillyTavern's group `activation_strategy`: `core:task/turn-manual@1` for
+ * `manual`, else null, where `list_order`, `pooled_order` and the
+ * mention-driven `natural_order` all land (the default turn order option, the
+ * closest thing core ships to each). The importer writes Auto-advance off for
+ * `manual` (a non-null answer), and nothing for the others.
  */
 export function mapGroupReplyStrategy(
 	strategy: number | string | undefined

@@ -41,6 +41,10 @@ export class BookTime {
 	presents = $state.raw<Sockets.Lorebooks.BookStoryTime["presents"] | null>(
 		null
 	)
+	/** 🚧 Where a fork made at now from each line starts; null until it arrives. */
+	forkAtNow = $state.raw<
+		Sockets.Lorebooks.BookStoryTime["forkAtNow"] | null
+	>(null)
 	/** 🚧 Where a new session on the book would start; null until it arrives. */
 	start = $state.raw<Sockets.Lorebooks.BookStoryTime["start"] | null>(null)
 	/** Whether the story time and the lines have arrived for the book. */
@@ -60,6 +64,7 @@ export class BookTime {
 		this.calendar = null
 		this.clocks = NO_CLOCKS
 		this.presents = null
+		this.forkAtNow = null
 		this.start = null
 		this.branches = []
 		this.timeLoaded = false
@@ -90,7 +95,9 @@ export class BookTime {
 					forkedFromBranchId: line.forkedFromBranchId,
 					forkYear: line.forkYear,
 					forkMonth: line.forkMonth,
-					forkDay: line.forkDay
+					forkDay: line.forkDay,
+					memoryCharacters: line.memoryCharacters,
+					memoryLaterThanFork: line.memoryLaterThanFork
 				}))
 		)
 	}
@@ -100,9 +107,9 @@ export class BookTime {
 		return lineOf(branchId ?? null, this.branches)
 	}
 
-	/** A line's name: `main`, a branch's name, or "a deleted line". */
+	/** A line's name as a person reads it: Main, a branch's name, or "a deleted line". */
 	lineName(branchId: number | null | undefined): string {
-		if (branchId == null) return "main"
+		if (branchId == null) return "Main"
 		return this.branches.find((b) => b.id === branchId)?.name ?? "a deleted line"
 	}
 
@@ -112,6 +119,7 @@ export class BookTime {
 		this.calendar = msg.calendar
 		this.clocks = msg.clocks
 		if (msg.presents) this.presents = msg.presents
+		if (msg.forkAtNow) this.forkAtNow = msg.forkAtNow
 		if (msg.start) this.start = msg.start
 		this.timeLoaded = true
 	}

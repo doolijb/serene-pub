@@ -1,0 +1,47 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+2:59:47 AM [vite] (ssr) warning: invalid import "./${m}". A file extension must be included in the static part of the import. For example: import(`./foo/${bar}.js`).
+  Plugin: vite:dynamic-import-vars
+  File: /home/jody/github/serene-pub/src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts
+ ❯ |int| src/lib/server/cast/memberAccess.int.test.ts (7 tests | 1 failed) 119ms
+     × a guest manages the card they brought: its seated notes member, nothing else of the notes 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/cast/memberAccess.int.test.ts > canReadCastMember / canEditCastMember > a guest manages the card they brought: its seated notes member, nothing else of the notes
+Error: Something went wrong on the server. The server log has the details.
+ ❯ PglitePreparedQuery.queryWithCache node_modules/src/pg-core/session.ts:73:10
+ ❯ PglitePreparedQuery.execute node_modules/src/pglite/session.ts:95:17
+ ❯ memberIn src/lib/server/cast/memberAccess.int.test.ts:54:17
+     52|
+     53| async function memberIn(userId: number, sessionId?: number) {
+     54|  const [book] = await testDb
+       |                 ^
+     55|   .insert(schema.lorebooks)
+     56|   .values({ userId, name: `Book ${++n}`, sessionId: sessionId ?? null …
+ ❯ src/lib/server/cast/memberAccess.int.test.ts:168:22
+
+Caused by: error: duplicate key value violates unique constraint "lorebooks_session_id_idx"
+ ❯ ye.Ve node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540
+ ❯ ye.nt node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926
+ ❯ ye.parse node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678
+ ❯ pe.execProtocol node_modules/@electric-sql/pglite/dist/index.js:3:239489
+ ❯ pe.l node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911
+ ❯ node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 220, severity: 'ERROR', code: '23505', detail: 'Key (session_id)=(4) already exists.', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'lorebooks', dataType: undefined, constraint: 'lorebooks_session_id_idx', file: 'nbtinsert.c', routine: '_bt_check_unique' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 29 passed (30)
+   Start at  02:59:47
+   Duration  11.14s (transform 5.19s, setup 52ms, import 5.40s, tests 14.33s, environment 1ms)
+

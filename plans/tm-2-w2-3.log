@@ -1,0 +1,36 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/runtime/host.timelineOff.dateParts.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-PTijBU/data/serene-pub.db
+
+ ❯ |int| src/lib/server/pipelines/runtime/host.timelineOff.dateParts.int.test.ts (4 tests | 1 failed) 307ms
+     × with the timeline on, a history entry's date is written and no receipt line is added 46ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.timelineOff.dateParts.int.test.ts > an update's date parts with the timeline off > with the timeline on, a history entry's date is written and no receipt line is added
+Error: change: 'entry 9' keeps its date in the lorebook, and a session's change cannot move it — change it in the lorebook.
+ ❯ version src/lib/server/pipelines/runtime/host.ts:516:12
+    514|     if (!kept.length) return false
+    515|     if (kept.some((k) => NEVER_AMENDED.has(k)))
+    516|      throw new HostScopeError(neverAmendedSentence(nodeKey, stored))
+       |            ^
+    517|     const date = writtenDate.date
+    518|     if (await beginningRefusal(tx, lorebookId, stored.id, date))
+ ❯ src/lib/server/db/transactionGuard.ts:144:14
+ ❯ node_modules/@electric-sql/pglite/src/base.ts:430:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  00:06:39
+   Duration  6.14s (transform 2.59s, setup 15ms, import 5.69s, tests 307ms, environment 0ms)
+

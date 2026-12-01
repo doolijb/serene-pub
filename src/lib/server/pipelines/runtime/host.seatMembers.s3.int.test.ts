@@ -427,6 +427,142 @@ describe("a form's addressee is the card form", () => {
 		const viaCard: any = await ask(`character:${w.c.id}`)
 		expect(String(viaCard.halt ?? "")).not.toContain("is addressed to")
 	})
+
+	test("answer-form's refusals read as people sentences naming who, never a raw ref", async () => {
+		const w = await world()
+		const { insertLegacy, appendParts } = await import("$lib/server/messages/store")
+		const { peopleSentenceOf } = await import("$lib/server/pipelines/runtime/host.types")
+		const { createHost } = await import("$lib/server/pipelines/runtime/host")
+		const form = async (id: string, addressee: string, answeredBy?: string) => {
+			const msg = await insertLegacy(db(), {
+				sessionId: w.s.id,
+				role: "assistant",
+				content: "Is there a room here?"
+			})
+			await appendParts(db(), msg.id, [
+				{
+					type: "core:blocks",
+					data: {
+						blocks: [
+							{
+								kind: "choices",
+								id,
+								head: msg.id,
+								question: "Is there a room here?",
+								addressee,
+								actions: [{ fn: "room", action: "x#room", label: "Build it", choice: "build" }],
+								...(answeredBy
+									? { answered: { by: answeredBy, at: new Date().toISOString(), choice: "build" } }
+									: {})
+							}
+						]
+					}
+				} as any
+			])
+			return msg.id
+		}
+		const host = createHost(db(), {
+			sessionId: w.s.id,
+			userId: w.u.id,
+			specId: "test:spec/answer",
+			runId: "run-s3-people"
+		} as any)
+		const node = { key: "answer", definitionId: "core:outlet/answer-form", definitionVersion: 1 } as any
+		const ask = (messageId: number, blockId: string, addressee: string) =>
+			host.commit!({ messageId, blockId, addressee, answer: { choice: "build" } }, node) as Promise<any>
+
+		// Addressed to a named character: the sentence names them; the halt keeps the technical text.
+		const named = await ask(await form("for-verity", `character:${w.c.id}`), "for-verity", `seated-member:${w.m.id + 9999}`)
+		expect(peopleSentenceOf(named)).toBe("This question is for Verity.")
+		expect(named.halt).toContain("is addressed to")
+		// Addressed to nobody who can be named: never the raw ref.
+		const nobody = await ask(await form("for-nobody", "character:99999999"), "for-nobody", `character:${w.c.id}`)
+		expect(peopleSentenceOf(nobody)).toBe("This question is for someone else.")
+		expect(nobody.halt).toContain("is addressed to character:99999999")
+
+		// Already answered by a named character, and by nobody who can be named.
+		const done = await ask(await form("done", `character:${w.c.id}`, `character:${w.c.id}`), "done", `character:${w.c.id}`)
+		expect(peopleSentenceOf(done)).toBe("Verity already answered this.")
+		expect(done.halt).toContain(`was already answered by character:${w.c.id}`)
+		const unknown = await ask(await form("done2", `character:${w.c.id}`, "character:99999999"), "done2", `character:${w.c.id}`)
+		expect(peopleSentenceOf(unknown)).toBe("Someone already answered this.")
+
+		// Through the surface a person reads: the sentence alone for a member; the technical text stays the run record's.
+		const { notePeopleHalt, takePeopleSentence } = await import("$lib/server/pipelines/runtime/host.types")
+		const { receiptHaltFor } = await import("$lib/server/pipelines/runtime/haltExplanation")
+		const surface = (r: any, runId: string) => {
+			notePeopleHalt(runId, r.halt, peopleSentenceOf(r)!)
+			const stamped = takePeopleSentence(runId, r.halt)
+			const receipt = { outcome: "halt", nodes: [], haltReason: r.halt, meta: { peopleSentence: stamped } } as never
+			return {
+				member: receiptHaltFor({ isAdmin: false }, "action", receipt, r.halt),
+				administrator: receiptHaltFor({ isAdmin: true }, "action", receipt, r.halt),
+				record: (receipt as { haltReason: string }).haltReason
+			}
+		}
+		const forSomeone = surface(nobody, "surface-7")
+		expect(forSomeone.member).toBe("This question is for someone else.")
+		expect(forSomeone.member).not.toContain("character:99999999")
+		expect(forSomeone.administrator).toBe("This question is for someone else.")
+		expect(forSomeone.record).toContain("is addressed to character:99999999")
+		const answered = surface(unknown, "surface-6")
+		expect(answered.member).toBe("Someone already answered this.")
+		expect(answered.member).not.toContain("character:99999999")
+		expect(answered.administrator).toBe("Someone already answered this.")
+		expect(answered.record).toContain("was already answered by character:99999999")
+	})
+
+	test("a seated character with no name at all is never shown as an empty name", async () => {
+		const w = await world()
+		const blank = await card(w.u.id, "")
+		const bm = await member(w.b.id, blank.id)
+		await testDb.insert(schema.sessionCharacters).values({
+			sessionId: w.s.id,
+			characterId: blank.id,
+			castMemberId: bm.id
+		} as any)
+		const { answererName } = await import("$lib/server/pipelines/runtime/fireAction")
+		expect(await answererName(db(), `character:${blank.id}`, w.s.id)).toBeNull()
+		const { insertLegacy, appendParts } = await import("$lib/server/messages/store")
+		const { peopleSentenceOf } = await import("$lib/server/pipelines/runtime/host.types")
+		const { createHost } = await import("$lib/server/pipelines/runtime/host")
+		const msg = await insertLegacy(db(), { sessionId: w.s.id, role: "assistant", content: "Is there a room here?" })
+		const block = (id: string, extra: object) => ({
+			kind: "choices",
+			id,
+			head: msg.id,
+			question: "Is there a room here?",
+			actions: [{ fn: "room", action: "x#room", label: "Build it", choice: "build" }],
+			...extra
+		})
+		await appendParts(db(), msg.id, [
+			{
+				type: "core:blocks",
+				data: {
+					blocks: [
+						block("for-blank", { addressee: `character:${blank.id}` }),
+						block("done-blank", {
+							addressee: `character:${w.c.id}`,
+							answered: { by: `character:${blank.id}`, at: new Date().toISOString(), choice: "build" }
+						})
+					]
+				}
+			} as any
+		])
+		const host = createHost(db(), {
+			sessionId: w.s.id,
+			userId: w.u.id,
+			specId: "test:spec/answer",
+			runId: "run-s3-blank"
+		} as any)
+		const node = { key: "answer", definitionId: "core:outlet/answer-form", definitionVersion: 1 } as any
+		const ask = (blockId: string, addressee: string) =>
+			host.commit!({ messageId: msg.id, blockId, addressee, answer: { choice: "build" } }, node) as Promise<any>
+		const other = await ask("for-blank", `character:${w.c.id}`)
+		expect(peopleSentenceOf(other)).toBe("This question is for someone else.")
+		const done = await ask("done-blank", `character:${w.c.id}`)
+		expect(peopleSentenceOf(done)).toBe("Someone already answered this.")
+	})
 })
 
 describe("set-stat-config names the new form in its halt sentence (★S3-1)", () => {

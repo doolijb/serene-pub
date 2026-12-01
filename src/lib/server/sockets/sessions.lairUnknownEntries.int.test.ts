@@ -22,6 +22,11 @@ import {
 	WORLD_LORE_TYPE_ID,
 	entryInsert
 } from "$lib/server/utils/lorebookEntries"
+import {
+	describePhases,
+	startStatementProfile,
+	type StatementPhase
+} from "$lib/server/utils/statementProfile"
 import { insertCastMember } from "$lib/server/characters/versions"
 import {
 	NOTHING_MARKED_RECEIPT,
@@ -147,6 +152,18 @@ vi.mock("$lib/server/embedding", () => ({
 	embed: async () => [],
 	batchEmbed: async () => []
 }))
+
+/** Statements during the turn and after it returns (events settled), second world. */
+// 1269: the listing of a session's actions reloads no action the genre's list
+// already judged (2 statements each).
+const DURING_CEILING = 1269
+// 200: the turn-order run and the narrator world build fall wholly after the
+// reply returns; the reply's own ceiling is lower by as much.
+const AFTER_CEILING = 200
+// The split falls where the await order puts it; the total is the stable quantity.
+// 1469: each Lair pipeline reads its *Show outcomes* setting in one step; the
+// listing of a session's actions reloads no action the genre's list already judged.
+const TOTAL_CEILING = 1469
 
 const SECRET = "The ashguard keep a vault beneath the third bell tower."
 const AT = new Date("2026-01-01T00:00:00.000Z")
@@ -287,21 +304,15 @@ function recordingIo(userId: number, sessionId: number) {
 	} as any
 }
 
-/** Fire one turn; the voice's prompt and the statements the whole turn cost. */
+/** Fire one turn; the voice's prompt and the statements it cost: during the turn, and after it returns until the session's events settle. */
 async function fire(w: World, entry: Record<string, unknown>, voice: string) {
 	const { sessionsFireTurnHandler } = await import("./sessions")
-	const client = (
-		testDb as unknown as {
-			$client: { query: (...a: unknown[]) => unknown }
-		}
-	).$client
-	const original = client.query.bind(client)
-	let statements = 0
-	client.query = (...args: unknown[]) => {
-		statements++
-		return original(...args)
-	}
 	proseCalls.length = 0
+	const { settleSessionEvents } = await import(
+		"$lib/server/pipelines/runtime/sessionEvents"
+	)
+	const profile = startStatementProfile(testDb, "during")
+	let phases: StatementPhase[]
 	try {
 		const res = await sessionsFireTurnHandler.handler(
 			{
@@ -312,18 +323,22 @@ async function fire(w: World, entry: Record<string, unknown>, voice: string) {
 			() => {}
 		)
 		expect((res as any)?.error).toBeUndefined()
-		await (
-			await import("$lib/server/pipelines/runtime/sessionEvents")
-		).settleSessionEvents()
+		profile.phase("after")
+		await settleSessionEvents()
 	} finally {
-		client.query = original
+		phases = profile.stop()
 	}
 	const mine = proseCalls.filter((c) => c.who === voice)
 	expect(
 		mine.length,
 		`no ${voice} prose call among ${proseCalls.map((c) => c.who)}`
 	).toBe(1)
-	return { prompt: mine[0]!.prompt, statements }
+	return {
+		prompt: mine[0]!.prompt,
+		statements: phases[0]!.count,
+		after: phases[1]!.count,
+		phases
+	}
 }
 
 const pickBrannoc = (w: World) =>
@@ -374,8 +389,13 @@ describe("The Lair's delver turn and the knowledge filter", () => {
 		const b = await pickBrannoc(second)
 		expect(b.prompt).toContain(SECRET)
 		kn2Note(
-			`[unknown-entries lair baseline] sha256=${sha(a.prompt)} statements=${a.statements} (second world ${sha(b.prompt)}, ${b.statements})`
+			`[unknown-entries lair baseline] sha256=${sha(a.prompt)} statements=${a.statements}+${a.after} (second world ${sha(b.prompt)}, ${b.statements}+${b.after})`
 		)
+		kn2Note(`[unknown-entries lair profile, second world] ${describePhases(b.phases)}`)
+		// Ceilings are the measured values. A change that raises one says why in its report.
+		expect(b.statements).toBeLessThanOrEqual(DURING_CEILING)
+		expect(b.after).toBeLessThanOrEqual(AFTER_CEILING)
+		expect(b.statements + b.after).toBeLessThanOrEqual(TOTAL_CEILING)
 		expect(firstDifference(a.prompt, b.prompt)).toBe("identical")
 	})
 

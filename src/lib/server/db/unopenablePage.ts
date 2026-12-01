@@ -47,6 +47,12 @@ body {
 main { max-width: 44rem; margin: 0 auto; }
 h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 1rem; }
 h2 { font-size: 1.05rem; margin: 2rem 0 .5rem; }
+h3 { font-size: 1rem; margin: 1.25rem 0 .25rem; }
+ul.startup-steps { list-style: none; margin: 1rem 0; padding: 0; }
+ul.startup-steps > li {
+	padding: .6rem 0; border-bottom: 1px solid rgba(127,127,127,.25);
+}
+ul.startup-steps .state { opacity: .75; }
 code {
 	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 	font-size: .9em; word-break: break-all;

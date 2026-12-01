@@ -1,0 +1,26 @@
+# BRIEF ap-5-fix — the scope review's findings on ap-5 — 2026-11-20
+
+One supervisor, at most 2 workers. App repo. Read `.claude/guides/multi-agent.md`, `plans/briefs/BRIEF-r4-common.md`, `plans/briefs/BRIEF-ap-5.md` (with its corrections), `plans/REPORT-ap-5-2026-11-20.md` (its Scope review section is this lane's list). Rulings (owner 2026-11-18): AP6 "Remove both: the lorebook becomes exactly what the source ships"; AP8 "Before deleting, copy each row a session points at into that session's notes". Standing: branches, presences and scenes captured from play are never deleted or replaced by an update.
+
+Files: `src/lib/server/plugins/providedBooks.ts`, `providedBooksMirror.int.test.ts`, `providedBooks.int.test.ts`; `src/lib/server/lorebooks/copyNamedRows.ts`, `copyNamedRows.int.test.ts`, `tableRegistry.ts` + `tableRegistry.copyInto.int.test.ts` (only if cast amendments need the copy); `docs/{plugins,lorebooks,sessions}.md`; NOMENCLATURE (the provided-lorebook row, §25). Anything else: stop and report.
+
+1. **The keep rule, narrowed** (`providedBooks.ts` ~1665–1717). A doomed row is kept (and listed) only when one of these hangs on it: a session's captured scene (dated by a doomed history entry), a scene's cast line, a presence captured from play, a play-written child entry **in P** (`lorebook_id = P` on that arm — finding 2), or a tie on a session's line (ap-5a copies no links; kept until the owner rules, mark the arm with a one-line comment stating the rule). **Drop the amendment, version and template value/config arms.** Instead a session whose line of P holds an amendment, version, stat value/config or cast amendment on a doomed row counts as naming it: `sessionsNaming` (`copyNamedRows.ts`) includes that session (its reading's line, `onLineAtSql` with the fork cut), so the copy carries those rows into its notes, and the doomed row is then deleted. `cast_amendments` on S's line are copied with the member like its versions (state how; if the copy cannot carry them without a wider change, stop and report).
+2. **Presences on main:** find whether a presence on P's main line can be play-captured (a source session or message on the row) as against shipped by the file. If it can, the presence arm covers it too; if every main-line presence is the file's, say so in a comment with the column that proves it.
+3. **Log what a person must be able to find:** each line of the update's `problems` (kept rows, failed copies) goes to `console.warn` in the way `sayWarnings` does (~951), with the slug; no raw error text reaches a page. Correct the docs sentence that says where they appear.
+4. **The "nothing left" check is complete:** `REFS` (`copyNamedRows.ts` ~205–321) gains specs for member and entry references in `session_tags`, `session_changes`, `session_imprints`, `widget_settings` (find each column / JSON path; the brief's reference list names them). A session naming a doomed row only there gets its copy.
+5. **Docs and ledger:** `docs/sessions.md` and `docs/plugins.md` say exactly the narrowed rule (what is copied, what is kept and why); §25 gains `removedSentence`, `ProvidedRemoval`, `removed.kept`, `removed.playWritten`.
+
+## Tests (mirror, through a real update)
+- A session on a **fork** with a version, an amendment, a stat value and a cast amendment on its line for a doomed member/entry: after the update the doomed rows are gone from P, the session reads the same text and values from its notes, nothing kept.
+- A play-written entry in a session's notes filed under a doomed entry: re-pointed to the copy, the doomed row deleted.
+- A tie on a session's line: the doomed row kept and listed, one warning logged.
+- A session naming a doomed member only through a session tag (and one through a widget setting): copied, then deleted.
+- Presence per item 2.
+- The earlier mirror cases stay green unedited except where this brief changes the rule (list each edit).
+
+## Rules
+Edit tool only for existing files (no `sed -i`, no `cat >>`, no scripted rewrites, no `prettier --write`); no git that changes index or tree; no build, no npm install, no migration; inside `db.transaction` only `tx`. Comments state the rule, never the history (no "no longer", "used to", "now"). Another lane (rg-1e) is live in the session settings and routines files: stay in your files. Tests under the shared lock, paths first, never `-u`:
+`flock /tmp/claude-1000/-home-jody-github-serene-pub/c4d03dff-b9b2-4178-92cd-10084eb4de8b/scratchpad/heavy.lock systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 --quiet bash -c "npx vitest run <paths> --maxWorkers=3 > <log in that scratchpad> 2>&1"`. Typecheck: `NODE_OPTIONS=--max-old-space-size=10240 npx tsc --noEmit -p .` (for real; paste the output).
+
+## Done
+`tsc` 0; green: `src/lib/server/plugins/providedBooks*`, `src/lib/server/lorebooks` (the copy, fold and registry tests), `src/lib/client/admin/sections/plugins`, `src/lib/shared/conformance`. Report under 450 words: the keep rule as built (each arm, file:line); how a forked session's rows are carried; item 2's answer; the specs added; every sentence a person reads that changed (★); tests with log paths; mirror cases edited; noticed and not done; rules broken.

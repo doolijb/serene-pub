@@ -1,0 +1,74 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+(node:1575499) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ |dom| src/lib/client/lorebooks/providedBookReader.dom.test.ts (8 tests | 2 failed) 331ms
+     × its Book settings view shows the server's sentence, with no Clone and no field 26ms
+     × its Book settings view shows the server's sentence, with no Clone and no field 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/lorebooks/providedBookReader.dom.test.ts > a read-only provided lorebook of kind book, for an administrator > its Book settings view shows the server's sentence, with no Clone and no field
+AssertionError: expected <input type="checkbox" …(5)></input> to be null
+
+- Expected:
+null
+
++ Received:
+<input
+  aria-labelledby="switch:c23:label"
+  id="switch:c23:input"
+  name="new-lorebook-timeline"
+  style="border: 0px; height: 1px; margin: -1px; overflow: hidden; padding: 0px; position: absolute; width: 1px; white-space: nowrap; word-wrap: normal;"
+  type="checkbox"
+  value="on"
+/>
+
+ ❯ src/lib/client/lorebooks/providedBookReader.dom.test.ts:195:6
+    193|    expect(
+    194|     document.querySelector("input:not(#new-lorebook-name), textarea")
+    195|    ).toBeNull()
+       |      ^
+    196|   })
+    197|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |dom| src/lib/client/lorebooks/providedBookReader.dom.test.ts > a read-only provided lorebook of kind book, for a member > its Book settings view shows the server's sentence, with no Clone and no field
+AssertionError: expected <input type="checkbox" …(5)></input> to be null
+
+- Expected:
+null
+
++ Received:
+<input
+  aria-labelledby="switch:c47:label"
+  id="switch:c47:input"
+  name="new-lorebook-timeline"
+  style="border: 0px; height: 1px; margin: -1px; overflow: hidden; padding: 0px; position: absolute; width: 1px; white-space: nowrap; word-wrap: normal;"
+  type="checkbox"
+  value="on"
+/>
+
+ ❯ src/lib/client/lorebooks/providedBookReader.dom.test.ts:195:6
+    193|    expect(
+    194|     document.querySelector("input:not(#new-lorebook-name), textarea")
+    195|    ).toBeNull()
+       |      ^
+    196|   })
+    197|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  14:41:17
+   Duration  10.78s (transform 8.11s, setup 14ms, import 10.22s, tests 331ms, environment 112ms)
+

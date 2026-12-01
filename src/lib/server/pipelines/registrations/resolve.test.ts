@@ -3,7 +3,8 @@
  * three layers over rows as stored, judged against a published set.
  */
 import { describe, expect, it } from "vitest"
-import { mergeLayers } from "./resolve"
+import { mergeLayers, oneToRun } from "./resolve"
+import type { EffectiveRegistration } from "@serene-pub/sdk"
 import {
 	actionRegistration,
 	eventRegistration,
@@ -112,5 +113,23 @@ describe("mergeLayers", () => {
 		expect(m.effective.find((r) => r.key === reply.key)?.values).toEqual({ reading: { params: { lore: false } } })
 		expect(m.effective.find((r) => r.key === reply.key)?.changedBy).toEqual(["preset", "session"])
 		expect(m.offered.find((r) => r.key === reply.key)?.values).toEqual({ reading: { params: { scene: false } } })
+	})
+})
+
+describe("oneToRun", () => {
+	const reg = (key: string, isDefault = false) => ({ key, ...(isDefault ? { default: true } : {}) }) as unknown as EffectiveRegistration
+	const regs = [reg("a→x", true), reg("b→y")]
+
+	it("the stored key runs when it is among them", () => {
+		expect(oneToRun(regs, "b→y")).toEqual({ chosen: regs[1] })
+	})
+
+	it("a stored key that is gone runs the default and says which was missing", () => {
+		expect(oneToRun(regs, "gone→nowhere")).toEqual({ chosen: regs[0], missing: "gone→nowhere" })
+	})
+
+	it("nothing stored runs the default; no default and nothing stored runs none", () => {
+		expect(oneToRun(regs, null)).toEqual({ chosen: regs[0] })
+		expect(oneToRun([reg("b→y")], null)).toEqual({ chosen: null })
 	})
 })

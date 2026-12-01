@@ -123,6 +123,20 @@
 		transition: opacity var(--transition-duration-fast) ease-out;
 	}
 
+	/* The stamp moves only when the phone tab bar is on screen (the nav carries
+	   data-phone-tabbar; it is not drawn in full screen, and a page without
+	   the shell, like the setup gate, has none). The bar is pt-2 (8) + h-12
+	   buttons (48) + pb-3 (12) + border-t (1) and switches on the viewport's
+	   lg, so a viewport query is right. The stamp (10.4px) goes in the bar's
+	   own 12px bottom padding strip, in the right corner, under the tab labels
+	   and over nothing, and is never hidden. */
+	@media (width < 64rem) {
+		:global(body:has([data-phone-tabbar])) .prerelease-watermark {
+			bottom: 0;
+			line-height: 0.75rem;
+		}
+	}
+
 	.prerelease-watermark.is-near {
 		opacity: 0;
 	}

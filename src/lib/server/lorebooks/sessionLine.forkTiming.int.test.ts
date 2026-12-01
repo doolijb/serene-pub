@@ -203,6 +203,33 @@ describe("a refused write forks nothing", () => {
 		await expectNoFork(w)
 	})
 
+	test("a write on a lorebook that keeps a timeline, with nothing dated, is refused in words and forks nothing", async () => {
+		const w = await world()
+		await testDb
+			.update(schema.sessions)
+			.set({ storyClockYear: null, storyClockMonth: null, storyClockDay: null })
+			.where(eq(schema.sessions.id, w.session.id))
+		const { setValue, StateRefusal } = await import("$lib/server/state/write")
+		await expect(
+			setValue(db(), ctxOf(w), change(w, WEATHER, "storm"))
+		).rejects.toBeInstanceOf(StateRefusal)
+		await expectNoFork(w)
+	})
+
+	test("the same write on a lorebook that keeps no timeline forks with no date", async () => {
+		const w = await world()
+		await testDb
+			.update(schema.lorebooks)
+			.set({ timelineEnabled: false })
+			.where(eq(schema.lorebooks.id, w.book.id))
+		const { setValue } = await import("$lib/server/state/write")
+		await setValue(db(), ctxOf(w), change(w, WEATHER, "storm"))
+		const s = await sessionOf(w.session.id)
+		expect(s.lineOnFirstWrite).toBe(false)
+		const [made] = (await linesOf(w.book.id)).filter((b) => b.id === s.lorebookBranchId)
+		expect(made).toMatchObject({ forkYear: null, forkMonth: null, forkDay: null })
+	})
+
 	test("a write that passes forks, and lands on the new line", async () => {
 		const w = await world()
 		const { setValue } = await import("$lib/server/state/write")

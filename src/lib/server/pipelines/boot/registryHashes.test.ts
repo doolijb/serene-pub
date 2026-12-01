@@ -171,7 +171,10 @@ const PUBLISHED_HASHES: Record<string, string> = {
 	// (`S.spokenMeta`, the S6 record kept on the line) and a `params` slot
 	// (`replace`, swap the line's earlier speech). Proven speech-only: the
 	// contracts diff for this definition is exactly those two. (was "1f92305dec26b9")
-	"core:outlet/attach-audio@1": "1b89057ef5ad36",
+	// Moved 2026-11-24 (spk-1): the in-port `media` (`S.mediaList`, a line's
+	// spoken files in play order — one take), additive under @1; `audio` stays
+	// the one-file port. (was "1b89057ef5ad36")
+	"core:outlet/attach-audio@1": "69954d887e29f",
 	// Same day, same port, same reason. (was "1427daa9dd3b33")
 	"core:outlet/attach-image@1": "1a83777d127f38",
 	// Moved (L2/L3, contracts batch 2, 2026-09-17) — answer 3, and nothing
@@ -597,7 +600,10 @@ const PUBLISHED_HASHES: Record<string, string> = {
 	// {direction}, `template` (jinja2), `variables`, `params` {streaming,
 	// gapMs}; `review.fields` ['cues','text']; `skipCodeBlocks` left with the
 	// cue task. (was "d72aee8a96401")
-	"core:oracle/speak@1": "115012f3717eba",
+	// Moved 2026-11-24 (spk-1): the out-port `media` (`S.mediaList`, every file
+	// of the line in play order), additive under @1; `main`/`audio` carry the
+	// first file. (was "115012f3717eba")
+	"core:oracle/speak@1": "815cee5a706ed",
 	// 🚧 NEW 2026-10-28 (speech build, lane A): a line's text → its speech
 	// cues (who speaks each span, in which voice, with which inflection).
 	"core:task/cue-lines@1": "34df3bdd9d588",
@@ -715,7 +721,7 @@ const PUBLISHED_HASHES: Record<string, string> = {
 	// (lorebooks C2). Edited in place; no migration (the slug's pointer moves at
 	// boot). (was "140fe9926f31bc")
 	// Moved 2026-11-16 (kn-2a): the params slot gained `knownToSpeaker` (was "8a660280c2cef")
-	"core:query/world-lore@1": "10470d82c74e65", // 2026-11-17 wt-1b-fix2: speakerInCast param added (was "2d6c79205a8a5")
+	"core:query/world-lore@1": "17dd151ca749b6", // 2026-11-19 cm-1-w4: speakerMemory param added (was "10470d82c74e65"); 2026-11-17 wt-1b-fix2: speakerInCast param added (was "2d6c79205a8a5")
 	// Moved (W1, 2026-09-17): gained the `speaker` in-port — a participant
 	// reference naming whose private lore this read is for, wired inside a
 	// repeating clause so two voices of one turn read two pools from one
@@ -736,7 +742,7 @@ const PUBLISHED_HASHES: Record<string, string> = {
 	// port (lorebooks C2). Edited in place; no migration (the slug's pointer moves
 	// at boot). (was "d57fea94d7a4b")
 	// Moved 2026-11-16 (kn-2a): the params slot gained `knownToSpeaker` (was "14fab76b8a3b72")
-	"core:query/character-lore@1": "194231eec16f7a", // 2026-11-17 wt-1b-fix2: speakerInCast param added (was "1e39536e4c1f9d")
+	"core:query/character-lore@1": "1ec6efe5177c34", // 2026-11-19 cm-1-w4: speakerMemory param added (was "194231eec16f7a"); 2026-11-17 wt-1b-fix2: speakerInCast param added (was "1e39536e4c1f9d")
 	// Gained the `channel` param in 0.6-preview (migration 0149, 20 §7);
 	// default 'main' reproduces the legacy read byte-for-byte.
 	//
@@ -783,7 +789,8 @@ const PUBLISHED_HASHES: Record<string, string> = {
 	// Dungeon Crawler roll line) are left out of the read. Default on, so
 	// every other spec reads what it read. Measured with other lanes'
 	// in-flight edits in the tree. (was "4d8a07e5d38b0")
-	"core:query/session-history@1": "88becba316579", // 2026-11-15 time-t6b: firsthandFor/firsthandBy in-ports added (was "bf56f6315cb53")
+	// 2026-11-15 time-t6b: firsthandFor/firsthandBy in-ports added (was "bf56f6315cb53")
+	"core:query/session-history@1": "190e422628e33d", // 2026-11-21 cpl-H2: the `outcomeNumbers` in-port added (wired, the genre's own Show outcomes field decides; unwired, ⏳ the `showDice` fallback) (was "88becba316579")
 	// Lair character turns (owner ruling 2026-09-30): the standing turn plan
 	// a character turn plays from. A new type: no migration.
 	"core:query/turn-plan@1": "a71a679f5d817",
@@ -860,9 +867,11 @@ const PUBLISHED_HASHES: Record<string, string> = {
 	// gained "leave it empty for no ceiling", and display text is stripped
 	// before hashing, so the whole of the movement is the missing `default`.
 	// (was "133fb1aab4e288")
-	"core:query/relationships-perspectives@1": "1a2d5179a4bc15",
+	// 2026-11-19 cm-3-w2: speakerMemory param added (was "1a2d5179a4bc15")
+	"core:query/relationships-perspectives@1": "186a3647253d60",
 	// (was "1a709dd0599745")
-	"core:query/relationships-known@1": "fd3cbb1afbf80",
+	// 2026-11-19 cm-3-w2: speakerMemory param added (was "fd3cbb1afbf80")
+	"core:query/relationships-known@1": "be767c55a631d",
 	// The graph as a ranked retrieval mechanism (ruling 2026-09-10, Q1) — the
 	// same three layers the two nodes above publish as keyed sections, read
 	// instead as candidates in the `relationships` budget band and ordered
@@ -882,7 +891,7 @@ const PUBLISHED_HASHES: Record<string, string> = {
 	// not the descriptor's. Proven: the descriptor with only `loreLinks` deleted
 	// hashes to the old pin. (was "11a0d9e6e56a49")
 	// Moved 2026-11-16 (kn-2a): the params slot gained `knownToSpeaker` (was "14d6e302a08f1f")
-	"core:query/relationship-search@1": "1a5fd6b54189fd", // 2026-11-17 wt-1b-fix2: speakerInCast param added (was "1b81c3ff16d8fe")
+	"core:query/relationship-search@1": "5783fe8be150d", // 2026-11-19 cm-1-w4: speakerMemory param added (was "1a5fd6b54189fd"); 2026-11-17 wt-1b-fix2: speakerInCast param added (was "1b81c3ff16d8fe")
 	"core:query/graph-scenes@1": "3d0bc6433032e",
 	// The third gather branch, added in 0.6 after its absence was found: the
 	// split into world and character lore left `history` with no node, so those
@@ -906,7 +915,7 @@ const PUBLISHED_HASHES: Record<string, string> = {
 	// port (lorebooks C2). Edited in place; no migration (the slug's pointer moves
 	// at boot). (was "e1166297a747a")
 	// Moved 2026-11-16 (kn-2a): the params slot gained `knownToSpeaker` (was "dd12a4e6fec4c")
-	"core:query/history-entries@1": "1f75b839ead8b3", // 2026-11-17 wt-1b: speakerInCast param added (was "12766ab08547dc"); 2026-11-15 time-t6c1: firsthandFor/firsthandBy in-ports added (was "1403d2cf364be7")
+	"core:query/history-entries@1": "319793569a352", // 2026-11-19 cm-1-w4: speakerMemory param added (was "1f75b839ead8b3"); 2026-11-17 wt-1b: speakerInCast param added (was "12766ab08547dc"); 2026-11-15 time-t6c1: firsthandFor/firsthandBy in-ports added (was "1403d2cf364be7")
 	// Re-projected by 0186: the same `scanDepth` correction, on this type's own
 	// duplicate declaration of the field. Deliberately still a separate schema
 	// rather than folded into the shared `loreSlots` — the two overlap in that
@@ -978,7 +987,7 @@ const PUBLISHED_HASHES: Record<string, string> = {
 	// C2). Edited in place; no migration (the slug's pointer moves at boot). (was
 	// "404416a976bd")
 	// Moved 2026-11-16 (kn-2a): the params slot gained `knownToSpeaker` (was "190c56d8514e39")
-	"core:query/lorebook-triggers@1": "1408f4f7947c", // 2026-11-17 wt-1b-fix2: speakerInCast param added (was "16fd141a62a540")
+	"core:query/lorebook-triggers@1": "1519ac452612aa", // 2026-11-19 cm-1-w4: speakerMemory param added (was "1408f4f7947c"); 2026-11-17 wt-1b-fix2: speakerInCast param added (was "16fd141a62a540")
 	// A **new** type (2026-09-17), so no migration and no bump — the same
 	// sentence `entry-keys@1` below stands on. It is the **listing** door the
 	// five definitions above are not: no mechanism runs, nothing is scored, and
@@ -1008,7 +1017,7 @@ const PUBLISHED_HASHES: Record<string, string> = {
 	// off, a row carries no `links`. Proven: the snapshot entry with only that
 	// param deleted hashes back to the old pin. (was "13572f1bddbdd1")
 	// Moved 2026-11-16 (kn-2a): the params slot gained `knownToSpeaker` (was "3763af6fd2ef8")
-	"core:query/lorebook-entries@1": "22fb8e73e9705", // 2026-11-17 wt-1b-fix2: speakerInCast param added (was "1d216a5ff76edb")
+	"core:query/lorebook-entries@1": "124595b0cfa692", // 2026-11-19 cm-1-w4: speakerMemory param added (was "22fb8e73e9705"); 2026-11-17 wt-1b-fix2: speakerInCast param added (was "1d216a5ff76edb")
 	// A **new** type, so no migration and no bump — policy's own sentence,
 	// "adding a new type is safe and needs no migration". Nothing else in this
 	// table moved when it landed, which is the check that says the declaration
@@ -1058,7 +1067,7 @@ const PUBLISHED_HASHES: Record<string, string> = {
 	// R3). Edited in place; no migration (the slug's pointer moves at boot). (was
 	// "1e4527ac6d1122")
 	// Moved 2026-11-16 (kn-2a): the params slot gained `knownToSpeaker` (was "3ecd7d4089af2")
-	"core:query/vector-search@1": "c895bfa8b3ca", // 2026-11-17 wt-1b-fix2: speakerInCast param added (was "821f094ea983f")
+	"core:query/vector-search@1": "1ddf6842e8298b", // 2026-11-19 cm-1-w4: speakerMemory param added (was "c895bfa8b3ca"); 2026-11-17 wt-1b-fix2: speakerInCast param added (was "821f094ea983f")
 	// New 2026-10-02 (lorebooks C2/R4, E-2): the cast's presences as the run's
 	// session reads them — its line, and `at` its story clock. A new type.
 	// E M0 2026-10-28: the `atHour` in-port and `placements` out-port (lane T3/T4, SHAPES L3). (was "68689a20c23d4")
@@ -1079,7 +1088,7 @@ const PUBLISHED_HASHES: Record<string, string> = {
 	// Edited in place; no migration (the slug's pointer moves at boot). (was
 	// "1c6d05c53e6a7c")
 	// Moved 2026-11-16 (kn-2a): the params slot gained `knownToSpeaker` (was "1b90356d30b294")
-	"core:query/entity-search@1": "1999d3190ce309", // 2026-11-17 wt-1b-fix2: speakerInCast param added (was "3c5fd0b2bbc57")
+	"core:query/entity-search@1": "be00c0c050f3e", // 2026-11-19 cm-1-w4: speakerMemory param added (was "1999d3190ce309"); 2026-11-17 wt-1b-fix2: speakerInCast param added (was "3c5fd0b2bbc57")
 	// Documentation search (U5g, R-18, 2026-09-16) — the guide genre's one
 	// retrieval mechanism: the compiled docs' sections, scored against the
 	// newest messages, published in the `worldLore` band. A **new** type id.
@@ -1112,7 +1121,7 @@ const PUBLISHED_HASHES: Record<string, string> = {
 	// Edited in place; no migration (the slug's pointer moves at boot). (was
 	// "14722f3bd64182")
 	// Moved 2026-11-16 (kn-2a): the params slot gained `knownToSpeaker` (was "1ec6b7b641ddd5")
-	"core:query/entity-link@1": "13527111b3ff52", // 2026-11-17 wt-1b-fix2: speakerInCast param added (was "81843215bfe37")
+	"core:query/entity-link@1": "19387f81e1c718", // 2026-11-19 cm-1-w4: speakerMemory param added (was "13527111b3ff52"); 2026-11-17 wt-1b-fix2: speakerInCast param added (was "81843215bfe37")
 	// Gained a `variables` slot for its post-budget lore and history in
 	// 0.6-preview. Re-projected by migration 0108, on the same terms as 0107.
 	// Migration 0095 — answer 3.
@@ -1862,9 +1871,9 @@ const PUBLISHED_HASHES: Record<string, string> = {
 	"core:query/round-worth@1": "17f5045d5976ed",
 	"core:query/scene-boundaries@1": "12e77a18036ca5" /* new — lead, sense-scn 2026-11-12 */,
 	"core:query/scene-summary-due@1": "d78f075f52a77" /* new — lead, sense-sum 2026-11-12 */,
-	"core:query/earlier-scenes@1": "1b5872c29105dc", // 2026-11-17 wt-1b: speakerInCast param added (was "3dbaa76aa7888"); 2026-11-15 time-t6b: firsthandFor/firsthandBy in-ports added (was "baf88f0f6b87b")
+	"core:query/earlier-scenes@1": "aa4e28812223", // 2026-11-20 cpl-D2: optional `channel` in-port added, the story channel read (was "10fa88f1ee79a6"); 2026-11-19 cm-1-w4: speakerMemory param added (was "1b5872c29105dc"); 2026-11-17 wt-1b: speakerInCast param added (was "3dbaa76aa7888"); 2026-11-15 time-t6b: firsthandFor/firsthandBy in-ports added (was "baf88f0f6b87b")
 	// Moved 2026-11-16 (kn-2a): the params slot gained `knownToSpeaker` (was "1ee43a2b9ae71a")
-	"core:query/entries-named@1": "15e306b5646f3c" /* 2026-11-17 wt-1b-fix2: speakerInCast param added (was "135590a5eb0239"); new — lead, lore-match 2026-11-13 */,
+	"core:query/entries-named@1": "14a7060b2bbc4b" /* 2026-11-19 cm-1-w4: speakerMemory param added (was "15e306b5646f3c"); 2026-11-17 wt-1b-fix2: speakerInCast param added (was "135590a5eb0239"); new — lead, lore-match 2026-11-13 */,
 	"core:outlet/summarize-finished-scene@1": "1803781561967b" /* (was "1443315d18526") — lead, 2026-11-13: it declares `review.fields` (every effectful definition does; the SDK's forms test caught the gap). */,
 	// New 2026-10-31 (M2c path B; pinned by E): the Guide's draft reader (T) and the four library outlets (T), each with review.fields.
 	"core:task/read-library-draft@1": "143fcc2d9e0fb7",

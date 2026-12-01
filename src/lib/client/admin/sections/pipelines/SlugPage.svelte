@@ -995,6 +995,7 @@
 			     page's draft, so a value changed there lands in the same save row. -->
 				<CanvasPanel
 					{slug}
+					name={spec?.name}
 					versions={spec?.versions ?? []}
 					{graph}
 					runs={pipelineRuns}

@@ -80,25 +80,50 @@
 		entryCounts ?? lorebook?.entryCounts ?? {}
 	)
 
-	/** One chip per kind the book holds, in the pool's order. */
+	/** One count per kind the book holds, in the pool's order. */
+	const KINDS = [
+		{
+			typeId: WORLD_LORE_TYPE_ID,
+			one: "world lore entry",
+			many: "world lore entries",
+			icon: Icons.Globe
+		},
+		{
+			typeId: CHARACTER_LORE_TYPE_ID,
+			one: "character lore entry",
+			many: "character lore entries",
+			icon: Icons.User
+		},
+		{
+			typeId: HISTORY_TYPE_ID,
+			one: "history entry",
+			many: "history entries",
+			icon: Icons.Clock
+		},
+		{
+			typeId: LOCATION_TYPE_ID,
+			one: "place",
+			many: "places",
+			icon: Icons.MapPin
+		},
+		{
+			typeId: ITEM_TYPE_ID,
+			one: "item",
+			many: "items",
+			icon: Icons.Package
+		}
+	]
+
+	/** A count in words: `1 place`, `7 places`. */
+	function phrase(n: number, one: string, many: string) {
+		return `${n} ${n === 1 ? one : many}`
+	}
+
 	let kindChips = $derived(
-		[
-			{
-				typeId: WORLD_LORE_TYPE_ID,
-				title: "World lore",
-				icon: Icons.Globe
-			},
-			{
-				typeId: CHARACTER_LORE_TYPE_ID,
-				title: "Character lore",
-				icon: Icons.User
-			},
-			{ typeId: HISTORY_TYPE_ID, title: "History", icon: Icons.Clock },
-			{ typeId: LOCATION_TYPE_ID, title: "Places", icon: Icons.MapPin },
-			{ typeId: ITEM_TYPE_ID, title: "Items", icon: Icons.Package }
-		]
-			.map((chip) => ({ ...chip, count: counts[chip.typeId] ?? 0 }))
-			.filter((chip) => chip.count > 0)
+		KINDS.map((kind) => ({
+			...kind,
+			count: counts[kind.typeId] ?? 0
+		})).filter((kind) => kind.count > 0)
 	)
 
 	function handleClick() {
@@ -175,6 +200,7 @@
 					<RulesFitLine
 						fits={lorebook.rulesetFitByGenre}
 						freeform={isFreeformBook(lorebook.primaryRuleset)}
+						class="text-left"
 					/>
 				</div>
 			</div>
@@ -183,15 +209,31 @@
 	{#snippet extraContent()}
 		<div class="flex gap-2 text-xs">
 			{#if bindingsCount > 0}
-				<div class="flex items-center gap-1" title="Cast members">
+				{@const words = phrase(
+					bindingsCount,
+					"cast member",
+					"cast members"
+				)}
+				<div
+					class="flex items-center gap-1"
+					title={words}
+					data-lorebook-count="cast"
+				>
 					<Icons.Users size={12} aria-hidden="true" />
-					{bindingsCount}
+					<span aria-hidden="true">{bindingsCount}</span>
+					<span class="sr-only">{words}</span>
 				</div>
 			{/if}
-			{#each kindChips as chip (chip.typeId)}
-				<div class="flex items-center gap-1" title={chip.title}>
-					<chip.icon size={12} aria-hidden="true" />
-					{chip.count}
+			{#each kindChips as kind (kind.typeId)}
+				{@const words = phrase(kind.count, kind.one, kind.many)}
+				<div
+					class="flex items-center gap-1"
+					title={words}
+					data-lorebook-count={kind.typeId}
+				>
+					<kind.icon size={12} aria-hidden="true" />
+					<span aria-hidden="true">{kind.count}</span>
+					<span class="sr-only">{words}</span>
 				</div>
 			{/each}
 		</div>

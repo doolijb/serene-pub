@@ -7,11 +7,15 @@
  * wants scenes handled registers `core:spec/scene-boundaries` (code only, no
  * model; core genres: every 2 rounds). Each run asks
  * `core:query/scene-boundaries@1`, which is `sceneBoundariesOf` below: it
- * reads only the `main` channel's standing lines at least a declared number
- * of rounds old (`depth`; core genres: 2), starting after the channel's
- * latest scene boundary or decided or offered scene cue (a branch: after its
- * last copied line), and finds where a boundary trigger fired among them,
- * checks it still holds, and returns it. The routine then places each one
+ * reads each story lane's standing lines (`main`, then each channel the
+ * genre declares with `lore: 'story'`) with that lane's own rounds, at least
+ * a declared number of rounds old (`depth`; core genres: 2), starting after
+ * the lane's latest scene boundary or decided or offered scene cue (a branch:
+ * after its last copied line), and finds where a boundary trigger fired among
+ * them, checks it still holds, and returns it with its lane. The opening, a
+ * time action and the judged check are `main`'s; the genre's one place key
+ * serves the session, so a place change fires on every story lane. The
+ * routine then places each one
  * through `core:outlet/propose-scene-cue@1` (`proposeJudgedSceneCue` with a
  * `trigger`): a scene cue at the line, then Suggested offers the *New scene?*
  * chip, Automatic opens the scene there (`openScene`) and marks the cue
@@ -20,7 +24,7 @@
  * The triggers evaluated, line by line, against the line before it:
  *
  *  · **opening** — the genre's first scene (`shape.scenes.first`): the
- *    session's first story line on `main`;
+ *    session's first story line on `main` (no other lane has one);
  *  · **day crossed** — the two lines' story-clock stamps fall on different
  *    days (or months, or years, on a coarser clock);
  *  · **time action** — a *Time passes…* press, or a person's step of the
@@ -96,6 +100,7 @@ import { routineLog } from "$lib/server/pipelines/routines/log"
 import { liveMessageWhere } from "$lib/server/messages/store"
 import * as schema from "$lib/server/db/schema"
 import { canonicalChannel } from "$lib/server/messages/channels"
+import { isStoryLane, laneOf } from "$lib/server/channels/storyChannels"
 import { parseChannel, JUDGED_SCENE_TRIGGER } from "@serene-pub/sdk"
 import { SCENE_BOUNDARIES_SPEC_ID } from "@serene-pub/core-catalog"
 import { clockOf } from "$lib/server/state/storyTime"
@@ -369,25 +374,30 @@ interface LengthRun {
 }
 
 /**
- * The triggers that fire at `line`, given the line before it on `main` and
- * the scene the walk is in. The ONE evaluator of the per-trigger tests:
- * read-only — it records nothing and binds nothing. Core's triggers, then
- * the genre's declared ones that apply to `main` (switched on, no `actionKey`
- * stated), in `triggerOrder`.
+ * The triggers that fire at `line`, given the line before it on `channel` (a
+ * story lane) and the scene the walk is in. The ONE evaluator of the
+ * per-trigger tests: read-only — it records nothing and binds nothing. Core's
+ * triggers, then the genre's declared ones that apply to the lane (switched
+ * on, no `actionKey` stated), in `triggerOrder`. The opening and a time
+ * action's marker belong to `main` alone.
  */
 async function firedTriggers(
 	db: Db,
 	ctx: SessionSceneContext,
+	channel: string,
 	line: LineRow,
 	prev: LineRow | undefined,
 	scene: WalkScene,
 	run: LengthRun,
 	stateAt: (key: string, messageId: number) => Promise<string | null>
 ): Promise<string[]> {
-	const channel = "main"
 	const t = ctx.settings.triggers
 	const fired = new Set<string>()
-	if (ctx.first && (await isOpeningLine(db, ctx.sessionId, channel, line.id)))
+	if (
+		ctx.first &&
+		channel === "main" &&
+		(await isOpeningLine(db, ctx.sessionId, channel, line.id))
+	)
 		fired.add(OPENING_TRIGGER)
 	if (t.timeAction) {
 		// The marker a time action left, bound to this line by the hook.
@@ -479,14 +489,19 @@ async function firedTriggers(
  * 🚧 **Where scenes begin** — the scenes routine's walk
  * (`core:query/scene-boundaries@1`). Read-only: it writes nothing.
  *
- * Looks only at `main`'s standing lines at least `depth` rounds old (a round
- * as the turn order counts it, `replayStoryLane`), from after the channel's
- * latest scene boundary or decided or offered scene cue (a branch: after its
- * last copied line) up to the newest such line, and returns where a boundary
- * trigger fired among them and still holds at the newest line read, in line
- * order. A session with none of those starts `every` rounds before the
- * window, so an old session's whole past is never walked. Where the walk
- * starts is derived, never stored.
+ * Walks each story lane of the session (`ctx.storyLanes`, `main` first), each
+ * on its own: that lane's standing lines at least `depth` rounds old (a round
+ * as the turn order counts it, `replayStoryLane` for that lane), from after
+ * the lane's latest scene boundary or decided or offered scene cue (a branch:
+ * after its last copied line) up to the newest such line, and returns where a
+ * boundary trigger fired among them and still holds at the newest line read,
+ * in line order within a lane, `main`'s first. Each boundary names its lane
+ * (`channel`). The lanes share one budget (`SCENE_BOUNDARIES_PER_RUN`). A lane
+ * with nothing old enough is skipped; with no boundary on any lane the answer
+ * is `main`'s `why`. The opening, a time action and the judged check are
+ * `main`'s; the genre's one place key serves every lane. A session with no
+ * anchor starts `every` rounds before the window, so an old session's whole
+ * past is never walked. Where the walk starts is derived, never stored.
  */
 /** How many boundaries one run of the scenes routine returns at most (under the spec's each cap of 20). */
 const SCENE_BOUNDARIES_PER_RUN = 12
@@ -500,12 +515,36 @@ export async function sceneBoundariesOf(
 	const ctx = await sessionSceneContext(db, sessionId)
 	if (!ctx || !ctx.mayPlace) return none("this session places no scenes")
 	if (ctx.settings.mode === "manual") return none("scenes are Manual here")
-	const channel = "main"
+
+	const boundaries: SceneBoundary[] = []
+	let mainWhy: string | undefined
+	for (const lane of ctx.storyLanes) {
+		const room = SCENE_BOUNDARIES_PER_RUN - boundaries.length
+		if (room <= 0) break
+		const found = await laneBoundariesOf(db, ctx, lane, opts, room)
+		if (lane === "main") mainWhy = found.why
+		boundaries.push(...found.boundaries)
+	}
+	return boundaries.length
+		? { boundaries }
+		: { boundaries, ...(mainWhy !== undefined ? { why: mainWhy } : {}) }
+}
+
+/** One story lane's walk: at most `most` boundaries, or the sentence for why none. */
+async function laneBoundariesOf(
+	db: Db,
+	ctx: SessionSceneContext,
+	channel: string,
+	opts: { depth: number; every: number },
+	most: number
+): Promise<{ boundaries: SceneBoundary[]; why?: string }> {
+	const sessionId = ctx.sessionId
+	const none = (why: string) => ({ boundaries: [] as SceneBoundary[], why })
 
 	const { replayStoryLane } = await import(
 		"$lib/server/pipelines/routines/moments"
 	)
-	const { tally, lines: replayed } = await replayStoryLane(db, sessionId)
+	const { tally, lines: replayed } = await replayStoryLane(db, sessionId, channel)
 	const cur = tally?.round ?? 1
 	const old = replayed.filter((l) => l.round <= cur - opts.depth)
 	if (!old.length) return none("no line is old enough yet")
@@ -620,7 +659,6 @@ export async function sceneBoundariesOf(
 
 	// One run returns a bounded handful: the start is derived, so the next run
 	// carries on from what this one placed.
-	const most = SCENE_BOUNDARIES_PER_RUN
 	const boundaries: SceneBoundary[] = []
 	// The `length` trigger's running totals, seeded once with the scene's
 	// live lines before the walk's first line (only when it is set).
@@ -643,7 +681,16 @@ export async function sceneBoundariesOf(
 	}
 	for (const line of walked) {
 		if (boundaries.length >= most) break
-		const fired = await firedTriggers(db, ctx, line, prev, scene, run, stateAt)
+		const fired = await firedTriggers(
+			db,
+			ctx,
+			channel,
+			line,
+			prev,
+			scene,
+			run,
+			stateAt
+		)
 		prev = line
 		if (line.id >= scene.start) {
 			const tk = roughTokens(line.content)
@@ -669,7 +716,7 @@ export async function sceneBoundariesOf(
 			const { reason } = await sceneCueWording(ctx.declaredTriggers, [
 				{ trigger, reason: null }
 			])
-			boundaries.push({ at: line.id, trigger, reason })
+			boundaries.push({ at: line.id, trigger, reason, channel })
 		}
 		scene = { start: line.id, place: await placeOf(line.id) }
 		// The new scene holds just this line.
@@ -691,7 +738,11 @@ export async function sceneBoundariesOf(
  *
  * `runIds` are kept for the caller's signature and are not read.
  * 🚧 Then, whatever happened, the channel's open scene's stored cast is
- * brought up to date (live scenes §15 G3, `refreshOpenSceneCast`).
+ * brought up to date (live scenes §15 G3, `refreshOpenSceneCast`) — in a
+ * session with Scene keeping only. The *End scene here* binding runs in
+ * every session that places scenes: a genre that writes scenes without
+ * Scene keeping keeps its button's follow-up; a time action's marker exists
+ * only where the scenes routine runs.
  */
 export async function watchSceneBoundaries(
 	db: Db,
@@ -724,7 +775,8 @@ export function openSceneCastCause(genreName: string | null): string {
  * cast again and stores it when it moved (`refreshOpenSceneCast`), then
  * tells the session's pages (`scenes:list`, whose rows carry the cast the
  * divider's faces draw). Returns the scene and the cause when it rewrote the
- * cast, else null. A session reading no book has no scene. Never throws.
+ * cast, else null. A session without Scene keeping gets no refresh. A session
+ * reading no book has no scene. Never throws.
  */
 export async function followOpenSceneCast(
 	db: Db,
@@ -732,7 +784,7 @@ export async function followOpenSceneCast(
 ): Promise<{ sceneId: number; cause: string } | null> {
 	try {
 		const ctx = await sessionSceneContext(db, params.sessionId)
-		if (!ctx || !ctx.castRefresh || ctx.settings.mode === "manual")
+		if (!ctx || !ctx.sceneKeeping || !ctx.castRefresh || ctx.settings.mode === "manual")
 			return null
 		const [line] = await db
 			.select({
@@ -786,18 +838,22 @@ export async function followOpenSceneCast(
 }
 
 /**
- * Which lanes core's triggers watch: `main`'s, and any other lane a scene
- * was already placed on. A genre's side channel — the Lair's Sanctum, the
+ * Which lanes core's triggers watch: `main`'s, any story lane of the session
+ * (`ctx.storyLanes`), and any other lane a scene was already placed on. A
+ * genre's side channel that is no story channel — the Lair's Sanctum, the
  * table outside the story — raises no cue of core's until someone has
  * started a scene there; a genre's declared trigger that names a channel
- * (★9) is evaluated on that channel's lanes alone (`watch`).
+ * (★9) is evaluated on that channel's lanes alone (`watch`). The scene lookup
+ * is asked only when the first two answers are no.
  */
 async function watchesLane(
 	db: Db,
+	ctx: SessionSceneContext,
 	sessionId: number,
 	channel: string
 ): Promise<boolean> {
 	if (parseChannel(channel).slug === "main") return true
+	if (isStoryLane(ctx.storyLanes, laneOf(channel))) return true
 	const [row] = await db
 		.select({ id: schema.scenes.id })
 		.from(schema.scenes)
@@ -835,7 +891,7 @@ async function watch(
 		.limit(1)
 	if (!line || line.isHidden || line.isGenerating) return null
 	const channel = canonicalChannel(line.channel)
-	if (!(await watchesLane(db, ctx.sessionId, channel))) return null
+	if (!(await watchesLane(db, ctx, ctx.sessionId, channel))) return null
 
 	if (ctx.settings.triggers.timeAction) await bindTimeActionMarker(db, ctx, line.id, channel)
 

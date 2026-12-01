@@ -296,11 +296,11 @@ export interface MoveDownWords {
 export function moveDownSentence(p: MoveDownProblem, w: MoveDownWords): string {
 	switch (p.kind) {
 		case "onMain":
-			return `${p.row.name} is on main, the bottom of the tree.`
+			return `${p.row.name} is on Main, the bottom of the tree.`
 		case "mixedLines":
 			return "Move entries from one line at a time."
 		case "notBelow":
-			return `${w.lineName(p.target)} is not a line ${w.lineName(p.source)} was forked from. An entry moves only down the tree, toward main.`
+			return `${w.lineName(p.target)} is not a line ${w.lineName(p.source)} was forked from. An entry moves only down the tree, toward Main.`
 		case "history":
 			return `${p.row.name} is a History entry. History entries stay on their line, one for each date.`
 		case "cut": {

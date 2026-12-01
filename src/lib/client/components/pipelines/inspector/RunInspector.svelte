@@ -37,6 +37,8 @@
 		timedOutNotice,
 		wireView,
 		routineLineOf,
+		routineLineWords,
+		isRoutineLineNotARun,
 		startedByOf,
 		type InspectedRun,
 		type NodeRow
@@ -293,9 +295,11 @@
 								: "· superseded"}
 					</span>
 				{/if}
-				<span class={badgeClass[runTone]}>
-					{run.outcome}
-				</span>
+				{#if !isRoutineLineNotARun(routineLine?.kind)}
+					<span class={badgeClass[runTone]}>
+						{run.outcome}
+					</span>
+				{/if}
 				{#if run.haltNodeKey}
 					<span class="font-mono">at {run.haltNodeKey}</span>
 				{/if}
@@ -304,14 +308,12 @@
 				{#if triggerSource}
 					<span data-run-started-by>started by {triggerSource}</span>
 				{/if}
-				{#if routineLine && routineLine.kind !== "ran"}
+				{#if isRoutineLineNotARun(routineLine?.kind)}
 					<span
 						class="chip preset-tonal-surface rounded-full px-2 py-0.5"
 						data-run-routine-line
 					>
-						{routineLine.kind === "skipped"
-							? "routine skipped"
-							: "routine paused"}
+						{routineLineWords(routineLine!.kind as "skipped" | "paused" | "remarked")}
 					</span>
 				{/if}
 				{#if run.isPreview}

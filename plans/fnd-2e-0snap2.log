@@ -1,0 +1,10 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+
+ Test Files  12 passed (12)
+      Tests  81 passed (81)
+   Start at  12:40:59
+   Duration  16.68s (transform 19.34s, setup 128ms, import 42.63s, tests 4.13s, environment 1.52s)
+

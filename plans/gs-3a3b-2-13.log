@@ -1,0 +1,42 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sessions/seatKeys.seatMove.int.test.ts (10 tests | 1 failed) 3070ms
+     × moves member M to seat P in thirteen stores, leaves stamp and blocks, a second call changes nothing 56ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sessions/seatKeys.seatMove.int.test.ts > rekeySessionRefs with a move to a player seat > moves member M to seat P in thirteen stores, leaves stamp and blocks, a second call changes nothing
+AssertionError: expected { left: 1, copied: +0, dropped: +0 } to deeply equal { left: +0, copied: +0, dropped: +0 }
+
+- Expected
++ Received
+
+  {
+    "copied": 0,
+    "dropped": 0,
+-   "left": 0,
++   "left": 1,
+  }
+
+ ❯ src/lib/server/sessions/seatKeys.seatMove.int.test.ts:579:78
+    577|    SEAT_KEY_STORES.filter((st) => tally.rekeyed[st] === 0)
+    578|   ).toEqual(["message_speakers", "message_blocks"])
+    579|   expect({ left: tally.left, copied: tally.copied, dropped: tally.drop…
+       |                                                                              ^
+    580|
+    581|   const after = await dump(s)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  20:02:18
+   Duration  4.33s (transform 1.38s, setup 13ms, import 1.15s, tests 3.07s, environment 0ms)
+

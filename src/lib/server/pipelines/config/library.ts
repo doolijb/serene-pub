@@ -75,6 +75,8 @@ const languageOf = (engineId: string): string => {
 }
 
 export interface LibraryPipeline {
+	/** `pipeline_specs.id` — what a prompt's `createdForSpecId` names. */
+	specId: number
 	slug: string
 	name: string
 	/**
@@ -276,6 +278,8 @@ export interface LibraryPrompt {
 	poolLabel: string
 	/** The pipeline it was authored in, when it records one. */
 	origin?: string
+	/** The pipeline (`LibraryPipeline.specId`) it is filed under; null = administrators only. */
+	createdForSpecId: number | null
 	name: string
 	isImmutable: boolean
 	/** 🚧 R54: hidden from session owners' prompt choice — an administrator's switch. */
@@ -554,6 +558,7 @@ export async function libraryView(db: Db): Promise<LibraryView> {
 		}
 
 		pipelines.push({
+			specId: spec.id,
 			slug: spec.slug,
 			name: spec.name,
 			label: labels.get(spec.id) ?? spec.name,
@@ -596,6 +601,7 @@ export async function libraryView(db: Db): Promise<LibraryView> {
 			...(p.createdForSpecId != null
 				? { origin: labels.get(p.createdForSpecId) }
 				: {}),
+			createdForSpecId: p.createdForSpecId ?? null,
 			name: p.name,
 			isImmutable: !!p.isImmutable,
 			hidden: p.hidden === true,

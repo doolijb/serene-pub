@@ -12,6 +12,14 @@
  * never heard of. The attic (`src/lib/server/attic/`) is exempt: it replays
  * 0.5.3 data and predates the module.
  *
+ * The seven Memory columns of `character_versions` are guarded for updates
+ * too: no `.set(...)` outside `versions.ts` may set one, or take an argument
+ * the scan cannot see into (not an object literal, or one with a spread).
+ * Three further cases count: raw SQL text `UPDATE character_versions` that names a
+ * Memory column, a computed key / method / accessor in the `.set({...})` object,
+ * and an update chain held in a variable (resolved to its table, or opaque when
+ * its table cannot be resolved).
+ *
  * ## What this asserts
  *
  *   - no call `<anything>.insert(<ref>)` where `<ref>` resolves to
@@ -49,7 +57,8 @@
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { describe, expect, test } from "vitest"
-import { scanAll, scanSource, type GuardTable } from "./guardScan"
+import { MEMORY_COLUMN_KEYS } from "$lib/shared/lorebooks/castMemory"
+import { scanAll, scanSource, snake, type GuardTable } from "./guardScan"
 
 const ROOT = resolve(fileURLToPath(import.meta.url), "../../../../..")
 const WRITER = "src/lib/server/characters/versions.ts"
@@ -137,6 +146,93 @@ tx.insert(schema.lorebookEntries)`
 			.filter((f) => !listed(f))
 			.map((f) => `${f.file}:${f.line} ${f.table} (${f.via})`)
 		expect(bad, `insert outside ${WRITER}`).toEqual([])
+	})
+
+	/** A Memory-column write, or a `.set(...)` the scan cannot see into, on `character_versions`. */
+	const memoryWritesOf = (file: string, r: ReturnType<typeof scanSource>) => [
+		...r.columns
+			.filter(
+				(c) =>
+					c.table === "characterVersions" &&
+					c.kind === "write" &&
+					(MEMORY_COLUMN_KEYS as readonly string[]).includes(c.column)
+			)
+			.map((c) => `${file}:${c.line} ${c.column}`),
+		...r.opaqueSets
+			.filter((h) => h.table === "characterVersions")
+			.map((h) => `${file}:${h.line} (opaque set)`),
+		...r.sqlUpdates
+			.filter(
+				(h) =>
+					h.table === "characterVersions" &&
+					MEMORY_COLUMN_KEYS.some((k) => h.columns.includes(snake(k)))
+			)
+			.map((h) => `${file}:${h.line} (raw SQL update)`)
+	]
+
+	test("raw SQL, computed-key and variable-chain controls", () => {
+		const head = `import * as schema from "$lib/server/db/schema"\n`
+		const hits = (body: string) =>
+			memoryWritesOf("src/x.ts", scanSource("src/x.ts", `${head}${body}`))
+		expect(
+			hits(
+				"db.execute(sql`UPDATE character_versions SET remembers_as_of_year = ${y} WHERE id = ${id}`)"
+			)
+		).toHaveLength(1)
+		expect(
+			hits('x("update character_versions set nothing_before_day = 1")')
+		).toHaveLength(1)
+		expect(
+			hits("tx.update(schema.characterVersions).set({ [k]: v })")
+		).toHaveLength(1)
+		expect(
+			hits(
+				"const q = tx.update(schema.characterVersions); await q.set({ remembersAsOfYear: 1 })"
+			)
+		).toHaveLength(1)
+		expect(
+			hits("const q = tx.update(tableOf(x)); await q.set({ a: 1 })")
+		).toEqual(["src/x.ts:2 (opaque set)"])
+		expect(hits("x(\"UPDATE character_versions SET name = 'x'\")")).toEqual(
+			[]
+		)
+		expect(hits("map.set(k, v); store.set(v)")).toEqual([])
+		expect(
+			hits(
+				"const m = new Map(); m.set(k, v); const q = tx.update(schema.lorebookEntries); await q.set({ a: 1 })"
+			)
+		).toEqual([])
+	})
+
+	test("memory-write scanner positive controls", () => {
+		const head = `import * as schema from "$lib/server/db/schema"\n`
+		const found = (set: string) =>
+			memoryWritesOf(
+				"src/x.ts",
+				scanSource(
+					"src/x.ts",
+					`${head}tx.update(schema.characterVersions).set(${set}).where(x)`
+				)
+			)
+		expect(found("{ remembersAsOfYear: 3 }")).toHaveLength(1)
+		expect(found("castMemoryColumns(x)")).toHaveLength(1)
+		expect(found("{ ...x }")).toHaveLength(1)
+		expect(found("{ get remembersAsOfYear() { return 3 } }")).toEqual([
+			"src/x.ts:2 (opaque set)"
+		])
+		expect(found("{ remembersAsOfYear() { return 3 } }")).toEqual([
+			"src/x.ts:2 (opaque set)"
+		])
+		expect(found("{ extensions: {} }")).toEqual([])
+	})
+
+	test("no write of a Memory column outside versions.ts", () => {
+		const bad: string[] = []
+		for (const [file, r] of all) {
+			if (file === WRITER) continue
+			bad.push(...memoryWritesOf(file, r))
+		}
+		expect(bad, `Memory column write outside ${WRITER}`).toEqual([])
 	})
 
 	test("every allowlist entry still has its site", () => {

@@ -192,7 +192,7 @@
 	     and at the top of a short one alike; on the pane's own ground so the
 	     fields scroll under it. -->
 	<div
-		class="border-surface-200-800 bg-surface-50-950 sticky -bottom-6 z-10 -mx-5 mt-4 flex flex-wrap items-center gap-2 border-t px-5 py-3"
+		class="border-surface-200-800 bg-surface-50-950 sticky bottom-0 z-10 -mx-5 mt-4 flex flex-wrap items-center gap-2 border-t px-5 py-3"
 		role="toolbar"
 		aria-label="Save {noun}"
 	>

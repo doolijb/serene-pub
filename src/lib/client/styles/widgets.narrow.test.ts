@@ -71,6 +71,24 @@ describe("narrow panels", () => {
 		expect(lastValue('[data-widget-part~="stat-slot.bar-value"]', "white-space")).toBe("nowrap")
 	})
 
+	it("a phone-width composer: the face alone, Send and Stop as their icon, after the coarse block", () => {
+		const at = CSS.indexOf("@container sp-widget (width < 30rem)")
+		expect(at).toBeGreaterThan(-1)
+		const end = CSS.indexOf("\n}\n", at)
+		const block = CSS.slice(at, end)
+		for (const part of ["send", "stop"]) {
+			const sel = `[data-widget-part~="messages.composer-${part}"] > span`
+			expect(block, part).toContain(sel)
+		}
+		expect(block).toMatch(/> span\s*\{[^}]*clip-path: inset\(50%\);/)
+		expect(block).toMatch(/> span\s*\{[^}]*position: absolute;/)
+		expect(block).toMatch(/messages\.composer-persona-name"\][^{]*\{\s*display: none;/)
+		expect(block).toMatch(/messages\.composer-send"\],\s*\[data-widget-part~="messages\.composer-stop"\]\s*\{[^}]*padding: 0;/)
+		const coarse = CSS.indexOf("@media (pointer: coarse)", CSS.indexOf("@container sp-widget (width < 64rem)"))
+		expect(coarse).toBeGreaterThan(-1)
+		expect(at).toBeGreaterThan(coarse)
+	})
+
 	it("the minimal pill gives its field the first row in a narrow box", () => {
 		const at = CSS.indexOf("@container sp-widget (width < 22rem)")
 		expect(at).toBeGreaterThan(-1)

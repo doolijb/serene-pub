@@ -78,7 +78,7 @@
 
 	let cut = $derived(parseMoment(moment))
 	let branchId = $derived(line.branchId)
-	let lineName = $derived(branchName ?? "main")
+	let lineName = $derived(branchName ?? "Main")
 
 	/**
 	 * The presences this line can see, earliest first: its own, and each
@@ -462,7 +462,7 @@
 			<div class="flex items-center gap-2">
 				<p class="text-surface-600-400 text-meta min-w-0 flex-1">
 					Written to <strong>{lineName}</strong>
-					{#if branchId != null}, so it is not a presence on main.{/if}
+					{#if branchId != null}, so it is not a presence on Main.{/if}
 				</p>
 				<button
 					class="btn btn-sm preset-filled-primary-500"

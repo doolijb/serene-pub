@@ -201,7 +201,8 @@ export function createDraftSession(opts: {
 		}
 	}
 
-	async function fork(ownerSlug: string, name: string, label: string): Promise<string | null> {
+	/** `ownerSlug` is sent only while the pub has none stored. */
+	async function fork(ownerSlug: string | undefined, name: string, label: string): Promise<string | null> {
 		busy = true
 		error = null
 		try {
@@ -209,7 +210,7 @@ export function createDraftSession(opts: {
 				socket,
 				event: "pipelines:fork" as any,
 				errorEvent: "pipelines:fork:error" as any,
-				params: { slug, ownerSlug, name, label } as any,
+				params: { slug, ...(ownerSlug ? { ownerSlug } : {}), name, label } as any,
 				match: (r: any) => typeof r?.slug === "string",
 				timeoutMs: 60_000
 			})
@@ -325,7 +326,4 @@ export function bumpPatch(semver: string): string {
 	return `${m[1]}.${m[2]}.${Number(m[3]) + 1}`
 }
 
-export const OWNER_SLUG = /^[a-z0-9]+([.-][a-z0-9]+)*$/
 export const SPEC_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/
-/** The owner segment of an id (`acme.lab:spec/reply` → `acme.lab`). */
-export const ownerOf = (id: string) => id.split(":")[0] ?? ""

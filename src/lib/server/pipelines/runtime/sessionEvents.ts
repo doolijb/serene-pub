@@ -9,7 +9,9 @@
  * listeners through `plugins/eventHost`, (c) runs the core-internal
  * listeners for `turn-order-changed` (A7: auto-advance and the
  * `sessions:turnOrder` push — not yet built), and (d) dispatches the spec
- * the session's genre or preset binds to the event. Before A2, data events
+ * the session's genre or preset binds to the event, then raises the
+ * turn-order ask after an event that can change whose turn it is (the one
+ * registration the session's choice names, or the default, answers it). Before A2, data events
  * reached only the ledger and only three sites dispatched; now a send, a
  * finished reply, a delete, a settings save and a cast toggle all take one
  * road, and every payload carries its `cause` — who or what did it — which
@@ -44,7 +46,12 @@ import {
 	lockedEventSpec,
 	type PresetFallback
 } from "$lib/server/pipelines/entities/presetBindings"
-import { registrationsOn } from "$lib/server/pipelines/registrations/resolve"
+import {
+	effectiveRegistrations,
+	onEvent,
+	registrationsOn,
+	type SessionRegistrations
+} from "$lib/server/pipelines/registrations/resolve"
 import {
 	admitDescendant,
 	closeBranch,
@@ -59,7 +66,18 @@ import {
 } from "$lib/server/pipelines/runtime/capPause"
 import { saveReceipt } from "$lib/server/pipelines/runtime/receipts"
 import type { SessionIo } from "$lib/server/pipelines/runtime/liveRow"
-import { minAgeOf, sessionEvents as sdkSessionEvents, type EventCause, type Receipt } from "@serene-pub/sdk"
+import {
+	CORE_EVENTS,
+	DEFAULT_CHANNEL,
+	eventIdOf,
+	minAgeOf,
+	packageEventById,
+	parseChannel,
+	sessionEvents as sdkSessionEvents,
+	type EventCause,
+	type Receipt,
+	type TurnOrderAskedPayload
+} from "@serene-pub/sdk"
 import { and, eq } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import {
@@ -75,10 +93,13 @@ import { routineRunOf, routinesEnabled, type RoutineRunFact } from "$lib/server/
  * round ending, a scene opening or closing, the story clock moving. Each
  * describes something already on record (the line, the scene row, the
  * clock's `session-updated`); a ledger row for it would reach the next
- * reply's `sessionChanges` once per turn forever, saying nothing new.
+ * reply's `sessionChanges` once per turn forever, saying nothing new. The
+ * turn-order ask is a request about an event already on record, so it has
+ * no row either.
  */
 const OFF_LEDGER: ReadonlySet<string> = new Set([
 	"core:event/turn-order-changed@1",
+	eventIdOf(CORE_EVENTS.turnOrderAsked),
 	sdkSessionEvents.turnEnded,
 	sdkSessionEvents.roundEnded,
 	sdkSessionEvents.sceneOpened,
@@ -92,6 +113,25 @@ const OFF_LEDGER: ReadonlySet<string> = new Set([
 	sdkSessionEvents.messageSettled,
 	sdkSessionEvents.sceneSummaryApplied,
 	sdkSessionEvents.sessionArchived
+])
+
+/**
+ * The events after which core raises the turn-order ask: the ones that can
+ * change whose turn it is. Core raises it on this one list and carries the
+ * cause in the payload; an option that should not answer a cause gates on it
+ * as its first step.
+ */
+export const ASKS_TURN_ORDER: ReadonlySet<string> = new Set([
+	sdkSessionEvents.messageCompleted,
+	sdkSessionEvents.messageEdited,
+	sdkSessionEvents.messageDeleted,
+	sdkSessionEvents.messageHidden,
+	sdkSessionEvents.memberAdded,
+	sdkSessionEvents.memberRemoved,
+	sdkSessionEvents.castChanged,
+	sdkSessionEvents.sessionUpdated,
+	sdkSessionEvents.sessionBranched,
+	sdkSessionEvents.annexChanged
 ])
 
 /**
@@ -141,6 +181,8 @@ export async function emitSessionEvent(
 		 * `wait: true` is for a caller that needs the dispatch's answer.
 		 */
 		wait?: boolean
+		/** The session's registrations, when the caller has just read them (no second read). */
+		registrations?: SessionRegistrations
 	}
 ): Promise<{ dispatched: SessionEventDispatch | null }> {
 	const given = (opts.payload ?? {}) as Partial<SessionEventPayload> & {
@@ -157,6 +199,22 @@ export async function emitSessionEvent(
 		at
 	} as SessionEventPayload
 	const cause = payload.cause
+	// The channel of the run that records a package's event, read as it is recorded (the (b2) push).
+	let pushChannel: string | undefined
+	if (opts.io && cause?.runId && packageEventById(opts.event)) {
+		try {
+			// The registry first, before anything awaits: the run may end the moment this call yields.
+			const known = runRegistry.runChannelOf(cause.runId)
+			if (known !== undefined) {
+				if (parseChannel(known).slug !== DEFAULT_CHANNEL) pushChannel = known
+			} else {
+				const { runFrameChannels } = await import("$lib/server/channels/lanePush")
+				pushChannel = (await runFrameChannels(db, { runId: cause.runId }))[0]
+			}
+		} catch (err) {
+			console.warn(`[sessionEvents] the channel of ${opts.event}'s run was not read:`, err)
+		}
+	}
 	// 🚧 A line a run landed, noted for the message-settled emit its run makes
 	// once its receipt is saved (`settledLines.ts`). A person's edit is no landing.
 	if (
@@ -219,15 +277,17 @@ export async function emitSessionEvent(
 		)
 	}
 
-	// (b2) A package's event reaches everything in the session (R56): its
-	// clients, whose page hands it to the widgets. Core's own events reach
-	// clients as the pushes they already have.
+	// (b2) A package's event reaches the session's clients (R56), whose page
+	// hands it to the widgets: everyone, or only the readers of the channel of
+	// the run that recorded it (`pushChannel`, read as the event was recorded,
+	// so the push never depends on the run still being registered). Core's own
+	// events reach clients as the pushes they already have.
 	if (opts.io) {
 		try {
 			const { pushRecordedEvent, recordedEventPushOf } = await import(
 				"$lib/server/sessions/recordedEventPush"
 			)
-			const push = recordedEventPushOf(opts.event, payload, opts.sessionId, at)
+			const push = recordedEventPushOf(opts.event, payload, opts.sessionId, at, pushChannel)
 			if (push) await pushRecordedEvent(opts.io, push)
 		} catch (err) {
 			console.warn(`[sessionEvents] the push for ${opts.event} failed:`, err)
@@ -273,8 +333,9 @@ export async function emitSessionEvent(
 	// pending) and the open scene's cast refresh. It fires no boundary
 	// trigger: the scenes routine (`core:spec/scene-boundaries`) finds those a
 	// couple of rounds later, and a session whose genre or preset registers
-	// none gets none. One read when the session is Manual or places no
-	// scene; never throws.
+	// none gets none. The cast refresh runs only for a session with Scene
+	// keeping; the *End scene here* binding for every session that places
+	// scenes. Never throws.
 	if (opts.event === sdkSessionEvents.messageCompleted) {
 		const messageId = (payload as { messageId?: unknown }).messageId
 		if (typeof messageId === "number") {
@@ -525,6 +586,7 @@ async function settleRest(
 		depthOnly?: boolean
 		io?: SessionIo
 		signal?: AbortSignal
+		registrations?: SessionRegistrations
 	},
 	payload: SessionEventPayload,
 	cause: EventCause | undefined,
@@ -598,17 +660,18 @@ async function settleRest(
 	// the session, the payload, the cause, the instant; the host adds the
 	// settings document as `session` at run start (A3).
 	let dispatched: SessionEventDispatch | null = null
+	let resolved: SessionRegistrations | null = null
 	try {
-		const [session] = await db
-			.select({ genreId: schema.sessions.genreId })
-			.from(schema.sessions)
-			.where(eq(schema.sessions.id, opts.sessionId))
-			.limit(1)
-		if (session) {
+		resolved =
+			opts.registrations && opts.registrations.sessionId === opts.sessionId
+				? opts.registrations
+				: await effectiveRegistrations(db, opts.sessionId)
+		if (resolved) {
 			dispatched = await dispatchSessionEvent(db, {
 				sessionId: opts.sessionId,
 				userId: opts.userId,
-				genreId: session.genreId ?? STANDARD_GENRE_ID,
+				genreId: resolved.genreId,
+				registrations: resolved,
 				event: opts.event,
 				input: {
 					event: opts.event,
@@ -630,6 +693,36 @@ async function settleRest(
 	} catch (err) {
 		console.warn(`[sessionEvents] dispatch for ${opts.event} failed:`, err)
 	}
+
+	// The turn-order ask: raised only where an option is registered on it, so a
+	// session with none costs no statement. `wait` keeps the order written before
+	// the turn-ended work queued after this.
+	const askId = eventIdOf(CORE_EVENTS.turnOrderAsked)
+	if (resolved && ASKS_TURN_ORDER.has(opts.event) && onEvent(resolved.effective, askId).length > 0)
+		try {
+			await emitSessionEvent(db, {
+				sessionId: opts.sessionId,
+				userId: opts.userId,
+				event: askId,
+				// The parent payload's `lineage` rides along, so what the ask wakes links to the routine behind it.
+				payload: {
+					sessionId: opts.sessionId,
+					at,
+					asked: opts.event,
+					...(cause ? { cause } : {}),
+					...((payload as { lineage?: unknown }).lineage
+						? { lineage: (payload as { lineage?: unknown }).lineage }
+						: {})
+				} satisfies TurnOrderAskedPayload & { lineage?: unknown },
+				...(opts.lineage ? { lineage: opts.lineage, depthOnly: opts.depthOnly } : {}),
+				...(opts.io ? { io: opts.io } : {}),
+				...(opts.signal ? { signal: opts.signal } : {}),
+				registrations: resolved,
+				wait: true
+			})
+		} catch (err) {
+			console.warn(`[sessionEvents] the turn-order ask after ${opts.event} failed:`, err)
+		}
 
 	/**
 	 * (e) 🚧 The session's **routines** (PLAN-layering D2/D7, lane 6): each
@@ -664,7 +757,7 @@ async function settleRest(
  * the one resolver (`registrations/resolve.ts`). An event may carry several
  * registrations; each runs in order when its `when` holds, and this names
  * the first (`registrations` lists them all, `skipped` the ones whose `when`
- * did not hold). A preset registration that no longer resolves falls back to
+ * did not hold). A preset registration that does not resolve falls back to
  * the genre's defaults on the event and says so (`fallback`, ruled
  * 2026-09-10). With no session in hand, the genre's defaults answer.
  *
@@ -687,22 +780,39 @@ export interface SessionEventResolution {
 	 * receipt, the banner and the admin notice all state.
 	 */
 	fallback?: PresetFallback
+	/** On an event where one registration runs: what the session stored, and whether that option is gone. */
+	choice?: {
+		stored: string | null
+		missing?: string
+		none?: "no-default" | "gone-no-default"
+		candidates?: Array<{ spec: string; key: string }>
+	}
 }
 
 export async function resolveSessionEventVerdict(
 	db: Db,
 	genreId: string,
 	event: string,
-	scope?: { sessionId?: number | null }
+	scope?: { sessionId?: number | null; registrations?: SessionRegistrations; payload?: unknown }
 ): Promise<SessionEventResolution> {
 	try {
 		// The session's registrations answer for the session's own genre; a
 		// caller naming another genre is answered by that genre's defaults.
-		if (scope?.sessionId != null && (await sessionGenreIs(db, scope.sessionId, genreId))) {
-			const on = await registrationsOn(db, scope.sessionId, event)
+		const given =
+			scope?.registrations && scope.registrations.sessionId === scope.sessionId ? scope.registrations : null
+		if (
+			scope?.sessionId != null &&
+			(given ? given.genreId === genreId : await sessionGenreIs(db, scope.sessionId, genreId))
+		) {
+			// The event's payload, when the caller has it: an event registration's `when` reads it as `event`.
+			const on = await registrationsOn(db, scope.sessionId, event, {
+				...(given ? { resolved: given } : {}),
+				...(scope.payload !== undefined ? { payload: scope.payload } : {})
+			})
 			const said = on.fallback ? { fallback: on.fallback } : {}
 			const registrations = on.run.map((r) => ({ spec: r.pipeline, key: r.key, minAge: minAgeOf(r) }))
 			const skipped = on.skipped.map((r) => ({ spec: r.pipeline, key: r.key }))
+			const choice = on.choice ? { choice: on.choice } : {}
 			if (registrations.length)
 				return {
 					spec: registrations[0]!.spec,
@@ -710,12 +820,13 @@ export async function resolveSessionEventVerdict(
 					minAge: registrations[0]!.minAge,
 					registrations,
 					...(skipped.length ? { skipped } : {}),
+					...choice,
 					...said
 				}
-			if (skipped.length) return { spec: null, skipped, ...said }
+			if (skipped.length) return { spec: null, skipped, ...choice, ...said }
 			// Nothing registered on the event: core's default save still
 			// answers `message-offered` (owner ruling 2026-10-15).
-			return { spec: defaultEventSpec(event), ...said }
+			return { spec: defaultEventSpec(event), ...(on.choice?.none ? choice : {}), ...said }
 		}
 		return {
 			spec: (await lockedEventSpec(db, genreId, event)) ?? defaultEventSpec(event)
@@ -820,6 +931,8 @@ export async function dispatchSessionEvent(
 		 * ran when it was first emitted and must not run again.
 		 */
 		onlyRegistration?: string
+		/** The session's registrations, when the caller has them in hand (no second read). */
+		registrations?: SessionRegistrations
 	}
 ): Promise<SessionEventDispatch | null> {
 	const resolved = await resolveSessionEventVerdict(
@@ -827,7 +940,12 @@ export async function dispatchSessionEvent(
 		opts.genreId,
 		opts.event,
 		// The session is in hand here, so its registrations answer.
-		{ sessionId: opts.sessionId }
+		{
+			sessionId: opts.sessionId,
+			...(opts.registrations ? { registrations: opts.registrations } : {}),
+			// What `core:inlet/session-event@1` publishes as `payload` is what a `when` reads as `event`.
+			payload: (opts.input as { payload?: unknown } | null | undefined)?.payload
+		}
 	)
 	/**
 	 * 🚧 Every registration on the event runs, in order, each its own run
@@ -854,12 +972,24 @@ export async function dispatchSessionEvent(
 				skipped: resolved.skipped,
 				lineage: opts.lineage
 			}).catch(() => undefined)
+		// An event where one option runs, with options but none chosen, is said.
+		else if (resolved.choice?.none && resolved.choice.candidates?.length)
+			await noOptionReceipt(db, {
+				sessionId: opts.sessionId,
+				userId: opts.userId,
+				event: opts.event,
+				none: resolved.choice.none,
+				stored: resolved.choice.stored,
+				candidates: resolved.choice.candidates,
+				lineage: opts.lineage
+			}).catch(() => undefined)
 		return await dispatchOne(db, opts, { spec: null, ...(resolved.fallback ? { fallback: resolved.fallback } : {}) })
 	}
 	const first = await dispatchOne(db, opts, {
 		spec: list[0]!.spec,
 		registrationKey: list[0]!.key || undefined,
 		minAge: (list[0] as { minAge?: number }).minAge,
+		...(resolved.choice?.missing ? { missingChoice: resolved.choice.missing } : {}),
 		...(resolved.fallback ? { fallback: resolved.fallback } : {})
 	})
 	const others: SessionEventDispatch[] = []
@@ -912,7 +1042,14 @@ async function dispatchOne(
 		expectSpec?: string
 	}
 ,
-	resolved: { spec: string | null; registrationKey?: string; minAge?: number; fallback?: PresetFallback }
+	resolved: {
+		spec: string | null
+		registrationKey?: string
+		minAge?: number
+		fallback?: PresetFallback
+		/** The stored option that does not exist: the default ran in its place. */
+		missingChoice?: string
+	}
 ): Promise<SessionEventDispatch | null> {	if (opts.expectSpec && resolved.spec !== opts.expectSpec && opts.lineage) {
 		const reason =
 			`the pipeline answering ${opts.event} changed while this waited at the cycle cap ` +
@@ -923,7 +1060,8 @@ async function dispatchOne(
 			sessionId: opts.sessionId,
 			userId: opts.userId,
 			lineage: opts.lineage,
-			reason
+			reason,
+			peopleSentence: "The session's setup changed while this was paused, so it was not continued."
 		})
 		return { specSlug: opts.expectSpec, receipt, refused: reason }
 	}
@@ -1003,7 +1141,11 @@ async function dispatchOne(
 				userId: opts.userId,
 				sessionId: opts.sessionId,
 				specId: resolved.spec,
-				kind: "action"
+				kind: "action",
+				// A child is about the channel its parent is about.
+				...(runRegistry.runChannelOf(opts.lineage.parentRunId)
+					? { aboutChannel: runRegistry.runChannelOf(opts.lineage.parentRunId)! }
+					: {})
 			})
 		: null
 	const onParentAbort = () =>
@@ -1041,10 +1183,13 @@ async function dispatchOne(
 			// A run reached through a substitution says so on its own receipt.
 			// The explain surface reads it from there, which is where every other
 			// "why did the turn do that" answer already lives.
-			...(resolved.fallback
+			...(resolved.fallback || resolved.missingChoice
 				? {
 						meta: {
-							preset: { via: "fallback", ...resolved.fallback }
+							...(resolved.fallback ? { preset: { via: "fallback", ...resolved.fallback } } : {}),
+							...(resolved.missingChoice
+								? { turnOrderOption: { via: "default", missing: resolved.missingChoice } }
+								: {})
 						}
 					}
 				: {})
@@ -1077,6 +1222,68 @@ async function dispatchOne(
 				)
 		}
 	}
+}
+
+/**
+ * An event where one option runs, with options registered and none chosen
+ * (none marked default, or the stored one gone and none marked), ran nothing:
+ * one halt row on the first option's pipeline says which. No nodes ran.
+ */
+async function noOptionReceipt(
+	db: Db,
+	opts: {
+		sessionId: number
+		userId: number
+		event: string
+		none: "no-default" | "gone-no-default"
+		stored: string | null
+		candidates: Array<{ spec: string; key: string }>
+		lineage?: RunLineage
+	}
+): Promise<void> {
+	const runId = uuidv4()
+	const keys = opts.candidates.map((c) => c.key).join(", ")
+	const reason =
+		opts.none === "gone-no-default"
+			? `nothing ran on ${opts.event}: the stored option '${opts.stored}' is gone and none is marked default (${keys})`
+			: `nothing ran on ${opts.event}: no option is marked default (${keys})`
+	const first = opts.candidates[0]!
+	if (opts.lineage) {
+		await refusalReceipt(db, {
+			runId,
+			specId: first.spec,
+			sessionId: opts.sessionId,
+			userId: opts.userId,
+			lineage: opts.lineage,
+			reason
+		})
+		return
+	}
+	const { loadPublished } = await import("$lib/server/pipelines/boot/bootstrap")
+	const doc = await loadPublished(db, first.spec)
+	const now = Date.now()
+	await saveReceipt(
+		db,
+		{
+			runId,
+			specId: first.spec,
+			specVersion: doc?.version ?? "0.0.0",
+			schemaVersion: 1,
+			seed: "",
+			triggerSource: "event",
+			triggerFamily: "event",
+			registrationKey: first.key,
+			depth: 0,
+			startedAt: now,
+			endedAt: now,
+			outcome: "halt",
+			haltReason: reason,
+			nodes: [],
+			emitted: [],
+			consumption: { tokens: 0, nodeExecutions: 0 }
+		} as Receipt,
+		{ sessionId: opts.sessionId, userId: opts.userId, artifacts: [] }
+	)
 }
 
 /**
@@ -1167,6 +1374,8 @@ export async function refusalReceipt(
 		cancelledBy?: string
 		/** 🚧 LS2: the family of the run that did not run — an event's unless said (a fire is an action's). */
 		triggerFamily?: string
+		/** The sentence for the people in the session, stamped as `meta.peopleSentence`; `reason` stays the technical text. */
+		peopleSentence?: string
 	}
 ): Promise<Receipt> {
 	const { loadPublished } = await import(
@@ -1192,6 +1401,7 @@ export async function refusalReceipt(
 		...(opts.outcome === "cancelled" && opts.cancelledBy
 			? { cancelledBy: opts.cancelledBy }
 			: {}),
+		...(opts.peopleSentence ? { meta: { peopleSentence: opts.peopleSentence } } : {}),
 		nodes: [],
 		emitted: [],
 		consumption: { tokens: 0, nodeExecutions: 0 }

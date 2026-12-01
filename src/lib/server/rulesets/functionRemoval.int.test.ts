@@ -31,6 +31,7 @@ let userId: number
 beforeAll(async () => {
 	const { createTestDb } = await import("$lib/server/utils/testDb")
 	db = await createTestDb()
+	await db.insert(schema.systemSettings).values({ id: 1 }).onConflictDoNothing()
 	const [u] = await db
 		.insert(schema.users)
 		.values({ username: "admin-fn-removal", password: "x", isAdmin: true } as any)

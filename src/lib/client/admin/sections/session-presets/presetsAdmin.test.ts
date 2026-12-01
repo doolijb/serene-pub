@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { PRESET_STATUS_ORDER, presetDeletion, presetStatus } from "./presetsAdmin"
+import { PRESET_STATUS_ORDER, presetDeletion, presetStatus, visibleSettingRows } from "./presetsAdmin"
 
 const base = { id: 1, name: "Chat", genreId: "core:chat", enabled: true, isDefault: false, isImmutable: false }
 
@@ -38,5 +38,31 @@ describe("presetDeletion", () => {
 			{ label: "Mine", related: [{ label: "No longer the default for", items: ["Chat"] }] }
 		])
 		expect(d.summary).toContain("keep running")
+	})
+})
+
+describe("visibleSettingRows", () => {
+	const sw = { key: "autoAdvance", declared: false }
+	const extent = { key: "autoAdvanceExtent", declared: "round", showIf: { field: "autoAdvance", equals: true } }
+	const keys = (rows: { key: string }[]) => rows.map((r) => r.key)
+
+	it("hides the extent row while the switch is off and shows it when on", () => {
+		expect(keys(visibleSettingRows([sw, extent], () => null))).toEqual(["autoAdvance"])
+		expect(keys(visibleSettingRows([{ ...sw, genre: { value: true } }, extent], () => null))).toEqual(["autoAdvance", "autoAdvanceExtent"])
+	})
+
+	it("this preset's draft wins over the genre's value", () => {
+		const genreOn = { ...sw, genre: { value: true } }
+		const draft = (k: string) => (k === "autoAdvance" ? { value: false } : null)
+		expect(keys(visibleSettingRows([genreOn, extent], draft))).toEqual(["autoAdvance"])
+		const genreOff = { ...sw, genre: { value: false } }
+		expect(keys(visibleSettingRows([genreOff, extent], (k) => (k === "autoAdvance" ? { value: true } : null)))).toEqual([
+			"autoAdvance",
+			"autoAdvanceExtent"
+		])
+	})
+
+	it("a row with no showIf is always drawn", () => {
+		expect(keys(visibleSettingRows([sw], () => null))).toEqual(["autoAdvance"])
 	})
 })

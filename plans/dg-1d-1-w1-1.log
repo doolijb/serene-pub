@@ -1,0 +1,35 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |unit| src/lib/server/pipelines/runtime/haltExplanation.test.ts (28 tests | 1 failed) 10ms
+     × any other halting step keeps its text for everyone 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/server/pipelines/runtime/haltExplanation.test.ts > receiptHaltFor > any other halting step keeps its text for everyone
+AssertionError: expected 'The action could not finish. An admin…' to be 'Only the session\'s owner can change …' // Object.is equality
+
+Expected: "Only the session's owner can change its rules."
+Received: "The action could not finish. An administrator can see the details."
+
+ ❯ src/lib/server/pipelines/runtime/haltExplanation.test.ts:221:63
+    219|   const refusal = "Only the session's owner can change its rules."
+    220|   for (const reader of [{ isAdmin: true }, { isAdmin: false }, null]) {
+    221|    expect(receiptHaltFor(reader, "action", refused, refusal)).toBe(ref…
+       |                                                               ^
+    222|   }
+    223|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 34 passed (35)
+   Start at  17:36:48
+   Duration  10.55s (transform 3.27s, setup 40ms, import 975ms, tests 9.89s, environment 1ms)
+

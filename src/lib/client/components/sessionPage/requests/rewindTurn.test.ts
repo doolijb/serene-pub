@@ -101,6 +101,32 @@ describe("rewindPresses", () => {
 		expect(sent).toHaveLength(2)
 	})
 
+	test("Back names the composer's channel unless it is main; Forward never does", async () => {
+		const sent: Array<[string, unknown]> = []
+		const socket = { emit: (event: string, params: unknown) => void sent.push([event, params]) } as never
+		const on = { channel: "side" as string | null }
+		const presses = rewindPresses(socket, () => 7, () => on.channel)
+		presses.rewindTurn()
+		handlers.get("sessions:rewindTurn")!({ sessionId: 7 })
+		await settle()
+		presses.forwardTurn()
+		handlers.get("sessions:forwardTurn")!({ sessionId: 7 })
+		await settle()
+		for (const channel of ["main", "main:1", null]) {
+			on.channel = channel
+			presses.rewindTurn()
+			handlers.get("sessions:rewindTurn")!({ sessionId: 7 })
+			await settle()
+		}
+		expect(sent).toEqual([
+			["sessions:rewindTurn", { sessionId: 7, channel: "side" }],
+			["sessions:forwardTurn", { sessionId: 7 }],
+			["sessions:rewindTurn", { sessionId: 7 }],
+			["sessions:rewindTurn", { sessionId: 7 }],
+			["sessions:rewindTurn", { sessionId: 7 }]
+		])
+	})
+
 	test("Back pending blocks Forward", () => {
 		const { sent, presses } = setup()
 		presses.rewindTurn()

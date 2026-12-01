@@ -161,6 +161,7 @@ describe.skipIf(underCI)("a damaged data directory", () => {
 		const { renderDatabaseUnopenablePage } = await import(
 			"./unopenablePage"
 		)
+		if (!("error" in state)) throw new Error("not the unopenable state")
 		const response = renderDatabaseUnopenablePage(state.error)
 		expect(response.status).toBe(503)
 		expect(await response.text()).toContain(path.join(brokenRoot, "data"))

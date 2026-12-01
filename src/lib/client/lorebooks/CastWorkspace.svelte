@@ -104,11 +104,19 @@
 	} from "./cast/castVersions"
 	import { rowAtVersion } from "./cast/castVersionRead"
 	import VersionRail from "./time/VersionRail.svelte"
+	import CastMemory from "./time/CastMemory.svelte"
+	import LinePickerDialog from "./navigator/LinePickerDialog.svelte"
+	import type {
+		MemoryDrawingIn,
+		MemoryMember
+	} from "$lib/shared/lorebooks/castMemoryBands"
+	import { showsAdvancedControls } from "$lib/client/advancedControls"
+	import type { CastMemory as CastMemoryValue } from "$lib/shared/lorebooks/castMemory"
 	import VersionDateDialog from "./time/VersionDateDialog.svelte"
 	import { openBookTime } from "./time/bookTime.svelte"
 	import { editsToVersionLabel, momentOfVersion } from "./time/entryVersions"
 	import { parseMoment } from "./time/moment"
-	import type { StoryDate } from "$lib/shared/lorebooks/storyDate"
+	import type { StoryClock, StoryDate } from "$lib/shared/lorebooks/storyDate"
 	import EditHistory from "./editHistory/EditHistory.svelte"
 	import { RESTORE_BLOCKED_UNSAVED } from "./editHistory/editHistoryCopy"
 	import {
@@ -212,6 +220,8 @@
 			tab: "suggestions" | "duplicates"
 			n: number
 		} | null
+		/** Whether the memory drawing's lines dialog is open; the host above the desk/compact switch binds it so the dialog outlives a remount. */
+		memoryLinesOpen?: boolean
 	}
 
 	let {
@@ -219,6 +229,7 @@
 		mode,
 		lens = "list",
 		hasUnsavedChanges = $bindable(false),
+		memoryLinesOpen = $bindable(false),
 		decisions = null,
 		onViewRelationships,
 		suggestionsRequest = null,
@@ -261,6 +272,10 @@
 	const userCtx: { user?: { id: number } | null } | undefined =
 		getContext("userCtx")
 	const panelsCtx = getContext<PanelsCtx | undefined>("panelsCtx")
+	const userSettingsCtx = getContext<UserSettingsCtx | undefined>(
+		"userSettingsCtx"
+	)
+	let advanced = $derived(showsAdvancedControls(userSettingsCtx?.settings))
 	let castRows = $derived(book.cast as unknown as CastRow[])
 	/**
 	 * The book's relationships and cast rows: the workspace's ONE copy (plan
@@ -1021,6 +1036,27 @@
 				})
 			: null
 	)
+	/** The version in force at the lorebook's present on the line being read. */
+	let castInForceNow = $derived(
+		castRail && storedRow
+			? castVersionAt({
+					versions: castRail.versions,
+					rows: memberChanges,
+					line,
+					moment: null,
+					shownVersionId: storedRow.castVersionId ?? null
+				})
+			: null
+	)
+	/** The lorebook's lines for *Remembers as of*: main first. */
+	let memoryLines = $derived([
+		{ id: null as number | null, name: openBookTime.lineName(null) },
+		...openBookTime.branches.map((b) => ({ id: b.id, name: b.name }))
+	])
+	const EMPTY_MEMORY: CastMemoryValue = {
+		remembersAsOf: null,
+		nothingBefore: null
+	}
 	/**
 	 * A version picked on the rail that is not the one in force at its date (a
 	 * second node at a shared date) stays selected while the route's moment is
@@ -1035,6 +1071,69 @@
 			if (picked) return picked
 		}
 		return castInForce
+	})
+	/** From the beginning with a base version: its Memory is the base's, saved on the base id. */
+	let memoryOnBase = $derived(
+		castSelected?.kind === "beginning" && castSelected.versionId != null
+	)
+	/** The Memory the fold shows: the version's own, or the base's on From the beginning. */
+	let memoryShown = $derived(
+		memoryOnBase
+			? (storedRow?.baseMemory ?? EMPTY_MEMORY)
+			: (castSelected?.row?.memory ?? EMPTY_MEMORY)
+	)
+	/** The one save of the shown version's Memory: the fold and the drawing both send it. */
+	function saveShownMemory(memory: Partial<CastMemoryValue>) {
+		return updateCastAmendment(socket, {
+			lorebookId,
+			id: castSelected!.versionId!,
+			subject: "cast",
+			memory
+		})
+	}
+	let memoryLinesMounted = $state(untrack(() => memoryLinesOpen))
+	/** This component's root, for the focus the lines dialog returns to. */
+	let castRoot = $state<HTMLElement>()
+	/**
+	 * What the lines dialog draws: the opened member's Memory as the fold
+	 * shows it, and each other member's Memory in force at the present of the
+	 * line being read.
+	 */
+	let memoryDrawing = $derived.by((): MemoryDrawingIn | null => {
+		if (!selectedMember || !castSelected) return null
+		const others: MemoryMember[] = []
+		for (const m of allMembers) {
+			if (m.id === selectedMember.id) continue
+			const row = castRows.find((r) => r.id === m.id)
+			const rows = castAmendmentsFor?.(m.id) ?? []
+			const { versions } = castVersions({
+				baseVersionId: row?.baseVersionId ?? null,
+				rows,
+				line
+			})
+			const node = castVersionAt({
+				versions,
+				rows,
+				line,
+				moment: null,
+				shownVersionId: row?.castVersionId ?? null
+			})
+			const memory =
+				node.kind === "beginning"
+					? (row?.baseMemory ?? EMPTY_MEMORY)
+					: (node.row?.memory ?? EMPTY_MEMORY)
+			if (memory.remembersAsOf || memory.nothingBefore)
+				others.push({ castId: m.id, name: m.name, memory })
+		}
+		return {
+			opened: {
+				castId: selectedMember.id,
+				name: selectedMember.name,
+				memory: memoryShown
+			},
+			others,
+			onSave: readOnly ? undefined : saveShownMemory
+		}
 	})
 	/** The version the draft is being typed on; follows the selection while the form is clean. */
 	let draftVersionKey = $state<string | null>(null)
@@ -1061,7 +1160,7 @@
 		if (!v) return null
 		// 🚧
 		if (!v.own)
-			return `This version is ${openBookTime.lineName(v.branchId)}'s; open it on ${openBookTime.lineName(v.branchId)} to change it.`
+			return `This version belongs to ${openBookTime.lineName(v.branchId)}; open it on ${openBookTime.lineName(v.branchId)} to change it.`
 		// 🚧
 		if (v.locked)
 			return "A session wrote this version: it can be deleted here, not edited."
@@ -2370,6 +2469,15 @@
 							</button>
 						</div>
 					{/if}
+					{#if book.providedLine}
+						<!-- What a provided book comes with: the line its header says. -->
+						<p
+							class="text-surface-600-400 mb-2 text-xs"
+							data-cast-provided-line
+						>
+							{book.providedLine}
+						</p>
+					{/if}
 					<!-- Outside the fieldset: a reader of a shared book may
 					     still copy the member to their own characters. -->
 					<div class="mb-4 flex justify-end">
@@ -2446,7 +2554,9 @@
 							momentLabel={memberMoment
 								? formatDate(memberMoment)
 								: null}
-							onDelete={() => void requestDelete(selectedMember!)}
+							onDelete={readOnly
+								? undefined
+								: () => void requestDelete(selectedMember!)}
 							onUnlink={(how) =>
 								void unlink(selectedMember!.id, how)}
 							onLinkCharacter={(how) => {
@@ -2458,6 +2568,7 @@
 								? openOwnCard
 								: undefined}
 							canUpdateCard={!readOnly}
+							provided={!!book.providedLine}
 						/>
 					{/snippet}
 					{#snippet memberBelow()}
@@ -2585,6 +2696,26 @@
 								>
 									{@render castForm()}
 								</fieldset>
+								<!-- The Memory fold edits the version shown: only with
+								     advanced controls on, in a book that keeps a
+								     timeline, on a dated version. -->
+								{#if advanced && (castSelected.row || memoryOnBase) && castSelected.versionId != null}
+									{#key castSelected.key}
+										<CastMemory
+											memory={memoryShown}
+											lines={memoryLines}
+											calendar={openBookTime.calendar}
+											{readOnly}
+											inForce={castSelected.key ===
+												castInForceNow?.key}
+											onSave={saveShownMemory}
+											onShowOnLines={() => {
+												memoryLinesMounted = true
+												memoryLinesOpen = true
+											}}
+										/>
+									{/key}
+								{/if}
 								<!-- The wide rail shows the selected version's edits
 								     itself; this fold is the narrow layout's, hidden
 								     wide but mounted so it asks once for both. -->
@@ -2896,7 +3027,11 @@
 	</div>
 {/snippet}
 
-<div class="flex min-h-0 flex-1 flex-col" data-lore-section="cast">
+<div
+	class="flex min-h-0 flex-1 flex-col"
+	data-lore-section="cast"
+	bind:this={castRoot}
+>
 	{#if mode === "desk"}
 		<!-- The same divider and the same remembered share as Entries. -->
 		<ResizableSplit storageKey={LORE_SPLIT_KEY} firstId="loreSplitCast">
@@ -2935,6 +3070,28 @@
 		{@render castList()}
 	{/if}
 </div>
+
+{#if memoryLinesMounted}
+	<LinePickerDialog
+		open={memoryLinesOpen}
+		opensFrom="workspace"
+		{lorebookId}
+		time={openBookTime}
+		timeline={book.timelineEnabled}
+		branchId={line.branchId}
+		clock={null}
+		memoryDrawing={memoryLinesOpen ? memoryDrawing : null}
+		finalFocus={() =>
+			castRoot?.querySelector<HTMLElement>("[data-cast-memory-lines]") ??
+			null}
+		onpick={(choice) =>
+			loreRoute.navigate({
+				type: "setBranch",
+				branch: choice.branchId ?? undefined
+			})}
+		onclose={() => (memoryLinesOpen = false)}
+	/>
+{/if}
 
 <DeleteCastMemberModal
 	open={deleteTarget !== null}

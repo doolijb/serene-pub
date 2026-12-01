@@ -48,6 +48,17 @@ vi.mock("$lib/server/sockets/utils/broadcastHelpers", () => ({
 	broadcastToSessionUsers: async () => {}
 }))
 
+// The release a test ships in place of the catalogue's (null: the real one).
+const shipped = vi.hoisted(() => ({ list: null as any[] | null }))
+vi.mock("$lib/server/lorebooks/starterKits", async (importOriginal) => {
+	const real = await importOriginal<object>()
+	return {
+		...real,
+		shippedKits: () =>
+			shipped.list ?? (real as any).shippedKits()
+	}
+})
+
 const VIS_PRIMER = "core:primer/vis-itineris@1"
 const quiet = (() => {}) as any
 const db = () => testDb as unknown as Db
@@ -598,7 +609,7 @@ describe("deleting a kit whose mark names a plugin", () => {
 })
 
 describe("an upgrade is a diff", () => {
-	test("untouched-changed is rewritten, new upstream added, person-edited kept, disabled carried", async () => {
+	test("untouched-changed and person-edited are rewritten, a deleted one re-created, disabled carried", async () => {
 		const { syncProvidedPrimers } = await import("./providedPrimers")
 		const { setProvidedBookDisabled, rowHashOf } = await import(
 			"./providedBooks"
@@ -623,17 +634,16 @@ describe("an upgrade is a diff", () => {
 			hash: rowHashOf(staleRow),
 			up: "older"
 		}
-		// "edited": a person changed it, and upstream changed too.
+		// "edited": a person changed it, and upstream changed too: the file's words take over.
 		await testDb
 			.update(schema.lorebookEntries)
 			.set({ content: "the person's words" })
 			.where(eq(schema.lorebookEntries.id, entries[edited].id))
 		entries[edited] = { ...entries[edited], up: "older" }
-		// "removed": no longer in the book; the mark forgets it, so it is new upstream.
+		// "removed": a person deleted it; the mark still names it, and it comes back.
 		await testDb
 			.delete(schema.lorebookEntries)
 			.where(eq(schema.lorebookEntries.id, entries[removed].id))
-		delete entries[removed]
 		await testDb
 			.update(schema.lorebooks)
 			.set({
@@ -656,7 +666,7 @@ describe("an upgrade is a diff", () => {
 			original(stale)
 		)
 		expect(nowLive.get(after.mark.entries[edited].id)!.content).toBe(
-			"the person's words"
+			original(edited)
 		)
 		expect(nowLive.get(after.mark.entries[removed].id)!.content).toBe(
 			original(removed)
@@ -670,5 +680,366 @@ describe("an upgrade is a diff", () => {
 				provided: expect.objectContaining({ disabled: true })
 			})
 		})
+	})
+})
+
+describe("a release is followed whole", () => {
+	const basePrimer = async () => {
+		const { getPrimer } = await import("@serene-pub/sdk")
+		return getPrimer(VIS_PRIMER)!
+	}
+	/** A release of the Vis Itineris primer under its own id, its content altered by `alter`. */
+	const release = async (
+		id: string,
+		alter: (c: any) => any = (c) => c,
+		over: Record<string, unknown> = {}
+	) => {
+		const base = await basePrimer()
+		return {
+			...base,
+			id,
+			name: "Refresh test",
+			description: "A release.",
+			...over,
+			content: alter(structuredClone(base.content))
+		} as any
+	}
+	const sync = async (list: any[]) => {
+		shipped.list = list
+		try {
+			const { syncProvidedPrimers } = await import("./providedPrimers")
+			return await syncProvidedPrimers(db(), { version: "1.0.1" })
+		} finally {
+			shipped.list = null
+		}
+	}
+	const rowOf = async (id: string) => (await primerRow(id)).row
+	const markOf = async (id: string) => (await primerRow(id)).mark
+
+	/** A book's world with every id replaced by the words it carries, to compare two books. */
+	async function shapeOf(bookId: number) {
+		const entries = await entriesOf(bookId)
+		const title = new Map(entries.map((e) => [e.id, `${e.title}`]))
+		const members = await testDb
+			.select()
+			.from(schema.lorebookBindings)
+			.where(eq(schema.lorebookBindings.lorebookId, bookId))
+		const name = new Map(members.map((m) => [m.id, m.name]))
+		const nameOfIds = (s: string) =>
+			s
+				.replace(/location:(\d+)/g, (_, i) => `location:${title.get(+i)}`)
+				.replace(/"entryId":(\d+)/g, (_, i) => `"entryId":"${title.get(+i)}"`)
+		const rels = await testDb
+			.select()
+			.from(schema.narrativeRelationships)
+			.where(eq(schema.narrativeRelationships.lorebookId, bookId))
+		const end = (node: number | null, entry: number | null) =>
+			node != null ? `@${name.get(node)}` : `#${title.get(entry!)}`
+		const vals = await testDb.select().from(schema.attributeValues)
+		const ownerName = (v: (typeof vals)[number]) =>
+			v.ownerKind === "cast_member"
+				? name.get(v.ownerId)
+				: v.ownerKind === "location"
+					? title.get(v.ownerId)
+					: undefined
+		const [book] = await testDb
+			.select()
+			.from(schema.lorebooks)
+			.where(eq(schema.lorebooks.id, bookId))
+		const describeHolds = await Promise.all(
+			members.map(async (m) => {
+				const bases = await testDb
+					.select()
+					.from(schema.characterVersions)
+					.where(eq(schema.characterVersions.castMemberId, m.id))
+				// The member's words are its versions' (`character_versions`); the binding's own description column is frozen.
+				return `${m.name}|${bases.map((b) => `${b.name}/${b.description}`).sort().join(";")}`
+			})
+		)
+		return {
+			columns: [
+				book.name,
+				book.description,
+				book.primaryRuleset,
+				book.rulesetVersion,
+				JSON.stringify(book.storyCalendar),
+				book.storyClockYear,
+				book.storyClockMonth,
+				book.storyClockDay,
+				book.storyClockHour,
+				book.storyClockMinute
+			],
+			entries: entries.map((e) => `${e.typeId}|${e.title}|${e.content}`).sort(),
+			members: describeHolds.sort(),
+			ties: rels
+				.map(
+					(r) =>
+						`${end(r.fromNodeId, r.fromEntryId)}>${end(r.toNodeId, r.toEntryId)}|${r.relationshipType}|${r.reverseRelationshipType}|${r.title}|${r.description}`
+				)
+				.sort(),
+			values: vals
+				.filter((v) => ownerName(v) != null)
+				.map(
+					(v) =>
+						`${v.ownerKind}:${ownerName(v)}|${v.slotId}|${nameOfIds(JSON.stringify(v.value))}`
+				)
+				.sort()
+		}
+	}
+	/** The same release written fresh into a book with no mark. */
+	async function writtenFresh(primer: any) {
+		const { writePrimerInto } = await import("$lib/server/lorebooks/starterKits")
+		const { i18nText } = await import("@serene-pub/sdk")
+		const { clockColumns } = await import("$lib/server/state/storyTime")
+		return testDb.transaction(async (tx) => {
+			const [book] = await tx
+				.insert(schema.lorebooks)
+				.values({
+					name: i18nText(primer.name) ?? primer.id,
+					description: i18nText(primer.description) ?? "",
+					userId: adminId,
+					kind: "starter_kit",
+					sessionId: null,
+					primaryRuleset: primer.ruleset
+				})
+				.returning()
+			await writePrimerInto(tx as unknown as Db, {
+				lorebookId: book.id,
+				userId: adminId,
+				primer
+			})
+			await tx
+				.update(schema.lorebooks)
+				.set({
+					storyCalendar: primer.content.calendar ?? null,
+					...clockColumns(primer.content.clock ?? null)
+				})
+				.where(eq(schema.lorebooks.id, book.id))
+			return book.id
+		})
+	}
+	const membersOf = (bookId: number) =>
+		testDb
+			.select()
+			.from(schema.lorebookBindings)
+			.where(eq(schema.lorebookBindings.lorebookId, bookId))
+			.orderBy(schema.lorebookBindings.id)
+	const handEntry = async (bookId: number, typeId: string, title: string, fields = {}) => {
+		const { primerItemRow } = await import("$lib/server/lorebooks/starterKits")
+		const [made] = await testDb
+			.insert(schema.lorebookEntries)
+			.values(
+				primerItemRow(
+					{ key: "hand", kind: "entry", typeId, title, content: "by hand", keys: [], fields } as any,
+					bookId,
+					9000
+				)
+			)
+			.returning()
+		return made
+	}
+
+	test("what the release dropped goes, what it changed follows, what it added is written; a second boot changes nothing", async () => {
+		const ID = "core:primer/refresh-follow@1"
+		const v1 = await release(ID)
+		expect((await sync([v1])).imported).toEqual([ID])
+		const row = await rowOf(ID)
+		const mark1 = await markOf(ID)
+		expect(Object.keys(mark1.cast ?? {})).toHaveLength(7)
+
+		// What a person or an older build left: an entry by hand, columns out of step.
+		const byHand = await handEntry(row.id, "core:entry/world-lore@1", "Added by hand")
+		await testDb
+			.update(schema.lorebooks)
+			.set({ primaryRuleset: "nonsense", storyCalendar: null })
+			.where(eq(schema.lorebooks.id, row.id))
+		const dropPlaceId = mark1.entries[v1.content.places.at(-1).key].id
+		const dropEntryId = mark1.entries[v1.content.entries[0].key].id
+		const dropMember = v1.content.cast.at(-1)
+		const placeBefore = { id: dropPlaceId }
+		expect(
+			(await testDb.select().from(schema.attributeValues)).filter(
+				(v) => v.ownerKind === "location" && v.ownerId === placeBefore.id
+			).length
+		).toBeGreaterThan(0)
+		const renamed = v1.content.cast[0]
+		const renamedId = mark1.cast![renamed.key].binding
+
+		const v2 = await release(ID, (c) => {
+			c.entries = c.entries.slice(1)
+			c.places = c.places.slice(0, -1)
+			c.cast = [
+				{ ...c.cast[0], name: "Odile Marsh-Reed", description: "Rewritten words." },
+				...c.cast.slice(1, -1),
+				{ key: "newcomer", name: "Newcomer", description: "Arrived with the release." }
+			]
+			c.relationships = [
+				...c.relationships,
+				{ from: "newcomer", to: c.cast[1].key, label: "owes", reverseLabel: "is owed by" }
+			]
+			return c
+		}, { name: "Refresh test two", description: "Release two." })
+		const report = await sync([v2])
+		expect(report.upgraded).toEqual([ID])
+		expect(report.problems).toEqual([])
+
+		const live = await entriesOf(row.id)
+		const ids = live.map((e) => e.id)
+		expect(ids).not.toContain(dropEntryId)
+		expect(ids).not.toContain(dropPlaceId)
+		expect(ids).not.toContain(byHand.id)
+		expect(live.map((e) => e.title)).not.toContain("Added by hand")
+		expect(
+			(await testDb.select().from(schema.attributeValues)).filter(
+				(v) => v.ownerKind === "location" && v.ownerId === placeBefore.id
+			)
+		).toEqual([])
+		const members = await membersOf(row.id)
+		expect(members.map((m) => m.name)).not.toContain(dropMember.name)
+		expect(members.map((m) => m.name)).toContain("Newcomer")
+		expect(members.find((m) => m.id === renamedId)!.name).toBe("Odile Marsh-Reed")
+		expect(
+			(await testDb.select().from(schema.attributeValues)).filter(
+				(v) => v.ownerKind === "cast_member" && v.ownerId === mark1.cast![dropMember.key].binding
+			)
+		).toEqual([])
+
+		// The row equals the release written fresh: ties, exits, lead links, sheets, columns.
+		const fresh = await writtenFresh(v2)
+		expect(await shapeOf(row.id)).toEqual(await shapeOf(fresh))
+		const after = await markOf(ID)
+		expect(Object.keys(after.cast!).sort()).toEqual(
+			v2.content.cast.map((m: any) => m.key).sort()
+		)
+		expect(Object.keys(after.entries)).not.toContain(v1.content.entries[0].key)
+
+		// A second boot: no writes, the same mark.
+		const snap = JSON.stringify([
+			await shapeOf(row.id),
+			(await bookRow(row.id)).extraJson,
+			(await membersOf(row.id)).map((m) => m.id),
+			(await testDb.select().from(schema.narrativeRelationships).where(eq(schema.narrativeRelationships.lorebookId, row.id)).orderBy(schema.narrativeRelationships.id)).map((r) => r.id)
+		])
+		expect((await sync([v2])).upgraded).toEqual([])
+		expect(
+			JSON.stringify([
+				await shapeOf(row.id),
+				(await bookRow(row.id)).extraJson,
+				(await membersOf(row.id)).map((m) => m.id),
+				(await testDb.select().from(schema.narrativeRelationships).where(eq(schema.narrativeRelationships.lorebookId, row.id)).orderBy(schema.narrativeRelationships.id)).map((r) => r.id)
+			])
+		).toBe(snap)
+
+		// A release with no calendar and no clock clears both.
+		const v3 = await release(ID, (c) => {
+			delete c.calendar
+			delete c.clock
+			return c
+		}, { name: "Refresh test two", description: "Release two." })
+		expect((await sync([v3])).upgraded).toEqual([ID])
+		const cleared = await bookRow(row.id)
+		expect(cleared.storyCalendar).toBeNull()
+		expect([
+			cleared.storyClockYear,
+			cleared.storyClockMonth,
+			cleared.storyClockDay,
+			cleared.storyClockHour,
+			cleared.storyClockMinute
+		]).toEqual([null, null, null, null, null])
+	})
+
+	test("a row with no cast in its mark and an unchanged hash refreshes once, by name, and not again", async () => {
+		const ID = "core:primer/refresh-legacy@1"
+		const v1 = await release(ID)
+		await sync([v1])
+		const row = await rowOf(ID)
+		const mark = await markOf(ID)
+		const idsBefore = (await membersOf(row.id)).map((m) => [m.id, m.name])
+		const { cast: _cast, ...legacy } = mark
+		await testDb
+			.update(schema.lorebooks)
+			.set({ extraJson: { ...(row.extraJson as object), provided: legacy } })
+			.where(eq(schema.lorebooks.id, row.id))
+		expect((await sync([v1])).upgraded).toEqual([ID])
+		expect((await membersOf(row.id)).map((m) => [m.id, m.name])).toEqual(idsBefore)
+		const after = await markOf(ID)
+		expect(Object.values(after.cast!).map((c) => c.binding).sort()).toEqual(
+			idsBefore.map(([id]) => id as number).sort()
+		)
+		const snap = JSON.stringify([await shapeOf(row.id), (await bookRow(row.id)).extraJson])
+		expect((await sync([v1])).upgraded).toEqual([])
+		expect(JSON.stringify([await shapeOf(row.id), (await bookRow(row.id)).extraJson])).toBe(snap)
+	})
+
+	test("a tie a dropped history entry dated, that also stands undated, cannot fail the refresh", async () => {
+		const ID = "core:primer/refresh-fold@1"
+		const v1 = await release(ID)
+		await sync([v1])
+		const row = await rowOf(ID)
+		const hist = await handEntry(row.id, "core:entry/history@1", "", { year: 1, month: 1, day: 1 })
+		const [a, b] = (await entriesOf(row.id)).filter((e) => e.id !== hist.id)
+		for (const historyEntryId of [null, hist.id])
+			await testDb.insert(schema.narrativeRelationships).values({
+				lorebookId: row.id,
+				fromEntryId: a.id,
+				toEntryId: b.id,
+				relationshipType: "stands with",
+				historyEntryId
+			} as never)
+		const v2 = await release(ID, (c) => c, { description: "Release two." })
+		const report = await sync([v2])
+		expect(report.problems).toEqual([])
+		expect(report.upgraded).toEqual([ID])
+		expect((await entriesOf(row.id)).find((e) => e.id === hist.id)).toBeUndefined()
+	})
+
+	test("a dropped entry another lorebook still names is kept and the report names it", async () => {
+		const ID = "core:primer/refresh-guard@1"
+		const v1 = await release(ID)
+		await sync([v1])
+		const row = await rowOf(ID)
+		const dropped = {
+			id: (await markOf(ID)).entries[v1.content.entries[0].key].id
+		}
+		const [other] = await testDb
+			.insert(schema.lorebooks)
+			.values({ name: "Names a starter entry", userId: adminId, kind: "book" } as never)
+			.returning()
+		const named = await handEntry(other.id, "core:entry/world-lore@1", "Filed under it")
+		await testDb
+			.update(schema.lorebookEntries)
+			.set({ anchorEntryId: dropped.id })
+			.where(eq(schema.lorebookEntries.id, named.id))
+		const v2 = await release(ID, (c) => {
+			c.entries = c.entries.slice(1)
+			return c
+		})
+		const report = await sync([v2])
+		expect(report.problems).toEqual([
+			`${ID}: kept 1 rows another lorebook or a session still names`
+		])
+		expect((await entriesOf(row.id)).map((e) => e.id)).toContain(dropped.id)
+		const [still] = await testDb
+			.select()
+			.from(schema.lorebookEntries)
+			.where(eq(schema.lorebookEntries.id, named.id))
+		expect(still.anchorEntryId).toBe(dropped.id)
+	})
+
+	test("a person's own starter and a copy are untouched", async () => {
+		const ID = "core:primer/refresh-own@1"
+		const v1 = await release(ID)
+		await sync([v1])
+		const own = await writtenFresh(v1) // a starter lorebook of the administrator's own: no mark
+		const ownBefore = JSON.stringify(await shapeOf(own))
+		const copyBefore = JSON.stringify(await shapeOf(preClone.id))
+		const v2 = await release(ID, (c) => {
+			c.entries = c.entries.slice(1)
+			c.cast = c.cast.slice(1)
+			return c
+		}, { name: "Renamed release" })
+		expect((await sync([v2])).upgraded).toEqual([ID])
+		expect(JSON.stringify(await shapeOf(own))).toBe(ownBefore)
+		expect(JSON.stringify(await shapeOf(preClone.id))).toBe(copyBefore)
 	})
 })

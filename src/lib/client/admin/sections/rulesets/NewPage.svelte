@@ -15,7 +15,7 @@
 	 * `?from=<id>` preselects a template or a ruleset to copy; `?from=blank`
 	 * from scratch.
 	 */
-	import { getContext } from "svelte"
+	import { getContext, untrack } from "svelte"
 	import * as Icons from "@lucide/svelte"
 	import Select from "$lib/client/components/inputs/Select.svelte"
 	import CodeField from "$lib/client/components/codeField/CodeField.svelte"
@@ -25,7 +25,8 @@
 	import AdminChangeForm from "$lib/client/components/admin/AdminChangeForm.svelte"
 	import AdminFieldset from "$lib/client/components/admin/AdminFieldset.svelte"
 	import AdminField, { describedBy } from "$lib/client/components/admin/AdminField.svelte"
-	import { OWNER_SLUG } from "$lib/client/components/pipelines/workspace/canvas/draft.svelte"
+	import { isOwnerSlugSentence, ownerSlugProblem } from "$lib/shared/ownerSlug"
+	import { useOwnerSlug } from "$lib/client/admin/ownerSlug.svelte"
 	import { originLabel } from "./rulesetLabels"
 	import { parseDocumentText } from "./rulesetDocument"
 	import { slugOf } from "./rulesetSectionsForm"
@@ -34,11 +35,12 @@
 	const socket = useTypedSocket()
 	// `rulesets:` is a RESTRICTED (admin-only) interest family.
 	const interest = getAdminInterestContext()
+	// The pub's owner slug: asked only while none is stored.
+	const pub = useOwnerSlug(interest)
+	const askOwner = $derived(pub.loaded && pub.ownerSlug === null)
 
 	/** `vis-itineris`: lowercase letters and digits joined by single hyphens (the server's `RULESET_NAME`). */
 	const RULESET_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/
-	/** A ruleset id as the server makes one: `<owner>:ruleset/<name>@1`. */
-	const RULESET_ID = /^([^:\s]*):ruleset\/([^@\s]*)@1$/
 	const SCRATCH = "scratch"
 	const COPY = "copy"
 	const PASTE = "paste"
@@ -49,17 +51,31 @@
 	let templates = $state<Sockets.Rulesets.TemplateCard[]>([])
 	let loading = $state(true)
 
-	let offeredOwner = $state("")
+	let ownerSlug = $state("")
+	let prefilled = false
+	$effect(() => {
+		if (!askOwner || prefilled) return
+		prefilled = true
+		if (!untrack(() => ownerSlug)) ownerSlug = pub.suggested ?? ""
+	})
 	let label = $state("")
-	/** The id as typed; null while it follows the label. */
-	let idTyped = $state<string | null>(null)
+	/** The name as typed; null while it follows the label. */
+	let nameTyped = $state<string | null>(null)
 	/** `scratch`, a template's id, `copy` or `paste`. */
 	let from = $state(SCRATCH)
 	let copyFrom = $state("")
 	let pasted = $state("")
-	const autoId = $derived(`${offeredOwner}:ruleset/${slugOf(label) || "new-ruleset"}@1`)
-	const id = $derived(idTyped ?? autoId)
-	const dirty = $derived(!!label.trim() || idTyped !== null || !!pasted.trim())
+	const name = $derived(nameTyped ?? (slugOf(label) || "new-ruleset"))
+	/** The id preview names only an owner slug the shared check accepts. */
+	const effectiveOwner = $derived(
+		pub.ownerSlug ?? (ownerSlugProblem(ownerSlug) ? "" : ownerSlug.trim())
+	)
+	const dirty = $derived(
+		(askOwner && ownerSlug.trim() !== (pub.suggested ?? "")) ||
+			!!label.trim() ||
+			nameTyped !== null ||
+			!!pasted.trim()
+	)
 	adminUnsavedEdits(() => dirty && !saving)
 
 	const main = $derived(
@@ -76,15 +92,10 @@
 	let saving = $state(false)
 	let pending = false
 	let formErrors = $state<string[]>([])
-	let idError = $state<string | null>(null)
+	let ownerError = $state<string | null>(null)
+	let nameError = $state<string | null>(null)
 	let labelError = $state<string | null>(null)
 	let pasteError = $state<string | null>(null)
-
-	/** The owner every ruleset made here shares, when there is exactly one. */
-	function pubOwner(rows: Sockets.Rulesets.ListRow[]): string {
-		const owners = new Set(rows.filter((r) => r.origin === "pub").map((r) => r.rulesetId.slice(0, r.rulesetId.indexOf(":"))))
-		return owners.size === 1 ? [...owners][0]! : ""
-	}
 
 	$effect(() => {
 		if (!userCtx.user?.isAdmin) return
@@ -94,8 +105,11 @@
 				pending = false
 				saving = false
 				label = ""
-				idTyped = null
+				nameTyped = null
 				pasted = ""
+				// The owner slug too: the move to the new ruleset asks about unsaved
+				// edits while any field differs from its clean value.
+				ownerSlug = pub.suggested ?? ""
 				void adminGoto(`/admin/rulesets/${encodeURIComponent(res.rulesetId)}`, { replaceState: true })
 			}),
 			interest.declareInterest<"rulesets:create:error">("rulesets:create:error", (res) => {
@@ -104,7 +118,11 @@
 				saving = false
 				const error = res.error ?? "The ruleset was not added."
 				// The server's refusals are sentences; each lands on the field it names.
-				if (/owner name|'core'|ruleset name|already a ruleset/i.test(error)) idError = error
+				if (isOwnerSlugSentence(error)) {
+					if (askOwner) ownerError = error
+					else formErrors = [error]
+					pub.reload()
+				} else if (/ruleset name|already a ruleset/i.test(error)) nameError = error
 				else if (/label/i.test(error)) labelError = error
 				else if (/pasted|JSON/i.test(error)) pasteError = error
 				else formErrors = [error]
@@ -121,7 +139,6 @@
 						copyFrom = want
 					}
 					if (!copyFrom) copyFrom = res.rulesets.find((r) => r.origin === "core")?.rulesetId ?? res.rulesets[0]?.rulesetId ?? ""
-					offeredOwner = pubOwner(res.rulesets)
 				}
 				loading = false
 			})
@@ -131,42 +148,31 @@
 		}
 	})
 
-	function check(): { owner: string; name: string } | null {
+	function check(): boolean {
 		formErrors = []
 		pasteError = null
 		labelError = label.trim() ? null : "Give it a label: it is what people see under Rules."
-		const m = RULESET_ID.exec(id.trim())
-		const owner = m?.[1] ?? ""
-		const name = m?.[2] ?? ""
-		idError = !m
-			? "An id reads owner:ruleset/name@1 — acme.lab:ruleset/hollow-hearts@1."
-			: !owner
-				? "Start the id with an owner slug of your own, before the colon: every ruleset you make lives under it."
-				: owner === "core"
-					? "“core” is Serene Pub's own name. Choose one of your own."
-					: !OWNER_SLUG.test(owner)
-						? "The owner slug takes lowercase letters and digits, joined by single dots or hyphens."
-						: !RULESET_NAME.test(name)
-							? "The name after ruleset/ takes lowercase letters and digits, joined by single hyphens."
-							: null
+		ownerError = askOwner ? ownerSlugProblem(ownerSlug) : null
+		nameError = RULESET_NAME.test(name.trim())
+			? null
+			: "The ruleset name takes lowercase letters and digits, joined by single hyphens."
 		if (from === PASTE) {
 			const parsed = parseDocumentText(pasted)
 			if (!pasted.trim()) pasteError = "Paste the ruleset's JSON."
 			else if (!parsed.ok) pasteError = `That is not a ruleset's JSON (${parsed.error}).`
 		}
-		return labelError || idError || pasteError ? null : { owner, name }
+		return !(labelError || ownerError || nameError || pasteError)
 	}
 
 	function save() {
 		if (saving) return
-		const ok = check()
-		if (!ok) return
+		if (!check()) return
 		saving = true
 		pending = true
 		const parsed = from === PASTE ? parseDocumentText(pasted) : null
 		socket.emit("rulesets:create", {
-			ownerSlug: ok.owner,
-			name: ok.name,
+			...(askOwner ? { ownerSlug: ownerSlug.trim() } : {}),
+			name: name.trim(),
 			label: label.trim(),
 			from: from === SCRATCH || from === PASTE ? null : from === COPY ? copyFrom || null : from,
 			...(parsed?.ok ? { document: parsed.value } : {})
@@ -227,7 +233,7 @@
 	addAnother={false}
 	canSave={!loading && (from !== COPY || !!copyFrom) && !saving}
 	errors={formErrors}
-	fieldErrors={{ "ruleset-new-label": labelError, "ruleset-new-id": idError, "ruleset-new-paste": pasteError }}
+	fieldErrors={{ "ruleset-new-label": labelError, "ruleset-new-owner": ownerError, "ruleset-new-id": nameError, "ruleset-new-paste": pasteError }}
 	onSave={save}
 >
 	{#snippet saveRowExtra()}
@@ -247,12 +253,39 @@
 					aria-describedby={describedBy("ruleset-new-label", !!labelError)}
 				/>
 			</AdminField>
+			{#if askOwner}
+				<AdminField
+					id="ruleset-new-owner"
+					label="Owner slug"
+					required
+					error={ownerError}
+					help="Asked once and stored for the whole pub: every id made here is named under it."
+				>
+					<input
+						id="ruleset-new-owner"
+						class="input font-mono text-sm"
+						type="text"
+						placeholder="acme.lab"
+						autocomplete="off"
+						spellcheck="false"
+						bind:value={ownerSlug}
+						oninput={() => (ownerError = null)}
+						aria-invalid={!!ownerError}
+						aria-describedby={describedBy("ruleset-new-owner", !!ownerError)}
+					/>
+				</AdminField>
+			{:else if pub.loaded}
+				<p class="text-surface-600-400 text-sm" data-owner-slug-line>
+					Made under this pub's owner slug, <span class="font-mono">{pub.ownerSlug}</span>
+					— change it in <a class="anchor" href="/admin/general">Admin › General</a>.
+				</p>
+			{/if}
 			<AdminField
 				id="ruleset-new-id"
-				label="Id"
+				label="Ruleset name"
 				required
-				error={idError}
-				help={offeredOwner ? "Made from your owner slug and the label. It stays." : "Your owner slug, then the name: acme.lab:ruleset/hollow-hearts@1. It stays."}
+				error={nameError}
+				help="Part of the ruleset's id, made from the label until you type over it. It stays."
 			>
 				<input
 					id="ruleset-new-id"
@@ -260,12 +293,17 @@
 					type="text"
 					autocomplete="off"
 					spellcheck="false"
-					value={id}
-					oninput={(e) => (idTyped = e.currentTarget.value)}
-					aria-invalid={!!idError}
-					aria-describedby={describedBy("ruleset-new-id", !!idError)}
+					value={name}
+					oninput={(e) => (nameTyped = e.currentTarget.value)}
+					aria-invalid={!!nameError}
+					aria-describedby={describedBy("ruleset-new-id", !!nameError)}
 				/>
 			</AdminField>
+			{#if pub.loaded}
+				<p class="text-surface-600-400 font-mono text-xs @min-[36rem]/content:col-span-2" data-ruleset-id-preview>
+					{effectiveOwner || "owner"}:ruleset/{name.trim()}@1
+				</p>
+			{/if}
 		</div>
 	</AdminFieldset>
 

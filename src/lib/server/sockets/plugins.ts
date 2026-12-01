@@ -515,6 +515,15 @@ export const pluginsInstall: Handler<
 				throw new Error(msg)
 			}
 		}
+		// An id in-app work already sits under is not a package's to take.
+		{
+			const { installOwnerRefusal } = await import("$lib/server/admin/ownerSlug")
+			const taken = await installOwnerRefusal(db, params.pluginId)
+			if (taken) {
+				emitToUser("error", { error: taken })
+				throw new Error(taken)
+			}
+		}
 		// Requirements first (24 §10, T7b): what the package references but
 		// does not ship must exist here, or the install refuses with names —
 		// a missing dependency found now is a sentence; found at runtime it
@@ -545,6 +554,19 @@ export const pluginsInstall: Handler<
 				emitToUser("error", { error: msg })
 				throw new Error(msg)
 			}
+			// Turn order options: the wire carries no pipeline documents, so an
+			// option here is refused in the SDK's words.
+			const { turnOrderOptionInstallFindings } = await import(
+				"$lib/server/plugins/turnOrderOptions"
+			)
+			const tq = await turnOrderOptionInstallFindings(db, params.manifest, [])
+			if (tq.errors.length) {
+				const msg = `This package cannot install: ${tq.errors.join("; ")}`
+				emitToUser("error", { error: msg })
+				throw new Error(msg)
+			}
+			for (const line of tq.warnings)
+				console.warn(`[plugins] '${params.pluginId}' ${line}`)
 			// A custom pipeline must include a default preset (owner ruling
 			// 2026-10-02) — the package path's gate, in the same sentence.
 			const { genrePresetFindings } = await import("@serene-pub/sdk")
@@ -593,6 +615,11 @@ export const pluginsInstall: Handler<
 			sequential: params.sequential,
 			manifest: params.manifest
 		})
+		// An update that drops an option withdraws it from the sessions that chose it.
+		{
+			const { withdrawDroppedTurnOrderOptions } = await import("$lib/server/plugins/turnOrderOptions")
+			await withdrawDroppedTurnOrderOptions(db, params.pluginId, params.manifest)
+		}
 		// Its declared events (E1b), replacing what an earlier version of
 		// this plugin declared — boot re-registers the same list from the
 		// stored manifest.
@@ -638,6 +665,16 @@ export const pluginsInstall: Handler<
 					console.warn(
 						`[plugins] '${params.pluginId}' rulesets refused: ${rr.refused.join("; ")}`
 					)
+				for (const line of rr.warnings)
+					console.warn(`[plugins] '${params.pluginId}' ruleset ${line}`)
+				const { genreWarnings } = await import("@serene-pub/sdk")
+				for (const g of ((params.manifest as any).genres ?? []) as any[])
+					if (g && typeof g.id === "string")
+						for (const line of genreWarnings(g))
+							console.warn(`[plugins] '${params.pluginId}' ${line}`)
+				const { presetProvisoLines } = await import("$lib/server/plugins/install")
+				for (const line of await presetProvisoLines(db, params.manifest))
+					console.warn(`[plugins] '${params.pluginId}' ${line}`)
 				// 🚧 …and into the registry now, slots and all, not at the next boot (M0 E-fix).
 				const { registerPluginRulesets } = await import("$lib/server/rulesets/pubRulesets")
 				for (const line of await registerPluginRulesets(db, params.pluginId))
@@ -819,8 +856,13 @@ export const pluginsUninstall: Handler<
 		const { cullPluginProjection } = await import(
 			"$lib/server/plugins/install"
 		)
-		await cullPluginProjection(db, params.pluginId)
+		const { clearPluginTurnOrderChoices } = await import("$lib/server/plugins/turnOrderOptions")
+		const culled = await cullPluginProjection(db, params.pluginId)
 		await removePlugin(db, params.pluginId)
+		// A session on one of its turn orders is on the default (TQ5); after the
+		// cull, so the form each owner is pushed lacks the option. The keys are
+		// those of the rows the cull deleted: a plugin with none costs nothing here.
+		await clearPluginTurnOrderChoices(db, culled.turnOrderKeys, socket.io)
 		await db
 			.delete(schema.pluginFiles)
 			.where(eq(schema.pluginFiles.pluginId, params.pluginId))
@@ -982,7 +1024,7 @@ export async function installPackageFromDir(
 		pluginId: report.pluginId,
 		specs: report.specs,
 		configs: report.configs,
-		genres: report.genresDeclared,
+		genres: report.genres,
 		files: report.files.stored,
 		warnings: [...report.warnings, ...report.refused],
 		plugins: emitToUser ? await emitList(emitToUser) : (await listPayload()).plugins

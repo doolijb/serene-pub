@@ -26,6 +26,20 @@ describe("rewindOf", () => {
 		const state = rewindOf({ id: 1, rewind: { back: null, forward: "none", ahead: 0 } } as any, [])
 		expect(state === null).toBe(false)
 	})
+	it("passes the composer's channel: Back reads that story channel's state", () => {
+		const record = {
+			id: 1,
+			rewind: {
+				back: null,
+				forward: "none",
+				ahead: 0,
+				channels: { side: { back: "There is nothing to go back to yet." } }
+			}
+		} as any
+		expect(rewindOf(record, [], "side")?.back).toBe("There is nothing to go back to yet.")
+		expect(rewindOf(record, [])?.back).toBeNull()
+		expect(rewindOf(record, [], "main")?.back).toBeNull()
+	})
 })
 
 describe("generatingOf", () => {

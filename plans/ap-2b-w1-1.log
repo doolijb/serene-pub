@@ -1,0 +1,324 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/sessions.castFromLorebook.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-cast-from-book-lw9Y6B/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.castFromLorebook.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.castFromLorebook.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.castFromLorebook.int.test.ts (8 tests | 5 failed) 9714ms
+     × the admin: every member but the persona, in book order (★S4-1) 524ms
+     × a member gets every member but the persona, in book order, and is not refused 31ms
+     × the switch off, a genre without the declaration, and no book seat none 24ms
+     × a picked character that is also a member is seated once, after the picks keep their place 27ms
+     × the admin's new persona per game: no persona or new card seated later, no binding row added 25ms
+stdout | src/lib/server/sockets/sessions.seatCast.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-seat-cast-8Wq0PH/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.seatCast.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.seatCast.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.seatCast.int.test.ts (16 tests | 1 failed) 12215ms
+     × a provided book gets no member made in it: the seat of a card it does not know gets a member in the own book, one it knows gets that member 12ms
+stdout | src/lib/server/sockets/seatedBy.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-seated-by-COkuuf/data/serene-pub.db
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/seatedBy.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+ ❯ |int| src/lib/server/sockets/seatedBy.int.test.ts (2 tests | 1 failed) 5892ms
+     × sessions:create seats the book's cast, the admin's card, by the creator 114ms
+ ❯ |int| src/lib/server/plugins/providedBooks.int.test.ts (47 tests | 1 failed) 3343ms
+     × a new attach of a disabled book is refused; a session already reading it keeps it 68ms
+stdout | src/lib/server/plugins/providedBooksPubWide.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-pub-wide-7tcmYD/data/serene-pub.db
+
+stdout | src/lib/server/plugins/providedBooksPubWide.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/plugins/providedBooksPubWide.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/plugins/providedBooksPubWide.int.test.ts (5 tests | 1 failed) 5174ms
+     × listed, read, entries, applet door, attach, refused writes, session entries 156ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/plugins/providedBooks.int.test.ts > 🚧 M2e: a provided book is disabled, never deleted > a new attach of a disabled book is refused; a session already reading it keeps it
+AssertionError: promise resolved "{ error: '\'World 7\' is a starter l…' }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "error": "'World 7' is a starter lorebook. Start a session from it, or make a lorebook from it.",
+  }
+
+ ❯ src/lib/server/plugins/providedBooks.int.test.ts:304:3
+    302|     (() => {}) as any
+    303|    )
+    304|   ).rejects.toThrow("Access denied. You can only read a lorebook you o…
+       |   ^
+    305|   // Already reading it: naming it again is not a new attach, and the …
+    306|   await sessionsUpdateHandler.handler(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  |int| src/lib/server/plugins/providedBooksPubWide.int.test.ts > a live provided book is read pub-wide, never written > listed, read, entries, applet door, attach, refused writes, session entries
+TypeError: Cannot read properties of undefined (reading 'lorebookId')
+ ❯ src/lib/server/plugins/providedBooksPubWide.int.test.ts:290:30
+    288|   const created = await createSession(m.id, p.book.id)
+    289|   expect(created.error).toBeUndefined()
+    290|   expect(created.res.session.lorebookId).toBe(p.book.id)
+       |                              ^
+    291|   const plain = await createSession(m.id)
+    292|   expect(plain.error).toBeUndefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  |int| src/lib/server/sockets/seatedBy.int.test.ts > a seat is seated by whoever acted > sessions:create seats the book's cast, the admin's card, by the creator
+AssertionError: expected '\'Provided 2\' is a starter lorebook.…' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"'Provided 2' is a starter lorebook. Start a session from it, or make a lorebook from it."
+
+ ❯ src/lib/server/sockets/seatedBy.int.test.ts:226:21
+    224|    noEmit
+    225|   )) as any
+    226|   expect(res.error).toBeUndefined()
+       |                     ^
+    227|   const seats = await seatsOf(res.session.id)
+    228|   expect(seats.map((r) => r.characterId)).toEqual([theirs!.id])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.castFromLorebook.int.test.ts > the book seats its cast at sessions:create > the admin: every member but the persona, in book order (★S4-1)
+AssertionError: expected '\'Provided 1\' is a starter lorebook.…' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"'Provided 1' is a starter lorebook. Start a session from it, or make a lorebook from it."
+
+ ❯ src/lib/server/sockets/sessions.castFromLorebook.int.test.ts:336:21
+    334|   const p = await providedBook()
+    335|   const res = await create(p.admin.id, true, { lorebookId: p.book.id })
+    336|   expect(res.error).toBeUndefined()
+       |                     ^
+    337|   expect(await seatedOf(res.session.id)).toEqual([
+    338|    p.one.id,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.castFromLorebook.int.test.ts > the book seats its cast at sessions:create > a member gets every member but the persona, in book order, and is not refused
+AssertionError: expected '\'Provided 10\' is a starter lorebook…' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"'Provided 10' is a starter lorebook. Start a session from it, or make a lorebook from it."
+
+ ❯ src/lib/server/sockets/sessions.castFromLorebook.int.test.ts:353:21
+    351|   const m = await member()
+    352|   const res = await create(m.id, false, { lorebookId: p.book.id })
+    353|   expect(res.error).toBeUndefined()
+       |                     ^
+    354|   expect(await seatedOf(res.session.id)).toEqual([
+    355|    p.one.id,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.castFromLorebook.int.test.ts > the book seats its cast at sessions:create > the switch off, a genre without the declaration, and no book seat none
+AssertionError: expected '\'Provided 20\' is a starter lorebook…' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"'Provided 20' is a starter lorebook. Start a session from it, or make a lorebook from it."
+
+ ❯ src/lib/server/sockets/sessions.castFromLorebook.int.test.ts:367:21
+    365|    genreFields: { examples: false }
+    366|   })
+    367|   expect(off.error).toBeUndefined()
+       |                     ^
+    368|   expect(await seatedOf(off.session.id)).toEqual([])
+    369|   const plain = await create(p.admin.id, true, {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.castFromLorebook.int.test.ts > the book seats its cast at sessions:create > a picked character that is also a member is seated once, after the picks keep their place
+AssertionError: expected '\'Provided 29\' is a starter lorebook…' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"'Provided 29' is a starter lorebook. Start a session from it, or make a lorebook from it."
+
+ ❯ src/lib/server/sockets/sessions.castFromLorebook.int.test.ts:386:21
+    384|    characterIds: [p.two.id]
+    385|   })
+    386|   expect(res.error).toBeUndefined()
+       |                     ^
+    387|   expect(await seatedOf(res.session.id)).toEqual([
+    388|    p.two.id,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.castFromLorebook.int.test.ts > the book seats its cast at sessions:create > the admin's new persona per game: no persona or new card seated later, no binding row added
+AssertionError: expected '\'Provided 38\' is a starter lorebook…' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"'Provided 38' is a starter lorebook. Start a session from it, or make a lorebook from it."
+
+ ❯ src/lib/server/sockets/sessions.castFromLorebook.int.test.ts:404:23
+    402|    personaIds: [personaA.id]
+    403|   })
+    404|   expect(first.error).toBeUndefined()
+       |                       ^
+    405|   const personaB = await card(p.admin.id, "Game persona B", {
+    406|    persona: true
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.seatCast.int.test.ts > sessions:create seats a card and its cast member together > a provided book gets no member made in it: the seat of a card it does not know gets a member in the own book, one it knows gets that member
+AssertionError: expected '\'Provided 14\' is a starter lorebook…' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"'Provided 14' is a starter lorebook. Start a session from it, or make a lorebook from it."
+
+ ❯ src/lib/server/sockets/sessions.seatCast.int.test.ts:493:21
+    491|    true
+    492|   )
+    493|   expect(res.error).toBeUndefined()
+       |                     ^
+    494|   expect(await membersOf(p.book.id)).toHaveLength(before.length)
+    495|   const seats = await characterSeats(res.session.id)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  5 failed | 7 passed (12)
+      Tests  9 failed | 152 passed (161)
+   Start at  18:27:24
+   Duration  35.94s (transform 7.73s, setup 76ms, import 7.42s, tests 95.15s, environment 3ms)
+

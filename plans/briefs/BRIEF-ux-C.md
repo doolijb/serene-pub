@@ -1,0 +1,39 @@
+# BRIEF ux-C — the first five minutes and the phone session page — 2026-11-28
+
+`lane-supervisor`. Go: owner 2026-11-28 "Fix/improve all" on the UX review. Runs beside lane ux-D. Lanes ux-A and ux-B have finished: read `plans/REPORT-ux-A-2026-11-28.md` and `plans/REPORT-ux-B-2026-11-28.md` first, because they changed `src/routes/sessions/[id]/+page.svelte`, `Layout.svelte` and `src/routes/+page.svelte`, which you also edit. Build on their changes; never undo them.
+
+## Goal (plan items 12, 13, 14, 15)
+1. **Onboarding model picker** (`src/routes/+page.svelte`, "Choose the model that writes the replies" ~2946; screenshot `ob-4-ollama.png`). Each row shows the short model name first (the part a person recognises; the full id stays available as secondary text or a title) and under it the size line the Models page already shows ("8.95B · Q4_K_M · 6.6 GB": find where the Models page gets it and reuse it; if the data is not in what onboarding already receives, say what is missing before adding anything). The best fit for this computer is marked with its reason, using the existing fit logic only: `src/lib/client/components/connections/memoryTier.ts` (`fitFor`, `fitSentence`) and the existing hardware proposal; **when the fit is unknown show no mark** (that file's own rule: "a guess about somebody's hardware… is worse than saying nothing"). No new socket event (detection is admin-only, `models:machineHardware`; onboarding is run by the admin of a fresh pub: check that this holds and say so). The list shows whole rows and a visible cue that it scrolls. Ruling: pickers explain why.
+2. **Onboarding step 1.** "Language" and "What should we call you?" use one label size (STYLE-GUIDE §3 type scale). An empty name: say under the field what happens if it is left empty (★ wording; find what name is actually used) rather than blocking.
+3. **Phone session page** (screenshot `m3-session.png`). The column switch reads "Left / Middle / Right": name each by what the column holds (the titles of the panels in it; when a column holds several, the first tab's title, and say the rule). The composer's controls take one row at phone width where they take two today. The version stamp ("0.6.0-pr-8", bottom right) does not sit on the phone tab bar: move it clear of the bar or hide it at phone width (it is `aria-hidden`; say which you chose and why). STYLE-GUIDE §5 container-query rules apply: respond to the container, not the viewport, where the guide says so.
+4. **First session's side columns** (screenshot `s-2-after-send-dead-model.png`). An empty side panel (Cast with nobody listed, World with "Inventory: none") says in one line what will appear there (★ wording per panel; only for panels core ships; a plugin's panel is not touched). The header's two cast avatars overlap so the first is unreadable: fix the overlap/stacking so each initial can be read.
+
+## Files owned
+`src/routes/+page.svelte` (onboarding parts only); the onboarding components it uses; the session page's header, column switch, composer and core side-panel components (find them from `src/routes/sessions/[id]/+page.svelte`; that file itself only where the items above need it); the version stamp's component; tests for these; `docs/getting-started.md`, `docs/session-layout.md` lines that describe what you change; STYLE-GUIDE.md only if a rule moves.
+**Not yours (lane ux-D is editing them now):** everything under the lorebooks client folders, Admin › Pipelines and Admin › Loadouts pages.
+
+## Out of scope
+Portraits for shipped characters (owner question UX1). Renaming the genre "Chat" or the sentence "a plain chat with the model" (owner question UX2). The version number (UX3). Session layout presets, panel placement, anything that changes a stored layout (0.6 is in users' hands: stored data does not change).
+
+## Done means
+Targeted tests for: the picker row (short name, size line, mark only when the fit is known); the empty-name sentence; the column switch labels; the empty-panel sentences. Plus every existing test file beside the code you changed.
+
+## Rules for this lane (all binding)
+- Read first: `.claude/guides/multi-agent.md` (you are a supervisor), `plans/PLAN-ux-pass-2026-11-28.md` (whole file, including the challenger round), `plans/REVIEW-ux-2026-11-28.md` and its screenshots in `plans/review-ux-2026-11-28/`. Read down what your items trigger: STYLE-GUIDE.md by section (§5 Layout, §6 Components, §9 Accessibility, §10 Writing as needed), the `docs/<area>.md` you change, NOMENCLATURE §1/§24/§25 before any new name.
+- At most 2 `lane-worker` agents at once. Each worker brief carries its rules inline.
+- No migration, no new setting, no new table, no new socket event, no new published name: if one seems needed, STOP and report with options.
+- Standing rulings: members never see or touch model plumbing (connections, models, sampling, loadouts); it is a session, never a chat; one domain context per event family is the only place that toasts, views never call `toaster`; toasts must not cover actions; no other-product names in any repo file; browser code runs on plain-http LAN and phones (no `crypto.randomUUID`, no `navigator.clipboard`); `socket.off(event)` always with the handler; `SvelteSet`/`SvelteMap` for reactive sets and maps.
+- Comments state the rule, never history (a conformance test fails on "no longer", "used to").
+- Edit-tool edits only. Never `git` anything but `diff`/`status`/`log`. Never `prettier --write` (use `npx prettier --check <file>`). Never `npm run build`, `npm run sdk:build`, vite dev or preview. Never read or write `~/.local/share/SerenePub` or `/home/jody/Serene Pub/`. Never `pkill -f`; never `kill -9`. Nothing in `../serene-pub-sdk` is edited.
+- This is an implementation task. Answer any relayed status question in one line in your report, and still do all the work.
+- Never run `git stash` in any form, including `--keep-index` or to probe prettier; it stashes every other lane's uncommitted work. Use `npx prettier --check <file>`.
+- Never commit. Never `npm test` or `npm run build` at the SDK root. Delete only the `/tmp/serene-pub-vitest-*` dirs your own tests made, by name; never a glob over `/tmp/serene-pub-*`.
+- Before any `sdk:build`, check `pgrep -af "vite dev"` for a serene-pub server. If one is up, don't build; report 'blocked on your dev server'. (This lane needs no sdk:build.)
+- Tests only in this form, never `-u`, never piped into `head`:
+  `flock /tmp/claude-1000/-home-jody-github-serene-pub/c4d03dff-b9b2-4178-92cd-10084eb4de8b/scratchpad/heavy.lock systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 --quiet bash -c "npx vitest run <paths> --maxWorkers=3 > /tmp/claude-1000/-home-jody-github-serene-pub/c4d03dff-b9b2-4178-92cd-10084eb4de8b/scratchpad/ux-C-N.log 2>&1"` (another lane shares the lock: long waits are normal; never bypass it).
+  Typecheck: `NODE_OPTIONS=--max-old-space-size=10240 npx tsc --noEmit -p . > /tmp/claude-1000/-home-jody-github-serene-pub/c4d03dff-b9b2-4178-92cd-10084eb4de8b/scratchpad/ux-C-tsc.log 2>&1` (errors only in the other lane's files are not yours: say so). Also `npm run check` output for the svelte files you changed if tsc does not cover them.
+- Every changed behaviour gets a test beside the neighbours (dom tests follow the `*.dom.test.svelte.ts` pattern already in the folder). Existing tests that pinned the old wording are updated, with the reason in the report.
+- A reference fixture (anything under `fixtures/`) is never re-recorded or edited: if one fails, STOP and report.
+
+## Report (your final message; you cannot write report files, so put everything in it)
+Per item: what changed, file:line; every sentence a person can read, marked ★; tests run with real results and log paths; tsc summary; what was NOT done and why; **Noticed, not done**; anything queued for another lane.

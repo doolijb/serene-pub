@@ -1,0 +1,37 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/state/clockMoves.int.test.ts (25 tests | 1 failed) 5045ms
+     × a session with no shared lorebook keeps its clock in its own book: unset, a move is refused; set, it moves from there 36ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/state/clockMoves.int.test.ts > a story with no clock yet > a session with no shared lorebook keeps its clock in its own book: unset, a move is refused; set, it moves from there
+AssertionError: expected 'This lorebook has no timeline, so its…' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ This lorebook has no timeline, so its story time doesn't move.
+
+ ❯ src/lib/server/state/clockMoves.int.test.ts:276:31
+    274|   const set = await world({ book: false })
+    275|   const moved: any = await (await host(set)).commit!({ by: 1, unit: "d…
+    276|   expect(moved.skipped ?? "").toBe("")
+       |                               ^
+    277|   expect((await clockOf(set.session.id)).day).toBe(6)
+    278|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 47 passed (48)
+   Start at  01:43:00
+   Duration  5.67s (transform 3.53s, setup 37ms, import 2.07s, tests 9.31s, environment 1ms)
+

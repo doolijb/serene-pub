@@ -84,7 +84,7 @@ export async function POST(event: RequestEvent) {
 			: false
 
 		if (!user || !isValidPassphrase) {
-			return json({ error: "Invalid credentials" }, { status: 401 })
+			return json({ error: "That username and passphrase don't match." }, { status: 401 })
 		}
 
 		loginRateLimit.clearRateLimit(ip)

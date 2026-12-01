@@ -1,0 +1,133 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/pipelines/runtime/host.undatedWriteBackstop.int.test.ts (6 tests | 2 failed) 4544ms
+     × create-lore-entry of an Item is refused, no new row; a World lore entry is written Perpetual 44ms
+     × create-lore-entry of an Item is written undated 24ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.undatedWriteBackstop.int.test.ts > the backstop on a session that is truly dated (the outlets were told 'undatable') > create-lore-entry of an Item is refused, no new row; a World lore entry is written Perpetual
+AssertionError: expected { id: 5, lorebookId: 5, …(29) } to match object { year: null, month: null, day: null }
+(32 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "day": null,
+-   "month": null,
+-   "year": null,
++   "anchorBindingId": null,
++   "anchorEntryId": null,
++   "annotationTextHash": "90a8a9bbe1d25910",
++   "archived": false,
++   "branchId": null,
++   "caseSensitive": false,
++   "constant": false,
++   "content": "It fell.",
++   "createdAt": 2026-11-17T03:59:47.487Z,
++   "decayRate": 0,
++   "derivedFrom": null,
++   "embedTextHash": "a28d893f6185317d",
++   "enabled": true,
++   "extraJson": {},
++   "fields": {
++     "priority": 1,
++   },
++   "id": 5,
++   "keys": [],
++   "lorebookId": 5,
++   "matchMode": null,
++   "notCommonKnowledge": false,
++   "position": 1,
++   "provenance": "pipeline",
++   "recursionDepth": null,
++   "secondaryKeys": [],
++   "selectiveLogic": null,
++   "sourceMessageId": null,
++   "title": "The Fall",
++   "typeId": "core:entry/world-lore",
++   "typeVersion": 1,
++   "updatedAt": 2026-11-17T03:59:47.487Z,
++   "useRegex": false,
+  }
+
+ ❯ src/lib/server/pipelines/runtime/host.undatedWriteBackstop.int.test.ts:134:33
+    132|    CREATE
+    133|   )
+    134|   expect(await stored(lore.id)).toMatchObject({ year: null, month: nul…
+       |                                 ^
+    135|   expect(await entriesIn(w.book.id)).toHaveLength(2)
+    136|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.undatedWriteBackstop.int.test.ts > the control: a session that is truly undatable (the mock still on) > create-lore-entry of an Item is written undated
+AssertionError: expected { id: 9, lorebookId: 9, …(29) } to match object { year: null, month: null, day: null }
+(33 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "day": null,
+-   "month": null,
+-   "year": null,
++   "anchorBindingId": null,
++   "anchorEntryId": null,
++   "annotationTextHash": "dc0d90ddbaa71786",
++   "archived": false,
++   "branchId": null,
++   "caseSensitive": false,
++   "constant": false,
++   "content": "A key.",
++   "createdAt": 2026-11-17T03:59:47.584Z,
++   "decayRate": 0,
++   "derivedFrom": null,
++   "embedTextHash": "c58ebeebc78b0205",
++   "enabled": true,
++   "extraJson": {},
++   "fields": {
++     "priority": 1,
++     "supply": "unlimited",
++   },
++   "id": 9,
++   "keys": [],
++   "lorebookId": 9,
++   "matchMode": null,
++   "notCommonKnowledge": false,
++   "position": 1,
++   "provenance": "pipeline",
++   "recursionDepth": null,
++   "secondaryKeys": [],
++   "selectiveLogic": null,
++   "sourceMessageId": null,
++   "title": "A key",
++   "typeId": "core:entry/item",
++   "typeVersion": 1,
++   "updatedAt": 2026-11-17T03:59:47.584Z,
++   "useRegex": false,
+  }
+
+ ❯ src/lib/server/pipelines/runtime/host.undatedWriteBackstop.int.test.ts:162:33
+    160|    CREATE
+    161|   )
+    162|   expect(await stored(item.id)).toMatchObject({ year: null, month: nul…
+       |                                 ^
+    163|  })
+    164| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  19:59:42
+   Duration  5.04s (transform 2.02s, setup 16ms, import 376ms, tests 4.54s, environment 0ms)
+

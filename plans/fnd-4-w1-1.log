@@ -1,0 +1,51 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts
+Using PGlite database at: /tmp/serene-pub-retrieval-mode-cull-WmJzAv/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts (2 tests | 1 failed) 8482ms
+     × keeps exactly the controls that are read, and no more — declared ONCE, on the owner lane 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts > the four retrieval query types after the cull > keeps exactly the controls that are read, and no more — declared ONCE, on the owner lane
+AssertionError: expected [ Array(4) ] to deeply equal [ 'maxEntries', 'priority', 'share' ]
+
+- Expected
++ Received
+
+  [
++   "knownToSpeaker",
+    "maxEntries",
+    "priority",
+    "share",
+  ]
+
+ ❯ src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts:172:47
+    170|    "core:query/history-entries"
+    171|   ])
+    172|    expect(await declaredParams(definitionId)).toEqual(LANE_OWN_PARAMS)
+       |                                               ^
+    173|   const decls = await declarations(db, respondSpecRow.activeVersionId)
+    174|   const loreKeys = new Set(LORE_TYPES.flatMap((t) => nodesByType.get(t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 33 passed (34)
+   Start at  21:47:50
+   Duration  28.43s (transform 6.50s, setup 47ms, import 8.09s, tests 62.18s, environment 1ms)
+

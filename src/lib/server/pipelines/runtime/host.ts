@@ -72,6 +72,7 @@ import {
 } from "@serene-pub/sdk"
 import { randomUUID } from "node:crypto"
 import { CORE_BLOCKS_PART } from "$lib/server/messages/blocks"
+import { sessionLineRefusal } from "$lib/server/lorebooks/sessionLine"
 import { loreWriteRefusal, libraryWriteRefusal, pluginLibraryRefusal, seatWriteRefusal } from "$lib/server/messages/writes"
 import {
 	checkLoreSources,
@@ -79,7 +80,7 @@ import {
 	recordLoreSources
 } from "$lib/server/pipelines/runtime/loreSources"
 import { findLoreMatch, resolveBind } from "$lib/server/pipelines/runtime/loreMatch"
-import { announceHistorySettled, settleThrough } from "$lib/server/sessions/settle"
+import { announceHistorySettled, settleThrough, type SettleResult } from "$lib/server/sessions/settle"
 import type { RunArtifact } from "$lib/server/pipelines/runtime/receipts"
 import { participantRowId } from "$lib/server/pipelines/runtime/portrayals"
 import { noteTurnMessage } from "$lib/server/pipelines/runtime/runTurnMessage"
@@ -87,13 +88,14 @@ import { broadcastToSessionUsers } from "$lib/server/sockets/utils/broadcastHelp
 import { speakerRefOf } from "$lib/server/messages/sessionChanges"
 import { errorWithoutQueryText } from "$lib/server/db/errors"
 import type { LineReading } from "$lib/server/state/reading"
+import { castMemoryHeldFor } from "$lib/server/characters/versions"
 import { hostSeatRefOf } from "$lib/server/pipelines/prompt/seatCards"
 import { storedSeatRef } from "$lib/server/state/seatRefs"
 import { memberFormOn } from "$lib/server/state/memberForm"
 import { maySpeakAsCard, parseSeatRef, seatOf } from "$lib/server/sessions/seats"
 import { SHOW_SPRITE_SPEC_ID } from "@serene-pub/core-catalog"
 import { attachedOrOwnBookOf, ownBookOf } from "$lib/server/lorebooks/ownBook"
-import { RUN_LOCK_SENTENCES, castMemberLockedAgainstRuns, entryLockedAgainstRuns } from "$lib/shared/lorebooks/runLocks"
+import { RUN_LOCK_SENTENCES, entryLockedAgainstRuns } from "$lib/shared/lorebooks/runLocks"
 import { TIMELINE_OFF_SENTENCES, sessionTimelineOf } from "$lib/server/lorebooks/timeline"
 import {
 	asShownSprite,
@@ -160,6 +162,7 @@ import {
 	assertScoped,
 	lorebookInScope,
 	replaceSpokenAudio,
+	deleteOrphanedSpokenFiles,
 	mediaParts,
 	foldedSectionsIn,
 	withoutDiceNumbers,
@@ -168,9 +171,15 @@ import {
 import {
 	readLorebookEntries,
 	speakerInCastOf,
-	lorebookSpeakerRef
+	speakerMemoryOfRun,
+	lorebookSpeakerRef,
+	type CarriedSpeakerMemory
 } from "./host.read.lorebookEntries"
-import { readSessionCast } from "./host.read.sessionCast"
+import { noteSpeakerMemory } from "$lib/server/sessions/speakerMemory"
+import {
+	readSessionCast,
+	sessionCastMemoryMembersOf
+} from "./host.read.sessionCast"
 import { readSummarizeSource, readSummarizeSpan } from "./host.read.summarize"
 import {
 	readEmbeddingStatus,
@@ -182,6 +191,8 @@ import {
 } from "./host.read.retrieval"
 import { hostCall } from "./host.call"
 import { castWritesInFlight, castWriteEpoch } from "./sessionCastWrites"
+import { createRunReads } from "./runReads"
+import { stampReplyWritten } from "./liveRow"
 export { narratorNameFor, STEP_TYPES_FOR_TEST } from "./host.helpers"
 export {
 	type PendingFire,
@@ -769,11 +780,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 	 */
 	const announceSettled = async (
 		sessionId: number,
-		settled: {
-			moved: boolean
-			settledMessageId: number | null
-			previousSettledMessageId: number | null
-		} | null
+		settled: SettleResult | null
 	): Promise<void> => {
 		if (!settled || scope.userId === undefined) return
 		await announceHistorySettled(db, {
@@ -782,6 +789,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 			moved: settled.moved,
 			settledMessageId: settled.settledMessageId,
 			previousSettledMessageId: settled.previousSettledMessageId,
+			lanes: settled.lanes,
 			io: scope.io
 		})
 	}
@@ -798,15 +806,14 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 		number,
 		Promise<ChannelShaping | null>
 	>()
-	/** 🚧 Whether a session's prompts read dice rows without numbers (D3) — once per host. */
+	/** ⏳ Whether a session's prompts read outcome rows without numbers (D3), by core's own spelling — the fallback for a history read that wires no `outcomeNumbers`; once per host, retires with 0.7. */
 	const diceHiddenBySession = new Map<number, Promise<boolean>>()
 	const diceHiddenFor = (sessionId: number): Promise<boolean> => {
 		let cached = diceHiddenBySession.get(sessionId)
 		if (!cached) {
 			cached = (async () => {
-				const { genreFieldsFor } = await import("$lib/server/pipelines/entities/sessionGenres")
 				const { diceHidden } = await import("$lib/server/messages/diceWords")
-				return diceHidden(await genreFieldsFor(db, sessionId))
+				return diceHidden(await genreFieldsOf(sessionId))
 			})()
 			diceHiddenBySession.set(sessionId, cached)
 		}
@@ -863,11 +870,57 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 	const sessionCastReads = new Map<number, Promise<unknown>>()
 	let sessionCastEpoch = 0
 	let hostInFlight = 0
+	/**
+	 * The genre catalogue and the session's reading, read once per run under
+	 * the same bypass and epoch rule (`runReads.ts`).
+	 */
+	const runReads = createRunReads(db)
+	// A speaker's Memory and the Memory existence check are derived from the
+	// session's reading and cast: a host write drops them with those.
+	const dropMemoryMemos = () => {
+		for (const key of [...lorebookReads.keys()])
+			if (key.startsWith("speaker-memory:") || key.startsWith("memory-held:"))
+				lorebookReads.delete(key)
+	}
 	const enterHostWrite = () => {
-		if (hostInFlight++ === 0) sessionCastReads.clear()
+		runReads.enterHostWrite()
+		if (hostInFlight++ === 0) {
+			sessionCastReads.clear()
+			dropMemoryMemos()
+		}
 	}
 	const leaveHostWrite = () => {
-		if (--hostInFlight === 0) sessionCastReads.clear()
+		runReads.leaveHostWrite()
+		if (--hostInFlight === 0) {
+			sessionCastReads.clear()
+			dropMemoryMemos()
+		}
+	}
+	/**
+	 * `genreFieldsFor(db, sessionId)`'s answer, with the session row from one
+	 * select and the genre from the run's catalogue; a failed lookup gives `{}`.
+	 */
+	const genreFieldsOf = async (sessionId: number): Promise<Record<string, unknown>> => {
+		try {
+			const { genreFieldsFor, STANDARD_GENRE_ID } = await import(
+				"$lib/server/pipelines/entities/sessionGenres"
+			)
+			const [session] = await db
+				.select({
+					genreId: schema.sessions.genreId,
+					presetId: schema.sessions.presetId,
+					genreFields: schema.sessions.genreFields,
+					metadata: schema.sessions.metadata
+				})
+				.from(schema.sessions)
+				.where(eq(schema.sessions.id, sessionId))
+				.limit(1)
+			if (!session) return {}
+			const genre = await runReads.genre(session.genreId ?? STANDARD_GENRE_ID)
+			return await genreFieldsFor(db, sessionId, { session, genre })
+		} catch {
+			return {}
+		}
 	}
 	/**
 	 * The `lorebook_entries` read's per-run memo (plan C4): one book read per
@@ -1466,8 +1519,9 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 	 * 🚧 Who a **person's own message** speaks as (`create-message@1`'s
 	 * `role: 'user'`; owner ruling 2026-10-15), held to the run's own person:
 	 * a persona whose seat they hold, or their own unseated card (the row's
-	 * `personaId`; `maySpeakAsCard`), their own card-less seat
-	 * (stamped `player-seat:<id>`), or themselves. Every refusal is a
+	 * `personaId`; `maySpeakAsCard`), any of their own seats in play
+	 * (`maySpeakAsSeat`; a card-less seat is stamped `player-seat:<id>`), or
+	 * themselves. Every refusal is a
 	 * sentence the person reads — the send restores their text.
 	 */
 	const personLineOf = async (
@@ -1475,7 +1529,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 		sessionId: number,
 		speaker: string | null,
 		p: Record<string, unknown>
-	): Promise<{ personaId: number | null; seatRef: string | null }> => {
+	): Promise<{ personaId: number | null; cardlessSeatStamp: string | null }> => {
 		const refuse = (why: string): never => {
 			throw new HostScopeError(`${node.key}: ${why}`)
 		}
@@ -1493,7 +1547,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 			refuse("a person's message is never a placeholder, narration or a side character's line")
 		if (p.row != null || refId(p.characterId) != null)
 			refuse("a person's message is a new row, spoken through `speaker` — not a claimed row or a cast row")
-		if (!speaker) return { personaId: null, seatRef: null }
+		if (!speaker) return { personaId: null, cardlessSeatStamp: null }
 		// 🚧 A `seated-member:<memberId>` speaker is read as its seat's card
 		// form first (seat-cast S3); a member nobody is seated as is refused as
 		// a persona the person does not own, as an unknown card is.
@@ -1512,7 +1566,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 				refuseForPeople(
 					"a person's message is written as the person who sent it"
 				)
-			return { personaId: null, seatRef: null }
+			return { personaId: null, cardlessSeatStamp: null }
 		}
 		if (parsed.kind === "character") {
 			const personaId = participantRowId(parsed.id)
@@ -1525,18 +1579,25 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 				}))
 			if (!own)
 				refuseForPeople("You can only send messages with personas you own.")
-			return { personaId, seatRef: null }
+			return { personaId, cardlessSeatStamp: null }
 		}
 		if (parsed.kind === "player-seat") {
-			const { cardlessPlayerSeatOf, playerSeatSpeaker } = await import(
+			const { maySpeakAsSeat, playerSeatSpeaker } = await import(
 				"$lib/server/sessions/seatName"
 			)
-			const seat = await cardlessPlayerSeatOf(db, sessionId, scope.userId!)
-			if (seat === null || String(seat) !== parsed.id)
-				refuseForPeople(
-					"a person's message speaks from their own seat, not another's"
-				)
-			return { personaId: null, seatRef: playerSeatSpeaker(seat!) }
+			const checked = await maySpeakAsSeat(db, {
+				sessionId,
+				seatRef: storedSpeaker!,
+				userId: scope.userId!
+			})
+			if (!checked.ok) refuseForPeople(checked.refusal)
+			const seated = checked as { seatId: number; cardId: number | null }
+			if (seated.cardId != null)
+				return { personaId: seated.cardId, cardlessSeatStamp: null }
+			return {
+				personaId: null,
+				cardlessSeatStamp: playerSeatSpeaker(seated.seatId)
+			}
 		}
 		return refuse(
 			`a person's message speaks as their persona, their seat or themselves — not '${speaker}'`
@@ -1960,6 +2021,92 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 	}
 
 	/**
+	 * The run's `session_cast` read, memoised under the rules stated at
+	 * `sessionCastReads`: the raw result (before the caller's `structuredClone`).
+	 * A read made while a host write is in flight is not remembered.
+	 */
+	const sessionCastRawOf = (
+		sessionId: number | undefined,
+		node: NodeRef,
+		q: Record<string, any>
+	): Promise<unknown> => {
+		const readCast = () =>
+			readSessionCast(
+				{ db, scope, host, node, q },
+				channelShaping,
+				narratorNameOf,
+				runReads
+			)
+		if (sessionId === undefined) return readCast()
+		if (hostInFlight > 0 || castWritesInFlight() > 0) return readCast()
+		if (sessionCastEpoch !== castWriteEpoch()) {
+			sessionCastReads.clear()
+			sessionCastEpoch = castWriteEpoch()
+		}
+		let pending = sessionCastReads.get(sessionId)
+		if (!pending) {
+			pending = readCast()
+			sessionCastReads.set(sessionId, pending)
+			pending.catch(() => sessionCastReads.delete(sessionId))
+		}
+		return pending
+	}
+
+	/**
+	 * 🚧 The speaker's Memory for a read that asked (`speakerMemoryOfRun`): the
+	 * speaker is the query's own, `speakerMemory: false` or no speaker is none.
+	 * A caller that already read the session's reading passes it, so the
+	 * Timeline is known before any cast statement. The members come off the run's
+	 * `session_cast` memo when it would serve one; otherwise one existence check
+	 * (`castMemoryHeldFor`, memoised per run) decides whether the cast is read at
+	 * all: no Memory held anywhere in the session's books reads no cast.
+	 */
+	const speakerMemoryOf = async (
+		sessionId: number,
+		node: NodeRef,
+		q: Record<string, any>,
+		sessionReading?: LineReading | null
+	): Promise<CarriedSpeakerMemory | null> => {
+		if (q.speakerMemory === false) return null
+		const ref = lorebookSpeakerRef(loreVisibilitySubject(q))
+		if (ref === null) return null
+		const castMembers = async () =>
+			sessionCastMemoryMembersOf(
+				await sessionCastRawOf(sessionId, node, { sessionId })
+			)
+		return speakerMemoryOfRun(
+			db,
+			sessionId,
+			ref,
+			lorebookReads,
+			runReads,
+			async () => {
+				if (
+					hostInFlight === 0 &&
+					castWritesInFlight() === 0 &&
+					sessionCastEpoch === castWriteEpoch() &&
+					sessionCastReads.has(sessionId)
+				)
+					return castMembers()
+				const held = runReads.bypassed()
+					? await castMemoryHeldFor(db, sessionId)
+					: await (() => {
+							const key = `memory-held:${sessionId}:${castWriteEpoch()}`
+							let pending = lorebookReads.get(key)
+							if (!pending) {
+								pending = castMemoryHeldFor(db, sessionId)
+								lorebookReads.set(key, pending)
+								pending.catch(() => lorebookReads.delete(key))
+							}
+							return pending as Promise<boolean>
+						})()
+				return held ? castMembers() : []
+			},
+			sessionReading
+		)
+	}
+
+	/**
 	 * Named rather than returned as a literal, because one branch of `call`
 	 * needs a read: a core tool sees the session through the host's own
 	 * enumerated seam (see `ToolContext`), and the alternative — a second
@@ -2219,9 +2366,15 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					 * its channel means.
 					 */
 					const shaping = await channelShaping(sessionId)
-					// 🚧 Show dice off (Lair rewrite D3): a dice row reads as
-					// its result in words, never its numbers.
-					const noNumbers = await diceHiddenFor(sessionId)
+					// 🚧 Outcome numbers (Lair rewrite D3): an outcome row reads as
+					// its result in words, never its numbers, when the read says so.
+					// The wired value decides; ⏳ an unwired read — a plugin genre's
+					// spec, an administrator's frozen copy of a core spec — reads the
+					// core spelling until 0.7.
+					const noNumbers =
+						typeof q.outcomeNumbers === "boolean"
+							? !q.outcomeNumbers
+							: await diceHiddenFor(sessionId)
 					const history = (
 						spansLanes ? byLaneThenTime(ordered) : ordered
 					).map((r) => toMessage(noNumbers ? withoutDiceNumbers(r) : r, shaping))
@@ -2301,7 +2454,10 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					const { resolveSessionSettings } = await import(
 						"$lib/server/sessions/settings"
 					)
-					return await resolveSessionSettings(db, sessionId, { host })
+					return await resolveSessionSettings(db, sessionId, {
+						host,
+						genreOf: runReads.genre
+					})
 				}
 
 				case "plugin_storage": {
@@ -2570,7 +2726,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					return readSummarizeSpan({ db, scope, host, node, q })
 
 				case "lorebook_entries":
-					return readLorebookEntries({ db, scope, host, node, q }, lorebookReads)
+					return readLorebookEntries({ db, scope, host, node, q }, lorebookReads, runReads)
 
 				case "speaker_in_cast": {
 					// 🚧 ★ The earlier-scenes read's own question: the speaker's
@@ -2592,22 +2748,33 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 				case "session_cast": {
 					const sessionId = q.sessionId ?? scope.sessionId
 					assertScoped(node, q.sessionId, scope.sessionId)
-					const readCast = () =>
-						readSessionCast({ db, scope, host, node, q }, channelShaping, narratorNameOf)
-					if (sessionId === undefined) return readCast()
-					if (hostInFlight > 0 || castWritesInFlight() > 0) return readCast()
-					if (sessionCastEpoch !== castWriteEpoch()) {
-						sessionCastReads.clear()
-						sessionCastEpoch = castWriteEpoch()
-					}
-					let pending = sessionCastReads.get(sessionId)
-					if (!pending) {
-						pending = readCast()
-						sessionCastReads.set(sessionId, pending)
-						pending.catch(() => sessionCastReads.delete(sessionId))
-					}
+					const raw = sessionCastRawOf(sessionId, node, q)
+					if (sessionId === undefined) return raw
 					// Cast results must stay `structuredClone`-able.
-					return structuredClone(await pending)
+					return structuredClone(await raw)
+				}
+
+				case "speaker_memory": {
+					// 🚧 The speaker's Memory, resolved once per run
+					// (`speakerMemoryOfRun`): what `earlier-scenes` and
+					// `entries-named` ask the host. Null when none applies.
+					const sessionId = q.sessionId ?? scope.sessionId
+					assertScoped(node, q.sessionId, scope.sessionId)
+					if (sessionId === undefined) return null
+					if (q.withSessionReading !== true)
+						return await speakerMemoryOf(sessionId, node, q)
+					// A caller that reads the session's reading next asks for it
+					// with the Memory: one read of it per run, not two.
+					const speaks =
+						q.speakerMemory !== false &&
+						lorebookSpeakerRef(loreVisibilitySubject(q)) !== null
+					const sessionReading = speaks
+						? (await runReads.sessionReadingAndChain(sessionId)).reading
+						: undefined
+					return {
+						carried: await speakerMemoryOf(sessionId, node, q, sessionReading),
+						sessionReading
+					}
 				}
 
 				case "session_state": {
@@ -2782,17 +2949,36 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					const { buildGraphContextData } = await import(
 						"$lib/server/utils/graphContextFormatter"
 					)
-					return (
+					// A speaker with a Memory is told only of the ties formed by then;
+					// the Memory is asked after the session's reading is known.
+					let applied: CarriedSpeakerMemory | undefined
+					const summary =
 						(await buildGraphContextData({
 							sessionId,
 							lorebookId: graphBook,
 							speakerCharacterId: q.currentCharacterId ?? null,
 							speakerPersonaId: null,
+							edgeReadingOf: async (sr) => {
+								const m = await speakerMemoryOf(sessionId, node, q, sr)
+								if (!m?.memory.remembersAsOf) return undefined
+								applied = m
+								return { reading: m.reading, lived: m.lived }
+							},
 							// The host's own connection, not the module-scope
 							// one — see the note on the parameter.
 							db
 						})) ?? null
-					)
+					const appliedAt = applied as CarriedSpeakerMemory | undefined
+					if (summary && appliedAt?.memory.remembersAsOf)
+						noteSpeakerMemory(summary, {
+							name: appliedAt.name,
+							asOf: {
+								line: appliedAt.line,
+								date: appliedAt.memory.remembersAsOf.date
+							},
+							bar: null
+						})
+					return summary
 				}
 
 				case "graph_relationships": {
@@ -2857,15 +3043,32 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 								db
 							})) ?? null
 						)
-					return (
+					let applied: CarriedSpeakerMemory | undefined
+					const tieRows =
 						(await buildGraphRelationshipRows({
 							sessionId,
 							lorebookId: graphBook,
 							speakerCharacterId: q.currentCharacterId ?? null,
 							speakerPersonaId: null,
+							edgeReadingOf: async (sr) => {
+								const m = await speakerMemoryOf(sessionId, node, q, sr)
+								if (!m?.memory.remembersAsOf) return undefined
+								applied = m
+								return { reading: m.reading, lived: m.lived }
+							},
 							db
 						})) ?? null
-					)
+					const appliedAt = applied as CarriedSpeakerMemory | undefined
+					if (tieRows && appliedAt?.memory.remembersAsOf)
+						noteSpeakerMemory(tieRows, {
+							name: appliedAt.name,
+							asOf: {
+								line: appliedAt.line,
+								date: appliedAt.memory.remembersAsOf.date
+							},
+							bar: null
+						})
+					return tieRows
 				}
 
 				case "cast_presences": {
@@ -2960,7 +3163,26 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					const { readGraphEntryLinks } = await import(
 						"$lib/server/utils/graphEntryLinks"
 					)
-					return await readGraphEntryLinks(db, sessionId)
+					let applied: CarriedSpeakerMemory | undefined
+					const links = await readGraphEntryLinks(db, sessionId, {
+						edgeReadingOf: async (sr) => {
+							const m = await speakerMemoryOf(sessionId, node, q, sr)
+							if (!m?.memory.remembersAsOf) return undefined
+							applied = m
+							return m.reading
+						}
+					})
+					const appliedAt = applied as CarriedSpeakerMemory | undefined
+					if (links && appliedAt?.memory.remembersAsOf)
+						noteSpeakerMemory(links, {
+							name: appliedAt.name,
+							asOf: {
+								line: appliedAt.line,
+								date: appliedAt.memory.remembersAsOf.date
+							},
+							bar: null
+						})
+					return links
 				}
 
 				case "available_tools": {
@@ -3188,8 +3410,8 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					 * child is the system's, and a person's line is written
 					 * only as the person who sent it. Who it speaks as is the
 					 * `speaker`: their persona (`character:<id>`, a card they
-					 * own), their card-less seat (`player-seat:<id>`, stamped
-					 * as today), or themselves (`user:<id>` or nothing).
+					 * own), any of their own seats in play (`maySpeakAsSeat`; a
+					 * card-less seat is stamped `player-seat:<id>`), or themselves (`user:<id>` or nothing).
 					 * Anything else — an envoy, someone else's persona or
 					 * seat, a placeholder, narration, a claimed row — is
 					 * refused here, with the sentence the person reads.
@@ -3319,8 +3541,8 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 						// send always wrote it: a persona is the row's
 						// `personaId`, and the person as themselves is the row.
 						...(personLine
-							? personLine.seatRef
-								? { speaker: personLine.seatRef }
+							? personLine.cardlessSeatStamp
+								? { speaker: personLine.cardlessSeatStamp }
 								: {}
 							: speakerRef
 								? { speaker: speakerRef }
@@ -3342,9 +3564,11 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					// this: a side-cast pick shares the `via` but is a character's
 					// reply (`currentCharacterId` is set on its turn); a claimed row
 					// keeps the stamp it has; and the cause is written only for a
-					// setting that is ON — a line that still lands after the owner
-					// switched it off, or from a plugin's own turn order, says nothing
-					// rather than something false (P1).
+					// setting that is ON: the cause reads the session's
+					// `narratorInterjections` field by core's key — the cause is the
+					// host's fact (★T-1, never from a payload) — so a line that lands
+					// after the owner switched it off, or in a genre that declares no
+					// such field, says nothing rather than something false (P1).
 					const stampRow =
 						typeof p.row === "number" ||
 						(typeof p.row === "string" && /^\d+$/.test(p.row))
@@ -3357,9 +3581,8 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 						scope.currentCharacterId == null &&
 						!stampRow
 					) {
-						const { genreFieldsFor } = await import("$lib/server/pipelines/entities/sessionGenres")
 						const { narratorCadenceKey } = await import("$lib/shared/sessions/narratorCadence")
-						const key = narratorCadenceKey((await genreFieldsFor(db, sessionId)).narratorInterjections)
+						const key = narratorCadenceKey((await genreFieldsOf(sessionId)).narratorInterjections)
 						const every =
 							key === "every-round" ? 1 : key === "every-2nd-round" ? 2 : key === "every-3rd-round" ? 3 : null
 						if (every !== null) metadata.turnCause = { via: "unprompted", every }
@@ -3520,7 +3743,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 							if (error instanceof TrayRefusal)
 								throw forPeople(
 									new HostScopeError(error.message),
-									error.namesPlumbing ? undefined : error.message
+									error.namesPlumbing ? error.peopleSentence : error.message
 								)
 							throw error
 						}
@@ -3975,7 +4198,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 								generationOutcome: null,
 								queueItemId: null,
 								error: null,
-								...(metadata !== null ? { metadata } : {})
+								metadata: stampReplyWritten(metadata)
 							}
 						)
 						if (finished) {
@@ -4162,14 +4385,13 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 						.from(schema.sessions)
 						.where(eq(schema.sessions.id, sessionId))
 						.limit(1)
-					const { getSessionGenre, STANDARD_GENRE_ID } = await import(
+					const { STANDARD_GENRE_ID } = await import(
 						"$lib/server/pipelines/entities/sessionGenres"
 					)
 					const declared = new Set(
 						channelsOf(
 							(
-								await getSessionGenre(
-									db,
+								await runReads.genre(
 									row?.genreId ?? STANDARD_GENRE_ID
 								)
 							)?.shape
@@ -4457,6 +4679,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					 * the chip; Automatic: placed, unless `ask`). The commit is
 					 * `proposeJudgedSceneCue` (`scenes/boundaryWatcher.ts`); a cue it skips or refuses is a note, never a halt.
 					 * With a `trigger` (the scenes routine's), the cue is for that boundary trigger at `at`, not `judged`.
+					 * 🚧 `channel` absent or blank → the lane the line `at` is on when that lane is a story lane of the session's genre; any other lane resolves to `main`.
 					 */
 					const sessionId = scope.sessionId
 					if (sessionId === undefined)
@@ -4468,7 +4691,19 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 						return { halt: `${node.key}: at names no line — a message id, as the sweep's sort gives it.` }
 					const reason = typeof p.reason === "string" ? p.reason.trim() : ""
 					if (!reason) return { halt: `${node.key}: a scene cue says why — reason is empty.` }
-					const channel = typeof p.channel === "string" && p.channel.trim() ? p.channel.trim() : "main"
+					const channel =
+						typeof p.channel === "string" && p.channel.trim()
+							? p.channel.trim()
+							: await db
+									.select({ channel: schema.sessionMessages.channel })
+									.from(schema.sessionMessages)
+									.where(and(eq(schema.sessionMessages.id, at), eq(schema.sessionMessages.sessionId, sessionId)))
+									.limit(1)
+									.then(async ([row]) => {
+										const lane = row ? canonicalChannel(row.channel) : "main"
+										const { isStoryLane, storyLanesOfSession } = await import("$lib/server/channels/storyChannels")
+										return isStoryLane(await storyLanesOfSession(db, sessionId), lane) ? lane : "main"
+									})
 					const ask = (p.params as { ask?: unknown } | undefined)?.ask === true
 					const trigger = typeof p.trigger === "string" && p.trigger.trim() ? p.trigger.trim() : undefined
 					const { proposeJudgedSceneCue } = await import("$lib/server/scenes/boundaryWatcher")
@@ -4841,7 +5076,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 						)
 						return { configId: done.configId, owner: ref, slot: slotId, before: done.before, config: done.config }
 					} catch (e) {
-						if (e instanceof StateRefusal) return { halt: e.message }
+						if (e instanceof StateRefusal) return forPeople({ halt: e.message }, peopleSentenceOf(e))
 						throw e
 					}
 				}
@@ -4879,7 +5114,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 						.where(eq(schema.sessions.id, sessionId))
 						.limit(1)
 					const { annexFieldFor } = await import("$lib/server/sessions/annexFields")
-					const field = await annexFieldFor(db, session?.genreId ?? "core:genre/chat", String(payload.field))
+					const field = await annexFieldFor(db, session?.genreId, String(payload.field))
 					if (!field)
 						throw new HostScopeError(
 							`${node.key}: refused — '${target.key}' is not an annex field '${target.owner}' declares for this session`
@@ -4899,7 +5134,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					const fieldScope = annexScopeOf(field.decl)
 					const ownerFields = await annexFieldsOfOwner(
 						db,
-						session?.genreId ?? "core:genre/chat",
+						session?.genreId,
 						field.owner,
 						fieldScope
 					)
@@ -4966,7 +5201,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					const { annexFieldsOfOwner, sessionGenreOf } = await import(
 						"$lib/server/sessions/annexFields"
 					)
-					const genreId = sessionId !== undefined ? await sessionGenreOf(db, sessionId) : "core:genre/chat"
+					const genreId = sessionId !== undefined ? await sessionGenreOf(db, sessionId) : undefined
 					const fields = await annexFieldsOfOwner(db, genreId, owner, "lorebook")
 					const refusals = annexWriteRefusals(fields, {
 						owner,
@@ -5022,11 +5257,11 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					const { annexFieldFor, annexFieldsOfOwner, annexScopeOf, sessionGenreOf } = await import(
 						"$lib/server/sessions/annexFields"
 					)
-					const genreId = sessionId !== undefined ? await sessionGenreOf(db, sessionId) : "core:genre/chat"
+					const genreId = sessionId !== undefined ? await sessionGenreOf(db, sessionId) : undefined
 					const field = await annexFieldFor(db, genreId, String(payload.field))
 					if (!field || annexScopeOf(field.decl) !== "lorebook")
 						throw new HostScopeError(
-							`${node.key}: refused — '${target.key}' is not a lorebook annex field '${target.owner}' declares for this session`
+							`${node.key}: refused — '${target.key}' is not a lorebook annex field '${target.owner}' declares${sessionId !== undefined ? " for this session" : ""}`
 						)
 					if (!field.decl.act?.length)
 						throw new HostScopeError(
@@ -5559,29 +5794,6 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 						throw new HostScopeError(
 							`${node.key} has nobody to act as — the run was started without a user.`
 						)
-					// A locked member's art is left as it is: a note, and the run goes on.
-					if (castMemberId != null) {
-						const [member] = await db
-							.select({
-								name: schema.lorebookBindings.name,
-								castMemberLock: schema.lorebookBindings.castMemberLock
-							})
-							.from(schema.lorebookBindings)
-							.where(eq(schema.lorebookBindings.id, castMemberId))
-							.limit(1)
-						if (member && castMemberLockedAgainstRuns(member))
-							return {
-								written: false,
-								characterId: null,
-								castMemberId,
-								offered: [],
-								notes: [
-									RUN_LOCK_SENTENCES.castMember(
-										`'${member.name ?? `cast member ${castMemberId}`}'`
-									)
-								]
-							}
-					}
 					const { offerMediaToGallery, OfferMediaRefusal } = await import(
 						"$lib/server/characters/portrait"
 					)
@@ -5649,31 +5861,6 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 						throw new HostScopeError(
 							`${node.key} has nobody to act as — the run was started without a user.`
 						)
-					// A locked member's art is left as it is: a note, and the run goes on.
-					if (castMemberId != null) {
-						const [member] = await db
-							.select({
-								name: schema.lorebookBindings.name,
-								castMemberLock: schema.lorebookBindings.castMemberLock
-							})
-							.from(schema.lorebookBindings)
-							.where(eq(schema.lorebookBindings.id, castMemberId))
-							.limit(1)
-						if (member && castMemberLockedAgainstRuns(member))
-							return {
-								written: false,
-								characterId: null,
-								castMemberId,
-								setId: null,
-								attached: [],
-								missing: [],
-								notes: [
-									RUN_LOCK_SENTENCES.castMember(
-										`'${member.name ?? `cast member ${castMemberId}`}'`
-									)
-								]
-							}
-					}
 					const { attachGeneratedSprites, AttachSpriteRefusal } = await import(
 						"$lib/server/sprites/attach"
 					)
@@ -5711,7 +5898,8 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 							castMemberId,
 							setId: result.setId,
 							attached,
-							missing: result.missing
+							missing: result.missing,
+							...(result.notes.length ? { notes: result.notes } : {})
 						}
 					return {
 						id: result.setId,
@@ -5720,7 +5908,8 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 						setId: result.setId,
 						setName: result.setName,
 						attached,
-						missing: result.missing
+						missing: result.missing,
+						...(result.notes.length ? { notes: result.notes } : {})
 					}
 				}
 
@@ -6024,6 +6213,24 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 							)
 						swipeIndex = index
 					}
+					/**
+					 * The spoken record follows the alternative like the face
+					 * does: the one showing is filed under the alternative being
+					 * left (a live `pending` marker is the line's, never filed),
+					 * and the one the selected alternative holds is shown. A row
+					 * written before `spokenHistory` existed fills in here.
+					 */
+					const leavingIdx = swipes.currentIdx ?? 0
+					const spokenHistory: Array<Record<string, any> | null> = [
+						...(Array.isArray(metadata.swipes?.spokenHistory)
+							? (metadata.swipes.spokenHistory as Array<Record<string, any> | null>)
+							: [])
+					]
+					while (spokenHistory.length < swipes.history.length) spokenHistory.push(null)
+					const { pending: livePending, ...leavingSpoken } = (metadata.spoken ?? {}) as Record<string, any>
+					if (leavingIdx >= 0 && leavingIdx < spokenHistory.length)
+						spokenHistory[leavingIdx] = Object.keys(leavingSpoken).length ? leavingSpoken : null
+					const restoredSpoken = spokenHistory[swipeIndex] ?? null
 					swipes.currentIdx = swipeIndex
 					const { updateLegacy } = await import(
 						"$lib/server/messages/store"
@@ -6032,7 +6239,10 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 						content: swipes.history[swipeIndex] ?? "",
 						metadata: {
 							...metadata,
-							swipes,
+							swipes: { ...swipes, spokenHistory },
+							...({
+								spoken: livePending ? { ...(restoredSpoken ?? {}), pending: livePending } : restoredSpoken
+							} as Record<string, any>),
 							// The reasoning shown follows the alternative.
 							reasoning: swipes.reasoningHistory[swipeIndex] ?? null,
 							// And so does the face (DESIGN-sprites §3.3).
@@ -6232,11 +6442,15 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 								`'addressee' from the form-addressed inlet`
 						)
 					/** The legible end: this run halts on the sentence, and nothing fires. */
-					const halted = (reason: string) => ({
-						id: messageId,
-						sessionId,
-						halt: `${node.key}: ${reason}`
-					})
+					const halted = (reason: string, sentence?: string) =>
+						forPeople(
+							{
+								id: messageId,
+								sessionId,
+								halt: `${node.key}: ${reason}`
+							},
+							sentence
+						)
 					// The block, off the ROW — never off the port, whose copy
 					// a reviewer or a script could have shaped.
 					const { loadFormBlock } = await import("$lib/server/messages/blocks")
@@ -6258,15 +6472,26 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 							? ((await storedSeatRef(db, sessionId, block.addressee)) ??
 								block.addressee)
 							: block.addressee
-					if (storedAddressee !== addressee)
+					if (storedAddressee !== addressee) {
+						const { answererName } = await import("$lib/server/pipelines/runtime/fireAction")
+						const forWhom =
+							typeof block.addressee === "string"
+								? await answererName(db, block.addressee, sessionId)
+								: null
 						return halted(
-							`the form '${blockId}' is addressed to ${block.addressee ?? "nobody"}, not ${addressee}`
+							`the form '${blockId}' is addressed to ${block.addressee ?? "nobody"}, not ${addressee}`,
+							`This question is for ${forWhom ?? "someone else"}.`
 						)
+					}
 					// Answered once (W7): the row says who already did.
-					if (block.answered)
+					if (block.answered) {
+						const { answererName } = await import("$lib/server/pipelines/runtime/fireAction")
+						const who = await answererName(db, block.answered.by, sessionId)
 						return halted(
-							`the form '${blockId}' was already answered by ${block.answered.by}`
+							`the form '${blockId}' was already answered by ${block.answered.by}`,
+							who ? `${who} already answered this.` : "Someone already answered this."
 						)
+					}
 					// The answer against the form's schema (R-15): the oracle's
 					// document, checked here before anything fires. A `form`
 					// block's values are checked field by field; a `choices`
@@ -6367,6 +6592,17 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 						string,
 						any
 					>
+					// 🚧 Speech: a non-empty `media` is the take (a line's files in
+					// play order); otherwise `audio` is a one-file take.
+					const takeRefs: Array<Record<string, any>> =
+						node.definitionId.includes("attach-audio") && Array.isArray(p.media)
+							? (p.media as unknown[]).filter(
+									(m): m is Record<string, any> =>
+										!!m &&
+										typeof m === "object" &&
+										typeof (m as Record<string, unknown>).uuid === "string"
+								)
+							: []
 					/**
 					 * The row, read as `update-message` reads its own
 					 * `target` one case up: a row id from the inlet, or the
@@ -6389,6 +6625,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					// `message-updated` is caused. Image attaches keep their rule.
 					if (
 						node.definitionId.includes("attach-audio") &&
+						!takeRefs.length &&
 						(p.audio === null || p.audio === undefined) &&
 						typeof p.uuid !== "string" &&
 						typeof p.data !== "string"
@@ -6410,7 +6647,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 						typeof media.uuid === "string" ? media.uuid : null
 					const b64 =
 						typeof media.data === "string" ? media.data : null
-					if (!uuid && !b64)
+					if (!uuid && !b64 && !takeRefs.length)
 						throw new HostScopeError(
 							`${node.key} was given neither a media reference ('uuid') nor bytes ('data').`
 						)
@@ -6426,60 +6663,75 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					const isImage = node.definitionId.includes("attach-image")
 
 					let asset: { id: number; mime: string }
-					if (uuid) {
-						const [found] = await mediaParts(
+					if (uuid || takeRefs.length) {
+						const refs = takeRefs.length ? takeRefs : [media]
+						const found = await mediaParts(
 							db,
-							[media],
+							refs,
 							target.sessionId,
 							scope,
 							node
 						)
-						if (!found)
+						// One part per reference, in order: a reference that does not
+						// resolve would move the cue map's file indexes.
+						if (found.length !== refs.length)
 							throw new HostScopeError(
-								`${node.key}: no media ${uuid} to attach`
+								refs.length === 1
+									? `${node.key}: no media ${uuid} to attach`
+									: `${node.key}: ${refs.length - found.length} of ${refs.length} media files to attach were not found`
 							)
-						// 🚧 Re-speaking: the earlier spoken part(s) go first.
-						const swapped =
-							!isImage && p.params?.replace === true
-								? await replaceSpokenAudio(
-										db,
-										target,
-										typeof found.data.assetId === "number"
-											? found.data.assetId
-											: null
-									)
-								: 0
-						await appendParts(db, messageId, [found as any])
-						// The file already existed — this run attached it — and
-						// the message it landed on changed.
-						record(node, "file", found.data.assetId, "attached")
-						record(node, "message", messageId, "updated")
-						if (!isImage) {
-							// 🚧 S6: the line's `spoken` record, per swipe. No `meta`
-							// writes the part alone — except that replacing audio with
-							// none clears the record it would otherwise contradict.
-							const spokenMeta =
-								p.meta && typeof p.meta === "object" && "cueMap" in p.meta
-									? (p.meta as import("@serene-pub/sdk").SpokenMeta)
-									: null
-							if (spokenMeta || swapped) {
+						const assetIds = found
+							.map((f) => f.data.assetId)
+							.filter((a): a is number => typeof a === "number")
+						// 🚧 S6: the line's `spoken` record, per swipe. No `meta`
+						// writes the parts alone — except that replacing audio with
+						// none clears the record it would otherwise contradict.
+						const spokenMeta =
+							!isImage &&
+							p.meta &&
+							typeof p.meta === "object" &&
+							"cueMap" in p.meta
+								? (p.meta as import("@serene-pub/sdk").SpokenMeta)
+								: null
+						// One take, atomically: the earlier spoken parts go, the new
+						// parts land and the line's record is written — or none of it.
+						// Only `tx` inside.
+						const write = async (conn: Db) => {
+							// 🚧 Re-speaking: the earlier spoken part(s) go first.
+							const replaced =
+								!isImage && p.params?.replace === true
+									? await replaceSpokenAudio(conn, target, assetIds)
+									: { swapped: 0, orphans: [] as number[] }
+							await appendParts(conn, messageId, found as any)
+							if (!isImage && (spokenMeta || replaced.swapped)) {
 								const { nextSpokenMetadata } = await import(
 									"$lib/server/pipelines/runtime/dispatchSpeech"
 								)
 								const { updateLegacy } = await import("$lib/server/messages/store")
-								const current = await legacyMessage(db, messageId)
+								const current = await legacyMessage(conn, messageId)
 								if (current)
-									await updateLegacy(db, messageId, {
+									await updateLegacy(conn, messageId, {
 										metadata: nextSpokenMetadata(
 											current.metadata as Record<string, any> | null,
-											spokenMeta
+											spokenMeta ? { ...spokenMeta, assetIds } : null
 										)
 									})
 							}
-							// Parts joined the row: send it with them, so the player
-							// appears without a reload.
-							await announceWithParts(messageId)
+							return replaced
 						}
+						const replaced = isImage
+							? await write(db)
+							: await db.transaction(async (tx) => write(tx as unknown as Db))
+						// Committed: the earlier files nothing shows any more go now
+						// (a disk delete cannot roll back).
+						await deleteOrphanedSpokenFiles(db, replaced.orphans)
+						// The files already existed — this run attached them — and
+						// the message they landed on changed.
+						for (const id of assetIds) record(node, "file", id, "attached")
+						record(node, "message", messageId, "updated")
+						// Parts joined the row: send it with them, once, so the player
+						// appears without a reload.
+						if (!isImage) await announceWithParts(messageId)
 						// The write-result's `id` is the MESSAGE row on both
 						// paths (ruled at the U6 review): it is what a later
 						// `target: $.attach.main` chains to. The asset rides
@@ -6487,7 +6739,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 						return {
 							id: messageId,
 							messageId,
-							assetId: found.data.assetId,
+							assetId: found[0]!.data.assetId,
 							sessionId: target.sessionId
 						}
 					}
@@ -6694,6 +6946,12 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 						// 🚧 A filing tool on Review (lane 2): host-internal, never a port.
 						notes: (p as { toNotes?: unknown }).toNotes === true
 					})
+					// A write that forks the session's line is said no to before any work,
+					// in words the reader can act on (`sessionLineRefusal`).
+					if (target.route === "book") {
+						const noLine = await sessionLineRefusal(db, sessionId, scope.userId)
+						if (noLine) throw forPeople(new HostScopeError(`${node.key}: ${noLine}`), noLine)
+					}
 					const lorebookId = target.lorebookId
 					// 🚧 On the `book` route, a change waiting in the notes is looked for
 					// first: the notes' reading (its main head) and where a row the notes
@@ -6847,7 +7105,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 							const line: LoreWriteLine = toNotes
 								? notes!.line
 								: foundId === null || linksToLorebook
-									? await forkedLoreLine(tx as unknown as Db, sessionId, target)
+									? await forkedLoreLine(tx as unknown as Db, sessionId, target, scope.userId)
 									: target.line
 							const historyDay =
 								typeId === HISTORY_TYPE_ID
@@ -7091,7 +7349,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 								// 🚧 (sense-b4) A session whose scenes end by themselves does not settle by
 								// `sources`: its write is the own book's, kept as provenance only.
 								if (!target.scenesEndByThemselves)
-									settled = await settleThrough(t, sessionId, Math.max(...checked.ids), {
+									settled = await settleThrough(t, sessionId, { sources: checked.ids }, {
 										runId: scope.runId,
 										userId: scope.userId
 									})
@@ -7196,6 +7454,12 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 							? await checkLoreSources(db, scope, node.key, p.sources)
 							: null
 					const target = await sessionLoreWriteTo(db, sessionId, turnMessageId)
+					// A write that forks the session's line is said no to before any work,
+					// in words the reader can act on (`sessionLineRefusal`).
+					if (target.route === "book") {
+						const noLine = await sessionLineRefusal(db, sessionId, scope.userId)
+						if (noLine) throw forPeople(new HostScopeError(`${node.key}: ${noLine}`), noLine)
+					}
 					// 🚧 `entry` is resolved over what the session reads. On the `book` route
 					// the session's notes first (a change or an entry waiting there), then the
 					// lorebook as the session reads it. On the notes route with a lorebook
@@ -7377,7 +7641,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 								settled = await settleThrough(
 									tx as unknown as Db,
 									sessionId,
-									Math.max(...checked.ids),
+									{ sources: checked.ids },
 									{ runId: scope.runId, userId: scope.userId }
 								)
 							return did
@@ -7418,9 +7682,17 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					const { turnMessageOf } = await import(
 						"$lib/server/pipelines/runtime/runTurnMessage"
 					)
+					// A write that forks the session's line is said no to before any work,
+					// in words the reader can act on (`sessionLineRefusal`).
+					const { loreWriteTargetFor } = await import("$lib/server/lorebooks/ownBook")
+					if ((await loreWriteTargetFor(db, sessionId, { fork: false })).route === "book") {
+						const noLine = await sessionLineRefusal(db, sessionId, scope.userId)
+						if (noLine) throw forPeople(new HostScopeError(`${node.key}: ${noLine}`), noLine)
+					}
 					try {
 						const out = await writeCastMember(db, {
 							sessionId,
+							userId: scope.userId,
 							member: p.member,
 							changes: p.changes,
 							runId: scope.runId,
@@ -7468,6 +7740,12 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					const noted = checked?.notes.length ? { notes: checked.notes } : {}
 
 					const target = await sessionLoreWriteTo(db, sessionId, turnMessageId)
+					// A write that forks the session's line is said no to before any work,
+					// in words the reader can act on (`sessionLineRefusal`).
+					if (target.route === "book") {
+						const noLine = await sessionLineRefusal(db, sessionId, scope.userId)
+						if (noLine) throw forPeople(new HostScopeError(`${node.key}: ${noLine}`), noLine)
+					}
 					const lorebookId = target.lorebookId
 					// 🚧 On the `book` route, a row waiting in the notes can be an end.
 					const notes = await notesBesideBook(db, sessionId, turnMessageId, target)
@@ -7496,7 +7774,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 							const notesTo = notes ? await notesRowAnswering(tx as unknown as Db, notes, p.to) : null
 							const inNotes = notes !== null && (notesFrom !== null || notesTo !== null)
 							if (inNotes) await tx.execute(sql`select pg_advisory_xact_lock(${notes.lorebookId})`)
-							const line = inNotes ? notes.line : await forkedLoreLine(tx as unknown as Db, sessionId, target)
+							const line = inNotes ? notes.line : await forkedLoreLine(tx as unknown as Db, sessionId, target, scope.userId)
 							const bookId = inNotes ? notes.lorebookId : lorebookId
 							const endOf = (raw: unknown, known: number | null) =>
 								known !== null
@@ -7551,7 +7829,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 									settled = await settleThrough(
 										tx as unknown as Db,
 										sessionId,
-										Math.max(...checked.ids),
+										{ sources: checked.ids },
 										{ runId: scope.runId, userId: scope.userId }
 									)
 							}
@@ -7601,6 +7879,12 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					const noLore = await loreWriteRefusal(db, sessionId)
 					if (noLore) throw forPeople(new HostScopeError(`${node.key}: ${noLore}`), noLore)
 					const target = await sessionLoreWriteTo(db, sessionId, turnMessageId)
+					// A write that forks the session's line is said no to before any work,
+					// in words the reader can act on (`sessionLineRefusal`).
+					if (target.route === "book") {
+						const noLine = await sessionLineRefusal(db, sessionId, scope.userId)
+						if (noLine) throw forPeople(new HostScopeError(`${node.key}: ${noLine}`), noLine)
+					}
 					const notes = await notesBesideBook(db, sessionId, turnMessageId, target)
 					const turnAnchor = await imprintAnchor(sessionId)
 					const anchor = turnAnchor ?? linkAnchorOf(sessionId, null, target)
@@ -7612,6 +7896,7 @@ export function createHost(db: Db, scope: HostScope = {}): CoreHostServices {
 					const { noteEntryKnowledgeWrite } = await import("./host.loreWrites")
 					const out = await noteEntryKnowledgeWrite(db, {
 						sessionId,
+						saidTo: scope.userId,
 						nodeKey: node.key,
 						member: p.member,
 						entry: p.entry,

@@ -449,7 +449,7 @@ describe("the refusals", () => {
 		const e = await w.entry("Verity", w.B)
 		await w.refused(
 			w.move([e.id], w.C),
-			"C is not a line B was forked from. An entry moves only down the tree, toward main."
+			"C is not a line B was forked from. An entry moves only down the tree, toward Main."
 		)
 		await w.refused(
 			w.move([], w.A),

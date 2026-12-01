@@ -58,9 +58,10 @@ const noopEmit = () => {}
  * is what makes "did the snapshot freeze, or did it re-derive" a question with
  * two different answers.
  */
+let userSeq = 0
 async function makeBook() {
 	const { createTestUser } = await import("$lib/server/utils/testDb")
-	const user = await createTestUser(testDb, "merge-snapshot-user")
+	const user = await createTestUser(testDb, `merge-snapshot-user-${++userSeq}`)
 	const [lorebook] = await testDb
 		.insert(schema.lorebooks)
 		.values({ name: "Merge Snapshot Book", userId: user.id })
@@ -235,5 +236,44 @@ describe("the absorb snapshot freezes the derived cast", () => {
 		// it back into rows, because nothing reads those rows any more and the
 		// derivation reverts with the vocabulary on its own.
 		expect(castRows.filter((r) => r.role === "mentioned")).toEqual([])
+	}, 60_000)
+})
+
+describe("a graph node never carries a copy's source", () => {
+	test("the list and a merge's survivor arrive with copiedFromCharacterId null", async () => {
+		const { user, lorebook, survivor, ghost } = await makeBook()
+		const [source] = await testDb
+			.insert(schema.characters)
+			.values({ userId: user.id, name: "Source", description: "" })
+			.returning()
+		await testDb
+			.update(schema.lorebookBindings)
+			.set({ copiedFromCharacterId: source!.id })
+			.where(eq(schema.lorebookBindings.id, survivor.id))
+		const [stored] = await testDb
+			.select()
+			.from(schema.lorebookBindings)
+			.where(eq(schema.lorebookBindings.id, survivor.id))
+		expect(stored!.copiedFromCharacterId).toBe(source!.id)
+
+		const { narrativeGraphListHandler, narrativeGraphMergeNodeHandler } = await import(
+			"./narrativeGraph"
+		)
+		const listed = await narrativeGraphListHandler.handler(
+			fakeSocket(user.id),
+			{ lorebookId: lorebook.id },
+			noopEmit
+		)
+		const sent = (listed as any).nodes.find((n: any) => n.id === survivor.id)
+		expect(sent).toBeTruthy()
+		expect(sent.copiedFromCharacterId).toBeNull()
+
+		const merged = await narrativeGraphMergeNodeHandler.handler(
+			fakeSocket(user.id),
+			{ nodeId: ghost.id, parentNodeId: survivor.id },
+			noopEmit
+		)
+		expect((merged as any).survivorNode.id).toBe(survivor.id)
+		expect((merged as any).survivorNode.copiedFromCharacterId).toBeNull()
 	}, 60_000)
 })

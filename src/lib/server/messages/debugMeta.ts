@@ -144,26 +144,39 @@ export function activeEmbeddingModelOnce(): () => Promise<string | null> {
 		})())
 }
 
+const carriesPlainMessage = (row: unknown): boolean => {
+	const error = (row as Row | null | undefined)?.error
+	return !!error && typeof error === "object" && "plainMessage" in error
+}
+
 /**
  * The payload as a reader who is not an administrator is sent it (owner ruling
  * DG6, 2026-11-17: "Send regular users the mark's state only, worked out on
  * the server"): each embedded row carries `embeddingState` and its
  * `embeddingModel` set to `null`. A row with no embedding carries neither, which
- * reads as `none`. The **same reference** comes back when no row is embedded,
- * and then `active` is never called.
+ * reads as `none`. A failed reply's `error.plainMessage` is the administrator's
+ * wording, so it is taken out of every row. The **same reference** comes back
+ * when no row needs either, and `active` is never called when no row is embedded.
  */
 export async function withEmbeddingState<T>(
 	payload: T,
 	active: () => Promise<string | null>
 ): Promise<T> {
+	const shown = shapePayload(payload, {
+		applies: carriesPlainMessage,
+		apply: (row) => {
+			const { plainMessage: _omitted, ...error } = row.error
+			return { ...row, error }
+		}
+	})
 	let any = false
-	shapePayload(payload, {
+	shapePayload(shown, {
 		applies: (row) => (any ||= carriesModel(row)),
 		apply: (row) => row
 	})
-	if (!any) return payload
+	if (!any) return shown
 	const model = await active()
-	return shapePayload(payload, {
+	return shapePayload(shown, {
 		applies: carriesModel,
 		apply: (row) => ({
 			...row,

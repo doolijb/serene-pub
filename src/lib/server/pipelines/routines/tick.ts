@@ -11,7 +11,7 @@
  *    sessions interacted with since the process started — and of those,
  *    only ones whose routines wake on the tick (the cached registrations
  *    say so; nothing else is read for the rest).
- *  · Each due routine is queued like any other (it waits for the session's
+ *  · Each due routine group is queued like any other (it waits for the session's
  *    action and event runs, R13) and checks the cron caps when it starts
  *    (R11). The moment carries the tick's time, the session's last
  *    interaction and its owner's time zone (`users.time_zone`, for a
@@ -25,6 +25,7 @@ import { cadenceClock, cadenceMomentKinds, getCadence, SYSTEM_TICK_MINUTES, type
 import * as schema from "$lib/server/db/schema"
 import { lastInteractionOf, resumedSessions } from "$lib/server/pipelines/routines/interaction"
 import { routinesEnabled } from "$lib/server/pipelines/routines/runs"
+import type { RoutineUnit } from "$lib/server/pipelines/routines/evaluate"
 
 /** The grid, in ms. */
 export const TICK_MS = SYSTEM_TICK_MINUTES * 60_000
@@ -44,6 +45,19 @@ function installedIo(): unknown {
 }
 
 /**
+ * Whether any of a session's wakeable units (`wakeableUnits`) is one the tick
+ * wakes: its cadence is on the system clock and takes the `system-tick` moment.
+ * The one test the tick and the attendance push share.
+ */
+export function wakesOnSystemTick(wakeable: readonly RoutineUnit[]): boolean {
+	return wakeable.some(
+		(u) =>
+			cadenceClock(u.cadence) === "system" &&
+			cadenceMomentKinds(getCadence(u.cadence.id)).includes("system-tick")
+	)
+}
+
+/**
  * One tick at `at` (a grid point): evaluate the system-clock routines of
  * every resumed session. Returns the sessions it evaluated. Never throws.
  */
@@ -51,17 +65,15 @@ export async function systemTick(db: Db, at: number): Promise<number[]> {
 	const evaluated: number[] = []
 	if (!routinesEnabled()) return evaluated
 	const { effectiveRegistrations } = await import("$lib/server/pipelines/registrations/resolve")
-	const { evaluateMoments, wakeableRoutines } = await import("$lib/server/pipelines/routines/evaluate")
+	const { declaredGroupsOf, evaluateMoments, routineUnitsOf, wakeableUnits } = await import(
+		"$lib/server/pipelines/routines/evaluate"
+	)
 	for (const sessionId of resumedSessions()) {
 		try {
 			const resolved = await effectiveRegistrations(db, sessionId)
 			if (!resolved) continue
-			const onTick = wakeableRoutines(resolved.effective).some(
-				(r) =>
-					cadenceClock(r.trigger.cadence) === "system" &&
-					cadenceMomentKinds(getCadence(r.trigger.cadence.id)).includes("system-tick")
-			)
-			if (!onTick) continue
+			const groups = await declaredGroupsOf(db, resolved)
+			if (!wakesOnSystemTick(wakeableUnits(routineUnitsOf(resolved.effective, groups?.groups)))) continue
 			const [owner] = await db
 				.select({ timeZone: schema.users.timeZone })
 				.from(schema.sessions)
@@ -75,7 +87,7 @@ export async function systemTick(db: Db, at: number): Promise<number[]> {
 				...(owner?.timeZone ? { timeZone: owner.timeZone } : {})
 			}
 			const io = installedIo()
-			await evaluateMoments(db, sessionId, [{ moment }], { at, ...(io ? { io: io as never } : {}) }, resolved)
+			await evaluateMoments(db, sessionId, [{ moment }], { at, ...(io ? { io: io as never } : {}) }, resolved, groups)
 			evaluated.push(sessionId)
 		} catch (err) {
 			console.warn(`[routines] the system tick for session ${sessionId} failed:`, err)

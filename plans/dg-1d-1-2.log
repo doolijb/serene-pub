@@ -1,0 +1,35 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sockets/sessions.fireCancelled.int.test.ts (5 tests | 1 failed) 1814ms
+     × a genuine failure still fails, and says nothing about a cancel 34ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.fireCancelled.int.test.ts > a stopped run is not a failed one > a genuine failure still fails, and says nothing about a cancel
+AssertionError: expected 'The action could not finish. An admin…' to contain 'the model returned nothing'
+
+Expected: "the model returned nothing"
+Received: "The action could not finish. An administrator can see the details."
+
+ ❯ src/lib/server/sockets/sessions.fireCancelled.int.test.ts:313:26
+    311|   expect(returned.cancelled).toBeUndefined()
+    312|   expect(returned.cancelledBy).toBeUndefined()
+    313|   expect(returned.error).toContain("the model returned nothing")
+       |                          ^
+    314|   expect(pushed).toEqual([returned])
+    315|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 209 passed (210)
+   Start at  18:00:12
+   Duration  237.12s (transform 7.76s, setup 102ms, import 6.03s, tests 702.11s, environment 4ms)
+

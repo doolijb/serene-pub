@@ -1,0 +1,1 @@
+ALTER TABLE "sessions" ADD COLUMN "settled_by_lane" jsonb;

@@ -23,6 +23,7 @@ vi.mock("$lib/client/sockets/socketInstance", () => ({
 import { timelineCursor } from "../timelineCursor.svelte"
 import MomentBar from "./MomentBar.svelte"
 import { MOMENT_SAVE_SENTENCE } from "./moment"
+import { formatDate } from "../sections/historyDates"
 
 const BOOK = 4
 
@@ -96,10 +97,20 @@ describe("the moment bar renders", () => {
 		const html = render(MomentBar, {
 			props: { onMoment: () => {} }
 		}).body
-		expect(html).toContain("Nothing is dated yet")
+		expect(html).toContain("No entry is dated yet")
 		expect(html).not.toContain('role="slider"')
 		// No book handed in: no branch chip.
 		expect(html).not.toContain("data-lore-branch=")
+	})
+
+	test("with nothing dated and a clock set: the empty line, and the present at the right end", () => {
+		const date = { year: 3, month: 2, day: 12 }
+		const html = render(MomentBar, {
+			props: { present: { date, from: "clock" }, onMoment: () => {} }
+		}).body
+		expect(html).toContain("No entry is dated yet")
+		expect(html).toContain(`now · ${formatDate(date)}`)
+		expect(html).not.toContain("Nothing is dated yet")
 	})
 
 	test("compact: one closed line with the line, the moment and the way back as text", () => {

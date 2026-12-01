@@ -10,7 +10,8 @@ import { db } from "$lib/server/db"
 import type { Handler } from "$lib/shared/events"
 import { refusable } from "./refusable"
 import { archiveSession, unarchiveSession, SessionArchiveRefusal } from "$lib/server/sessions/archive"
-import { closeOutRegistrationOf, closeOutStretchOf } from "$lib/server/sessions/closeOut"
+import { closeOutStretchesOf } from "$lib/server/sessions/closeOut"
+import { summarizerOffSentence, summaryRegistrationStateOf } from "$lib/server/pipelines/registrations/summaryRegistration"
 import { sessionBusy } from "$lib/server/sessions/rewind"
 import { broadcastSessionRow } from "$lib/server/sessions/rowPush"
 import { checkSessionAccess } from "$lib/server/utils/sessionAccess"
@@ -24,6 +25,8 @@ export async function closeOutSession(opts: {
 	emitToUser: (event: string, data: any) => void | Promise<void>
 	/** The Socket.IO server, when the caller has one; else the global server serves the room push. */
 	io?: unknown
+	/** The asker is an administrator: a switched-off close-out then says where to switch it back on. */
+	isAdmin?: boolean
 }): Promise<{ sceneIds: number[] } | { refused: string }> {
 	const { sessionId, userId, emitToUser } = opts
 	const handle = db as unknown as Db
@@ -42,26 +45,28 @@ export async function closeOutSession(opts: {
 			io: opts.io,
 			...(before != null ? { before } : {})
 		})
-	const reg = await closeOutRegistrationOf(handle, sessionId)
-	if (!reg) {
+	const summarizer = await summaryRegistrationStateOf(handle, sessionId, "close-out")
+	if (summarizer.state === "switchedOff") {
+		await applyHeld()
+		return { refused: summarizerOffSentence("close-out", summarizer.by, { isAdmin: opts.isAdmin === true }) }
+	}
+	if (summarizer.state === "none") {
 		await applyHeld()
 		return { refused: CLOSE_OUT_REFUSALS.notRegistered }
 	}
+	const reg = summarizer.found.registration
 	if (await sessionBusy(handle, sessionId)) {
 		await applyHeld()
 		return { refused: CLOSE_OUT_REFUSALS.busy }
 	}
-	const stretch = await closeOutStretchOf(handle, sessionId)
-	if (!stretch) {
+	const stretches = await closeOutStretchesOf(handle, sessionId)
+	if (!stretches.length) {
 		await applyHeld()
 		return { refused: CLOSE_OUT_REFUSALS.nothing }
 	}
-	await applyHeld(stretch.fromMessageId)
-	const sceneIds = await fileClosingScenes(
-		userId,
-		{ sessionId, fromMessageId: stretch.fromMessageId, throughMessageId: stretch.throughMessageId },
-		emitToUser
-	)
+	// CP5: each story lane's stretch is filed on its own lane; the session settles once.
+	await applyHeld(Math.min(...stretches.map((s) => s.fromMessageId)))
+	const sceneIds = await fileClosingScenes(userId, { sessionId, stretches }, emitToUser)
 	void runSceneSummaries(await sceneIdsOpenToRuns(sceneIds), userId, emitToUser, {
 		via: { specId: reg.pipeline, registrationKey: reg.key, minAge: minAgeOf(reg) }
 	})
@@ -117,7 +122,7 @@ export const sessionsArchiveHandler: Handler<
 		// The close-out runs once; a refusal (nothing to close out, none registered) never fails the archive.
 		let closeOut: { sceneIds: number[] } | null = null
 		try {
-			const done = await closeOutSession({ sessionId, userId, emitToUser, io: socket.io })
+			const done = await closeOutSession({ sessionId, userId, emitToUser, io: socket.io, isAdmin: socket.user!.isAdmin === true })
 			closeOut = "sceneIds" in done ? done : null
 		} catch (err) {
 			console.warn("[archive] the close-out did not run:", err)
@@ -163,7 +168,7 @@ export const sessionsCloseOutHandler: Handler<
 	async (socket, params: Sockets.Sessions.CloseOut.Params, emitToUser) => {
 		const userId = socket.user!.id
 		const sessionId = Number(params?.sessionId)
-		const done = await closeOutSession({ sessionId, userId, emitToUser, io: socket.io })
+		const done = await closeOutSession({ sessionId, userId, emitToUser, io: socket.io, isAdmin: socket.user!.isAdmin === true })
 		if ("refused" in done) throw new Error(done.refused)
 		const res: Sockets.Sessions.CloseOut.Response = { sessionId, sceneIds: done.sceneIds }
 		emitToUser("sessions:closeOut", res)

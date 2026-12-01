@@ -329,6 +329,67 @@ export async function overlayChainOf(db: Db, sessionId: number): Promise<number[
  * the attached book, or on its own book when none is attached.
  */
 export async function sessionReadingOf(db: Db, sessionId: number): Promise<LineReading | null> {
+	return (await readingAndChainRow(db, sessionId, false)).reading
+}
+
+/**
+ * The reading (`sessionReadingOf`'s) and the overlay chain (`overlayChainOf`'s)
+ * of one session, from one session select: the chain rides along as a scalar
+ * subquery, so a cast read that needs both pays one statement for them.
+ */
+export async function sessionReadingAndChainOf(
+	db: Db,
+	sessionId: number
+): Promise<{ reading: LineReading | null; chain: number[] }> {
+	return readingAndChainRow(db, sessionId, true)
+}
+
+/**
+ * The reading a speaker with a Memory reads lore at: the session's reading
+ * with only its line and moment swapped for the Memory's *Remembers as of*.
+ * The holder book, the session cuts, the own-notes mark and every other field
+ * stay the session's. With no *Remembers as of*, or the Timeline off, the
+ * session's reading itself. Main costs no statement; a branch costs the
+ * statements of `readingOf` for that line (the book's Timeline is already
+ * known). A line that does not exist reads main.
+ */
+export async function speakerMemoryReadingOf(
+	db: Db,
+	sessionReading: LineReading,
+	memory: { branchId: number | null; date: StoryDate } | null
+): Promise<LineReading> {
+	if (!memory || sessionReading.timelineOff === true) return sessionReading
+	let swapped: LineReading
+	try {
+		swapped = await readingOf(db, sessionReading.lorebookId, {
+			branch: memory.branchId ?? "main",
+			moment: memory.date,
+			timelineEnabled: true
+		})
+	} catch (e) {
+		if (!(e instanceof BranchRefusal)) throw e
+		swapped = await readingOf(db, sessionReading.lorebookId, {
+			moment: memory.date,
+			timelineEnabled: true
+		})
+	}
+	const sessionCuts = sessionReading.line.sessionCuts
+	return {
+		...sessionReading,
+		branchId: swapped.branchId,
+		moment: swapped.moment,
+		forkedAt: swapped.forkedAt,
+		line: sessionCuts ? { ...swapped.line, sessionCuts } : swapped.line,
+		// `dates` is a per-reading cache of a line's history dates.
+		dates: undefined
+	}
+}
+
+async function readingAndChainRow(
+	db: Db,
+	sessionId: number,
+	withChain: boolean
+): Promise<{ reading: LineReading | null; chain: number[] }> {
 	const [session] = await db
 		.select({
 			lorebookId: schema.sessions.lorebookId,
@@ -339,11 +400,38 @@ export async function sessionReadingOf(db: Db, sessionId: number): Promise<LineR
 			storyClockDay: schema.sessions.storyClockDay,
 			timelineEnabled: sessionTimelineSql(),
 			// One query on the hot path: the own book rides along as a scalar.
-			ownBookId: sql<number | null>`(select id from lorebooks where session_id = sessions.id limit 1)`
+			ownBookId: sql<number | null>`(select id from lorebooks where session_id = sessions.id limit 1)`,
+			// The overlay chain: the session's own book, then each ancestor's in
+			// ancestry order (each session's lowest-id book, a book once, a session
+			// with no book skipped).
+			...(withChain
+				? {
+						chain: sql<number[]>`(select coalesce(array_agg(x.id order by x.ord), '{}') from (select distinct on (b.id) b.id, o.ord from (select "sessions"."id" as sid, 0::bigint as ord union all select (e.value->>'sessionId')::int, e.ord from jsonb_array_elements(coalesce("sessions"."branch_ancestry", '[]'::jsonb)) with ordinality as e(value, ord)) o join lateral (select l.id from lorebooks l where l.session_id = o.sid order by l.id limit 1) b on true order by b.id, o.ord) x)`
+						}
+				: {})
 		})
 		.from(schema.sessions)
 		.where(eq(schema.sessions.id, sessionId))
 		.limit(1)
+	const chain = (session as { chain?: number[] } | undefined)?.chain ?? []
+	return { reading: await readingOfSessionRow(db, sessionId, session), chain }
+}
+
+async function readingOfSessionRow(
+	db: Db,
+	sessionId: number,
+	session:
+		| (Pick<
+				typeof schema.sessions.$inferSelect,
+				| "lorebookId"
+				| "lorebookBranchId"
+				| "branchAncestry"
+				| "storyClockYear"
+				| "storyClockMonth"
+				| "storyClockDay"
+		  > & { timelineEnabled: boolean | null; ownBookId: number | null })
+		| undefined
+): Promise<LineReading | null> {
 	// With an attached book the reading is the attached book's, and union
 	// readers add the session's own notes at main's head. With none, the
 	// reading IS the own book's, and union readers must not add it again.

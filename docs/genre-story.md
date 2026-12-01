@@ -48,6 +48,10 @@ Besides the reply, Story has six **routines**: pipelines that run on their own b
 | **Summarize finished scenes** | Every 2 rounds | Full | not run |
 | **After a rest** | When the session's rules' own **Rest** is taken | Full | Full |
 
+**Find where scenes begin** and **Summarize finished scenes** form one routine group, **Scene keeping**: one row under **Routines**, every 2 rounds, the first then the second on the same rounds, each with its own mode (see [Pipelines › Routines](./pipelines.md#routines)). Scene keeping also keeps the open scene's cast up to date as lines land, so it follows who speaks in it. Every Story preset keeps that, **Minimal** included, even with both routines dropped or **Off**.
+
+Story also registers **Read replies aloud**, so the session's **Read aloud** setting reads its replies by themselves (see [Sessions › Read aloud](./sessions.md#read-aloud)).
+
 Each routine waits until the reply and everything it set off have finished, so it never slows the reply down. The session's owner can run one by hand: pick it under **Routines** in the composer's actions. See [Pipelines › Routines](./pipelines.md#routines) for what every routine shares.
 
 What each one does, and the switches it offers in its own card in the same Settings tab:

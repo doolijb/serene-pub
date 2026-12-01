@@ -192,3 +192,66 @@ describe("where a pipeline runs (R2, R38)", () => {
 		expect(places.every((p) => !p.key.startsWith("admin:"))).toBe(true)
 	})
 })
+
+describe("Auto-advance in the preset editor (tc-1g)", () => {
+	let seq = 0
+	async function presetWith(settings: Record<string, unknown> | null) {
+		const [row] = await testDb
+			.insert(schema.sessionPresets)
+			.values({
+				name: `Old shape ${++seq}`,
+				genreId: STORY,
+				bindings: {},
+				enabled: false,
+				isDefault: false,
+				isImmutable: false,
+				settings
+			} as any)
+			.returning()
+		return row!
+	}
+	const storedSettings = async (id: number) =>
+		(await testDb.select({ s: schema.sessionPresets.settings }).from(schema.sessionPresets).where(eq(schema.sessionPresets.id, id)))[0]!.s
+
+	test("an old-string preset is shown as the boolean and the extent; the extent carries its showIf", async () => {
+		const { presetEditorView } = await import("./presetEditor")
+		const p = await presetWith({ autoAdvance: { value: "next", lock: true } })
+		const view = await presetEditorView(testDb as any, p.id)
+		const on = view!.settings!.find((s) => s.key === "autoAdvance")!
+		const runs = view!.settings!.find((s) => s.key === "autoAdvanceRuns")!
+		expect(on.preset).toEqual({ value: true, lock: true })
+		expect(runs.preset).toEqual({ value: "next", lock: true })
+		expect(runs.showIf).toEqual({ field: "autoAdvance", equals: true })
+		expect(on.showIf).toBeUndefined()
+		const off = await presetEditorView(testDb as any, (await presetWith({ autoAdvance: "off" })).id)
+		expect(off!.settings!.find((s) => s.key === "autoAdvance")!.preset).toEqual({ value: false })
+	})
+
+	test("saving an unrelated setting through the socket leaves a left preset's Auto-advance byte-identical; changing it writes what was submitted", async () => {
+		const { presetEditorView } = await import("./presetEditor")
+		const { sessionPresetsUpdate } = await import("$lib/server/sockets/sessionAdmin")
+		const socket = { user: { id: 1, isAdmin: true }, io: { to: () => ({ emit: () => {} }) } } as any
+		const p = await presetWith({ autoAdvance: { value: "next", lock: true }, sideCast: true })
+		const before = JSON.stringify((await storedSettings(p.id) as any).autoAdvance)
+		const view = await presetEditorView(testDb as any, p.id)
+		// What the editor sends back: every setting as the view shows it, one changed.
+		const sent: Record<string, unknown> = {}
+		for (const s of view!.settings!) {
+			if (!s.preset) continue
+			sent[s.key] = s.preset.lock || s.preset.askAtStart ? { value: s.preset.value, ...(s.preset.lock ? { lock: true } : {}), ...(s.preset.askAtStart ? { askAtStart: true } : {}) } : s.preset.value
+		}
+		sent.sideCast = false
+		const res: any = await sessionPresetsUpdate.handler(socket, { id: p.id, settings: sent } as any, () => {})
+		expect(res.error, res.error).toBeUndefined()
+		const after = (await storedSettings(p.id)) as Record<string, unknown>
+		expect(JSON.stringify(after.autoAdvance)).toBe(before)
+		expect("autoAdvanceRuns" in after).toBe(false)
+		expect(after.sideCast).toBe(false)
+
+		// The administrator changes the switch: what was submitted is written.
+		sent.autoAdvance = { value: false, lock: true }
+		const changed: any = await sessionPresetsUpdate.handler(socket, { id: p.id, settings: sent } as any, () => {})
+		expect(changed.error, changed.error).toBeUndefined()
+		expect(((await storedSettings(p.id)) as any).autoAdvance).toEqual({ value: false, lock: true })
+	})
+})

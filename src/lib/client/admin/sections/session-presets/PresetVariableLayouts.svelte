@@ -27,10 +27,8 @@
 	} from "$lib/client/sockets/interest.svelte"
 	import { awaitReply } from "$lib/client/utils/awaitReply"
 	import type { SaveStep } from "$lib/client/admin/sequentialSave"
-	import {
-		lastOwnerSlug,
-		ownerSlugProblem
-	} from "$lib/client/admin/sections/variable-layouts/variableLayoutWords"
+	import { isOwnerSlugSentence, ownerSlugProblem } from "$lib/shared/ownerSlug"
+	import { useOwnerSlug } from "$lib/client/admin/ownerSlug.svelte"
 
 	interface Props {
 		presetId: number
@@ -282,27 +280,17 @@
 
 	/* ── a person's older layout: give it a reference ───────────────── */
 
-	let libraryTemplates = $state<Sockets.Pipelines.Library.LibraryTemplate[]>(
-		[]
-	)
-	const needsReference = $derived(
-		!!pickedVariable?.rows.some((r) => r.reference === null)
-	)
-	$effect(() => {
-		if (!needsReference) return
-		return requestWithInterest("pipelines:library", {}, (res) => {
-			libraryTemplates = res.variableTemplates ?? []
-		})
-	})
-	const suggestedOwner = $derived(lastOwnerSlug(libraryTemplates))
+	// The pub's owner slug: asked only while none is stored.
+	const pub = useOwnerSlug({ requestWithInterest })
+	const askOwner = $derived(pub.loaded && pub.ownerSlug === null)
 	let ownerTyped = $state<Record<number, string>>({})
-	const ownerOf = (id: number) => ownerTyped[id] ?? suggestedOwner
+	const ownerOf = (id: number) => ownerTyped[id] ?? pub.suggested ?? ""
 	let stamping = $state<number | null>(null)
 	let stampErrors = $state<Record<number, string>>({})
 
 	function stamp(r: LayoutRow) {
 		const ownerSlug = ownerOf(r.id).trim()
-		const problem = ownerSlugProblem(ownerSlug)
+		const problem = askOwner ? ownerSlugProblem(ownerSlug) : null
 		if (problem) {
 			stampErrors = { ...stampErrors, [r.id]: problem }
 			return
@@ -312,7 +300,7 @@
 		stamping = r.id
 		socket.emit("pipelines:stampVariableTemplateReference", {
 			templateId: r.id,
-			ownerSlug
+			...(askOwner ? { ownerSlug } : {})
 		})
 	}
 	useInterest<"pipelines:stampVariableTemplateReference">(
@@ -332,6 +320,7 @@
 				[stamping]: res.error ?? "The reference was not given."
 			}
 			stamping = null
+			if (isOwnerSlugSentence(res.error ?? "")) pub.reload()
 		}
 	)
 </script>
@@ -526,25 +515,39 @@
 									<p class="text-surface-600-400 text-xs">
 										Give it a reference to pick it.
 									</p>
+									{#if pub.loaded && !askOwner}
+										<!-- prettier-ignore -->
+										<p class="text-surface-600-400 text-xs" data-owner-slug-line>
+											Made under this pub's owner slug, <span class="font-mono">{pub.ownerSlug}</span> — change it in <a class="anchor" href="/admin/general">Admin › General</a>.
+										</p>
+									{/if}
 									<div class="flex flex-wrap items-end gap-2">
-										<label
-											class="flex flex-col gap-1 text-xs"
-										>
-											<span class="font-medium">
-												Owner slug
-											</span>
-											<input
-												class="input rounded-base w-48 font-mono"
-												type="text"
-												value={ownerOf(r.id)}
-												oninput={(ev) =>
-													(ownerTyped = {
-														...ownerTyped,
-														[r.id]: ev.currentTarget
-															.value
-													})}
-											/>
-										</label>
+										{#if askOwner}
+											<label
+												class="flex flex-col gap-1 text-xs"
+											>
+												<span class="font-medium">
+													Owner slug
+												</span>
+												<input
+													class="input rounded-base w-48 font-mono"
+													type="text"
+													placeholder="acme.lab"
+													title="Asked once and stored for the whole pub: every id made here is named under it."
+													value={ownerOf(r.id)}
+													oninput={(ev) => {
+														ownerTyped = {
+															...ownerTyped,
+															[r.id]: ev.currentTarget
+																.value
+														}
+														const { [r.id]: _c, ...rest } =
+															stampErrors
+														stampErrors = rest
+													}}
+												/>
+											</label>
+										{/if}
 										<button
 											type="button"
 											class="btn btn-sm preset-tonal-surface"

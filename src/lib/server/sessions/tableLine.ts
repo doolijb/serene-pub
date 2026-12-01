@@ -3,23 +3,22 @@
  * 100-turn walk #35: _Give to…_ moved a potion from one sheet to another
  * and nobody was told). The widget names it with its write
  * (`set-attribute-value`'s `say`); here, once the write has landed, it is
- * written on the session's **table channel** — the voiceless folio a genre
- * keeps for its rolls and reckonings (`TABLE_CHANNEL`, PLAN-rulesets §30) —
- * anchored to the story's newest line, so the Story draws it inline under
- * that line and a delete of that line takes it too. A session whose genre
+ * written on the session's **table channel** — the voiceless folio the genre's
+ * shape declares for its rolls and reckonings (`table: true`, read with
+ * `tableChannelOf`) —
+ * anchored to the newest line of a story lane everyone at the table reads, so
+ * the Story draws it inline under that line and a delete of that line takes it too. A session whose genre
  * keeps no table channel writes nothing: the change lines under the story
  * already say what moved.
  */
-import { and, desc, eq } from "drizzle-orm"
+import { and, desc, eq, inArray } from "drizzle-orm"
+import { tableChannelOf } from "@serene-pub/sdk"
 import { liveMessageWhere } from "$lib/server/messages/store"
 import * as schema from "$lib/server/db/schema"
 
 type Db = any
 
-/** The table channel's slug (core-catalog `TABLE_CHANNEL`). */
-const TABLE = "table"
-
-/** Write `text` as a table line in `sessionId`, when its genre keeps a table; the row written, else null. */
+/** Write `text` as a table line on the channel the session genre's shape declares as its table (`tableChannelOf`), when it declares one; the row written, else null. */
 export async function sayOnTable(
 	db: Db,
 	io: unknown,
@@ -36,16 +35,17 @@ export async function sayOnTable(
 	if (!session?.genreId) return null
 	const { getSessionGenre } = await import("$lib/server/pipelines/entities/sessionGenres")
 	const shape = (await getSessionGenre(db, session.genreId))?.shape as { channels?: unknown } | undefined
-	const channels = Array.isArray(shape?.channels) ? (shape!.channels as Array<{ slug?: unknown }>) : []
-	if (!channels.some((c) => c?.slug === TABLE)) return null
-	// The story's newest line: the moment the line belongs to.
+	const { sharedStoryChannelsOf } = await import("$lib/server/channels/storyChannels")
+	const table = tableChannelOf(shape)
+	if (!table) return null
+	// The newest line of a story lane every reader of the table may read: the moment the line belongs to.
 	const [anchor] = await db
 		.select({ id: schema.sessionMessages.id })
 		.from(schema.sessionMessages)
 		.where(
 			and(
 				eq(schema.sessionMessages.sessionId, sessionId),
-				eq(schema.sessionMessages.channel, "main"),
+				inArray(schema.sessionMessages.channel, sharedStoryChannelsOf(shape)),
 				// 🚧 The live history (RF fix 5): the line's insert replaces the
 				// forward stack, so a rewound row is no anchor.
 				liveMessageWhere()
@@ -57,7 +57,7 @@ export async function sayOnTable(
 	const row = await insertLegacy(db, {
 		sessionId,
 		role: "assistant",
-		channel: TABLE,
+		channel: table,
 		content: line,
 		metadata: (anchor ? { anchorMessageId: anchor.id } : { tableLine: true }) as any
 	})

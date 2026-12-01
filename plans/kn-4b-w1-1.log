@@ -1,0 +1,348 @@
+▶ the character profile
+  ✔ CHARACTER_PROFILE_FIELDS is the 17 names in order, without duplicates (1.199638ms)
+✔ the character profile (2.135388ms)
+▶ the cast member declarations
+  ✔ core:query/cast-member@1: scope and member in, main out (0.375262ms)
+  ✔ core:outlet/update-cast-member@1: a write, review on changes, member and changes in (0.158875ms)
+  ✔ core:outlet/update-character@1 keeps its ports and review (the rename is the host’s) (0.239998ms)
+✔ the cast member declarations (0.983332ms)
+▶ V6 · every Descriptor field is contract or policy, and the SDK says which
+  ✔ the table agrees with DESCRIPTOR_CONTRACT_KEYS and DESCRIPTOR_POLICY_KEYS, both ways (1.385144ms)
+  ✔ the material carries the contract keys and no policy key (0.277399ms)
+✔ V6 · every Descriptor field is contract or policy, and the SDK says which (2.583922ms)
+▶ V6 · policy moves no hash
+  ✔ provisional: true — toggled on, and off a shipped definition (1.27673ms)
+  ✔ timeoutMs · timeoutKind · reviewDefault · toggleable · public · usage · i18n (0.916819ms)
+  ✔ display text inside a slot is policy too — a relabelled parameter moves nothing; its range does (0.296739ms)
+✔ V6 · policy moves no hash (2.784189ms)
+▶ V6 · contract moves the hash
+  ✔ a port added (0.34185ms)
+  ✔ review.fields changed — narrowed to nothing, and widened (0.652131ms)
+  ✔ each remaining contract flag and declaration (0.91659ms)
+  ✔ a boolean flag spelled `false` is the flag absent — one contract, one hash (0.351252ms)
+✔ V6 · contract moves the hash (2.609363ms)
+▶ bands and portSchemas are contract (owner ruling 2026-09-27)
+  ✔ changing the declared bands changes the hash; the same bands give the same hash (0.607589ms)
+  ✔ changing which ports carry a band changes the hash; port order is not contract (0.825186ms)
+  ✔ a row hashes its policy-borne bandPorts to the descriptor’s hash (0.570998ms)
+  ✔ changing a port schema changes the hash; the same schema gives the same hash (0.285259ms)
+  ✔ a row hashes its policy-borne bands and port schemas to the descriptor’s hash (0.369552ms)
+✔ bands and portSchemas are contract (owner ruling 2026-09-27) (2.84479ms)
+▶ V6 · one material from either end of the table
+  ✔ every shipped definition hashes the same as its registry projection (19.239883ms)
+  ✔ the substrate’s settings slot rides on the row and stays out of the hash (0.32361ms)
+  ✔ the row carries the policy half, whole, and the contract fields that had no column (0.207576ms)
+✔ V6 · one material from either end of the table (20.032088ms)
+▶ the core catalog
+  ✔ the announcement builds — genres, pipelines, hooks validated as one package (180.129418ms)
+  ✔ exactly one create pipeline serves each genre, and one respond serves its turn (57.786981ms)
+  ✔ seven reply specs write the sprite step in, after save, with the text passed in (32.462505ms)
+  ✔ hook declarations are fully-qualified core ids (0.132974ms)
+✔ the core catalog (271.24593ms)
+▶ core's announcement (golden)
+  ✔ the canonical document is unchanged (99.667163ms)
+✔ core's announcement (golden) (99.849148ms)
+▶ 🚧 the timeline mandate and a preset's timeline default in the catalogue
+  ✔ the Lair and the Dungeon Crawler require a timeline; no other core genre does (55.064492ms)
+  ✔ Story Minimal starts undated, in its declaration and its seed; Living and Rule Based say nothing (48.124041ms)
+✔ 🚧 the timeline mandate and a preset's timeline default in the catalogue (103.339208ms)
+▶ the docs dialect
+  ✔ slugifyHeading is GitHub’s rule — underscores kept, each space a hyphen (0.737943ms)
+  ✔ a heading’s text is plain, but its id still comes from the raw markdown (8.200711ms)
+  ✔ repeated headings get -1, -2 ids from the page’s slugger, first keeps the bare one (0.976881ms)
+  ✔ rewriteDocHref keeps its one-argument form, and gains a contextual one (0.429333ms)
+  ✔ an absolute http(s) link opens in a new window; a link between pages does not (2.759348ms)
+  ✔ admonitions carry their kind, their title and markdown bodies (1.765767ms)
+  ✔ a playground fence carries its own source beside the highlighted block (107.722201ms)
+  ✔ a fence body cannot close its own source carrier (0.353152ms)
+  ✔ a fence carries both themes as CSS variables; an unknown language stays plain (28.211729ms)
+  ✔ a table is wrapped for horizontal scrolling, its own markup untouched (0.928889ms)
+✔ the docs dialect (153.086546ms)
+▶ compiling a docs site
+  ✔ two sources compile into one reading order, and cross-link (33.89221ms)
+  ✔ a banner is prepended to its own source’s pages and to nobody else’s (23.894601ms)
+  ✔ `order` is the reading order, and a page missing from it warns (22.796456ms)
+  ✔ a grouped `order` fills several nav groups from one source, in order (24.811031ms)
+  ✔ a grouped `order` appends unlisted pages to a declared group named like the source (22.070783ms)
+  ✔ a grouped `order` refuses a duplicate group name or a mix of slugs and groups (1.761767ms)
+  ✔ search.json is one entry per heading, with previews capped at 180 chars and search text at 1200 (25.370218ms)
+  ✔ a long description is cut at a word boundary, not mid-word (24.747859ms)
+✔ compiling a docs site (179.971213ms)
+▶ writing the docs-dist
+  ✔ a page dropped from the source is pruned on the next compile (41.16465ms)
+  ✔ prune reaches into pages/ and the assets dir, and stops at the root of out/ (29.510339ms)
+  ✔ out, out/pages and the assets dir keep their inode across two compiles (73.760447ms)
+✔ writing the docs-dist (144.638714ms)
+▶ what stops a docs compile
+  ✔ a link to a page no source has is named and fails the compile (16.723342ms)
+  ✔ a link to a heading the target page does not have is named and fails (32.766122ms)
+  ✔ a bare `#anchor` is checked against the page that wrote it, and lands (14.555153ms)
+  ✔ a bare `#anchor` no heading on the page has is named and fails (12.039353ms)
+  ✔ a link inside a fenced block is not a link, so it cannot fail the compile (25.601425ms)
+  ✔ a referenced image that is not on disk is named and fails (14.906214ms)
+✔ what stops a docs compile (116.872879ms)
+▶ images
+  ✔ a PNG is downscaled, encoded to webp, hashed and wrapped in a figure (52.102428ms)
+  ✔ an empty caption means no figcaption and an empty alt (15.159812ms)
+  ✔ going over the asset budget fails the compile and says by how much (41.388667ms)
+✔ images (108.842993ms)
+▶ pipeline graphs
+  ✔ a fence becomes one figure per node, edge and kind (219.483264ms)
+  ✔ a fence no resolver answers names the page and the id, and fails (25.984857ms)
+  ✔ two graphs on one page define their own marker and title ids (35.910872ms)
+  ✔ a label too wide for its card is cut, and keeps the whole of itself in a title (6.134245ms)
+✔ pipeline graphs (287.784837ms)
+▶ loading a generated markdown tree
+  ✔ every .md under the directory comes back, nested paths and all (2.594033ms)
+  ✔ a prefix is prepended to every path, and the pages compile as a source (25.347406ms)
+  ✔ a directory that was never generated throws rather than compiling to nothing (0.423103ms)
+✔ loading a generated markdown tree (28.523558ms)
+✔ every nocheck fence says why (0.985671ms)
+✔ every plain ts fence in guides/ type-checks against the SDK (1696.148003ms)
+guide channels: 0 runnable fences
+guide coming-from-sillytavern-extensions: 0 runnable fences
+guide events: 0 runnable fences
+guide extending: 0 runnable fences
+guide forms-and-effects: 0 runnable fences
+guide frames: 0 runnable fences
+guide genres-presets-and-routines: 0 runnable fences
+guide plugin-permissions: 0 runnable fences
+guide rulesets: 0 runnable fences
+guide stability: 0 runnable fences
+guide storage: 0 runnable fences
+guide time: 0 runnable fences
+guide vocabulary: 0 runnable fences
+guide where-values-come-from: 0 runnable fences
+guide widget-examples: 0 runnable fences
+guide widgets: 0 runnable fences
+guide writing-lore-from-a-pipeline: 0 runnable fences
+▶ the hand-written guides
+  ✔ there is at least one, so this suite is proving something (0.595108ms)
+✔ the hand-written guides (1.301601ms)
+▶ guide channels
+  ✔ has an H1 (0.153605ms)
+  ✔ has no runnable fences yet (0.597789ms)
+✔ guide channels (0.879878ms)
+▶ guide coming-from-sillytavern-extensions
+  ✔ has an H1 (0.091013ms)
+  ✔ has no runnable fences yet (0.104143ms)
+✔ guide coming-from-sillytavern-extensions (0.310869ms)
+▶ guide events
+  ✔ has an H1 (0.120714ms)
+  ✔ has no runnable fences yet (0.120834ms)
+✔ guide events (0.413073ms)
+▶ guide extending
+  ✔ has an H1 (0.069593ms)
+  ✔ has no runnable fences yet (0.099173ms)
+✔ guide extending (0.255448ms)
+▶ guide forms-and-effects
+  ✔ has an H1 (0.108714ms)
+  ✔ has no runnable fences yet (0.083063ms)
+✔ guide forms-and-effects (0.264219ms)
+▶ guide frames
+  ✔ has an H1 (0.062952ms)
+  ✔ has no runnable fences yet (0.080272ms)
+✔ guide frames (0.207467ms)
+▶ guide genres-presets-and-routines
+  ✔ has an H1 (0.051492ms)
+  ✔ has no runnable fences yet (0.082423ms)
+✔ guide genres-presets-and-routines (0.195966ms)
+▶ guide plugin-permissions
+  ✔ has an H1 (0.081523ms)
+  ✔ has no runnable fences yet (0.092883ms)
+✔ guide plugin-permissions (0.245887ms)
+▶ guide rulesets
+  ✔ has an H1 (0.060152ms)
+  ✔ has no runnable fences yet (0.093423ms)
+✔ guide rulesets (0.222167ms)
+▶ guide stability
+  ✔ has an H1 (0.035621ms)
+  ✔ has no runnable fences yet (0.068372ms)
+✔ guide stability (0.158165ms)
+▶ guide storage
+  ✔ has an H1 (0.034221ms)
+  ✔ has no runnable fences yet (0.045392ms)
+✔ guide storage (0.114244ms)
+▶ guide time
+  ✔ has an H1 (0.043341ms)
+  ✔ has no runnable fences yet (0.042122ms)
+✔ guide time (0.126364ms)
+▶ guide vocabulary
+  ✔ has an H1 (0.036491ms)
+  ✔ has no runnable fences yet (0.033921ms)
+✔ guide vocabulary (0.101973ms)
+▶ guide where-values-come-from
+  ✔ has an H1 (0.033711ms)
+  ✔ has no runnable fences yet (0.033531ms)
+✔ guide where-values-come-from (0.108474ms)
+▶ guide widget-examples
+  ✔ has an H1 (0.067352ms)
+  ✔ has no runnable fences yet (0.059922ms)
+✔ guide widget-examples (0.184016ms)
+▶ guide widgets
+  ✔ has an H1 (0.048322ms)
+  ✔ has no runnable fences yet (0.044642ms)
+✔ guide widgets (0.139974ms)
+▶ guide writing-lore-from-a-pipeline
+  ✔ has an H1 (0.025961ms)
+  ✔ has no runnable fences yet (0.027211ms)
+✔ guide writing-lore-from-a-pipeline (0.086182ms)
+▶ guide your-first-plugin
+  ✔ has an H1 (0.028051ms)
+  ✔ playground fence 0 runs (59.045911ms)
+  ✔ playground fence 1 runs (3.545303ms)
+✔ guide your-first-plugin (62.752799ms)
+✔ note-entry-knowledge@1 declares a write, no review fields, no event (1.442446ms)
+✔ its two params: how they came to know it, and end (0.212446ms)
+✔ its ports: member and entry in, main and tieId out (0.116854ms)
+✔ recipe 1 · told in the scene (5.358781ms)
+✔ recipe 2 · has been there (1.009272ms)
+✔ recipe 3 · a model decides (3.615145ms)
+▶ 108 · checkInstall decides from data alone
+  ✔ a plugin built against this release installs (10.226656ms)
+  ✔ a pin this pub does not have names the version it does have (4.396719ms)
+  ✔ shape drift is caught even though every id still resolves (2.582162ms)
+  ✔ a plugin cannot redeclare a type it does not own (1.87341ms)
+  ✔ someone else's private type is refused, with who to ask (2.51226ms)
+  ✔ a newer version is a warning, not a failure — that is what pinning is for (1.499447ms)
+  ✔ a declared type with no binding is refused before a user can add it to a pipeline (1.007562ms)
+  ✔ every finding names a fix — an admin did not write this plugin (1.545139ms)
+  ✔ the snapshot is the row shape core stores, not the descriptor object (0.412463ms)
+  ✔ a row carries enough of a slot to render its form without the descriptor (0.520906ms)
+  ✔ a declaration is copied, so editing a row cannot edit the live type (0.369222ms)
+✔ 108 · checkInstall decides from data alone (28.086565ms)
+▶ an extension hook never runs in the host process
+  ✔ a manifest asking for the host process is refused at install (0.173765ms)
+  ✔ its own process is accepted, and is what the SDK now emits (0.132155ms)
+✔ an extension hook never runs in the host process (0.560898ms)
+▶ seam addresses
+  ✔ a slot is in:/out: by phase, defaulting to main and before (0.756054ms)
+  ✔ a point is its bare key (0.219647ms)
+  ✔ parse round-trips every form (0.643041ms)
+  ✔ malformed input throws with the grammar spelled out (0.459634ms)
+✔ seam addresses (2.881062ms)
+▶ seamsOf
+  ✔ in: seams, then points, then out: seams, each in declaration order (0.33587ms)
+  ✔ a slot carries its own extras; a point carries none (ambient is the executor’s) (0.29137ms)
+  ✔ each seam names its slot/port or none, its accepts and description (0.168045ms)
+  ✔ a definition with no seams has none (0.896159ms)
+✔ seamsOf (1.89642ms)
+▶ register() refuses a scripts slot nothing could reach (D6)
+  ✔ a before-phase slot on an undeclared in-port (0.62731ms)
+  ✔ an after-phase slot on an undeclared out-port (0.389803ms)
+  ✔ the default port is main, the default phase before (0.139445ms)
+  ✔ a malformed kind id (0.150695ms)
+  ✔ empty accepts (0.118444ms)
+  ✔ a reachable slot registers (0.257298ms)
+✔ register() refuses a scripts slot nothing could reach (D6) (2.20866ms)
+▶ every shipped definition passes, at the address it has today
+  ✔ core:inlet/user-message@1 (0.242417ms)
+  ✔ core:inlet/side-character-turn@1 (0.072562ms)
+  ✔ core:outlet/create-message@1 (0.103033ms)
+  ✔ core:outlet/update-message@1 (0.069942ms)
+  ✔ core:oracle/extract-cast@1 (0.071862ms)
+  ✔ core:task/rank-hybrid@1 (0.063642ms)
+  ✔ core:task/build-template-context@1 (0.170235ms)
+  ✔ core:task/build-narrator-context@1 (0.067972ms)
+  ✔ core:task/build-side-character-context@1 (0.067632ms)
+  ✔ core:task/build-planner-context@1 (0.190566ms)
+  ✔ core:task/build-scene-context@1 (0.059382ms)
+  ✔ core:task/build-keeper-context@1 (0.046701ms)
+  ✔ core:task/process-messages@1 (0.049151ms)
+  ✔ core:task/turn-scripted@1 (0.061782ms)
+  ✔ core:task/run-script@1 (0.050442ms)
+  ✔ core:oracle/summarize-batch@1 (0.056982ms)
+  ✔ the side-character inlet’s extras pass through as declared (0.223907ms)
+  ✔ no other core definition declares a seam the list above misses (0.317451ms)
+✔ every shipped definition passes, at the address it has today (2.342495ms)
+surface audit (F1) — 4127 exports
+  @serene-pub/sdk              public   30  experimental 2140  internal  284  untagged    2
+  @serene-pub/contracts        public   16  experimental  141  internal   32  untagged    0
+  @serene-pub/controls         public    0  experimental   13  internal    0  untagged    0
+  @serene-pub/core-catalog     public    5  experimental 1057  internal  218  untagged    1
+  @serene-pub/cli              public    8  experimental   52  internal   77  untagged    0
+  @serene-pub/conformance      public    0  experimental   36  internal    0  untagged    0
+  @serene-pub/component-client public    1  experimental    8  internal    6  untagged    0
+▶ F1 · the 1.0 surface audit (R37)
+  ✔ the published entry points resolve to a non-empty surface (0.863097ms)
+  ✔ no export carries two different stability tags (0.450324ms)
+  ✖ every export is tagged (0.718753ms)
+  ✔ a @public signature names no @experimental / @internal symbol, beyond the golden (0.29017ms)
+  ✔ the @public surface matches the golden (the owner reads this diff) (0.204157ms)
+✖ F1 · the 1.0 surface audit (R37) (3.130179ms)
+▶ resolving a genre’s writes
+  ✔ the two switchable writes are lore and scenes (0.780575ms)
+  ✔ absent resolves to both on — the standard chat’s posture (0.131505ms)
+  ✔ an unknown or unreadable shape resolves to both on, and never throws (0.126514ms)
+  ✔ an explicit false resolves off — per key, and only false (0.117374ms)
+✔ resolving a genre’s writes (1.750906ms)
+▶ a non-boolean write is refused at the declaration
+  ✔ genre() refuses it with a sentence naming the genre (0.453605ms)
+  ✔ a writes that is not an object at all is refused too (0.096063ms)
+  ✔ a definition's sessionShape is refused on the same terms (0.155975ms)
+  ✔ absent, and every boolean combination, are accepted (0.187886ms)
+✔ a non-boolean write is refused at the declaration (1.048533ms)
+▶ the core genres
+  ✔ Guide writes neither lore nor scenes (R-A) — its lorebook is documentation (0.128244ms)
+  ✔ Story declares nothing, so both writes stay on (0.110824ms)
+  ✔ Chat, the assistant, writes lore (its memory, its tools) and never scenes (2026-10-19) (0.086303ms)
+✔ the core genres (0.418534ms)
+▶ the addition is additive
+  ✔ a genre that declares no writes carries none — the field is not materialised (0.899948ms)
+  ✔ declaring writes IS a content change — the hash moves, as a republish should (5.715832ms)
+  ✔ Story hashes as it was moved; Chat (the assistant) is pinned (2.046945ms)
+  ✔ Guide’s moved, once, because Guide now declares something (0.834367ms)
+✔ the addition is additive (9.587846ms)
+▶ library writes (M2c T)
+  ✔ absent, unknown or unreadable resolves to all off (0.216477ms)
+  ✔ only an explicit true allows a library write (0.095123ms)
+  ✔ a non-boolean member, or a non-object library, is refused at the declaration (0.143534ms)
+  ✔ the three outlets are declared with the ids of the design (0.084033ms)
+  ▶ the removed attach-lorebook@1 outlet speaks in words
+    ✔ the sentence is read with or without the pin; a live id has none (0.247028ms)
+    ✔ the executor halts at the node with the sentence (5.246327ms)
+    ✔ checkInstall refuses a plugin pinning it, with the sentence as the fix (2.669395ms)
+  ✔ the removed attach-lorebook@1 outlet speaks in words (8.272044ms)
+  ✔ Guide declares characters and lorebooks, and its reply spec compiles with the outlets (2.431648ms)
+✔ library writes (M2c T) (11.409754ms)
+▶ readLibraryDraft: the Guide reply's hidden draft block (M2c path B, one call per turn)
+  ✔ reads the last block, takes every block out of the text, and reads nothing it cannot parse (0.33164ms)
+  ✔ a bare See: /docs/ line becomes a markdown link; a link or a non-docs path is left alone (★46) (0.139614ms)
+✔ readLibraryDraft: the Guide reply's hidden draft block (M2c path B, one call per turn) (0.544917ms)
+ℹ tests 186
+ℹ suites 50
+ℹ pass 185
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2271.372441
+
+✖ failing tests:
+
+test at surface.test.ts:447:2
+✖ every export is tagged (0.718753ms)
+  AssertionError [ERR_ASSERTION]: untagged exports — tag them (@experimental when unsure, never @public; see the header of surface.test.ts)
+  + actual - expected
+  
+  + [
+  +   '@serene-pub/core-catalog . STORY_CREATE_SPEC_ID',
+  +   '@serene-pub/sdk . CREATE_SESSION_PERSONA_DESCRIPTION_MAX',
+  +   '@serene-pub/sdk . CREATE_SESSION_PERSONA_NAME_MAX'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/home/jody/github/serene-pub-sdk/sdk-tests/surface.test.ts:448:10)
+      at Test.runInAsyncScope (node:async_hooks:213:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '@serene-pub/core-catalog . STORY_CREATE_SPEC_ID', '@serene-pub/sdk . CREATE_SESSION_PERSONA_DESCRIPTION_MAX', '@serene-pub/sdk . CREATE_SESSION_PERSONA_NAME_MAX' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

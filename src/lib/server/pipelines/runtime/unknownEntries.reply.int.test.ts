@@ -21,6 +21,11 @@ import {
 	WORLD_LORE_TYPE_ID,
 	entryInsert
 } from "$lib/server/utils/lorebookEntries"
+import {
+	describePhases,
+	startStatementProfile,
+	type StatementPhase
+} from "$lib/server/utils/statementProfile"
 import { insertCastMember } from "$lib/server/characters/versions"
 import {
 	NOTHING_MARKED_RECEIPT,
@@ -91,6 +96,12 @@ vi.mock("$lib/server/utils/getConnectionAdapter", () => ({
 	getConnectionAdapter: async () => ({ Adapter: FakeAdapter })
 }))
 
+/** Statements during the reply and after it returns (events settled), second world, Story Minimal. */
+const DURING_CEILING = 680
+const AFTER_CEILING = 307
+// The split falls where the await order puts it; the total is the stable quantity.
+const TOTAL_CEILING = 987
+
 const SECRET = "The ashguard keep a vault beneath the third bell tower."
 const LINE = "Have you seen the ashguard?"
 const AT = new Date("2026-01-01T00:00:00.000Z")
@@ -99,12 +110,12 @@ let userId: number
 let n = 0
 
 /** One world: Mira (carded, seated) and a world-lore entry her line keys to. */
-async function world() {
+async function world(presetKey = "core-story-minimal") {
 	const tag = ++n
 	const [minimal] = await db
 		.select({ id: schema.sessionPresets.id })
 		.from(schema.sessionPresets)
-		.where(eq(schema.sessionPresets.seedKey, "core-story-minimal"))
+		.where(eq(schema.sessionPresets.seedKey, presetKey))
 	const [book] = await db
 		.insert(schema.lorebooks)
 		.values({ userId, name: "Book" } as never)
@@ -173,22 +184,19 @@ type World = Awaited<ReturnType<typeof world>>
 
 const fakeSocket = (uid: number) => ({ user: { id: uid }, io: {} }) as never
 
-/** One reply, its assembled prompt and the statements it cost. */
+/**
+ * One reply, its assembled prompt and the statements it cost in two phases:
+ * during the reply, and after it returns until the session's events settle.
+ */
 async function reply(w: World, turn: Record<string, unknown>) {
 	const { runReply } = await import("$lib/server/utils/runReply")
-	const client = (
-		db as unknown as {
-			$client: { query: (...a: unknown[]) => unknown }
-		}
-	).$client
-	const original = client.query.bind(client)
-	let statements = 0
-	client.query = (...args: unknown[]) => {
-		statements++
-		return original(...args)
-	}
+	const { settleSessionEvents } = await import(
+		"$lib/server/pipelines/runtime/sessionEvents"
+	)
 	prompts.length = 0
+	const profile = startStatementProfile(db, "during")
 	let out
+	let phases: StatementPhase[]
 	try {
 		out = await runReply({
 			socket: fakeSocket(userId),
@@ -197,12 +205,19 @@ async function reply(w: World, turn: Record<string, unknown>) {
 			userId,
 			turn: turn as never
 		})
+		profile.phase("after")
+		await settleSessionEvents()
 	} finally {
-		client.query = original
+		phases = profile.stop()
 	}
 	expect(out.ok, out.error).toBe(true)
 	expect(prompts.length).toBe(1)
-	return { prompt: prompts[0]!, statements }
+	return {
+		prompt: prompts[0]!,
+		statements: phases[0]!.count,
+		after: phases[1]!.count,
+		phases
+	}
 }
 
 const asMira = (w: World) => ({ kind: "respond", characterId: w.cardId })
@@ -303,8 +318,13 @@ describe("Story's own turn and the knowledge filter", () => {
 		const b = await reply(second, asMira(second))
 		expect(b.prompt).toContain(SECRET)
 		kn2Note(
-			`[unknown-entries story baseline] sha256=${sha(a.prompt)} statements=${a.statements} (second world ${sha(b.prompt)}, ${b.statements})`
+			`[unknown-entries story baseline] sha256=${sha(a.prompt)} statements=${a.statements}+${a.after} (second world ${sha(b.prompt)}, ${b.statements}+${b.after})`
 		)
+		kn2Note(`[unknown-entries story profile, second world] ${describePhases(b.phases)}`)
+		// Ceilings are the measured values. A change that raises one says why in its report.
+		expect(b.statements).toBeLessThanOrEqual(DURING_CEILING)
+		expect(b.after).toBeLessThanOrEqual(AFTER_CEILING)
+		expect(b.statements + b.after).toBeLessThanOrEqual(TOTAL_CEILING)
 		expect(firstDifference(a.prompt, b.prompt)).toBe("identical")
 	})
 
@@ -358,5 +378,82 @@ describe("Story's own turn and the knowledge filter", () => {
 		const { prompt, statements } = await reply(w, asMira(w))
 		kn2Note(`[kn-2 story e] sha256=${sha(prompt)} statements=${statements}`)
 		expect(prompt).toContain(SECRET)
+	})
+})
+
+/**
+ * The production-like road: the registrations cache on and routines enabled
+ * (both are off under Vitest), the Living preset, several replies in a row so
+ * a routine fires. Each reply's two phases are counted, with the spec slugs
+ * the reply's runs and the settled events ran, so a routine firing's cost is
+ * the difference between a reply that ran one and a reply that did not.
+ */
+describe("Story · Living with the registrations cache on and routines enabled", () => {
+	it("counts each reply's statements and what a routine firing costs", async () => {
+		const { setRegistrationCacheEnabled } = await import(
+			"$lib/server/pipelines/registrations/resolve"
+		)
+		const { setRoutinesEnabled, routinesEnabled } = await import(
+			"$lib/server/pipelines/routines/runs"
+		)
+		const { runReply } = await import("$lib/server/utils/runReply")
+		const { settleSessionEvents } = await import(
+			"$lib/server/pipelines/runtime/sessionEvents"
+		)
+		const wasEnabled = routinesEnabled()
+		setRegistrationCacheEnabled(true)
+		setRoutinesEnabled(true)
+		try {
+			const w = await world("core-story-living")
+			const rows: string[] = []
+			let seen = 0
+			const costs: { during: number; after: number; ran: string[] }[] = []
+			for (let i = 1; i <= 8; i++) {
+				if (i > 1)
+					await db.insert(schema.sessionMessages).values({
+						sessionId: w.sessionId,
+						userId,
+						role: "user",
+						content: `${LINE} (${i})`,
+						createdAt: new Date(AT.getTime() + i * 60_000),
+						updatedAt: new Date(AT.getTime() + i * 60_000)
+					} as never)
+				prompts.length = 0
+				const profile = startStatementProfile(db, "during")
+				let out
+				let phases: StatementPhase[]
+				try {
+					out = await runReply({
+						socket: fakeSocket(userId),
+						emitToUser: () => {},
+						sessionId: w.sessionId,
+						userId,
+						turn: asMira(w) as never
+					})
+					profile.phase("after")
+					await settleSessionEvents()
+				} finally {
+					phases = profile.stop()
+				}
+				expect(out.ok, out.error).toBe(true)
+				const runs = await db
+					.select({ slug: schema.pipelineRuns.specSlug })
+					.from(schema.pipelineRuns)
+					.where(eq(schema.pipelineRuns.sessionId, w.sessionId))
+					.orderBy(schema.pipelineRuns.id)
+				const ran = runs.slice(seen).map((r) => String(r.slug).replace("core:spec/", ""))
+				seen = runs.length
+				costs.push({ during: phases[0]!.count, after: phases[1]!.count, ran })
+				rows.push(
+					`reply ${i}: during=${phases[0]!.count} after=${phases[1]!.count} runs=[${ran.join(",")}] model calls=${prompts.length} | after top: ${describePhases([phases[1]!])}`
+				)
+			}
+			for (const r of rows) kn2Note(`[story living cache-on routines-on] ${r}`)
+			expect(costs.length).toBe(8)
+		} finally {
+			await settleSessionEvents()
+			setRoutinesEnabled(wasEnabled)
+			setRegistrationCacheEnabled(false)
+		}
 	})
 })

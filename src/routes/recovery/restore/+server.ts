@@ -7,6 +7,9 @@
  * inert, and nothing happens twice on the second, so a refresh *after* the
  * restore is inert too — which matters here more than anywhere: a second run
  * would set the just-restored database aside and restore over it again.
+ *
+ * A backup made by the older database engine is converted inside the same
+ * request: there is no progress page, and the confirm step says so.
  */
 import type { RequestEvent } from "@sveltejs/kit"
 import { consumeConfirmToken, guardRecovery, issueConfirmToken } from "../guard"
@@ -21,9 +24,12 @@ export async function POST(event: RequestEvent) {
 	const name = String(form.get("name") ?? "")
 	const confirm = form.get("confirm")
 
-	const { listBackups, recoveryPaths } = await import(
-		"$lib/server/db/recovery"
-	)
+	const {
+		backupNeedsConversion,
+		listBackups,
+		recoveryPaths,
+		restoreBlockedReason
+	} = await import("$lib/server/db/recovery")
 	const paths = recoveryPaths()
 	const backup = listBackups(paths).find((entry) => entry.name === name)
 	if (!backup) {
@@ -33,12 +39,25 @@ export async function POST(event: RequestEvent) {
 		])
 	}
 
+	const blocked = restoreBlockedReason(paths)
+	if (blocked)
+		return renderProblemPage("The restore cannot go ahead", [
+			blocked,
+			"Nothing was changed."
+		])
+	const converts = await backupNeedsConversion(backup.name, paths)
+
 	if (!consumeConfirmToken(confirm, "restore", name)) {
 		return renderConfirmPage({
 			title: "Serene Pub — restore a backup",
 			heading: "Restore this backup?",
 			explain: [
 				`Serene Pub will put ${backup.name} (${formatBytes(backup.bytes)}, taken ${backup.modifiedAt}) in place of the current database.`,
+				...(converts
+					? [
+							"This backup was made by the older database engine, so Serene Pub converts it first, which can take several minutes; this page waits until it is done."
+						]
+					: []),
 				`The current database is not deleted. It is moved to a folder next to it called serene-pub.db.broken-<date> inside ${paths.dataDir}, and stays there until you delete it yourself.`,
 				backup.hasMeta
 					? "This backup carries the meta.json that was current when it was taken, so the API passphrases stored inside it will still open. Your current meta.json is kept alongside as meta.json.replaced-<date>."
@@ -74,7 +93,9 @@ export async function POST(event: RequestEvent) {
 		return renderProblemPage("The restore did not go ahead", [
 			String((error as Error)?.message ?? error),
 			`Your database has not been touched — it is still at ${paths.dbPath}, exactly as it was.`,
-			"The attempt was left beside it as serene-pub.db.restore-failed-<date> so you can see what came out of the archive. Try another backup, or start fresh."
+			converts
+				? "Nothing was left behind: the converted copy was deleted, and the backup file is unchanged. Try another backup, or start fresh."
+				: "The attempt was left beside it as serene-pub.db.restore-failed-<date> so you can see what came out of the archive. Try another backup, or start fresh."
 		])
 	}
 

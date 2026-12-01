@@ -46,13 +46,14 @@
  * its `tx` (the outer `db` deadlocks PGlite). Never statically imports
  * `$lib/server/db`.
  */
-import { and, desc, eq, gt, inArray, isNotNull, isNull, ne, or } from "drizzle-orm"
+import { and, desc, eq, gt, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm"
+import { MAIN_STORY_LANE } from "$lib/server/channels/storyChannels"
 import { i18nText } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
 import type { KeptImprint } from "$lib/shared/entries/types"
 import { formatDate } from "$lib/shared/lorebooks/storyDate"
 import { entryLockedAgainstRuns } from "$lib/shared/lorebooks/runLocks"
-import { assertRetractable, settledLineOf } from "$lib/server/sessions/settle"
+import { assertRetractable, settledLinesOf, settledPointSql } from "$lib/server/sessions/settle"
 
 /** What an imprint is written on: its subject's kind. */
 export const IMPRINT_SUBJECTS = ["entry", "relationship", "version", "member", "overlay", "annex"] as const
@@ -637,7 +638,22 @@ export async function retractImprints(db: Db, selection: ImprintSelection): Prom
 	if ("messageIds" in selection) {
 		for (const id of selection.messageIds) await assertRetractable(db, id)
 	}
-	const line = "messageIds" in selection ? null : await settledLineOf(db, selection.sessionId)
+	// Per row: a message above the settle point of the story lane that message is on (CP10).
+	const lines = "messageIds" in selection ? null : await settledLinesOf(db, selection.sessionId)
+	const line = lines?.byLane[MAIN_STORY_LANE] ?? null
+	const aboveItsLane = !lines
+		? undefined
+		: lines.lanes.length > 1
+			? or(
+					isNull(I.messageId),
+					gt(
+						I.messageId,
+						settledPointSql(lines, sql`(select channel from session_messages where id = ${I.messageId})`)
+					)
+				)
+			: line != null
+				? or(isNull(I.messageId), gt(I.messageId, line))
+				: undefined
 	const where =
 		"messageIds" in selection
 			? selection.messageIds.length
@@ -647,7 +663,7 @@ export async function retractImprints(db: Db, selection: ImprintSelection): Prom
 				? and(
 						eq(I.sessionId, selection.sessionId),
 						inArray(I.runId, [...selection.runIds]),
-						line != null ? or(isNull(I.messageId), gt(I.messageId, line)) : undefined
+						aboveItsLane
 					)
 				: undefined
 	if (!where) return []

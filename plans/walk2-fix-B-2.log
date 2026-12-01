@@ -1,0 +1,43 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/scenes/liveScenes.playerSeats.int.test.ts (1 test | 1 failed) 832ms
+     × is named as its member reads, in the roster and as a sender 141ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/scenes/liveScenes.playerSeats.int.test.ts > readCastProposal — a player seat > is named as its member reads, in the roster and as a sender
+AssertionError: expected [ [ 'cast_member:2', …(1) ] ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     "character:2",
++     "cast_member:2",
+      "Pia of the Book",
+    ],
+  ]
+
+ ❯ src/lib/server/scenes/liveScenes.playerSeats.int.test.ts:94:62
+     92|   } as any)
+     93|   // A seat with a live card is keyed by its card in both modes.
+     94|   expect(proposal!.participants.map((p) => [p.key, p.name])).toEqual([
+       |                                                              ^
+     95|    [`character:${pia.id}`, "Pia of the Book"]
+     96|   ])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 80 passed (81)
+   Start at  17:49:11
+   Duration  15.25s (transform 7.08s, setup 69ms, import 8.23s, tests 35.36s, environment 2ms)
+

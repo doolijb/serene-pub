@@ -342,6 +342,7 @@ export const LOGBOOK_EVENTS: Record<string, LogbookEventSpec> = {
 	"systemSettings:updateScriptsEnabled": systemSetting(),
 	"systemSettings:updateContextDebuggingEnabled": systemSetting(),
 	"systemSettings:updateStepTimeLimitsOff": systemSetting(),
+	"systemSettings:updateOwnerSlug": systemSetting(),
 	"systemSettings:updateAccountsEnabled": systemSetting(),
 	"systemSettings:updateRequireTwoFactor": systemSetting(),
 	"systemSettings:updateDefaultLanguage": systemSetting(),

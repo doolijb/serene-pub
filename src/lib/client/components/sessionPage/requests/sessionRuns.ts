@@ -30,11 +30,21 @@ export type RunReceiptRead = (
 	runId: string
 ) => Promise<Sockets.Pipelines.Run.Response>
 
+/** A routine line's kind the widget names: a skip, a pause or a note. Every other kind carries none. */
+function routineKindOf(
+	kind: string | null | undefined
+): SessionRunV1["routineKind"] {
+	return kind === "skipped" || kind === "paused" || kind === "remarked"
+		? kind
+		: undefined
+}
+
 /** One list row as the widget's run. `promptMessageId` is decided by the caller. */
 export function sessionRunOf(
 	row: Sockets.Pipelines.Runs.Response["runs"][number],
 	promptMessageId: number | null
 ): SessionRunV1 {
+	const routineKind = routineKindOf(row.routineKind)
 	return {
 		runId: row.runId,
 		pipeline: row.specSlug,
@@ -50,6 +60,7 @@ export function sessionRunOf(
 		tokens: row.tokensSpent,
 		haltNodeKey: row.haltNodeKey ?? null,
 		haltReason: row.haltReason ?? null,
+		...(routineKind ? { routineKind } : {}),
 		isPreview: row.isPreview,
 		parentRunId: row.parentRunId ?? null,
 		depth: row.depth ?? 0,

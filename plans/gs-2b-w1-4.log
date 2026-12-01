@@ -1,0 +1,32 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/components/headerGuestEntry.dom.test.ts (2 tests | 1 failed) 7302ms
+     × a non-owner sees Participants and it opens the participants view 5234ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/headerGuestEntry.dom.test.ts > the header's entry into Edit session > a non-owner sees Participants and it opens the participants view
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/client/components/headerGuestEntry.dom.test.ts:59:2
+     57|
+     58| describe("the header's entry into Edit session", () => {
+     59|  test("a non-owner sees Participants and it opens the participants vie…
+       |  ^
+     60|   const { digest, openPanel } = await mountHeader(false)
+     61|   expect(byLabel("Session settings")).toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 14 passed (15)
+      Tests  1 failed | 96 passed (97)
+   Start at  01:56:27
+   Duration  18.34s (transform 17.10s, setup 94ms, import 36.85s, tests 14.72s, environment 1.79s)
+

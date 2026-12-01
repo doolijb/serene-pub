@@ -1,0 +1,2619 @@
+
+> serene-pub@0.6.0-pr-8 sdk:test
+> npm test --prefix ../serene-pub-sdk/sdk-tests
+
+
+> @serene-pub/sdk-tests@0.6.0-pr-8 test
+> tsc --noEmit && tsx --test *.test.ts
+
+▶ R-15 · the venue set is closed
+  ✔ a venue kind core does not offer is refused, with the list (1.527121ms)
+  ✔ several venues, per channel, are one action (2.332887ms)
+  ✔ a venue that is not { kind, channel? } is refused — a bare string included (0.177099ms)
+✔ R-15 · the venue set is closed (4.819533ms)
+▶ R-15 · slash names are namespaced by construction
+  ✔ a core spec may not claim a dotted name (0.686197ms)
+  ✔ a plugin spec may not claim a bare name (0.138679ms)
+  ✔ a plugin spec may not claim another plugin's namespace (0.141049ms)
+  ✔ a well-formed name in its own namespace is accepted, and derived when absent (0.872925ms)
+  ✔ validate() applies the same grammar to a document the builder never saw (2.557685ms)
+✔ R-15 · slash names are namespaced by construction (4.809092ms)
+▶ R-15 · one slash name means one action (plans/31 V2)
+  ✔ two actions of one spec claiming one name is refused (0.252228ms)
+  ✔ two specs offering one name are two actions a palette could not tell apart — a collision, since V2 (0.527787ms)
+  ✔ the same name for two genres never meets in one palette — no collision (0.490177ms)
+  ✔ a plugin declaring the same key as a core verb is a different identity under its own name — never a collision (0.152169ms)
+  ✔ announce.build() refuses a package whose two specs collide (1.475142ms)
+✔ R-15 · one slash name means one action (plans/31 V2) (3.028683ms)
+▶ R-15 · genre is required (U5c review, W5) — and comes from the lock (R48)
+  ✔ the builder fills the genre from the inlet lock, and refuses one stated (0.211329ms)
+  ✔ validate() refuses a document the builder never saw (0.248379ms)
+  ✔ announce.build() refuses a package carrying one (0.277188ms)
+✔ R-15 · genre is required (U5c review, W5) — and comes from the lock (R48) (0.814165ms)
+▶ R-15 · core's verbs hold their slash names in every genre (U5c review, S1)
+  ✔ a core spec claiming a verb's name collides with the verb (0.170669ms)
+  ✔ a core spec re-declaring a verb under its own name collides too (V2: `core#retry` and `core:spec/retry-again#retry` are two), and the seed reaches every genre (0.293968ms)
+✔ R-15 · core's verbs hold their slash names in every genre (U5c review, S1) (0.579177ms)
+▶ R-15 · an action takes its document form
+  ✔ normalizeContributes lists the venue and keeps whatever else contributes carried (0.10056ms)
+  ✔ a label that is not a locale map is refused (0.157209ms)
+✔ R-15 · an action takes its document form (0.419147ms)
+▶ R-15 · CORE_ACTIONS is the one table for the verbs
+  ✔ every message verb and every floor is described exactly once (0.281399ms)
+  ✔ every core verb lives at the message venue, retry also at extra; the turn control advance at extra alone (B7) (0.094069ms)
+  ✔ the slash names core claims are bare, and only the turn controls and retry claim one (0.134369ms)
+  ✔ the prefill extend and the composer's Continue are two declarations (B7): advance acts on no row, and is a turn control (0.168649ms)
+  ✔ Pick who speaks and the narrator turn are core turn controls at the extra venue (B8) (0.128499ms)
+  ✔ retake is a core turn control at the extra venue, the owner's, offered only where a genre declares it (R2) (0.200469ms)
+  ✔ every label is a locale map with en, and the audience names participant references (0.078319ms)
+  ✔ every verb but stop carries an enabled-when, every predicate sound (U5e) (0.291089ms)
+  ✔ every core verb is a built-in under `core#<key>` — the table carries no second key (V2) (0.093909ms)
+✔ R-15 · CORE_ACTIONS is the one table for the verbs (1.632471ms)
+▶ W-C · a spec id is versionless once built
+  ✔ a trailing @N is stripped, so the actions of 'demo:slot-address@1' read 'demo:slot-address#roll' (0.250898ms)
+  ✔ an @ anywhere but a trailing pin is refused (0.128209ms)
+✔ W-C · a spec id is versionless once built (0.449337ms)
+▶ S-E · CORE_ACTIONS carries no genre
+  ✔ a core verb is offered in every genre, so none is named on it (0.0791ms)
+✔ S-E · CORE_ACTIONS carries no genre (0.130669ms)
+▶ R3 · an action collects text and recipients by declaration
+  ✔ collects rides the document as declared; absent stays absent (0.508887ms)
+  ✔ any venue may collect — a message press opens the modal too (0.11293ms)
+  ✔ an unknown key is refused, naming the known ones (0.14115ms)
+  ✔ an unknown need is refused, naming the needs (0.128299ms)
+  ✔ a missing label is refused, for text and for recipients (0.134049ms)
+  ✔ an optional need says what an empty submit does (0.129019ms)
+  ✔ min is 1 or more, and max is no smaller than min (0.256309ms)
+  ✔ R10 · overwrites names the slot a recipient's value is replaced on — a slot id or nothing (0.201209ms)
+  ✔ R10 · the Lair's Whisper collects who hears it — at least one, overwriting each one's whisper (0.866685ms)
+  ✔ collecting nothing is refused (0.08274ms)
+  ✔ the Lair's Nudge, Whisper and Build room need their text (3.33607ms)
+  ✔ the Lair's Trigger trap and Reveal take it when there is some, and say what empty does (2.707585ms)
+✔ R3 · an action collects text and recipients by declaration (8.91906ms)
+▶ W-GATE D3 · an action declares when it is present
+  ✔ present-when rides the document in list form (0.330289ms)
+  ✔ a malformed present-when is refused with the enabled-when sentences (0.14526ms)
+  ✔ an item.* present-when is refused: a listing has no row to read (0.390248ms)
+✔ W-GATE D3 · an action declares when it is present (0.983574ms)
+▶ the legend · every action says what it does (2026-09-28)
+  ✔ an action without a description is refused at authoring, by sentence (0.288038ms)
+  ✔ validate() refuses a document whose action has none (0.649236ms)
+  ✔ a blank description is refused like a blank label (0.110509ms)
+  ✔ iconAlt is display text, and needs an icon to describe (0.159649ms)
+  ✔ every core verb and turn control carries one (0.10051ms)
+✔ the legend · every action says what it does (2026-09-28) (1.462751ms)
+▶ 🚧 an action asks first (`confirm`, 2026-10-18)
+  ✔ a question with its words is a declaration; it rides the document (0.235099ms)
+  ✔ a confirm without its question, or not an object, is refused (0.128879ms)
+  ✔ the Dungeon Crawler's reveal asks before it fires (522.626875ms)
+✔ 🚧 an action asks first (`confirm`, 2026-10-18) (523.214582ms)
+▶ 83 · a tool-calling turn
+  ✔ the loop repeats while the predicate holds and stops when it does not (17.409051ms)
+  ✔ every tool call is its own receipt entry, not one opaque provider call (4.630293ms)
+  ✔ a blocked model that never stops asking is bounded, and the receipt says so (4.008697ms)
+  ✔ a truncated loop never looks like a finished one (2.935644ms)
+✔ 83 · a tool-calling turn (29.92691ms)
+✔ 84 · "which tool" is a value flowing through, never a branch (1.528251ms)
+▶ 85 · nesting
+  ✔ a map nested inside a loop compiles to a block tree (0.336858ms)
+  ✔ two iterations never see each other’s values (2.072958ms)
+✔ 85 · nesting (2.815844ms)
+✔ 86 · a loop publishes branch-results, exactly like a map (1.89945ms)
+▶ 87 · the bounds are enforced, not advised
+  ✔ an unbounded loop is refused, and the fix says why max is not optional (0.912555ms)
+  ✔ a predicate computed outside the body is refused — it can never change (0.455447ms)
+  ✔ the live row inside a repeating block is refused — one reply row per pass (W1) (0.680826ms)
+  ✔ referencing into a repeating block from outside is refused, and names the fix (1.083414ms)
+✔ 87 · the bounds are enforced, not advised (3.303331ms)
+✔ 88 · halt means halt — the loop does not swallow it (1.604461ms)
+▶ 89 · the carry
+  ✔ an iteration reads the results of the ones before it (2.730635ms)
+  ✔ an iteration still cannot read another iteration’s node values (1.665661ms)
+✔ 89 · the carry (4.490574ms)
+▶ 90 · the stop reason
+  ✔ stopping on the predicate and stopping on the ceiling are told apart (3.259241ms)
+  ✔ a loop that stopped because the run did says so too (1.570801ms)
+✔ 90 · the stop reason (4.923782ms)
+▶ the declaration
+  ✔ act present is settable; absent is pipeline-written only (0.645986ms)
+  ✔ registered per owner; the schema and the template variable come from it (1.306323ms)
+✔ the declaration (2.847134ms)
+▶ the write judge
+  ✔ an undeclared key is refused by name (0.581907ms)
+  ✔ a value is held to its declared shape (0.313649ms)
+  ✔ the keys a step writes are read off its config; a wired value is known only at the write (0.279349ms)
+✔ the write judge (1.349103ms)
+▶ validate() and the package pass
+  ✔ a step naming an undeclared key is refused by name; a declared one passes (6.737781ms)
+  ✔ an owner not known here is left to the package pass and the host (0.897605ms)
+  ✔ defineExtension refuses a pipeline writing a key its annexFields do not declare (3.057662ms)
+✔ validate() and the package pass (10.982688ms)
+▶ core's annex declaration
+  ✔ is registered under core, and covers every core set-session-annex writer (143.728775ms)
+  ✔ declares retake's "don't ask again" — the person's, settable, in every genre (lair pass R2) (0.328268ms)
+  ✔ declares the Castellan's scratchpad — the Castellan's and the owner's to see, the owner's to set, the Lair's only (lair re-plan R13) (0.524737ms)
+  ✔ declares Dungeon Crawler's six — its sessions only, nobody's to set, the notes the Planner's alone until revealed (0.537496ms)
+✔ core's annex declaration (145.294606ms)
+▶ annexField()
+  ✔ defaults: pipelines-only data audience, and pipeline-written only (no act, ruling 2026-09-26) (1.359382ms)
+  ✔ refuses a secret anywhere in the shape (R61) (0.393887ms)
+  ✔ refuses a key that is not a kebab token — a field never names an owner (0.166079ms)
+  ✔ refuses a data audience that fails dataAudienceFindings, and an act nobody can press (0.313788ms)
+  ✔ refuses a shape its own schema check refuses (0.143529ms)
+✔ annexField() (3.265962ms)
+▶ the identity
+  ✔ <owner>:annex#<key>, a valid action identity, and back (0.255578ms)
+✔ the identity (0.353038ms)
+▶ the value check
+  ✔ a fitting value passes; a mismatch is the validator sentence (0.305608ms)
+✔ the value check (0.442458ms)
+▶ placement
+  ✔ on the extension: a key declared twice is refused (2.429686ms)
+  ✔ scoped to a genre: the id is stored, by value or by id (2.223388ms)
+✔ placement (4.916333ms)
+▶ core's one pipeline
+  ✔ is shipped, contributes no action, and writes through set-annex-field (1.536921ms)
+✔ core's one pipeline (1.599851ms)
+▶ genres (24 §3)
+  ✔ own their id; session-created is always required (8.659771ms)
+✔ genres (24 §3) (9.583146ms)
+▶ the input lock (24 §4)
+  ✔ an event without a genre refuses at authoring time (0.787596ms)
+  ✔ the lock rides the document and moves the hash (2.115998ms)
+✔ the input lock (24 §4) (3.063972ms)
+▶ announce (24 §6)
+  ✔ a complete package builds: document + coverage (3.73071ms)
+  ✔ a genre without a create pipeline refuses (0.975805ms)
+  ✔ a preset leaving a required slot unbound refuses, and coverage says MISSING (0.695036ms)
+  ✔ a binding on an event its spec does not answer refuses, naming the lock (1.260183ms)
+  ✔ references are values: a string spec, genre or action is refused with the fix (R48) (0.954335ms)
+  ✔ a config made for another spec, and one event bound twice, refuse (0.430647ms)
+  ✔ another package's spec names its events; without them it refuses (0.781166ms)
+  ✔ a binding keyed by a bare event name refuses, whoever owns the genre (R-4) (1.480371ms)
+  ✔ external references are recorded as requirements, never bundled (0.933325ms)
+  ✔ configs verify node keys for announced specs; todos are named holes (1.162453ms)
+  ✔ a genre with no preset is refused: a custom pipeline must include a default preset (0.806075ms)
+  ✔ the context-bound toolkit namespaces genres and custom value kinds (0.421988ms)
+✔ announce (24 §6) (14.152999ms)
+▶ a preset includes actions by identity (W-A)
+  ✔ a pick names one action; a spec value expands to each of its actions (1.502831ms)
+  ✔ a pick of a key the spec does not declare is refused, naming the keys it does (0.336238ms)
+  ✔ an included action's spec is a requirement when the package does not announce it (0.784726ms)
+✔ a preset includes actions by identity (W-A) (2.780134ms)
+▶ archetype rulesets
+  ✔ four archetypes, each ≤ 60 lines, each declared with zero findings (3.701299ms)
+  ✔ every attribute, entry type, zone type and function has prose; no dungeon word (0.567826ms)
+  ✔ they rest on core's reserved ids and its catalogue, and the card game carries one module of its own (0.292469ms)
+  ✔ the handbook generator: a page per category, the author's pages beside it, no member-hostile words (2.028229ms)
+  ✔ 🚧 a role left unbound reads as its words and the kinds it takes (RF fix 6) (0.340168ms)
+✔ archetype rulesets (62.146217ms)
+▶ law · assemble wiring
+  ✔ a hand-written assemble feeding a model call with neither wired is refused twice, each fix naming its helper (6.651643ms)
+  ✔ wiring one leaves the other refused (2.370237ms)
+  ✔ wired as core wires it, the document is clean (0.538477ms)
+  ✔ an assemble that feeds no model call is not judged (0.648476ms)
+  ✔ no spec core ships trips it (237.211064ms)
+✔ law · assemble wiring (248.401761ms)
+▶ the builder wires a prompt step
+  ✔ leaving out both keys compiles to the document wired by hand (1.999289ms)
+  ✔ leaving out only one key compiles to the document wired by hand (2.025468ms)
+  ✔ a spec built with neither key has no assemble wiring finding (0.867675ms)
+  ✔ a key the spec states is kept as written (0.273468ms)
+  ✔ build() called twice yields the same canonical document (0.470377ms)
+  ✔ an assemble that feeds no model call gains no template or connection key (0.597567ms)
+✔ the builder wires a prompt step (6.687353ms)
+▶ the registry
+  ✔ declares, reads back, and lists (1.76527ms)
+  ✔ refuses an id that is not an address (0.398057ms)
+  ✔ an identical re-declaration is a no-op; a different one throws (7.847955ms)
+  ✔ copyediting the label is free; editing the descriptor is not (0.209409ms)
+  ✔ a plugin may not claim core's namespace (0.304549ms)
+  ✔ a declaration that cannot describe itself is refused (0.458668ms)
+✔ the registry (12.068621ms)
+▶ validation
+  ✔ an integer is checked against the config in force, not the declaration (1.186593ms)
+  ✔ an enum takes only what its owner declares (0.339228ms)
+  ✔ null is always legal — it is how a layer says "inherit again" (0.205309ms)
+  ✔ a derived slot has no value to set (0.286968ms)
+  ✔ deviations merge; a later layer does not drop an earlier key (0.120729ms)
+  ✔ appliesTo collapses the five owner kinds to the two a declaration knows (0.176969ms)
+✔ validation (2.677885ms)
+▶ a list holds several of something
+  ✔ it is a list, and one thing is not one (0.256689ms)
+  ✔ with config.of the items are enum items; without it they are text (0.462187ms)
+  ✔ items are unique unless the declaration says otherwise (0.129899ms)
+  ✔ maxItems is a ceiling on the whole list (0.11425ms)
+  ✔ clearing a list is still legal — it is how a layer says "inherit again" (0.093929ms)
+✔ a list holds several of something (1.202063ms)
+▶ changing a list
+  ✔ set replaces, add appends, remove takes out (0.584046ms)
+  ✔ nothing there yet is an empty list, not an error (0.211769ms)
+  ✔ add dedups when unique, and does not when it is not (0.252218ms)
+  ✔ removing something that is not there is a no-op, not a refusal (0.105419ms)
+  ✔ maxItems refuses with a sentence and drops nothing to make room (0.15015ms)
+  ✔ the result is frozen — a caller cannot edit the list it was handed (0.207359ms)
+✔ changing a list (1.6703ms)
+▶ derive, rules and scripts
+  ✔ an expression is legal only on a derived slot (0.276999ms)
+  ✔ an expression needs no `from`, and names the liquid derivation (0.105239ms)
+  ✔ an expression and a named derivation are two answers, so both are refused (0.124699ms)
+  ✔ core's own derivations keep working, and name themselves (0.447118ms)
+  ✔ the core derivations are the five, by id (0.11178ms)
+  ✔ a rule does exactly one thing (0.250638ms)
+  ✔ add and remove need a value with parts or arithmetic (0.298999ms)
+  ✔ scripts and rules are carried as declared; a list holds one for now (0.12575ms)
+  ✔ behaviour is hashed; examples are not (0.327518ms)
+✔ derive, rules and scripts (2.355907ms)
+▶ one registry, two sources
+  ✔ a code declaration says so, and so does an authored one (0.376008ms)
+  ✔ a stored declaration REPLACES — one author, no hash to argue with (0.149489ms)
+  ✔ the two sources may not take each other’s ids (0.218949ms)
+  ✔ core is reserved always; a plugin id is reserved when the host says so (0.198349ms)
+  ✔ an id comes apart into owner, slug and version (0.194379ms)
+✔ one registry, two sources (1.307473ms)
+▶ retiring a slot
+  ✔ retired refuses new writes and keeps everything already written (0.642376ms)
+  ✔ reviving takes writes again (0.155379ms)
+  ✔ a code slot is never retired by hand (0.09257ms)
+  ✔ retiring something nothing declares says so (0.07504ms)
+✔ retiring a slot (1.102304ms)
+▶ a sheet is an ordered bundle of slots
+  ✔ it keeps the order it was written in — order is what a panel draws (0.574096ms)
+  ✔ naming a slot nothing declares is refused, and the id is said (0.154999ms)
+  ✔ naming one twice has no reading, so it is refused (0.117519ms)
+  ✔ a default the sheet’s own configuration refuses is refused here (0.161769ms)
+  ✔ an id that is not an address is refused (0.09043ms)
+  ✔ a plugin may not claim core's namespace; a person may not claim a reserved owner (0.167219ms)
+  ✔ an identical re-declaration is a no-op; a different one throws; a stored one replaces (0.461448ms)
+  ✔ only a stored sheet is retired by hand (0.216878ms)
+✔ a sheet is an ordered bundle of slots (2.639014ms)
+▶ the slots a session of a genre carries
+  ✔ a genre that names slots, sheets or custom attributes is refused, and told to say what it plays best with (1.524891ms)
+  ✔ a genre that names none declares as it did, and carries nothing of its own (0.574997ms)
+  ✔ a slot is pickable unless it says `pickable: false`, and says nothing else (0.157139ms)
+  ✔ earshot (R1): 'holder' only on a cast-only slot, and 'all' said aloud is the default (0.428257ms)
+✔ the slots a session of a genre carries (2.815124ms)
+▶ the turn lock
+  ✔ a character's open anchor is their own latest message (0.17061ms)
+  ✔ a character who has not spoken has no anchor, and no anchor is open (0.1339ms)
+  ✔ another speaker in between does not seal the older reply (0.080949ms)
+  ✔ the world's newest turn is open whole, and only when the asker says which rows are one turn (0.132699ms)
+  ✔ the world moves on every turn, whoever spoke (0.0724ms)
+  ✔ a message with no speaker anchors nothing to anybody (0.052689ms)
+✔ the turn lock (0.809875ms)
+▶ 🚧 a stat configuration (set-stat-config@1, state:configure)
+  ✔ the keys are what the shape bounds, and every kept slot's descriptor (0.090469ms)
+  ✔ a key the shape does not bound, a bad value, an empty one and a floor above the ceiling are refused (0.390708ms)
+✔ 🚧 a stat configuration (set-stat-config@1, state:configure) (0.543737ms)
+✔ a counted compendium piece merges on add and drains on remove; an inline piece does not merge (0.250948ms)
+▶ 🚧 whenRulesetSetting (2026-10-18)
+  ✔ a ruleset, a setting and its choices are a declaration; anything else is refused in words (0.325108ms)
+  ✔ Vis Itineris's spell points and the crawl's spell slots each name the casting they are tracked under (59.523812ms)
+✔ 🚧 whenRulesetSetting (2026-10-18) (60.03224ms)
+▶ F41 · a block may not carry a world action, and publish says so
+  ✔ `form` is the only venue a block reaches — so a 'world' action declaring it is refused at publish (12.733468ms)
+  ✔ the same declaration on the fiction side of the line publishes clean (1.473421ms)
+  ✔ a block naming a composer-side world action is the host’s refusal, and an author can run it (1.965559ms)
+✔ F41 · a block may not carry a world action, and publish says so (20.340164ms)
+▶ G8 · no pipeline can name another as a trigger
+  ✔ no published definition is a trigger outlet — the registry is the evidence (0.414997ms)
+  ✔ no hook surface may carry one either (F10/F32) (0.175999ms)
+  ✔ and a node cannot emit its way there: F8 refuses it, naming the one path (0.684616ms)
+✔ G8 · no pipeline can name another as a trigger (1.74189ms)
+▶ F7 · one live row; other writes unlimited (W1)
+  ✔ two reply rows are refused, and the fix names what to do instead (0.966444ms)
+  ✔ a second pipeline is no longer the only way to write twice — a reply and a lore write in one run are fine (0.451847ms)
+  ✔ an update whose target is an earlier write is the same row, not a second (0.884035ms)
+  ✔ emit-class outlets are unlimited beside the one write (0.770976ms)
+✔ F7 · one live row; other writes unlimited (W1) (3.442221ms)
+▶ 01 §4 · writes may sit in clauses; the live row may not repeat (W1)
+  ✔ a write inside a gather clause is allowed — even the reply row, which is still one (0.889905ms)
+  ✔ the live row inside a repeating clause would be N live rows, and is refused (0.797625ms)
+✔ 01 §4 · writes may sit in clauses; the live row may not repeat (W1) (1.7901ms)
+▶ P2 · a band declaration is refused at definition, naming the fix
+  ✔ a non-identifier key is refused, and the refusal suggests the identifier (2.021259ms)
+  ✔ an undeclared key — its variable’s scope does not name it — is refused (0.253779ms)
+  ✔ a variable that was never registered is refused (0.233038ms)
+  ✔ a key another definition declares with a different variable is accepted (owner ruling 2026-10-13, ★1) (0.309028ms)
+  ✔ a key a core variable already renders is accepted at definition (★1) (0.581407ms)
+  ✔ an Assemble-own name is refused (0.190339ms)
+✔ P2 · a band declaration is refused at definition, naming the fix (4.657144ms)
+▶ P2 · core's three are declared bands
+  ✔ the lore queries declare worldLore, characterLore and history with core’s variables (0.898495ms)
+  ✔ Assemble's variables slot is open, and lays characterLore out like its siblings (0.285518ms)
+✔ P2 · core's three are declared bands (1.484441ms)
+▶ P2 · Assemble’s renders is open
+  ✔ it includes every band declared upstream of candidates, through concat and rank (3.36882ms)
+  ✔ two upstream declarers naming one band differently are refused, naming both (1.226943ms)
+  ✔ a band declared under a different variable than the node's own is refused (0.435128ms)
+✔ P2 · Assemble’s renders is open (5.188451ms)
+▶ P1 · typed values
+  ✔ VarValue types a sample; a wrong one does not compile (0.193399ms)
+  ✔ defineVariable checks its sample against its scope (compile time) (0.089539ms)
+  ✔ slotToVarField types a prompts or parameters slot, leaving secrets out (0.373628ms)
+✔ P1 · typed values (0.792936ms)
+▶ recalled lines · a band carried on one out-port (bandPorts, 2026-09-27)
+  ✔ entity-search declares recalledLines with core’s variable, carried on messages alone (0.162229ms)
+  ✔ wired through messages, the band reaches Assemble and its variables slot renders it (0.363108ms)
+  ✔ wired through main only — as every shipped spec is — it does not reach Assemble (0.401867ms)
+  ✔ a bandPorts key that is not a declared band is refused, naming the fix (0.146719ms)
+  ✔ a bandPorts port that is not a declared out-port is refused, naming the ports it has (0.163809ms)
+✔ recalled lines · a band carried on one out-port (bandPorts, 2026-09-27) (1.486411ms)
+▶ one key, one variable — per template scope (owner ruling 2026-10-13, ★1)
+  ✔ two sources meaning one key differently are refused where they meet, naming both (0.542717ms)
+  ✔ a plugin's characterLore beside core's is refused where they meet, naming both (0.426208ms)
+  ✔ a plugin's characterLore alone, with Assemble still meaning core's, is refused naming the spec-level fix (0.495577ms)
+✔ one key, one variable — per template scope (owner ruling 2026-10-13, ★1) (1.573881ms)
+▶ a spec's renders: what a placement's key means (owner rulings 2026-10-13, ★2 ★5)
+  ✔ re-points the key at the spec’s variable, and the band then agrees (0.643656ms)
+  ✔ a node that states none carries no renders key, so its document hashes as it did (0.346288ms)
+  ✔ saying a key means what its definition already says is not stored (0.268758ms)
+  ✔ is stated as a declaration or its id (0.246969ms)
+  ✔ a key the definition does not render is refused — a spec says what a key means, never adds one (0.249978ms)
+  ✔ a variable whose scope does not declare the key is refused (0.218139ms)
+  ✔ an unregistered variable is refused (0.346388ms)
+  ✔ law T1 says the same of a document that did not come from the builder (1.832279ms)
+✔ a spec's renders: what a placement's key means (owner rulings 2026-10-13, ★2 ★5) (4.401065ms)
+▶ static renders are checked at definition, like bands (2026-10-13)
+  ✔ an unregistered variable is refused (0.218668ms)
+  ✔ a key the variable’s scope does not declare is refused (0.198539ms)
+  ✔ an Assemble-own name is refused (0.121729ms)
+  ✔ a plugin variable under its own key is accepted (0.098459ms)
+✔ static renders are checked at definition, like bands (2026-10-13) (0.762705ms)
+▶ variable layout seeds are linted against their variable (2026-10-13, ★4)
+  ✔ a package's layout for a core variable that reads only its scope passes (3.908828ms)
+  ✔ a layout reading a name its variable does not declare is an error, naming it (0.816115ms)
+  ✔ a variable not registered here is a warning — nothing can see its scope (0.541667ms)
+✔ variable layout seeds are linted against their variable (2026-10-13, ★4) (5.487379ms)
+▶ a variable named only in a renders travels in the manifest (variablesOf, 2026-10-13)
+  ✔ a definition's static renders and a pipeline node's renders both reach it — own namespace only (0.423258ms)
+  ✔ without the slug nothing is collected by id — a namespace cannot be guessed (0.106399ms)
+✔ a variable named only in a renders travels in the manifest (variablesOf, 2026-10-13) (0.630716ms)
+▶ a Liquid variable layout using the instance’s filters is not refused at packaging
+  ✔ `jsonValue`, which the packager does not know, is a parse finding — never a refusal (33.000972ms)
+✔ a Liquid variable layout using the instance’s filters is not refused at packaging (33.086522ms)
+▶ the eleven are declared, addressable and serializable (§11-3)
+  ✔ every core cadence has a stable id, options as fields, the moments it wakes on and what it carries (1.947739ms)
+  ✔ a redeclaration is idempotent; a different one under a claimed id throws (8.300822ms)
+  ✔ the plugin cadence script kind is a verdict (0.149829ms)
+✔ the eleven are declared, addressable and serializable (§11-3) (11.261326ms)
+▶ turns, rounds, scenes
+  ✔ everyNTurns fires on the multiples of n (0.904975ms)
+  ✔ everyNRounds fires on the multiples of n, and a turn never wakes it (0.314648ms)
+  ✔ afterEachTurn fires every turn and sleeps at other moments (0.219729ms)
+  ✔ afterEachRound and afterEachScene (0.182779ms)
+✔ turns, rounds, scenes (1.886229ms)
+▶ events and values
+  ✔ onEvent fires on its event, narrowed by its own fields (0.875365ms)
+  ✔ whenValue fires when its condition becomes true — once, not on every change while it holds (0.567877ms)
+✔ events and values (1.73611ms)
+▶ when idle (the 5-minute tick)
+  ✔ once per quiet stretch, after the minutes (0.487887ms)
+  ✔ takes minutes only — localOnly is gone (R58) (0.211759ms)
+✔ when idle (the 5-minute tick) (1.138644ms)
+▶ System Cron — five minutes is the floor (R15), no seconds (R10), no catch-up (R19)
+  ✔ a minutes interval is a multiple of 5 and at least 5 (0.283539ms)
+  ✔ counts from the first tick it sees, fires once however many intervals passed, then counts from the run (0.282698ms)
+  ✔ after a restart the host clears the state, and the cron counts from the first interaction (R21) (0.173809ms)
+✔ System Cron — five minutes is the floor (R15), no seconds (R10), no catch-up (R19) (0.860836ms)
+▶ Timeline Cron — story time, once per move (R17), the jump ceiling (R19)
+  ✔ at least one minute, no seconds (0.452188ms)
+  ✔ a daily cron: half a day waits, a whole day fires (0.835915ms)
+  ✔ a long jump fires once — no catch-up — and the next counts from where the clock stands (0.323198ms)
+  ✔ every cron whose remaining wait is within the jump fires; one not yet due waits (0.274249ms)
+  ✔ "Skip when the clock jumps more than …": a larger move fires nothing; the next move within it does (0.518497ms)
+  ✔ a backwards move fires nothing; a declared calendar carries days into months (0.335258ms)
+✔ Timeline Cron — story time, once per move (R17), the jump ceiling (R19) (2.930483ms)
+▶ Schedule — set moments on the 5-minute grid (R20), on both clocks
+  ✔ times sit on the grid; the at form is checked per clock (0.716386ms)
+  ✔ system: daily at 09:00 in the owner’s time zone — once, when a tick passes it (8.254583ms)
+  ✔ system: once fires once and is done; weekly reads the owner’s weekday (1.240683ms)
+  ✔ timeline: daily, weekly, monthly, annually and once on a story calendar (0.845855ms)
+  ✔ timeline: the jump ceiling is honoured (0.165869ms)
+✔ Schedule — set moments on the 5-minute grid (R20), on both clocks (11.552745ms)
+▶ plugin cadences (R5) and simulateCadence (A17)
+  ✔ a plugin declares under its own namespace, as a script, waking on moments core emits (0.473287ms)
+  ✔ an undeclared cadence and an option it does not take are findings (0.146199ms)
+✔ plugin cadences (R5) and simulateCadence (A17) (0.712666ms)
+▶ D11 — they are events, never moments (2026-10-23)
+  ✔ a cadence wakes on event ids: the session's own, the system tick, or every event (0.306109ms)
+  ✔ cadenceDue and simulateCadence take events; ⏳ a moment reads as its event (0.783686ms)
+  ✔ ⏳ a plugin cadence declared with a moment is stored with its event; a declared event is wakeable (0.139119ms)
+✔ D11 — they are events, never moments (2026-10-23) (1.336963ms)
+▶ transform ids are canonical
+  ✔ order follows IO_KINDS, not the caller and not the alphabet (0.621137ms)
+  ✔ duplicate kinds collapse (0.119049ms)
+  ✔ round-trips through parse (0.739026ms)
+  ✔ every named transform uses only declared kinds (0.310068ms)
+  ✔ the two id spaces cannot collide (0.130019ms)
+✔ transform ids are canonical (2.786785ms)
+▶ tf — authoring an id from kinds instead of spelling a string
+  ✔ the plain cases (0.342428ms)
+  ✔ the author's order does not matter, and neither does the alphabet (0.170719ms)
+  ✔ duplicate kinds collapse (0.540297ms)
+  ✔ three kinds on a side still order by IO_KINDS (0.420567ms)
+  ✔ a combination core never named is still expressible (0.252729ms)
+  ✔ tf and transformId are two faces over one body, never two answers (0.167239ms)
+  ✔ every transform core names is reachable from IoKinds alone (0.146889ms)
+✔ tf — authoring an id from kinds instead of spelling a string (2.425026ms)
+▶ what core's own nodes actually require, as shipped
+  ✔ every required capability is a canonical id or a declared feature (0.679046ms)
+  ✔ what reaches the registry is a plain string, not a wrapper (0.930995ms)
+✔ what core's own nodes actually require, as shipped (1.70904ms)
+▶ naming, because a person reads these
+  ✔ transforms and features both get human labels (0.138339ms)
+  ✔ an unknown id falls back to itself rather than to nothing (0.05789ms)
+  ✔ only Chat is basic — the first-timer sees one thing (0.084709ms)
+  ✔ taglines exist for the transforms and never for features (0.09577ms)
+✔ naming, because a person reads these (0.491667ms)
+▶ bands — what a grade means depends on the capability
+  ✔ a capability nobody gave bands is binary (0.247418ms)
+  ✔ the top of a two-band capability is 1 and the top of a three-band one is 2 (0.07246ms)
+  ✔ every emulatable capability HAS an emulated band, and only those do (0.097869ms)
+  ✔ a band a capability does not have reads DOWN, never up (0.10898ms)
+  ✔ a grade past the top clamps rather than escaping the scale (0.06377ms)
+✔ bands — what a grade means depends on the capability (0.916325ms)
+▶ letters — derived at render, relative to the capability itself
+  ✔ a two-band capability's best is an A, not a B (0.122259ms)
+  ✔ a supported-but-lesser grade steps down the alphabet (0.06335ms)
+  ✔ grade 0 has no letter at all (0.060659ms)
+✔ letters — derived at render, relative to the capability itself (0.343818ms)
+▶ closure — declare the strongest thing once
+  ✔ a strict schema implies the looser forms, at the same BAND (0.275058ms)
+  ✔ a native grammar emulates the schema forms (0.242489ms)
+  ✔ implication never downgrades something already stronger (0.099159ms)
+  ✔ a backend with nothing gains nothing (0.244648ms)
+✔ closure — declare the strongest thing once (1.004504ms)
+▶ resolution — four layers, adapter as the gate
+  ✔ defaults come on, everything else stays off (0.321918ms)
+  ✔ a preset ASSERTS a probed capability rather than inheriting its pessimism (0.198579ms)
+  ✔ but the adapter default alone stays pessimistic (0.236268ms)
+  ✔ a probed capability whose floor is emulated comes on emulated (0.0801ms)
+  ✔ NOTHING can switch on what the adapter does not support (0.11719ms)
+  ✔ a preset can switch OFF what the adapter defaults on (0.087089ms)
+  ✔ a probe answers only what the adapter said to ask about (0.125929ms)
+  ✔ a probe cannot answer for a capability declared outright (0.10216ms)
+  ✔ a user override is final, but still clamped by the adapter (0.491067ms)
+  ✔ what is stored is always a grade — never the unproven marker (0.124409ms)
+  ✔ the composite is the FLOOR of the api and model gradings (0.091909ms)
+  ✔ closure runs last, so an emulation shows up in the result (0.08469ms)
+✔ resolution — four layers, adapter as the gate (5.711358ms)
+▶ satisfies — four answers from one walk
+  ✔ a met requirement is ok and carries its grade (0.204449ms)
+  ✔ a missing requirement is not ok, and says which (0.10677ms)
+  ✔ below its own top band satisfies, but is reported as degraded (0.070759ms)
+  ✔ a two-band capability at its best is NOT degraded (0.07248ms)
+  ✔ an absent optional is listed, and does NOT fail the verdict (0.072409ms)
+  ✔ an explicit grade 0 reads exactly as an absence (0.0653ms)
+  ✔ a value that is not a number reads as UNSUPPORTED, not as support (0.323118ms)
+  ✔ grades carries only what was asked about (0.182059ms)
+  ✔ needing nothing is satisfied by anything, including an empty set (0.06171ms)
+✔ satisfies — four answers from one walk (1.334602ms)
+▶ the publish-time check — what is knowable without a connection
+  ✔ an unknown feature id is an error naming the valid ones (3.433171ms)
+  ✔ a well-formed transform this build has never heard of is allowed (0.417557ms)
+  ✔ a transform spelled out of canonical order is an error naming the spelling (0.328438ms)
+  ✔ an empty side and a malformed kind are errors (0.774446ms)
+  ✔ O1 · an unknown kind is allowed, with a warning naming it (0.625056ms)
+  ✔ O1 · an unknown kind sorts after the known ones, alphabetically (0.349018ms)
+  ✔ required AND optional is a contradiction, not a stronger requirement (0.223019ms)
+  ✔ capabilities on a non-connection slot are refused (0.212709ms)
+  ✔ every capability finding names a fix — the file-wide rule (0.218669ms)
+✔ the publish-time check — what is knowable without a connection (6.785232ms)
+▶ the character profile
+  ✔ CHARACTER_PROFILE_FIELDS is the 17 names in order, without duplicates (1.024414ms)
+✔ the character profile (1.846119ms)
+▶ the cast member declarations
+  ✔ core:query/cast-member@1: scope and member in, main out (0.356698ms)
+  ✔ core:outlet/update-cast-member@1: a write, review on changes, member and changes in (0.13758ms)
+  ✔ core:outlet/update-character@1 keeps its ports and review (the rename is the host’s) (0.199229ms)
+✔ the cast member declarations (0.853115ms)
+rfA2 document hashes (before → after): {"core:ruleset/vis-itineris@1":["b07a6e3b8fe47be0","5b60022a0df4ccc4"],"core:ruleset/wherewithal@1":["7cf35cc58028a81b","62fd24f3d650ea2e"]}
+▶ Vis Itineris and Wherewithal, rebuilt in the sections, read as they did
+  ✔ core:ruleset/vis-itineris@1: declared in the sections, over core's functions, and clean (7.487838ms)
+  ✔ core:ruleset/vis-itineris@1: the conventions, under every preset and every choice (15.166454ms)
+  ✔ core:ruleset/vis-itineris@1: every section, every reference as it runs (1.086433ms)
+  ✔ core:ruleset/vis-itineris@1: what piece rules may target, the entry types it yields, its settings, what it decides and provides (29.018636ms)
+  ✔ core:ruleset/wherewithal@1: declared in the sections, over core's functions, and clean (4.666484ms)
+  ✔ core:ruleset/wherewithal@1: the conventions, under every preset and every choice (0.491517ms)
+  ✔ core:ruleset/wherewithal@1: every section, every reference as it runs (0.417478ms)
+  ✔ core:ruleset/wherewithal@1: what piece rules may target, the entry types it yields, its settings, what it decides and provides (3.052173ms)
+  ✔ the document hashes move with the shape — recorded for the merge (30.883605ms)
+✔ Vis Itineris and Wherewithal, rebuilt in the sections, read as they did (93.842928ms)
+▶ the catalogue says no SDK noun to a member (§28, S7)
+  ✔ proof: a banned word fails, a watched word not reviewed fails, a reviewed one and an id pass (2.056988ms)
+  ✔ it reads every kind of member string the catalogue declares (254.662616ms)
+  ✔ no member string says a banned word, and every watched one is reviewed (10.180662ms)
+  ✔ a routine's duties card is titled by the routine's own name (4.255996ms)
+✔ the catalogue says no SDK noun to a member (§28, S7) (272.009277ms)
+▶ a participants audience
+  ✔ is accepted on a non-main channel, and with personal lanes (3.002053ms)
+  ✔ channelAudience returns the object (any lane of the slug), and all for the rest (1.177014ms)
+  ✔ refused where it cannot mean what it says — a, b, c, d (0.530807ms)
+✔ a participants audience (5.682238ms)
+▶ parsing a channel
+  ✔ a bare slug is lane 1, and did not ask for a lane (3.68847ms)
+  ✔ main is the default channel and lane 1 the default lane (0.285469ms)
+  ✔ `slug:n` names a lane, and `slug:1` names the default one on purpose (0.281689ms)
+  ✔ surrounding whitespace is not part of the name (0.11008ms)
+  ✔ an unreadable lane degrades to lane 1 and says so — it never throws (0.236718ms)
+  ✔ a lane with no slug in front of it is the default channel (0.611916ms)
+  ✔ a readable channel carries no warning (0.190089ms)
+✔ parsing a channel (6.336154ms)
+▶ formatting a channel
+  ✔ lane 1 is written as the bare slug — that is the canonical form (0.389658ms)
+  ✔ lane 2 and up carry the number (0.175719ms)
+  ✔ a missing or unreadable slug formats as the default channel (0.234789ms)
+  ✔ an unreadable lane formats as the default lane (0.108569ms)
+✔ formatting a channel (1.518161ms)
+▶ round-tripping
+  ✔ format ∘ parse is the canonical form, and it is a fixed point (0.292248ms)
+  ✔ every row written before lanes existed is already canonical (0.072619ms)
+✔ round-tripping (0.472917ms)
+▶ comparing channels
+  ✔ the slug is the reference and the number is multiplicity (0.140559ms)
+✔ comparing channels (0.198829ms)
+▶ declaring a channel
+  ✔ a bare string is a conversation, with the genre’s voice and verbs (0.322408ms)
+  ✔ main is first and always exists, declared or not (0.142479ms)
+  ✔ a declaration states role and voice, and none means no seed row (0.100769ms)
+  ✔ a channel’s verbs are the genre’s with the channel’s over the top (0.201569ms)
+  ✔ an unreadable entry is skipped rather than guessed at (0.103809ms)
+  ✔ a string stays a string in the declaration, so nothing re-hashes (1.974409ms)
+✔ declaring a channel (3.024073ms)
+▶ a channel declaration that cannot mean what it says is refused
+  ✔ a slug naming a lane — lanes are runtime, never declared (0.569877ms)
+  ✔ an unknown role or voice (0.217059ms)
+  ✔ a floor switched off on a channel, on the genre’s own terms (0.137539ms)
+  ✔ main declared as a folio — the one channel every session talks in (0.218328ms)
+  ✔ an entry that is neither a slug nor a declaration, and a slug-less one (0.268579ms)
+✔ a channel declaration that cannot mean what it says is refused (1.58014ms)
+▶ a channel’s audience
+  ✔ owner or all, all by default — and a lane reads its channel’s (0.289939ms)
+  ✔ channelDecls carries it only when declared, so nothing else re-hashes (0.239739ms)
+  ✔ refused where it cannot mean what it says (0.219539ms)
+  ✔ a genre whose guests sit at seats asks no persona of the owner: personas { min: 0 } with a player label (0.218778ms)
+✔ a channel’s audience (1.266172ms)
+▶ a channel’s lore role
+  ✔ story, aside or never — main is the story, the rest never, a lane reads its channel’s (0.451317ms)
+  ✔ refused with the sentences (0.183079ms)
+✔ a channel’s lore role (0.728126ms)
+▶ a genre’s history settle
+  ✔ carried when stated, on-commit when not (0.622996ms)
+  ✔ refused with the sentence (0.252229ms)
+✔ a genre’s history settle (1.004034ms)
+▶ serene-pub clone
+  ✔ writes every source file under components/<as>/ with its path kept, and a based-on.json (429.963431ms)
+  ✔ --as defaults to my-<slug> (26.635478ms)
+  ✔ the printed declaration, evaluated, passes the SDK declaration findings (208.539707ms)
+  ✔ messages: allowed as a package copy, with a warning naming what a plugin's widget cannot do (53.264717ms)
+  ✔ composer: allowed as a package copy, with a warning naming what a plugin's widget cannot do (55.878653ms)
+  ✔ refuses to overwrite unless --force, and writes nothing when it refuses (139.981406ms)
+  ✔ refuses traversal: a bad --as, a source path out of the tree, a symlink out of the package (153.172401ms)
+  ✔ --list names every core component with its sourceHash (161.524644ms)
+✔ serene-pub clone (1230.806508ms)
+▶ serene-pub drift
+  ✔ current when core has not moved (174.007883ms)
+  ✔ behind: lists the files core changed, added and removed, and flags the ones edited here too (78.474965ms)
+  ✔ without based-on.json it lists where the copy and core differ now, and says it cannot tell them apart (77.098483ms)
+  ✔ --retrofit with the copied source still in the catalog: the exact record, three-way at once (29.298014ms)
+  ✔ --retrofit when core has moved past the copy: the record is the copy as it stands, and drift says history starts then (57.413794ms)
+  ✔ --retrofit refuses: an existing record without --force, an unpinned basedOn, an unknown slug (53.057189ms)
+  ✔ unpinned and unknown upstreams are reported, not failed (9.791784ms)
+✔ serene-pub drift (479.747429ms)
+✔ the host-element vocabulary version is pinned to its shape — change the table, bump the version (21.08862ms)
+✔ a component built for a protocol the host does not speak is refused by name (0.294648ms)
+✔ a vocabulary major the host lacks is refused; a newer minor mounts (0.169749ms)
+✔ no record is a component from before it (compatible); an unreadable one is refused (2.964053ms)
+wrote 1 files to ../../../../../tmp/sp-built-against-J1FWHE
+wrote ../../../../../tmp/frozen.fixtures-1.0.0.zip — install it in Admin › Plugins › Install a package…
+
+what this plugin cannot do:
+  · cannot write to any of your data
+  · cannot call a model or reach any external service
+  · cannot run in response to anything you do
+  · cannot run on a schedule
+✔ serene-pub build records builtAgainst on every component entry (3052.476328ms)
+✔ an in-app compile returns builtAgainst, and its fingerprint carries it back (938.880786ms)
+✔ a fingerprint from before the record reads as none; a damaged one is refused (0.308208ms)
+✔ the harness refuses to mount a component built for a protocol this host does not speak (0.761526ms)
+✔ a scaffolded Svelte component builds into one module with no renderer in it (1244.764809ms)
+✔ a vanilla scaffold builds too (709.163778ms)
+✔ the renderer and absolute imports are refused at build (14.995095ms)
+✔ a component's <style> is dropped, and said (1012.422259ms)
+✔ an alias that LANDS in the renderer is refused, whatever it is called (9.722345ms)
+✔ a rune module is compiled, not shipped as a call to nothing (853.030604ms)
+✔ a scaffolded Svelte component compiles in-app from memory, with no renderer in it (905.692542ms)
+✔ every allowlisted import passes in-app (1664.347842ms)
+✔ a vanilla component compiles, and a Svelte file under vanilla is refused (902.8967ms)
+✔ in-app refuses svelte/../../package.json, naming the list (4.378495ms)
+✔ in-app refuses svelte/./index.js, naming the list (4.920662ms)
+✔ in-app refuses /etc/passwd, naming the list (13.061456ms)
+✔ in-app refuses ../../../x past the root, naming the list (12.642829ms)
+✔ in-app refuses ./a/../../b mid-path traversal, naming the list (12.210351ms)
+✔ in-app refuses https:, naming the list (3.394171ms)
+✔ in-app refuses data:, naming the list (8.454212ms)
+✔ in-app refuses node:, naming the list (2.394796ms)
+✔ in-app refuses @remote-dom/core, naming the list (14.577977ms)
+✔ in-app refuses the worker runtime, naming the list (5.22528ms)
+✔ in-app refuses an import attribute, naming the list (2.495716ms)
+✔ in-app refuses a json attribute on a listed package, naming the list (3.589389ms)
+✔ in-app refuses a backslash, naming the list (2.217988ms)
+✔ in-app refuses a NUL, naming the list (2.417216ms)
+✔ in-app refuses %2e%2e relative, naming the list (3.51211ms)
+✔ in-app refuses %2e%2e under a listed package, naming the list (10.333691ms)
+✔ in-app refuses an unlisted package, naming the list (8.85064ms)
+✔ in-app refuses a file that is not the component's, naming the list (8.315553ms)
+✔ in-app refuses a listed package's non-module file, naming the list (17.581541ms)
+✔ a listed name that RESOLVES outside its package is refused (realpath confinement) (35.520159ms)
+✔ an alias that LANDS on the worker runtime is refused in every mode, whatever it is called (25.632705ms)
+✔ package mode bundles an unlisted package, and says so; in-app refuses it (20.097676ms)
+✔ traversal is refused in EVERY mode, the CLI package step included (0.254778ms)
+✔ authored paths follow the UI-path grammar and the loaders (1.68178ms)
+✔ the limits refuse (22.405993ms)
+✔ an error in file B line N is reported as B:N (26.44578ms)
+✔ a component's <style> is dropped with a warning; a run-time import() warns (895.521023ms)
+✔ a class the app was not built with is a placed warning; a known class is quiet (2546.286949ms)
+✔ class expressions are not checked, and the file is told so once (777.533695ms)
+✔ the output is deterministic: same input, same code and hash (2650.768685ms)
+✔ the toolchain fingerprint names the compiler, bundler, Svelte and the inlined packages (7.318809ms)
+✔ a built module is judged: renderer, own worker and bare imports fail; unknown elements are said (2.822824ms)
+✔ the round trip passes on the reference host (1061.599838ms)
+✔ a host that drops a push fails the round trip, naming what broke (393.886236ms)
+✔ the scanner reads code as code: minified, aliased and remote forms fail; words in strings do not (0.744256ms)
+✔ the harness judges what it builds: a module that would be refused is not mounted (8.92369ms)
+✔ a host whose click never reaches the component fails the round trip (379.411598ms)
+✔ a scaffolded Svelte component renders its canned context, and hears a change (2244.201581ms)
+✔ a click, a bound input and a checkbox cross as they do in a session (1401.101795ms)
+✔ what the vocabulary refuses never lands, and is said (1161.428145ms)
+✔ an sp element event carries its declared detail; the locale arrives on ctx (1292.128656ms)
+✔ a component that throws on mount fails the mount, with its message (325.374386ms)
+✔ a handler that throws is said, and the component lives on (1349.418903ms)
+✔ a click on a checkbox reports the change it causes, not the click (1307.847111ms)
+✔ a tick the component refuses stays unticked on the page (1477.64859ms)
+✔ two mounts at once share the lent DOM, and the first to leave does not take it (2007.741381ms)
+✔ a class written through `className` on an sp element reaches the page (Svelte's way) (292.923782ms)
+✔ a Svelte `class={…}` expression reaches the page on a plain element too (1328.937007ms)
+✔ a boolean Svelte writes as a property (`disabled`) reaches the page as its attribute (1359.438935ms)
+✔ a menu closed and an action invoked in one handler: the page sees the menu go first (1421.520816ms)
+✔ hidden / inert on an sp element cross present-or-absent, and a string prop as its attribute (1309.185453ms)
+✔ a spread that loses its value or checked resets the control, and nothing throws (1374.635425ms)
+✔ a default re-assigned while the person types never overwrites what they typed (1249.654443ms)
+✔ a click on a button's label or icon reaches the button's handler, once (1339.381107ms)
+✔ a click on an icon inside a link reaches its handler once, and the copy never activates the link (1341.395157ms)
+✔ what a component writes into a subtree the page refused is dropped with it; the component runs on (1559.846084ms)
+✔ the test answers a component's requests as the page would, and every ask is logged (1486.865519ms)
+✖ componentHarness.test.ts (27191.051473ms)
+✔ a plain input with keys hears Escape and Enter as key, kept from the field — and no other key (2175.761828ms)
+✔ a keys token the grammar refuses never lands, and the field hears nothing (1194.041609ms)
+✔ a person's Enter on a keyed input opens the box's invoke gate, as on the page; a raised key alone never does (1264.283881ms)
+✔ lore:ranked reaches a plugin's box only with the 'lore' grant; core's box always; other events every box (6780.935079ms)
+✔ a streamed update to a held, generating row posts one message and the DOM follows (2088.837012ms)
+✔ five streamed frames post five messages (1489.422224ms)
+✔ the settled row posts the full list (1502.746491ms)
+✔ an add, a remove, an id change and two rows changed at once post full lists (1398.023197ms)
+✔ channels: a streamed update posts one message; a lane move posts full channel lists (1315.581485ms)
+✔ a posted message row is projected: host bookkeeping is absent (1463.947566ms)
+✔ a base section the widget does not read is never posted; one it reads is (1922.492626ms)
+✔ without `reads`, every base section is posted (a widget written before R75) (1192.755726ms)
+✔ an event gated on a section the widget does not read is not delivered (2464.2833ms)
+✔ a plugin box's unprompted invoke of a gated verb is refused; a clicked one passes (1409.231333ms)
+✔ a press on another element with a listener opens the window too; `invokeGate: false` records every invoke (2693.446061ms)
+✔ core's box is not gated (1407.184511ms)
+✔ ids are prefixed per box for a plugin's (and core's widgets'), not for core's conversation (4122.92464ms)
+✔ a Svelte widget's `ctx` is reactive: a pushed section redraws it with no subscribe (1733.166552ms)
+✔ a scoped push is read through `ctx.scope(...)` in the reactive context (1451.667668ms)
+✔ ready arrives on the worker channel, behind the first render (7.978435ms)
+✔ a handler that closes a menu and then invokes: the page sees the menu go first (17.252012ms)
+✔ a request goes out on the worker channel; its answer and the sections come back on the port (16.559876ms)
+✔ what is sent is what it was at the call; unmounting drops what the turn had not sent (28.630977ms)
+✔ one row replaced in messages, in a new array (3.55026ms)
+✔ only the channel holding the row is replaced (0.228988ms)
+✔ an unknown id changes and notifies nothing (0.277599ms)
+✔ a malformed message frame is ignored (0.162299ms)
+✔ t fills {0}…{n} on a miss (1.134413ms)
+✔ t fills {0}…{n} on a hit (0.481008ms)
+✔ a missing argument leaves {n} as written (0.14739ms)
+✔ a worker-global error and an unhandled rejection reach every live mount as `error` (54.589181ms)
+▶ the outlet
+  ✔ set-composer-state@1: channel, open, reason, person in; the write and the document out; review edits the reason (5.074732ms)
+✔ the outlet (6.688742ms)
+▶ the document
+  ✔ a close for one person closes their lane alone, with its reason; absent is open (0.588176ms)
+  ✔ a lane is canonical: lane 1 is the bare slug, and closing parley:2 leaves parley open (0.328338ms)
+  ✔ everyone, the owner included; * closes every channel; the most specific reason wins (0.218119ms)
+  ✔ opening for one person clears theirs and never overrides a close for everyone; opening for everyone clears the lane (0.193159ms)
+  ✔ a person who is not user:<id> changes nothing; the input document is never touched (0.14166ms)
+✔ the document (1.7143ms)
+▶ the envelope and the sentences
+  ✔ composer.closed is the viewer's closures by channel, * kept; a lane reads its own, else *'s (0.320458ms)
+  ✔ the placeholder says what it waits on; the refusal repeats it (2.484715ms)
+  ✔ 🚧 a closure that waits on nothing (an archived session) says its reason alone (sprint 2) (0.194859ms)
+✔ the envelope and the sentences (3.183672ms)
+▶ rerunnable
+  ✔ swipe, retry and extend read the rerun verdict; edit, hide and delete the line’s own (0.450518ms)
+✔ rerunnable (0.523427ms)
+▶ Dungeon Crawler's Story waits for a character
+  ✔ an opened lane closes its person’s Story, with the reason (12.922887ms)
+  ✔ the applied sheet opens it once there is a story — for whom the sheet says; made before the world, it says why it waits (38.198704ms)
+✔ Dungeon Crawler's Story waits for a character (51.25775ms)
+▶ sessionOf(genre) — the typed view, from declarations only
+  ✔ each leaf is a condition property carrying its stored path and type (6.005176ms)
+  ✔ the vocabularies passed and annex fields are read too (RF fix 8: a genre brings no slots or sheets) (0.243718ms)
+  ✔ the host’s fixed facts are there for every genre (0.429808ms)
+  ✔ a property no declaration made is absent at run time too (0.495647ms)
+  ✔ conditionPropsOf lists every property by the name a picker shows (1.074714ms)
+✔ sessionOf(genre) — the typed view, from declarations only (9.249478ms)
+▶ the builders produce the stored form
+  ✔ each builder writes one leaf, the path only as the stored string (0.494717ms)
+  ✔ and · or · not compose (0.674776ms)
+  ✔ same refuses "any member" on its second side; numbers must be finite (0.405718ms)
+✔ the builders produce the stored form (2.202528ms)
+▶ evaluateCondition — any cast member, absence
+  ✔ a plain leaf reads its value (2.522465ms)
+  ✔ `cast.any` holds when SOME member holds; its `not` when none does (0.631146ms)
+  ✔ any-member compares against one other value (0.356868ms)
+  ✔ absent is false — a missing world value, an empty cast, a message on an event (0.195659ms)
+  ✔ a registration without when always runs; nothing throws on junk (0.435767ms)
+✔ evaluateCondition — any cast member, absence (4.371335ms)
+▶ conditionFindings — the `*` segment
+  ✔ `*` stands alone, in `on` only (0.446537ms)
+✔ conditionFindings — the `*` segment (0.518547ms)
+✔ 95 · the reference implementation passes its own conformance kit (3488.32881ms)
+✔ 95a · every requirement says what breaks, not just which law (0.251408ms)
+✔ 95b · a host that gets a law wrong fails the kit, loudly (1828.601266ms)
+✖ conformance.test.ts (26419.159393ms)
+▶ a connection slot resolves both halves of the pair
+  ✔ a {ref, modelId} pick resolves that endpoint AND carries the model (8.69453ms)
+  ✔ the {id, modelId} spelling resolves the same way (1.068124ms)
+  ✔ a bare id resolves the endpoint with no model named (1.260033ms)
+  ✔ the instance default carries no model either (2.020259ms)
+✔ a connection slot resolves both halves of the pair (14.09388ms)
+▶ a pick this world cannot resolve is unconfigured, never the default
+  ✔ an unknown ref yields null (1.249873ms)
+  ✔ an unknown bare id yields null too (1.450052ms)
+  ✔ a pick naming a model and no endpoint yields null (0.789396ms)
+✔ a pick this world cannot resolve is unconfigured, never the default (3.900817ms)
+▶ V6 · every Descriptor field is contract or policy, and the SDK says which
+  ✔ the table agrees with DESCRIPTOR_CONTRACT_KEYS and DESCRIPTOR_POLICY_KEYS, both ways (1.298712ms)
+  ✔ the material carries the contract keys and no policy key (0.294668ms)
+✔ V6 · every Descriptor field is contract or policy, and the SDK says which (2.392326ms)
+▶ V6 · policy moves no hash
+  ✔ provisional: true — toggled on, and off a shipped definition (0.986604ms)
+  ✔ timeoutMs · timeoutKind · reviewDefault · toggleable · public · usage · i18n (0.625477ms)
+  ✔ display text inside a slot is policy too — a relabelled parameter moves nothing; its range does (0.302528ms)
+✔ V6 · policy moves no hash (2.137888ms)
+▶ V6 · contract moves the hash
+  ✔ a port added (0.251339ms)
+  ✔ review.fields changed — narrowed to nothing, and widened (1.695761ms)
+  ✔ each remaining contract flag and declaration (0.570047ms)
+  ✔ a boolean flag spelled `false` is the flag absent — one contract, one hash (0.178059ms)
+✔ V6 · contract moves the hash (2.927734ms)
+▶ bands and portSchemas are contract (owner ruling 2026-09-27)
+  ✔ changing the declared bands changes the hash; the same bands give the same hash (3.410031ms)
+  ✔ changing which ports carry a band changes the hash; port order is not contract (0.734506ms)
+  ✔ a row hashes its policy-borne bandPorts to the descriptor’s hash (0.660796ms)
+  ✔ changing a port schema changes the hash; the same schema gives the same hash (0.447377ms)
+  ✔ a row hashes its policy-borne bands and port schemas to the descriptor’s hash (0.365338ms)
+✔ bands and portSchemas are contract (owner ruling 2026-09-27) (5.789117ms)
+▶ V6 · one material from either end of the table
+  ✔ every shipped definition hashes the same as its registry projection (54.483631ms)
+  ✔ the substrate’s settings slot rides on the row and stays out of the hash (0.356388ms)
+  ✔ the row carries the policy half, whole, and the contract fields that had no column (1.192953ms)
+✔ V6 · one material from either end of the table (56.161351ms)
+▶ contracts sideEffects
+  ✔ names the package entry, so a bare import of the package is never dropped (0.582887ms)
+  ✔ every module that registers on import alone is listed (4.785722ms)
+  ✔ the listed modules alone register everything the whole package does (511.420149ms)
+✔ contracts sideEffects (520.888655ms)
+▶ shouldCloseActions
+  ▶ focusout
+    ✔ never closes the row, wherever focus went (3.271831ms)
+  ✔ focusout (3.920238ms)
+  ▶ escape
+    ✔ closes and returns focus to the toggle when focus was inside (0.176919ms)
+    ✔ closes without moving focus when focus was elsewhere (0.212069ms)
+    ✔ leaves the key to the More menu while it is open (1.347573ms)
+  ✔ escape (2.015718ms)
+  ▶ toggle
+    ✔ always closes, and never moves focus off the toggle (0.271949ms)
+  ✔ toggle (0.417397ms)
+✔ shouldCloseActions (7.05372ms)
+▶ rows on a copy's listed channels
+  ✔ a bare slug holds every lane of its channel (0.873635ms)
+  ✔ an unset row channel is main (0.121849ms)
+  ✔ a listed lane holds that lane alone, by canonical form (0.226319ms)
+  ✔ the no-lane marker holds nothing, and leaves the rest of the list working (0.188329ms)
+  ✔ a listed channel is written in canonical form (0.130429ms)
+✔ rows on a copy's listed channels (2.487945ms)
+▶ draw sequence
+  ✔ hands back the same array under oldest-first (0.700936ms)
+  ✔ reverses a copy under newest-first (0.588087ms)
+  ✔ indexes every row back to its place in the conversation (4.856452ms)
+✔ draw sequence (6.996901ms)
+▶ autoscroll target
+  ✔ is the far end under oldest-first and the top under newest-first (0.172659ms)
+✔ autoscroll target (0.314408ms)
+▶ older-message edge
+  ✔ is the top under oldest-first (0.235699ms)
+  ✔ is the bottom under newest-first (0.11929ms)
+  ✔ takes a threshold of its own (0.12434ms)
+✔ older-message edge (0.695426ms)
+▶ scroll restore after a prepend
+  ✔ moves down by the height added above under oldest-first (4.053577ms)
+  ✔ stays put under newest-first, where the rows land below (0.12603ms)
+✔ scroll restore after a prepend (4.329825ms)
+✔ bench frame builder keeps every row but the streaming one by reference, ids and order (7.212479ms)
+﹣ conversation order work per streamed frame (500 rows, 50 frames, 20 warm-up) (0.526847ms) # SKIP
+✔ rowWithId equals find, first row wins on a duplicate id (4.876513ms)
+✔ isDiceLine with only the asked row equals isDiceLine with every row (0.497197ms)
+✔ the scened set answers what includes answers (0.141099ms)
+✔ anyGenerating equals some (0.165959ms)
+▶ lanes
+  ✔ reads a bare slug as lane 1, and unset as main (0.706106ms)
+✔ lanes (1.552011ms)
+▶ scene dividers
+  ✔ draws a live scene from its opening message to its close, and the open one to the newest line (0.957715ms)
+  ✔ counts a closed scene's recorded lines, an open scene's shown loaded lines (0.347188ms)
+  ✔ a captured scene keeps its ticked lines; a live range fills the rest on its own lane only (0.159419ms)
+  ✔ says the day a live scene opened on; a captured scene's date stays the history marker's (0.176529ms)
+  ✔ colours scenes by where they begin in the session, as the Chronicle does (0.195878ms)
+  ✔ draws nothing for a scene none of whose lines are loaded (0.488597ms)
+✔ scene dividers (2.718074ms)
+▶ day marks
+  ✔ marks the first stamped line of each story day on the lane the log shows (0.259028ms)
+  ✔ a year-only clock spells the year (0.251288ms)
+✔ day marks (1.165813ms)
+▶ 🚧 dates through the book's calendar (§15 G9)
+  ✔ the dossier's calendar spells a day with its month names, the time of day left off (0.371418ms)
+  ✔ no calendar, or a day it cannot place, reads free-form as before (0.08056ms)
+  ✔ sceneMarks spells a divider's day and every day mark with the label it is handed (0.244328ms)
+✔ 🚧 dates through the book's calendar (§15 G9) (0.812205ms)
+▶ the boundaries a line may offer
+  ✔ with no scene, any line may start one and none may end one (0.211029ms)
+  ✔ inside the open scene: start (closing it before) and end; at its opening, end only (0.136559ms)
+  ✔ before the open scene, or inside a closed one, nothing — the host would refuse it (0.096799ms)
+  ✔ with every scene closed: only after the last one ends (0.103119ms)
+  ✔ a captured line starts nothing; another lane is judged by its own scenes (0.09234ms)
+✔ the boundaries a line may offer (0.823095ms)
+▶ Mark as scene
+  ✔ runs from the earliest pick to the latest on its lane (0.197609ms)
+✔ Mark as scene (0.271339ms)
+▶ lane E: a run, a start nudged, a scene reopened
+  ✔ a run may be marked where it overlaps no live scene on its lane, an earlier one included (0.267889ms)
+  ✔ a live scene's start moves a shown line up into no scene, or down while it keeps a line (0.176819ms)
+  ✔ a closed live scene reopens only with no open and no later scene on its lane (0.205449ms)
+✔ lane E: a run, a start nudged, a scene reopened (0.758775ms)
+▶ a line's story time
+  ✔ reads a stamp with its time of day, or null when it is not a place in time (0.358548ms)
+  ✔ shows HH:MM when the stamp has an hour, hovering the full story time (0.146569ms)
+  ✔ shows the calendar day on a date-only stamp (0.218919ms)
+  ✔ lets the time format win and collapse; declared calendars name the weekday (0.451487ms)
+✔ a line's story time (1.348383ms)
+▶ the draft as a slash query
+  ✔ opens on a leading slash with no whitespace, and on nothing else (0.608437ms)
+✔ the draft as a slash query (2.881823ms)
+▶ filtering
+  ✔ lists everything for a bare slash, one row per slash name (0.668146ms)
+  ✔ matches slash-name prefixes first, then labels — case-insensitively (0.319449ms)
+✔ filtering (1.173833ms)
+▶ Enter on an exact name
+  ✔ names the action whether or not the palette is open (0.177579ms)
+  ✔ with no highlight, Enter runs the first filtered row — the documented rule (S5) (0.229399ms)
+✔ Enter on an exact name (0.554827ms)
+▶ one row per slash name
+  ✔ one declaration listed under two venues is one row, in its first place (0.692836ms)
+  ✔ a core verb holds its name (S1): the verb's row, whichever side of it a stale alternative was listed (0.147349ms)
+✔ one row per slash name (1.000205ms)
+▶ a row's state
+  ✔ is greyed by the audience first, then while a reply streams — like the chips and the More menu (S5) (0.505747ms)
+  ✔ reads the declared enabled-when verdict between the two, with its reason (U5e) (0.431258ms)
+  ✔ judges an extra row's item.* predicates against the newest row, and a session with no row fails them with the newest reason (U5e live walk) (0.794075ms)
+  ✔ a failed item predicate's sentence speaks the language of the statusText its caller hands in — the page's own, in the page's realm (0.336658ms)
+  ✔ a composer row's press names no row, so its item.* predicates are judged against none — as the door judges them (W4) (0.144069ms)
+  ✔ the turn controls' chips read the same verdict: Regenerate is grey while generating, hidden, or with nothing to redo (pass 3) (0.296858ms)
+✔ a row's state (2.689045ms)
+▶ the highlight
+  ✔ steps and wraps, and starts at either end (0.092889ms)
+✔ the highlight (0.150319ms)
+▶ slash arguments
+  ✔ parses a name and its argument (0.186059ms)
+  ✔ parses a bare name as no argument, trailing whitespace included (0.101139ms)
+  ✔ keeps quotes as text: an argument is the rest, verbatim, never shell-quoted (0.06883ms)
+  ✔ trims the argument and keeps its inner whitespace and new lines (0.065199ms)
+  ✔ is no command unless the draft starts with a slash and a name (0.08993ms)
+  ✔ names the action a whole name and argument press, case-insensitively (0.138ms)
+  ✔ hints the argument from the action's text label: <required>, [<optional>], none (0.136799ms)
+  ✔ refuses an argument to an action that collects no text, by its slash name (0.111929ms)
+✔ slash arguments (1.082164ms)
+▶ core verbs on a message
+  ✔ stop shows only on the message that is generating (7.564117ms)
+  ✔ retry and extend belong to the newest reply, and extend carries its refusal (1.071584ms)
+  ✔ edit is on every message, off while busy, hidden or not yours (0.304759ms)
+  ✔ branch reads the audience, not the item rule (0.239159ms)
+  ✔ swipe, hide and delete follow the item rule; swipe needs a swipe to take (0.388308ms)
+  ✔ the author's own line gets no retry, extend or swipe, in any genre (F1) (0.744816ms)
+  ✔ a contributed action gets the generic answer: shown unless generating, disabled while busy or by the audience (0.189999ms)
+  ✔ an item-gated contributed action defers to the message's ownership rule, not only the audience (W6) (0.725686ms)
+  ✔ a contributed action's own enabled-when greys it with its reason, and its item.* predicates are judged per row (U5e) (0.498617ms)
+✔ core verbs on a message (13.420463ms)
+▶ why a verb is grey (UI nit 2)
+  ✔ every disabled answer carries a reason, in the chips' vocabulary (0.597067ms)
+  ✔ the ownership rule's sentence wins over a busy state — a grey control does not change its reason because something else is busy (0.145019ms)
+  ✔ an enabled verb carries none (0.555817ms)
+  ✔ the state half's sentences are the SDK's — one vocabulary with the door (0.074109ms)
+✔ why a verb is grey (UI nit 2) (1.554461ms)
+▶ the enabled-when half on its own
+  ✔ the list's no comes first, with its sentence; then the item predicates; then nothing (0.198489ms)
+  ✔ an item predicate's sentence speaks the language of the statusText its caller hands in (0.212179ms)
+  ✔ verdictOf lifts the wire's verdict onto the context, the reason resolved (0.232068ms)
+✔ the enabled-when half on its own (0.858245ms)
+▶ the quick row
+  ✔ draws the primary set, core's and a plugin's alike, minus stop (S8) (0.343098ms)
+  ✔ hides what the menu would disable — the audience, the ownership rule, the message's state (0.467267ms)
+  ✔ keeps a speak verb drawn, greyed with the pub's reason, when the caller opts it in — and only it (0.223269ms)
+  ✔ keys the verb table by core key or a contributed prefix — never a plugin's key as core's (0.093329ms)
+✔ the quick row (1.267563ms)
+▶ notYoursToUse — client symmetry with core:verdict/audience
+  ✔ carries a sentence for every audience that admits nobody with no portrayals resolved (0.14271ms)
+✔ notYoursToUse — client symmetry with core:verdict/audience (0.221008ms)
+▶ the item document names the speaker (R11)
+  ✔ an envoy's line is its reference; a character's is theirs; the person's persona-less line is nobody (0.489217ms)
+  ✔ the ⋮ menu greys a message action on a delver's line with the door's sentence (0.199389ms)
+✔ the item document names the speaker (R11) (0.970835ms)
+▶ a run that holds re-runs
+  ✔ greys swipe, retry and delete with its sentence; edit, branch, hide, extend and stop are untouched (0.439188ms)
+  ✔ the audience’s own word comes first (0.10917ms)
+✔ a run that holds re-runs (0.641737ms)
+▶ the declaration
+  ✔ actions: one per layout, every genre, no scopes, the three sections it reads (14.269629ms)
+  ✔ the declared defaults and choices are the reader's (0.259199ms)
+✔ the declaration (15.300453ms)
+▶ grouping
+  ✔ each action by the fields it carries: added before venue, extra is turn, composer is genre (0.195298ms)
+  ✔ turn controls first, then the genre, then the added — whatever order the listing gave (0.636437ms)
+  ✔ each action once: the primary set, then what the overflow adds (0.184759ms)
+  ✔ one group alone, and none with nothing in it (0.222899ms)
+✔ grouping (1.450602ms)
+▶ the view
+  ✔ a button per action, with its icon, its name, and what it does as its title (0.557427ms)
+  ✔ greyed with the chips' reason: the audience's sentence, then the enabled-when's in the viewer's language (0.467368ms)
+  ✔ the newcomers it draws are the ones it says it has met (1.231283ms)
+  ✔ nothing to draw says so, for the session or for the one group chosen (0.286299ms)
+✔ the view (2.777954ms)
+✔ an empty Actions draws nothing (owner R10) (3149.431027ms)
+▶ the declaration
+  ✔ album: every genre, no scopes, no cap, the three sections it reads, four settings (1.195663ms)
+  ✔ the name is Album, never gallery (0.233628ms)
+✔ the declaration (2.371477ms)
+▶ readAlbumSettings
+  ✔ the declared defaults wherever an instance has none, and for a value it does not offer (0.200839ms)
+✔ readAlbumSettings (0.289089ms)
+▶ albumItems
+  ✔ newest line first; a line keeps its own pictures in the strip order (20.948751ms)
+  ✔ origin is the row's: a person's line attached, any other generated (0.462058ms)
+  ✔ source keeps the attached or the generated alone (0.339268ms)
+  ✔ channel claims one channel's every lane, as a Messages copy's does; empty is every channel (0.934315ms)
+  ✔ caption is the line's speaker and clock; either alone when the other is missing (3.51839ms)
+  ✔ the shown revision only; no asset, a file part, a hidden row — none drawn (0.264499ms)
+  ✔ nothing in, nothing out (0.123169ms)
+✔ albumItems (26.924477ms)
+▶ the lightbox request
+  ✔ the whole album as its pages, in the order drawn, src at index (1.104664ms)
+  ✔ a tile's name says what it opens, where it came from, who and when, and where it sits (0.345728ms)
+✔ the lightbox request (1.544551ms)
+✔ an empty Album draws nothing (owner R10) (3522.751719ms)
+✔ an empty Backdrop draws no sentence, only its owner button (owner R10) (2079.055919ms)
+▶ the declaration
+  ✔ annex: every genre, no scopes, no cap, the five sections it reads (1.380472ms)
+  ✔ the declared defaults are the reader's (0.830205ms)
+✔ the declaration (3.061593ms)
+▶ the key
+  ✔ owner, a dot, the key — the last dot splits, so an owner may hold dots (0.726776ms)
+✔ the key (0.825266ms)
+▶ what it knows of a field
+  ✔ the listing's settable fields: the widget venue's `<owner>:annex` actions, each once (0.405177ms)
+✔ what it knows of a field (0.603997ms)
+▶ the view
+  ✔ no key, or not one: Pick a key in settings, titled Annex (0.535507ms)
+  ✔ a key in the view but blank, or not in it: Nothing written yet (1.032785ms)
+  ✔ the host's see verdict: You can't see this (0.383358ms)
+  ✔ titled by the listing's label, else by the key (13.689822ms)
+  ✔ text is prose, its line breaks kept (0.166259ms)
+  ✔ a number, a switch and a choice are one label/value row (0.512857ms)
+  ✔ a list is chips (0.140089ms)
+  ✔ an object is a row per member: declared members first, by their labels (0.377258ms)
+  ✔ 🚧 a member that is a list is drawn item by item, never joined with commas (Q3-6, the leads) (0.185429ms)
+  ✔ Edit: a text field the host lists as the viewer's to set, never a guest's, never a non-text one (0.277299ms)
+✔ the view (17.69928ms)
+✔ an Annex with no key says its cause (lay-B-fix, P1); with nothing written it draws no sentence (owner R10) (3468.601607ms)
+▶ the section
+  ✔ attendance is a base section, last in the envelope, and empty before the first push (1.151743ms)
+✔ the section (1.87085ms)
+▶ the declaration
+  ✔ attendance: Who's here, one per layout, every genre, the sections it reads and the cast it asks for (0.217369ms)
+  ✔ the declared defaults are the reader's (0.173739ms)
+✔ the declaration (0.690927ms)
+▶ the view
+  ✔ Here lists the viewer first, then the owner, then guests by name; Away the rest, most recently here first (7.980625ms)
+  ✔ each person writes as their personas, named and faced from the cast; one the cast lacks is left out (0.392658ms)
+  ✔ typing shows only on a Here row (0.242748ms)
+  ✔ showAway off lists nobody away (0.347298ms)
+  ✔ Nobody else is here. — alone, or before the first push (0.291038ms)
+  ✔ last here, worded (0.189029ms)
+✔ the view (10.415571ms)
+✔ an empty Attendance draws nothing (owner R10) (3536.540802ms)
+✔ a note goes at the end unless moved: the widget's defaults are the field's, depth 0 (owner ruling 2026-10-03) (1.536252ms)
+✔ the plain half reads a stored note, and dirty means different, not touched (0.348068ms)
+✔ core's Author's note reads the note, saves it explicitly, and says what the last reply did (1531.943354ms)
+✔ a guest reads it and is told only the owner may change it; a genre without one draws no note (910.522209ms)
+✔ a refused save is the widget's own line, and the edit stays (429.212407ms)
+✔ with advanced controls off the numbers and Sent as are not drawn, and Save still sends the stored depth, interval and role (388.0978ms)
+✔ a viewer without the switch shows the numbers and Sent as (319.905307ms)
+✔ the owner edits the Scenario above the note; Save sends it once and goes clean (3253.240147ms)
+✔ Discard puts back what is saved (2002.529012ms)
+✔ a refused save is the widget's own line, and the edit stays (2103.280105ms)
+✔ a non-owner reads it disabled, with the owner-only line and no Save (1815.22094ms)
+✔ a kind of session with no note shows the Scenario alone, and says nothing of the note (1872.643968ms)
+✔ a scenario that cannot be read says so here (2024.987348ms)
+✔ backdrop chooser: a card-less member is asked by castMemberId, a carded one by characterId (1549.861953ms)
+▶ the core catalog
+  ✔ the announcement builds — genres, pipelines, hooks validated as one package (441.575637ms)
+  ✔ exactly one create pipeline serves each genre, and one respond serves its turn (132.496759ms)
+  ✔ seven reply specs write the sprite step in, after save, with the text passed in (115.707944ms)
+  ✔ hook declarations are fully-qualified core ids (0.160969ms)
+✔ the core catalog (690.874873ms)
+▶ core's announcement (golden)
+  ✔ the canonical document is unchanged (217.879835ms)
+✔ core's announcement (golden) (218.350372ms)
+▶ 🚧 the timeline mandate and a preset's timeline default in the catalogue
+  ✔ the Lair and the Dungeon Crawler require a timeline; no other core genre does (109.934956ms)
+  ✔ Story Minimal starts undated, in its declaration and its seed; Living and Rule Based say nothing (120.805375ms)
+✔ 🚧 the timeline mandate and a preset's timeline default in the catalogue (231.14376ms)
+▶ core-catalog/core-widgets
+  ✔ is exported, and declares the same widgets as the package root (733.267753ms)
+  ✔ never reaches the package entry, so a client importing it does not carry the catalogue (3.896488ms)
+✔ core-catalog/core-widgets (738.005336ms)
+▶ core-catalog sideEffects
+  ✔ names the package entry, so a bare import of the package is never dropped (0.577156ms)
+  ✔ the listed modules alone register everything the whole package does (960.178807ms)
+✔ core-catalog sideEffects (961.630609ms)
+▶ the declaration
+  ✔ chronicle: the lore grant, the four sections it reads, a span of one (1.294173ms)
+  ✔ the declared defaults and bounds are the reader's (0.402837ms)
+  ✔ its requests: the read is the lore scope’s, the writes core’s; story:moved is scoped like lore:ranked (0.184199ms)
+✔ the declaration (5.781817ms)
+▶ the clock
+  ✔ Next steps as precisely as the date: a day, a month, else a year; nothing with no present (0.170559ms)
+  ✔ Move the clock… starts from the present and reads back its shape, never the calendar (0.362588ms)
+✔ the clock (0.786956ms)
+▶ the view
+  ✔ before an answer it waits; with no lorebook it says so in one line (1.056884ms)
+  ✔ the owner's clock head: following the line, with Next and Move, no Follow (0.658996ms)
+  ✔ an own clock before the line's present: the chip names where the line is, and Follow is offered (0.270848ms)
+  ✔ no present at all: no date, no step, still Move (1.242603ms)
+  ✔ Now, its scenes in colour order, Summarize and Extend graph — the owner’s (0.368798ms)
+  ✔ Earlier: newest first, cut at earlierCount, with how many more the lorebook holds (0.285799ms)
+  ✔ a guest seat reads, never writes: no step, no Move, no Start, no Summarize, no Extend (0.116349ms)
+  ✔ not the lorebook's owner: the clock alone, and one line where the history would be (0.178289ms)
+  ✔ clock off: no head, the rest as before (0.111359ms)
+✔ the view (5.922537ms)
+▶ 🚧 live scenes (PROPOSAL-live-scenes §7, lane D)
+  ✔ the Open scene card: name, since when, its lines, the proposed cast with evidence, Close and Close and summarize (0.310399ms)
+  ✔ each row: its dot, and Summarize only where the summary is not written, not running and the scene is closed (0.289068ms)
+  ✔ 🚧 a scene's applied summary says what it was written up to (sprint 2) (0.173459ms)
+  ✔ 🚧 a finished run waiting for review (§15 G8): its own dot and Ready to review, never Summarize (0.150649ms)
+  ✔ On close: Close summarizes by itself, so no Close and summarize — and the card says so (0.119229ms)
+  ✔ Never: no Summarize anywhere — not on a row, not all, not with the close (0.124089ms)
+  ✔ a guest reads the card and the dots, and presses nothing (0.108519ms)
+  ✔ its two new requests are core’s alone (0.06788ms)
+✔ 🚧 live scenes (PROPOSAL-live-scenes §7, lane D) (1.539181ms)
+▶ 🚧 ★S2-1b: Not yet compiled
+  ✔ days in the answer’s order with their label, Undated for a null date, and the count words (0.672387ms)
+  ✔ each row is what the same scene gives under Scenes: its dot and Summarize (0.14334ms)
+  ✔ a day with no scenes is dropped; an older host’s answer gives none (0.231019ms)
+  ✔ drawn while loading, with no lorebook or owner-only: nothing (0.09056ms)
+  ✔ filled when no history entry is current (0.14889ms)
+✔ 🚧 ★S2-1b: Not yet compiled (1.570951ms)
+▶ 🚧 ★S6-1: Compile per day
+  ✔ the owner’s day carries its own date, the word Compile and the day’s title (0.247019ms)
+  ✔ a guest sees the days without a Compile; owner-only has no days (0.112509ms)
+  ✔ the request is core’s to ask and rides the session’s API (0.06117ms)
+✔ 🚧 ★S6-1: Compile per day (0.508858ms)
+✔ a Chronicle with no lorebook draws nothing (owner R10) (3071.092239ms)
+▶ 🚧 a lorebook with no timeline
+  ✔ the owner reads the session’s scenes in the answer’s order, and nothing dated (0.329618ms)
+  ✔ no clock whether the clock setting is on or off (0.116619ms)
+  ✔ a guest gets no clock and the sentence without history entries (0.07983ms)
+  ✔ timeline true and absent read as a timeline: the same view as today (0.146199ms)
+  ✔ mounted: a note in the clock’s place, no Now, the scenes with Open in lorebook (2368.273707ms)
+✔ 🚧 a lorebook with no timeline (2369.180492ms)
+▶ one default owner moves the clock in each core genre (sense-clk2)
+  ✔ Story: the round tick, under every preset (145.788954ms)
+  ✔ the Lair: the round tick, under every preset (owner 2026-11-11, sense-st2b) (0.617907ms)
+  ✔ the Lair's keeper ships Move the clock off and has no round-worth move (0.15908ms)
+  ✔ the Dungeon Crawler: its reply's own move, nothing else (0.219369ms)
+  ✔ Story's reply no longer ticks, and Story's reckoning ships Move the clock off (0.196079ms)
+  ✔ no reckoning reads the round worth; only the round tick does (3.950308ms)
+  ✔ the round tick reads no session settings and names no keeper id (0.208688ms)
+  ✔ the round worth field: an integer, 0 to 1440, 5 by default (0.09607ms)
+✔ one default owner moves the clock in each core genre (sense-clk2) (152.277357ms)
+✔ CORE_COMPONENTS validates, and names every core widget component — the conversation’s four view-only (3.017393ms)
+✔ a clone's basedOn carries the upstream's sourceHash — optional, and SHA-256 hex when given (0.367988ms)
+✔ componentSourceHash is order-free and moves with any path or byte (0.710886ms)
+▶ dist/components/<slug>.source.json
+  ✔ messages: files under components/ only, as they are on disk, hashed and versioned (22.8684ms)
+  ✔ composer: files under components/ only, as they are on disk, hashed and versioned (7.595197ms)
+  ✔ turn-line: files under components/ only, as they are on disk, hashed and versioned (3.998917ms)
+  ✔ dialogue-box: files under components/ only, as they are on disk, hashed and versioned (6.314194ms)
+  ✔ stats: files under components/ only, as they are on disk, hashed and versioned (11.839223ms)
+  ✔ lore-entries: files under components/ only, as they are on disk, hashed and versioned (7.595877ms)
+  ✔ scene-portraits: files under components/ only, as they are on disk, hashed and versioned (3.879488ms)
+  ✔ authors-note: files under components/ only, as they are on disk, hashed and versioned (3.917918ms)
+  ✔ turn-order: files under components/ only, as they are on disk, hashed and versioned (5.011152ms)
+  ✔ actions: files under components/ only, as they are on disk, hashed and versioned (4.034687ms)
+  ✔ annex: files under components/ only, as they are on disk, hashed and versioned (5.651378ms)
+  ✔ album: files under components/ only, as they are on disk, hashed and versioned (1.648921ms)
+  ✔ backdrop: files under components/ only, as they are on disk, hashed and versioned (2.974333ms)
+  ✔ chronicle: files under components/ only, as they are on disk, hashed and versioned (2.421926ms)
+  ✔ places: files under components/ only, as they are on disk, hashed and versioned (3.643399ms)
+  ✔ attendance: files under components/ only, as they are on disk, hashed and versioned (1.84165ms)
+  ✔ routine-log: files under components/ only, as they are on disk, hashed and versioned (2.459586ms)
+  ✔ session-runs: files under components/ only, as they are on disk, hashed and versioned (2.641585ms)
+  ✔ every relative import in every included file — type-only ones too — resolves to an included file (16.019749ms)
+  ✔ nothing in dist/components is a source.json but the five, and /core-ui serves none of them (11.740173ms)
+✔ dist/components/<slug>.source.json (131.047758ms)
+✔ core's sources import the SDK only through '@serene-pub/sdk/component' (19.659839ms)
+✔ the import list grew additively by exactly the component kit — and nothing else of either package is admitted (1082.879324ms)
+▶ every core component compiles in-app from its source.json
+  ✔ messages (3190.826546ms)
+  ✔ composer (1917.670142ms)
+  ✔ turn-line (1693.206956ms)
+  ✔ dialogue-box (2159.42416ms)
+  ✔ stats (2010.756585ms)
+  ✔ lore-entries (1545.664198ms)
+  ✔ scene-portraits (1515.534941ms)
+  ✔ authors-note (1445.441349ms)
+  ✔ turn-order (1545.649035ms)
+✖ coreComponentSources.test.ts (20653.864724ms)
+✔ More › What can be attached opens a dialog of what the reply reads; a kind it cannot read is listed with its reason as text (3637.227405ms)
+✔ with several reading calls the dialog names each, and what each gets as a name (D1) (2592.280861ms)
+✔ a dropped SVG, or a kind nothing reads, is refused before any upload — a tile, and said aloud (2589.149145ms)
+✔ a pick through the Attach picker attaches its files once, though the picker sits inside the drop zone (2416.147309ms)
+✔ a paste attaches its files; a file past the ten-file cap is refused (2457.230972ms)
+✔ ✕ takes a tile out of the tray; Send waits for the tiles still uploading, then goes with them (2119.139309ms)
+✔ Send is off with no words and no tiles; a tile turning ready is announced (2321.986006ms)
+✖ coreComposerAttachments.test.ts (20152.119888ms)
+✔ a closed lane: the field and Send grey, the reason is the placeholder, the composer is marked closed (4316.308518ms)
+✔ every channel closed (*) with no reason: the plain sentence; another lane closed: this one writes as ever (4917.112405ms)
+✔ 🚧 an archived session: the composer reads its sentence alone, no Waiting: (sprint 2) (2140.733128ms)
+✔ a line sent goes to the channel the target copy shows (4122.413118ms)
+✔ with no target the lane is the first writable channel, as it always was (2492.617498ms)
+✔ a target panel on a tab that is not a Messages tab says where a line goes: Writing to ‹label› (2191.080609ms)
+✔ otherTabsComposer applies when the target shows a tab other than the first (4528.116585ms)
+✔ the root is the compose block: composer.root with its old messages.compose name, the target’s Line width and presentation (2163.869485ms)
+✔ a session whose mode is gone is read-only: the banner replaces the field, under the same parts (2019.601795ms)
+✖ coreComposerComponent.test.ts (19868.358485ms)
+✔ audio and video are attachment kinds, after the three that were (1.024084ms)
+✔ a sound is told by its container, a moving picture by its (0.464687ms)
+✔ a call that has audio heard for it says so, apart from what it is only named (0.265599ms)
+✔ the pre-check reads the kinds per kind: an allowed sound goes up, a video no row answers is refused (0.420128ms)
+✔ core's conversation component renders, streams and edits (5060.344271ms)
+✔ a copy's emptyState is its empty log's words, and its timeFormat spells the change lines' story times (5800.829595ms)
+✖ coreConversationComponent.test.ts (19474.802727ms)
+✔ a divider where each scene begins and a day mark where the story day turns; the open scene reads since (4963.537868ms)
+✔ 🚧 the settle line: rows at or below it are marked, and one mark follows the newest (sprint 2) (11831.542016ms)
+✖ coreConversationScenes.test.ts (19219.295294ms)
+✔ the dialogue box is declared one panel on the session scope with two settings (1.935839ms)
+✔ it draws exactly one line, the newest, with the log's own row (4520.669081ms)
+✔ it draws nothing with no lines, and nothing without the grant (4945.830004ms)
+✔ it holds its line, counts what queues, and Next line moves on (2813.086981ms)
+✔ Try again is only on the true newest row (2534.578582ms)
+✖ coreDialogueBoxComponent.test.ts (18081.124003ms)
+▶ 🚧 the fall rule (★I): at zero health — one roll at the door, or death saves, by the reference's numbers
+  ✔ declared in values, bound to health, chance — never a check, never invokable (1.392492ms)
+  ✔ the door: at or over its target, back up; a harsher table a step higher; under it, down (0.307738ms)
+  ✔ death saves: passes, failures, the lowest face two failures, the highest back up at once (0.329028ms)
+  ✔ the body answers only when asked with the face rolled: a survivor set back up on the health (16.636975ms)
+✔ 🚧 the fall rule (★I): at zero health — one roll at the door, or death saves, by the reference's numbers (20.402565ms)
+▶ the catalogue declares clean
+  ✔ every module: a function id, no findings, prose, a form that reads as JSON Schema (5.558029ms)
+  ✔ every reserved id is declared, as the kind core reserved it as, deciding as it said (0.224668ms)
+  ✔ a body exports a handler for each phase it lists — a way decides, a scope answers members (54.582791ms)
+  ✔ 🚧 every attribute role says the attribute kinds it takes (RF fix 6, 2026-10-23) (0.610326ms)
+  ✔ groups: the first batch is values, deciding, changing and scopes (0.127449ms)
+✔ the catalogue declares clean (61.442572ms)
+▶ the shapes before sections read as references these modules accept
+  ✔ every core ruleset's and template's ways, checks, worked-out values, bonuses and casting pool check clean (10.898988ms)
+  ✔ a way names words and difficulty bands as display text — a string or a locale map (3.882478ms)
+✔ the shapes before sections read as references these modules accept (14.891916ms)
+▶ the ways
+  ✔ one die against a target: the margin through the degrees, natural faces shifting it (0.753765ms)
+  ✔ a pool of dice: the count through countToDegree, the pool explained (0.516407ms)
+  ✔ cards from the way's deck: the seed's order, the state carried, shuffled anew each scene (1.241513ms)
+  ✔ compare: no chance, the margin through the degrees (0.353068ms)
+  ✔ spend to succeed: the cost table, the price of success, never more than is held (0.465427ms)
+  ✔ a roll on a table: the row the total lands on, its words, its outcome (0.488237ms)
+  ✔ a way leaves a check that already came out as it came (0.293358ms)
+  ✔ around a decision: an edge, margins as outcome words, natural faces (0.411748ms)
+✔ the ways (4.796992ms)
+▶ values
+  ✔ a pool refills when its event comes round — to its most, or by an amount (0.364978ms)
+  ✔ rungs: the number read as the rung it reached (0.310718ms)
+✔ values (0.771446ms)
+▶ changing
+  ✔ reduce, restore, set, mark — invoked, proposed, or on their event (0.835685ms)
+  ✔ transfer: both sides moved, never more than the giver holds (0.268768ms)
+  ✔ entries given, taken, moved between zones, revealed (0.543107ms)
+✔ changing (1.77757ms)
+▶ scopes
+  ✔ everyone, the same place, within a tie, whoever it is aimed at — as the host answers them (0.516927ms)
+✔ scopes (0.571207ms)
+▶ pieces and zones
+  ✔ a condition that lasts is lifted when its turn or scene runs out (0.312569ms)
+  ✔ an obligation comes due when the clock passes it (0.310749ms)
+  ✔ the deck adds its three zone types; a draw moves cards into the hand (0.321579ms)
+  ✔ a carrying limit: burdened past it, in words (0.283489ms)
+✔ pieces and zones (1.358133ms)
+▶ time and order
+  ✔ each turn, round, scene or day; a scheduled moment; a deadline (0.882635ms)
+  ✔ turn order from a value, ties by name; a rest restores and is raised (0.446727ms)
+✔ time and order (1.428222ms)
+▶ progression and economy
+  ✔ experience raises a level, never lowers it (0.430998ms)
+  ✔ buy at a price; a standing opens a door; a limited supply runs out (0.553027ms)
+✔ progression and economy (1.086274ms)
+▶ 🚧 option roles in core's modules (RF fix 8 — RF fix 6 ★2/★3)
+  ✔ every option that names a value it reads is a value role; a check's way and an outcome's check name a function (0.347928ms)
+✔ 🚧 option roles in core's modules (RF fix 8 — RF fix 6 ★2/★3) (0.408298ms)
+▶ core's genres on registrations (lane 3)
+  ✔ every genre states its defaults, and every preset is changes on them (236.66807ms)
+  ✔ parity: under every preset, the events and actions a session sees are today's (2.678375ms)
+  ✔ the round tick (sense-clk, 2026-11-11; sense-clk2: no values, reads the round worth; sense-st2b: Story and the Lair, in their genre defaults): no model (89.844811ms)
+  ✔ the scenes routine (sense-scn, 2026-11-12): Story, the Lair and the crawl register it every 2 rounds; Minimal drops it; the three genres begin scenes by themselves (0.493297ms)
+  ✔ Back's step is read off the registered genre: Story one message per press, the others the whole turn (0.180849ms)
+  ✔ the scene summaries routine (sense-sum, 2026-11-12): Story, the Lair and the crawl register it every 2 rounds at minAge 0; Minimal drops it; Chat and the Guide have none (0.469668ms)
+  ✔ Story registers no Ask (retired 2026-11-04, owner §0-F), and Answer stays (0.238888ms)
+  ✔ the summaries (R50): every genre registers world, character, history and its own summarize-scene, on the summarize action (0.676936ms)
+  ✔ the routines each preset runs, at the mode it runs them (0.618166ms)
+  ✔ 🚧 S3 (GM, G1 ★5): Story's After a rest answers the rules' Rest — the story clock moves by it (70.815219ms)
+  ✔ 🚧 S3: the crawl's Rest steps aside while the rules offer one; After a rest answers theirs (0.175939ms)
+  ✔ presets as changes: Minimal, Rule Based and Agentic state only what differs (65.388609ms)
+  ✔ the calls per turn each preset implies are the numbers its card prints (0.925195ms)
+  ✔ one door: every genre default and every preset passes registrationFindings clean (168.645906ms)
+  ✔ the reckoning reads only the session, so an administrator may swap its cadence (R12, R36) (4.303016ms)
+  ✔ 🚧 S3: Story's Rest steps aside while the rules offer their own (`rules.invokable`, the host's fact) (2.017088ms)
+  ✔ every pipeline a registration names is published, and none names a genre (locks → suits) (85.835424ms)
+✔ core's genres on registrations (lane 3) (737.471845ms)
+▶ the shared vocabulary (A19)
+  ✔ rulesets.common is core:vocabulary/common@1, and both core rulesets play it (0.185589ms)
+  ✔ 🚧 the genres' rulesets (M3, 2026-10-22): Story recommends Wherewithal; no genre names a ruleset template (1.497021ms)
+  ✔ the task machinery is retired (0.101339ms)
+✔ the shared vocabulary (A19) (1.913869ms)
+▶ readLoreEntriesSettings
+  ✔ the declared defaults are the widget's declaration's (1.66405ms)
+  ✔ an unknown sort or a page size that is not a whole count falls back (0.273548ms)
+✔ readLoreEntriesSettings (3.466511ms)
+▶ the line under an entry
+  ✔ how long ago, from now (0.663646ms)
+  ✔ never read, read at a rank, left out — through the translation (0.272388ms)
+  ✔ an untitled entry is named by its id; an empty page says why (0.203349ms)
+✔ the line under an entry (1.353932ms)
+✔ the page span (0.233949ms)
+✔ the latest-ask guard: only the newest ticket is current (0.281708ms)
+✔ core's Lore entries pages the book through 'session-entries' and draws what the page answered (1818.693103ms)
+✔ a mark goes through set-entry-marks, shows as it now stands, and the page is asked again (424.797455ms)
+✔ a mark a dated amendment still decides is said in this widget: saved to the entry, and the row reads as the session has it (334.235798ms)
+✔ a refused mark is said in this widget, in words — never the host's error channel (526.716659ms)
+✔ 'lore:marked' on an entry shown asks the page again; on one not shown it does not (341.555406ms)
+✔ showing only Pinned or Off, 'lore:marked' on an entry not shown asks again: it may have joined (515.270534ms)
+✔ 'lore:ranked' asks the page again (R81); the refresh button does too (289.150124ms)
+✔ a settings push re-asks with the new page size; a push that changes nothing it reads asks nothing (443.901338ms)
+✔ only the newest ask is shown: an older answer that lands last is dropped (its own guard) (414.108737ms)
+✔ the three answers that are not a list: owner only, no lorebook (draws nothing), and a read the page refused (1498.418433ms)
+✔ a plugin's box without 'lore' is not answered 'session-entries', nor told 'lore:ranked' (280.474444ms)
+✔ the narrator's own line wears the cause badge, and pressing it asks for the turn picker (4512.675899ms)
+✔ every round reads without an ordinal (3379.023867ms)
+✔ a line without the cause, or with another cause, wears no badge (5470.13815ms)
+✖ coreMessageTurnCause.test.ts (14516.367524ms)
+▶ NARRATOR_INTERJECTIONS_FIELD
+  ✔ is the Narrator's turn enum of four cadences, off by default, owner-reach, under Turns (1.245513ms)
+  ✔ is the Story genre's narratorInterjections field (0.13909ms)
+✔ NARRATOR_INTERJECTIONS_FIELD (2.259197ms)
+▶ UNPROMPTED_MODES_SCRIPT
+  ✔ a stored true reads as every round (8.094574ms)
+  ✔ false, absent, off and any other string are off, with no narrator-every (0.160619ms)
+  ✔ the cadences map to 1, 2 and 3 (0.351438ms)
+  ✔ sideCast keeps its mapping (0.11777ms)
+  ✔ a non-object value turns both off (0.12601ms)
+✔ UNPROMPTED_MODES_SCRIPT (9.137038ms)
+✔ the palette tells the page of a newcomer once, and keeps its New chip (4133.210939ms)
+▶ the declaration
+  ✔ places: the lore and state grants, one section read, a span of two, Map (the place glyph) (1.200533ms)
+  ✔ the declared defaults are the reader's; the less-used two are behaviour (0.385638ms)
+✔ the declaration (2.424296ms)
+▶ who stands where
+  ✔ a reference points at its entry; words at the one place of that name, "the" and case aside (0.362008ms)
+  ✔ the world's location is Here; each cast member's puts their face on the place (0.412228ms)
+✔ who stands where (2.147228ms)
+▶ placesView
+  ✔ the empty lines say why (0.434008ms)
+  ✔ rows: grouped by category in the lens order (none last), here and faces picked out, ways out in a line (1.219763ms)
+  ✔ highlight: world marks Here alone; cast draws faces alone; showWays off writes no ways (2.913543ms)
+  ✔ categories narrow the places (any case); a way out of them is a stub on the map (0.262498ms)
+  ✔ the map's squares carry the tint, the faces, Here and a description (0.471547ms)
+✔ placesView (6.341615ms)
+▶ the map canvas layout
+  ✔ is the same for the same input (1.75922ms)
+  ✔ rings outward from Here; the unjoined beneath; focus order ring by ring (0.394227ms)
+  ✔ edges stop at the squares; a far end not drawn is a stub; two between one pair are drawn apart (0.639177ms)
+  ✔ zoom steps in and out, and stops at either end (0.204159ms)
+✔ the map canvas layout (3.202332ms)
+✔ Places with no lorebook, or no places, draws nothing (owner R10) (5339.511457ms)
+✔ a roll form offers its checks and difficulties, the proposed ones chosen, then Roll and No check (3592.692546ms)
+✔ Roll hands up the check and difficulty picked, with the block's identity and id (2322.641947ms)
+✔ No check hands up check false, with what was proposed (2320.334805ms)
+✖ coreRollDiceBlocks.test.ts (10525.325875ms)
+▶ the declaration
+  ✔ While you were away: every genre, one per layout, the sections it reads, its component (3.134962ms)
+  ✔ it asks the page for the log — a request core's widgets alone make (0.132759ms)
+✔ the declaration (4.118427ms)
+▶ the plain half
+  ✔ settings: defaults filled, bounds held (0.204579ms)
+  ✔ the runs since anyone last played, apart from the earlier ones (2.776194ms)
+  ✔ nothing yet says so; words for what was written and when (0.324578ms)
+✔ the plain half (3.48916ms)
+✔ an empty Routine log draws no sentence, only its Refresh button (owner R10) (3227.770667ms)
+▶ the scenes routine spec
+  ✔ a maintenance routine on the routine inlet, in the catalogue, with no model call (1.236723ms)
+  ✔ its query reads the scope and the routine off the inlet, and waits two rounds (0.175619ms)
+  ✔ its outlet places each boundary in a sequential each clause over the query's main (0.284409ms)
+✔ the scenes routine spec (2.674594ms)
+▶ the scene boundaries query and the outlet's trigger in-port
+  ✔ the outlet gained one optional text in-port and kept the rest (0.406757ms)
+✔ the scene boundaries query and the outlet's trigger in-port (0.512947ms)
+▶ the declaration (W6)
+  ✔ three axes, their defaults the reader's; its own glyph (4.847473ms)
+  ✔ ⏳ source and sprites stay declared with no default, behind a showIf no prune leaves true (0.252219ms)
+  ✔ a gallery is asked by a widget granted the cast (0.096019ms)
+✔ the declaration (W6) (7.821816ms)
+▶ ⏳ the old keys read as the axes they meant
+  ✔ source: pinned is pick · chosen · stage, wherever the new key is not written (2.081898ms)
+  ✔ source: scene is the scene; sprites: false is the avatar, unless face is written (0.234539ms)
+  ✔ recentTurns out of 1–20 or not an integer is the default; lists keep their strings (0.225199ms)
+✔ ⏳ the old keys read as the axes they meant (2.720764ms)
+▶ who
+  ✔ scene: every unbenched character in order, then the viewer's persona when asked (0.778596ms)
+  ✔ recent: whoever spoke last first, up to N; one who never spoke is not recent; a benched one never (0.544057ms)
+  ✔ pick: by name (any case) or reference, in the order named, each once; a benched one never (0.268709ms)
+  ✔ a stage is the first two (0.166359ms)
+✔ who (2.229118ms)
+▶ 🚧 whoKind (lay-B D13)
+  ✔ the default pins today: both reads exactly as the setting never existed (0.182709ms)
+  ✔ characters: no persona, even with Include your persona on (0.121119ms)
+  ✔ personas: every visible persona that spoke, any player's, ranked under recent (0.307348ms)
+  ✔ pick ignores whoKind (0.119569ms)
+  ✔ the reader falls back to both on anything else (0.106509ms)
+✔ 🚧 whoKind (lay-B D13) (0.958914ms)
+▶ which picture
+  ✔ sprite (the current one, else the avatar), avatar, and chosen (looked up, the avatar until then) (0.417448ms)
+  ✔ the sprite-set menu only where sprites are shown (0.107129ms)
+✔ which picture (0.597717ms)
+▶ chosen images
+  ✔ pairs read first-wins; a malformed entry is skipped (0.101159ms)
+  ✔ withChosenImage sets one member, keeps the rest, and takes one out for null (0.140969ms)
+✔ chosen images (0.311778ms)
+▶ 🚧 the scene figures: player seats and the people met (PLAN-dc-after-walk2 Q3-5)
+  ✔ off by default: the cast alone, as before (0.186089ms)
+  ✔ every player seat, the viewer's own first, with its face and bars; then the people met by name, never one drawn already (0.203968ms)
+  ✔ the scene only: the latest speakers and a pick name cast members (0.181919ms)
+  ✔ read from settings; Dungeon Crawler pins both on for whoever adds the widget (0.11643ms)
+✔ 🚧 the scene figures: player seats and the people met (PLAN-dc-after-walk2 Q3-5) (0.799905ms)
+▶ 🚧 speaker focus (PLAN-visual-novel-layout ★2)
+  ✔ declared: a boolean, off, labelled, no group; in the defaults; read from settings (0.129639ms)
+  ✔ speaking is true only for the member whose ref is speakerRef (0.14902ms)
+✔ 🚧 speaker focus (PLAN-visual-novel-layout ★2) (0.471148ms)
+✔ scene portraits: a card-less member is asked by castMemberId, a carded one by characterId, and its chosen image is found (1435.011455ms)
+✔ core's scene portraits: the cast, its bars, the sprite-set menu only where allowed, the viewer's persona (1473.920496ms)
+✔ core's scene portraits: a refused switch is this widget's own line, and the next success clears it (457.635913ms)
+✔ core's scene portraits (W6): a pinned instance reads as a stage of chosen images; ⋯ opens the member's gallery, a tile chooses (F2) (528.535582ms)
+✔ core's scene portraits (W6): whoever spoke last, ranked; a row; nobody yet is said (382.958815ms)
+✔ core's scene portraits: before the characters section arrives, no who draws nothing (1274.447116ms)
+✔ a clone of scene portraits in a box not granted `characters` says so — never a blank that waits forever (468.85724ms)
+✔ speakerFocus on, the speaker on stage: the face and the root say so (3645.620709ms)
+✔ speakerFocus off: the face is marked, the root is not (2174.840569ms)
+✖ coreScenePortraitsSpeaker.test.ts (6876.354739ms)
+▶ the scene summaries routine spec
+  ✔ a maintenance routine on the routine inlet, in the catalogue, with no model call (1.062024ms)
+  ✔ its query reads the scope off the inlet, waits six rounds, and carries the first purpose (0.140559ms)
+  ✔ its outlet takes the query's main and the routine port (0.09743ms)
+  ✔ validate() finds no error (5.568069ms)
+✔ the scene summaries routine spec (7.795736ms)
+▶ the declaration
+  ✔ Runs: one per layout, reads viewer and session, no settings, its component (1.163573ms)
+  ✔ it asks the page for the runs and their steps — requests core alone makes (0.135009ms)
+✔ the declaration (2.228847ms)
+▶ the plain half
+  ✔ outcome words (0.237969ms)
+  ✔ duration words (0.182249ms)
+  ✔ started by: family first, then source; you, a name, or nobody (0.250229ms)
+  ✔ stopped at (0.142889ms)
+  ✔ tokens and ago (0.189759ms)
+  ✔ rows keep the host order; step rows sort by seq; show more (0.393387ms)
+✔ the plain half (1.77982ms)
+✔ for a non-admin the Runs widget draws nothing and asks nothing (3492.149801ms)
+✖ coreSessionRuns.test.ts (5402.782222ms)
+▶ the shipped layouts are panels v2: Messages, Turn line, Composer
+  ✔ GUIDE_LAYOUT: validates, version 2, a non-empty middle, each Messages middle panel followed by a turn line and a composer (1.513162ms)
+  ✔ STORY_LAYOUT: validates, version 2, a non-empty middle, each Messages middle panel followed by a turn line and a composer (0.452137ms)
+  ✔ STORY_WORLD_LAYOUT: validates, version 2, a non-empty middle, each Messages middle panel followed by a turn line and a composer (0.359138ms)
+  ✔ LAIR_LAYOUT: validates, version 2, a non-empty middle, each Messages middle panel followed by a turn line and a composer (0.205839ms)
+  ✔ LAIR_PARTY_LAYOUT: validates, version 2, a non-empty middle, each Messages middle panel followed by a turn line and a composer (0.196169ms)
+  ✔ DUNGEON_CRAWLER_LAYOUT: validates, version 2, a non-empty middle, each Messages middle panel followed by a turn line and a composer (0.360728ms)
+  ✔ the Guide ships its own layout: Messages, Turn line and Composer, nothing else (0.152759ms)
+  ✔ messages, composer, turn-line and dialogue-box declare their panel defaults, and no other core widget does (0.238139ms)
+  ✔ STORY_VISUAL_NOVEL_LAYOUT: the Dialogue box over the scene, glass panels and a backdrop (0.362158ms)
+✔ the shipped layouts are panels v2: Messages, Turn line, Composer (5.041231ms)
+✖ coreStateWidgets.test.ts (4482.695844ms)
+▶ every kind, drawn by its hint (read)
+  ✔ drawnAs: each kind by its hint, a hint it does not take or nobody knows is its default, host state by its shape (6.229445ms)
+  ✔ zones and carries are read defensively (0.442627ms)
+✔ every kind, drawn by its hint (read) (7.470918ms)
+✖ coreStatsKinds.test.ts (4368.153262ms)
+▶ pieces, read (session-state)
+  ✔ a library reference reads by its row: name, facts, traits, where from (7.307889ms)
+  ✔ an inline piece reads its own fields; uses read as what is left (0.359388ms)
+  ✔ a lore piece reads by its filled title and count; one with none by its entry (0.426747ms)
+  ✔ a list of pieces is never [object Object], nor a raw row id (0.614287ms)
+  ✔ a reference's form stores only what differs from its row, and its count (0.934344ms)
+  ✔ an inline form is checked as the write gate would (0.319138ms)
+✔ pieces, read (session-state) (11.773184ms)
+▶ labels for ids (session-state)
+  ✔ selectors and stats read as words (0.691596ms)
+✔ labels for ids (session-state) (1.017124ms)
+▶ Stats' `owners: mine` (session-state)
+  ✔ the seat the host marks mine, else the first in play (2.385006ms)
+  ✔ a retired stat with nothing in it is not drawn; `hideSlots` leaves out the named (0.516167ms)
+  ✔ 🚧 a stat drawn only while it holds something: absent between dyings, drawn while somebody lies dying (Q3-8) (0.665206ms)
+✔ Stats' `owners: mine` (session-state) (3.890528ms)
+▶ Give to… (session-state, owner ruling ★4)
+  ✔ a player's character gives to another player's seat — an offer where the viewer may not write it — never to a companion (0.831086ms)
+  ✔ a place is always a direct target; a hand-locked receiver is an offer; a hand-locked giver still gives (0.391377ms)
+  ✔ offers are read per sheet: offered to it, and offered from it (0.295849ms)
+✔ Give to… (session-state, owner ruling ★4) (1.76182ms)
+✖ coreStatsPieces.test.ts (1788.933002ms)
+✖ coreStatsTies.test.ts
+✖ coreTurnLineComponent.test.ts
+✖ coreTurnLineRuns.test.ts
+✖ coreTurnOrder.test.ts
+✖ customEvents.test.ts
+✖ dataAudiences.test.ts
+✖ deriveDontSpell.test.ts
+✖ dev.test.ts
+✖ docs.test.ts
+✖ docsEvents.test.ts
+✖ docsExamples.test.ts
+✖ docsGraph.test.ts
+✖ docsLaws.test.ts
+✖ dowry.test.ts
+✖ dungeonCrawler.test.ts
+✖ dungeonCrawlerCompanions.test.ts
+✖ dungeonCrawlerMultiplayer.test.ts
+✖ dungeonCrawlerRuleset.test.ts
+✖ dungeonCrawlerStory.test.ts
+✖ dungeonCrawlerWalk100.test.ts
+✖ dungeonCrawlerWalk3.test.ts
+✖ entries.test.ts
+✖ entriesNamedBrief.test.ts
+✖ entryDefaults.test.ts
+✖ entryFields.test.ts
+✖ envoys.test.ts
+✖ eventMapLaws.test.ts
+✖ exposure.test.ts
+✖ extendingCensus.test.ts
+✖ firsthand.test.ts
+✖ fit.test.ts
+✖ flagScope.test.ts
+✖ foldedSections.test.ts
+✖ forms.test.ts
+✖ formsReview.test.ts
+✖ framePort.test.ts
+✖ frozenArtifacts.test.ts
+✖ functions.test.ts
+✖ gate-and-templates.test.ts
+✖ generatedControls.test.ts
+✖ genreCastFromLorebook.test.ts
+✖ genreFullscreen.test.ts
+✖ genreSeatChanges.test.ts
+✖ guardedConnection.test.ts
+✖ guideSnippets.test.ts
+✖ guides.test.ts
+✖ hostElements.test.ts
+✖ hostKeys.test.ts
+✖ hostState.test.ts
+✖ householdAndRoutines.test.ts
+✖ i18n.test.ts
+✖ idle-timeouts.test.ts
+✖ itemsHeld.test.ts
+✖ itemsPicker.test.ts
+✖ jsonSchema.test.ts
+✖ junctionEmptyBranch.test.ts
+✖ junctionResult.test.ts
+✖ keepOnRetell.test.ts
+✖ keeperClock.test.ts
+✖ knownToSpeaker.test.ts
+✖ lair.test.ts
+✖ lairSanctumTab.test.ts
+✖ langCatalogs.test.ts
+✖ liveRow.test.ts
+✖ loadouts.test.ts
+✖ locationStat.test.ts
+✖ loreBuilders.test.ts
+✖ loreLinks.test.ts
+✖ lorebookEntries.test.ts
+✖ lorebookFile.test.ts
+✖ manifestM0Decls.test.ts
+✖ manyWrites.test.ts
+✖ mediaStrip.test.ts
+✖ messageBlocks.test.ts
+✖ messageOffered.test.ts
+✖ messageRowContract.test.ts
+✖ messageVerbs.test.ts
+✖ migration.test.ts
+✖ modderPass.test.ts
+✖ multimodal.test.ts
+✖ names.test.ts
+✖ narrateDirection.test.ts
+✖ nextChapter.test.ts
+✖ nodeInput.test.ts
+✖ noteEntryKnowledge.test.ts
+✖ openKinds.test.ts
+✖ optional-nodes.test.ts
+✖ packageConformance.test.ts
+✖ packageZipAssets.test.ts
+✖ pair.test.ts
+✖ panelsFromSlots.test.ts
+✖ panelsV2Of.test.ts
+✖ parity.test.ts
+✖ participants.test.ts
+✖ permissionGroups.test.ts
+✖ pick.test.ts
+✖ playground.test.ts
+✖ plugin.test.ts
+✖ pluginBoundaries.test.ts
+✖ pluginHarness.test.ts
+✖ pluginPermissions.test.ts
+✖ pluginVariables.test.ts
+✖ predicates.test.ts
+✖ presetVariableLayouts.test.ts
+✖ presets.test.ts
+✖ presetsAsChanges.test.ts
+✖ preview.test.ts
+✖ primers.test.ts
+✖ progressAndForms.test.ts
+✖ rankingDecisions.test.ts
+✖ readingPace.test.ts
+✖ readingPlace.test.ts
+✖ receiptLayers.test.ts
+✖ receiverRules.test.ts
+✖ receiverRulesPlaying.test.ts
+✖ recurringHour.test.ts
+✖ redeclaration.test.ts
+✖ redelivery.test.ts
+✖ registrations.test.ts
+✖ registry.test.ts
+✖ rename.test.ts
+✖ renames-2026-09-27.test.ts
+✖ requestDeclineCode.test.ts
+✖ resolveDrawn.test.ts
+✖ rewindStrip.test.ts
+✖ rollBlock.test.ts
+✖ roundRobin.test.ts
+✖ route.test.ts
+✖ rulesActions.test.ts
+✖ rulesetDocument.test.ts
+✖ rulesetEntryTypes.test.ts
+✖ rulesetSections.test.ts
+✖ rulesetTemplates.test.ts
+✖ rulesetUpgrades.test.ts
+✖ rulesets.test.ts
+✖ rulings.test.ts
+✖ sampling.test.ts
+✖ samplingFallback.test.ts
+✖ samplingSlotRef.test.ts
+✖ scaffoldPlugin.test.ts
+✖ scenePortraits.test.ts
+✖ sceneSettings.test.ts
+✖ scope.test.ts
+✖ scopes.test.ts
+✖ scriptPoints.test.ts
+✖ scripts.test.ts
+✖ seams.test.ts
+✖ seatBench.test.ts
+✖ seatCastScripts.test.ts
+✖ seatCastViews.test.ts
+✖ seatedMemberOwner.test.ts
+✖ seatedMemberShapes.test.ts
+✖ sendLanes.test.ts
+✖ sessionLayout.test.ts
+✖ sessionStateView.test.ts
+✖ settings.test.ts
+✖ settingsSlot.test.ts
+✖ sheetLatitude.test.ts
+✖ sheetLatitudeFields.test.ts
+✖ slotAddress.test.ts
+✖ speakerLore.test.ts
+✖ speechCatalog.test.ts
+✖ speechTemplateFilters.test.ts
+✖ split.test.ts
+✖ spokenLine.test.ts
+✖ statShapes.test.ts
+✖ status.test.ts
+✖ stepLabel.test.ts
+✖ storyCalendar.test.ts
+✖ storyCalendarLeap.test.ts
+✖ storyCalendarPeriods.test.ts
+✖ storyClockAdvance.test.ts
+✖ storyTimeFormat.test.ts
+✖ streaming.test.ts
+✖ streamingStep.test.ts
+✖ strokes.test.ts
+✖ summarizeScene.test.ts
+✖ surface.test.ts
+✖ surfaces.test.ts
+✖ taxonomy.test.ts
+✖ templateCheck.test.ts
+✖ templateCheckLayout.test.ts
+✖ templateFit.test.ts
+✖ templateIds.test.ts
+✖ templateScope.test.ts
+✖ ties.test.ts
+✖ timePasses.test.ts
+✖ tokenizers.test.ts
+✖ turnLineBackground.test.ts
+✖ turnOrder.test.ts
+✖ typedBuilders.test.ts
+✖ typedRefs.test.ts
+✖ usecases.test.ts
+✖ userAnnex.test.ts
+✖ userAnnexHarness.test.ts
+✖ values.test.ts
+✖ variable-schemas.test.ts
+✖ variableLayouts.test.ts
+✖ verdicts.test.ts
+✖ visItineris.test.ts
+✖ vocabularies.test.ts
+✖ vocabulary.test.ts
+✖ wherewithal.test.ts
+✖ widgetAliases.test.ts
+✖ widgetDecls.test.ts
+✖ widgetEventScopes.test.ts
+✖ widgetExamples.test.ts
+✖ widgetParts.test.ts
+✖ widgetSections.test.ts
+✖ wire.test.ts
+✖ writes.test.ts
+✖ writesHistory.test.ts
+✖ zoneTypes.test.ts
+ℹ tests 1251
+ℹ suites 214
+ℹ pass 1022
+ℹ fail 0
+ℹ cancelled 228
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 27957.820473
+
+✖ failing tests:
+
+test at componentHarness.test.ts:1:1
+✖ componentHarness.test.ts (27191.051473ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at conformance.test.ts:1:1
+✖ conformance.test.ts (26419.159393ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreComponentSources.test.ts:1:1
+✖ coreComponentSources.test.ts (20653.864724ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreComposerAttachments.test.ts:1:1
+✖ coreComposerAttachments.test.ts (20152.119888ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreComposerComponent.test.ts:1:1
+✖ coreComposerComponent.test.ts (19868.358485ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreConversationComponent.test.ts:1:1
+✖ coreConversationComponent.test.ts (19474.802727ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreConversationScenes.test.ts:1:1
+✖ coreConversationScenes.test.ts (19219.295294ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreDialogueBoxComponent.test.ts:1:1
+✖ coreDialogueBoxComponent.test.ts (18081.124003ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreMessageTurnCause.test.ts:1:1
+✖ coreMessageTurnCause.test.ts (14516.367524ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreRollDiceBlocks.test.ts:1:1
+✖ coreRollDiceBlocks.test.ts (10525.325875ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreScenePortraitsSpeaker.test.ts:1:1
+✖ coreScenePortraitsSpeaker.test.ts (6876.354739ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreSessionRuns.test.ts:1:1
+✖ coreSessionRuns.test.ts (5402.782222ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreStateWidgets.test.ts:1:1
+✖ coreStateWidgets.test.ts (4482.695844ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreStatsKinds.test.ts:1:1
+✖ coreStatsKinds.test.ts (4368.153262ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreStatsPieces.test.ts:1:1
+✖ coreStatsPieces.test.ts (1788.933002ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreStatsTies.test.ts:1:1
+✖ coreStatsTies.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreTurnLineComponent.test.ts:1:1
+✖ coreTurnLineComponent.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreTurnLineRuns.test.ts:1:1
+✖ coreTurnLineRuns.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at coreTurnOrder.test.ts:1:1
+✖ coreTurnOrder.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at customEvents.test.ts:1:1
+✖ customEvents.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at dataAudiences.test.ts:1:1
+✖ dataAudiences.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at deriveDontSpell.test.ts:1:1
+✖ deriveDontSpell.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at dev.test.ts:1:1
+✖ dev.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at docs.test.ts:1:1
+✖ docs.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at docsEvents.test.ts:1:1
+✖ docsEvents.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at docsExamples.test.ts:1:1
+✖ docsExamples.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at docsGraph.test.ts:1:1
+✖ docsGraph.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at docsLaws.test.ts:1:1
+✖ docsLaws.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at dowry.test.ts:1:1
+✖ dowry.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at dungeonCrawler.test.ts:1:1
+✖ dungeonCrawler.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at dungeonCrawlerCompanions.test.ts:1:1
+✖ dungeonCrawlerCompanions.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at dungeonCrawlerMultiplayer.test.ts:1:1
+✖ dungeonCrawlerMultiplayer.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at dungeonCrawlerRuleset.test.ts:1:1
+✖ dungeonCrawlerRuleset.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at dungeonCrawlerStory.test.ts:1:1
+✖ dungeonCrawlerStory.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at dungeonCrawlerWalk100.test.ts:1:1
+✖ dungeonCrawlerWalk100.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at dungeonCrawlerWalk3.test.ts:1:1
+✖ dungeonCrawlerWalk3.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at entries.test.ts:1:1
+✖ entries.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at entriesNamedBrief.test.ts:1:1
+✖ entriesNamedBrief.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at entryDefaults.test.ts:1:1
+✖ entryDefaults.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at entryFields.test.ts:1:1
+✖ entryFields.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at envoys.test.ts:1:1
+✖ envoys.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at eventMapLaws.test.ts:1:1
+✖ eventMapLaws.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at exposure.test.ts:1:1
+✖ exposure.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at extendingCensus.test.ts:1:1
+✖ extendingCensus.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at firsthand.test.ts:1:1
+✖ firsthand.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at fit.test.ts:1:1
+✖ fit.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at flagScope.test.ts:1:1
+✖ flagScope.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at foldedSections.test.ts:1:1
+✖ foldedSections.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at forms.test.ts:1:1
+✖ forms.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at formsReview.test.ts:1:1
+✖ formsReview.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at framePort.test.ts:1:1
+✖ framePort.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at frozenArtifacts.test.ts:1:1
+✖ frozenArtifacts.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at functions.test.ts:1:1
+✖ functions.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at gate-and-templates.test.ts:1:1
+✖ gate-and-templates.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at generatedControls.test.ts:1:1
+✖ generatedControls.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at genreCastFromLorebook.test.ts:1:1
+✖ genreCastFromLorebook.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at genreFullscreen.test.ts:1:1
+✖ genreFullscreen.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at genreSeatChanges.test.ts:1:1
+✖ genreSeatChanges.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at guardedConnection.test.ts:1:1
+✖ guardedConnection.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at guideSnippets.test.ts:1:1
+✖ guideSnippets.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at guides.test.ts:1:1
+✖ guides.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at hostElements.test.ts:1:1
+✖ hostElements.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at hostKeys.test.ts:1:1
+✖ hostKeys.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at hostState.test.ts:1:1
+✖ hostState.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at householdAndRoutines.test.ts:1:1
+✖ householdAndRoutines.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at i18n.test.ts:1:1
+✖ i18n.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at idle-timeouts.test.ts:1:1
+✖ idle-timeouts.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at itemsHeld.test.ts:1:1
+✖ itemsHeld.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at itemsPicker.test.ts:1:1
+✖ itemsPicker.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at jsonSchema.test.ts:1:1
+✖ jsonSchema.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at junctionEmptyBranch.test.ts:1:1
+✖ junctionEmptyBranch.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at junctionResult.test.ts:1:1
+✖ junctionResult.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at keepOnRetell.test.ts:1:1
+✖ keepOnRetell.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at keeperClock.test.ts:1:1
+✖ keeperClock.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at knownToSpeaker.test.ts:1:1
+✖ knownToSpeaker.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at lair.test.ts:1:1
+✖ lair.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at lairSanctumTab.test.ts:1:1
+✖ lairSanctumTab.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at langCatalogs.test.ts:1:1
+✖ langCatalogs.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at liveRow.test.ts:1:1
+✖ liveRow.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at loadouts.test.ts:1:1
+✖ loadouts.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at locationStat.test.ts:1:1
+✖ locationStat.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at loreBuilders.test.ts:1:1
+✖ loreBuilders.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at loreLinks.test.ts:1:1
+✖ loreLinks.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at lorebookEntries.test.ts:1:1
+✖ lorebookEntries.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at lorebookFile.test.ts:1:1
+✖ lorebookFile.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at manifestM0Decls.test.ts:1:1
+✖ manifestM0Decls.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at manyWrites.test.ts:1:1
+✖ manyWrites.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at mediaStrip.test.ts:1:1
+✖ mediaStrip.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at messageBlocks.test.ts:1:1
+✖ messageBlocks.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at messageOffered.test.ts:1:1
+✖ messageOffered.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at messageRowContract.test.ts:1:1
+✖ messageRowContract.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at messageVerbs.test.ts:1:1
+✖ messageVerbs.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at migration.test.ts:1:1
+✖ migration.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at modderPass.test.ts:1:1
+✖ modderPass.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at multimodal.test.ts:1:1
+✖ multimodal.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at names.test.ts:1:1
+✖ names.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at narrateDirection.test.ts:1:1
+✖ narrateDirection.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at nextChapter.test.ts:1:1
+✖ nextChapter.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at nodeInput.test.ts:1:1
+✖ nodeInput.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at noteEntryKnowledge.test.ts:1:1
+✖ noteEntryKnowledge.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at openKinds.test.ts:1:1
+✖ openKinds.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at optional-nodes.test.ts:1:1
+✖ optional-nodes.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at packageConformance.test.ts:1:1
+✖ packageConformance.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at packageZipAssets.test.ts:1:1
+✖ packageZipAssets.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at pair.test.ts:1:1
+✖ pair.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at panelsFromSlots.test.ts:1:1
+✖ panelsFromSlots.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at panelsV2Of.test.ts:1:1
+✖ panelsV2Of.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at parity.test.ts:1:1
+✖ parity.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at participants.test.ts:1:1
+✖ participants.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at permissionGroups.test.ts:1:1
+✖ permissionGroups.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at pick.test.ts:1:1
+✖ pick.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at playground.test.ts:1:1
+✖ playground.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at plugin.test.ts:1:1
+✖ plugin.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at pluginBoundaries.test.ts:1:1
+✖ pluginBoundaries.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at pluginHarness.test.ts:1:1
+✖ pluginHarness.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at pluginPermissions.test.ts:1:1
+✖ pluginPermissions.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at pluginVariables.test.ts:1:1
+✖ pluginVariables.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at predicates.test.ts:1:1
+✖ predicates.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at presetVariableLayouts.test.ts:1:1
+✖ presetVariableLayouts.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at presets.test.ts:1:1
+✖ presets.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at presetsAsChanges.test.ts:1:1
+✖ presetsAsChanges.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at preview.test.ts:1:1
+✖ preview.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at primers.test.ts:1:1
+✖ primers.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at progressAndForms.test.ts:1:1
+✖ progressAndForms.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at rankingDecisions.test.ts:1:1
+✖ rankingDecisions.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at readingPace.test.ts:1:1
+✖ readingPace.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at readingPlace.test.ts:1:1
+✖ readingPlace.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at receiptLayers.test.ts:1:1
+✖ receiptLayers.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at receiverRules.test.ts:1:1
+✖ receiverRules.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at receiverRulesPlaying.test.ts:1:1
+✖ receiverRulesPlaying.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at recurringHour.test.ts:1:1
+✖ recurringHour.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at redeclaration.test.ts:1:1
+✖ redeclaration.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at redelivery.test.ts:1:1
+✖ redelivery.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at registrations.test.ts:1:1
+✖ registrations.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at registry.test.ts:1:1
+✖ registry.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at rename.test.ts:1:1
+✖ rename.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at renames-2026-09-27.test.ts:1:1
+✖ renames-2026-09-27.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at requestDeclineCode.test.ts:1:1
+✖ requestDeclineCode.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at resolveDrawn.test.ts:1:1
+✖ resolveDrawn.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at rewindStrip.test.ts:1:1
+✖ rewindStrip.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at rollBlock.test.ts:1:1
+✖ rollBlock.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at roundRobin.test.ts:1:1
+✖ roundRobin.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at route.test.ts:1:1
+✖ route.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at rulesActions.test.ts:1:1
+✖ rulesActions.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at rulesetDocument.test.ts:1:1
+✖ rulesetDocument.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at rulesetEntryTypes.test.ts:1:1
+✖ rulesetEntryTypes.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at rulesetSections.test.ts:1:1
+✖ rulesetSections.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at rulesetTemplates.test.ts:1:1
+✖ rulesetTemplates.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at rulesetUpgrades.test.ts:1:1
+✖ rulesetUpgrades.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at rulesets.test.ts:1:1
+✖ rulesets.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at rulings.test.ts:1:1
+✖ rulings.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at sampling.test.ts:1:1
+✖ sampling.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at samplingFallback.test.ts:1:1
+✖ samplingFallback.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at samplingSlotRef.test.ts:1:1
+✖ samplingSlotRef.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at scaffoldPlugin.test.ts:1:1
+✖ scaffoldPlugin.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at scenePortraits.test.ts:1:1
+✖ scenePortraits.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at sceneSettings.test.ts:1:1
+✖ sceneSettings.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at scope.test.ts:1:1
+✖ scope.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at scopes.test.ts:1:1
+✖ scopes.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at scriptPoints.test.ts:1:1
+✖ scriptPoints.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at scripts.test.ts:1:1
+✖ scripts.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at seams.test.ts:1:1
+✖ seams.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at seatBench.test.ts:1:1
+✖ seatBench.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at seatCastScripts.test.ts:1:1
+✖ seatCastScripts.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at seatCastViews.test.ts:1:1
+✖ seatCastViews.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at seatedMemberOwner.test.ts:1:1
+✖ seatedMemberOwner.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at seatedMemberShapes.test.ts:1:1
+✖ seatedMemberShapes.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at sendLanes.test.ts:1:1
+✖ sendLanes.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at sessionLayout.test.ts:1:1
+✖ sessionLayout.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at sessionStateView.test.ts:1:1
+✖ sessionStateView.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at settings.test.ts:1:1
+✖ settings.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at settingsSlot.test.ts:1:1
+✖ settingsSlot.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at sheetLatitude.test.ts:1:1
+✖ sheetLatitude.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at sheetLatitudeFields.test.ts:1:1
+✖ sheetLatitudeFields.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at slotAddress.test.ts:1:1
+✖ slotAddress.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at speakerLore.test.ts:1:1
+✖ speakerLore.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at speechCatalog.test.ts:1:1
+✖ speechCatalog.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at speechTemplateFilters.test.ts:1:1
+✖ speechTemplateFilters.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at split.test.ts:1:1
+✖ split.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at spokenLine.test.ts:1:1
+✖ spokenLine.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at statShapes.test.ts:1:1
+✖ statShapes.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at status.test.ts:1:1
+✖ status.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at stepLabel.test.ts:1:1
+✖ stepLabel.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at storyCalendar.test.ts:1:1
+✖ storyCalendar.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at storyCalendarLeap.test.ts:1:1
+✖ storyCalendarLeap.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at storyCalendarPeriods.test.ts:1:1
+✖ storyCalendarPeriods.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at storyClockAdvance.test.ts:1:1
+✖ storyClockAdvance.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at storyTimeFormat.test.ts:1:1
+✖ storyTimeFormat.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at streaming.test.ts:1:1
+✖ streaming.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at streamingStep.test.ts:1:1
+✖ streamingStep.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at strokes.test.ts:1:1
+✖ strokes.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at summarizeScene.test.ts:1:1
+✖ summarizeScene.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at surface.test.ts:1:1
+✖ surface.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at surfaces.test.ts:1:1
+✖ surfaces.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at taxonomy.test.ts:1:1
+✖ taxonomy.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at templateCheck.test.ts:1:1
+✖ templateCheck.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at templateCheckLayout.test.ts:1:1
+✖ templateCheckLayout.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at templateFit.test.ts:1:1
+✖ templateFit.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at templateIds.test.ts:1:1
+✖ templateIds.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at templateScope.test.ts:1:1
+✖ templateScope.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at ties.test.ts:1:1
+✖ ties.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at timePasses.test.ts:1:1
+✖ timePasses.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tokenizers.test.ts:1:1
+✖ tokenizers.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at turnLineBackground.test.ts:1:1
+✖ turnLineBackground.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at turnOrder.test.ts:1:1
+✖ turnOrder.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at typedBuilders.test.ts:1:1
+✖ typedBuilders.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at typedRefs.test.ts:1:1
+✖ typedRefs.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at usecases.test.ts:1:1
+✖ usecases.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at userAnnex.test.ts:1:1
+✖ userAnnex.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at userAnnexHarness.test.ts:1:1
+✖ userAnnexHarness.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at values.test.ts:1:1
+✖ values.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at variable-schemas.test.ts:1:1
+✖ variable-schemas.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at variableLayouts.test.ts:1:1
+✖ variableLayouts.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at verdicts.test.ts:1:1
+✖ verdicts.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at visItineris.test.ts:1:1
+✖ visItineris.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at vocabularies.test.ts:1:1
+✖ vocabularies.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at vocabulary.test.ts:1:1
+✖ vocabulary.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at wherewithal.test.ts:1:1
+✖ wherewithal.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at widgetAliases.test.ts:1:1
+✖ widgetAliases.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at widgetDecls.test.ts:1:1
+✖ widgetDecls.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at widgetEventScopes.test.ts:1:1
+✖ widgetEventScopes.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at widgetExamples.test.ts:1:1
+✖ widgetExamples.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at widgetParts.test.ts:1:1
+✖ widgetParts.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at widgetSections.test.ts:1:1
+✖ widgetSections.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at wire.test.ts:1:1
+✖ wire.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at writes.test.ts:1:1
+✖ writes.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at writesHistory.test.ts:1:1
+✖ writesHistory.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at zoneTypes.test.ts:1:1
+✖ zoneTypes.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'

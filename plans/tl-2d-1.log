@@ -1,0 +1,305 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/components/sessionForms/sessionLorebookReadingTimeline.dom.test.svelte.ts (8 tests | 1 failed) 204ms
+     × with no present and no start date the inputs are empty and ask for a year 70ms
+ ❯ |int| src/lib/server/state/sessionStoryClock.int.test.ts (19 tests | 3 failed) 3803ms
+     × a book with no present leaves the clock unset: it follows the line 101ms
+     × a session with no clock of its own starts from its line's present 91ms
+     × a move by an amount on a story with no clock and no present is refused, nothing written 89ms
+ ❯ |int| src/lib/server/state/clockMoves.int.test.ts (25 tests | 3 failed) 1831ms
+     × a move BY an amount on a story with no clock and no present is refused with the sentence, nothing written (skip) 26ms
+     × a session with no shared lorebook keeps its clock in its own book: unset, a move is refused; set, it moves from there 22ms
+     × a move TO a moment on a story with no clock and no present is refused with the sentence (skip) 14ms
+ ❯ |int| src/lib/server/state/clockProposal.int.test.ts (15 tests | 1 failed) 1601ms
+     × backwards, out of bounds or an unknown unit is a sentence, never a line; a step the clock cannot take is a skipped line (§15 G16) 52ms
+stdout | src/lib/server/sockets/sessions.createStoryStart.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-create-story-start-2ek5Ln/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.createStoryStart.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.createStoryStart.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.createStoryStart.int.test.ts (9 tests | 1 failed) 8740ms
+     × starts at the latest dated row when there is no present (unchanged) 200ms
+stdout | src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-dungeon-crawler-JmpAkG/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts (25 tests | 2 failed) 259813ms
+     × one row: the Planner's greeting on the owner's lane with the world question; the annex and the rules written; no model 1702ms
+     × declared action → Planner JSON → roll line → Narrator reply → sheet changed → journal line; retake undoes the sheet 12835ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/sessionLorebookReadingTimeline.dom.test.svelte.ts > SessionLorebookReading › an own clock's first value > with no present and no start date the inputs are empty and ask for a year
+AssertionError: expected [ '', '', '', '', '', '1', 'Days' ] to deeply equal [ '', '', '', '', '' ]
+
+- Expected
++ Received
+
+@@ -2,6 +2,8 @@
+    "",
+    "",
+    "",
+    "",
+    "",
++   "1",
++   "Days",
+  ]
+
+ ❯ src/lib/client/components/sessionForms/sessionLorebookReadingTimeline.dom.test.svelte.ts:142:40
+    140|   flushSync()
+    141|   await chooseOwn()
+    142|   expect(inputs().map((i) => i.value)).toEqual(["", "", "", "", ""])
+       |                                        ^
+    143|   expect(document.body.querySelector("#session-story-clock-hint")?.tex…
+    144|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  |int| src/lib/server/state/clockMoves.int.test.ts > a story with no clock yet > a move BY an amount on a story with no clock and no present is refused with the sentence, nothing written (skip)
+AssertionError: expected 'This story has no clock yet: set one …' to be 'This story has no date yet, so its cl…' // Object.is equality
+
+Expected: "This story has no date yet, so its clock can't move. Set the story clock in the lorebook's Book settings first."
+Received: "This story has no clock yet: set one in the lorebook to track time."
+
+ ❯ src/lib/server/state/clockMoves.int.test.ts:252:23
+    250|    advance
+    251|   )
+    252|   expect(out.skipped).toBe(NO_DATE)
+       |                       ^
+    253|   expect(await clockOf(w.session.id)).toEqual({ year: null, month: nul…
+    254|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  |int| src/lib/server/state/clockMoves.int.test.ts > a story with no clock yet > a session with no shared lorebook keeps its clock in its own book: unset, a move is refused; set, it moves from there
+AssertionError: expected 'This story has no clock yet: set one …' to be 'This story has no date yet, so its cl…' // Object.is equality
+
+Expected: "This story has no date yet, so its clock can't move. Set the story clock in the lorebook's Book settings first."
+Received: "This story has no clock yet: set one in the lorebook to track time."
+
+ ❯ src/lib/server/state/clockMoves.int.test.ts:267:27
+    265|   const unset = await world({ book: false, clock: false })
+    266|   const refused: any = await (await host(unset)).commit!({ by: 1, unit…
+    267|   expect(refused.skipped).toBe(NO_DATE)
+       |                           ^
+    268|   // Set, it moves: the session's clock is its own, whatever book it r…
+    269|   const set = await world({ book: false })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  |int| src/lib/server/state/clockMoves.int.test.ts > a story with no clock yet > a move TO a moment on a story with no clock and no present is refused with the sentence (skip)
+AssertionError: expected 'This story has no clock yet: set one …' to be 'This story has no date yet, so its cl…' // Object.is equality
+
+Expected: "This story has no date yet, so its clock can't move. Set the story clock in the lorebook's Book settings first."
+Received: "This story has no clock yet: set one in the lorebook to track time."
+
+ ❯ src/lib/server/state/clockMoves.int.test.ts:278:23
+    276|   const w = await world({ clock: false })
+    277|   const out: any = await (await host(w)).commit!({ to: { hour: 10, min…
+    278|   expect(out.skipped).toBe(NO_DATE)
+       |                       ^
+    279|   expect(await clockOf(w.session.id)).toEqual({ year: null, month: nul…
+    280|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  |int| src/lib/server/state/clockProposal.int.test.ts > resolve-state-changes@1 — the clock port > backwards, out of bounds or an unknown unit is a sentence, never a line; a step the clock cannot take is a skipped line (§15 G16)
+AssertionError: expected [ { kind: 'clock', by: 2, …(2) } ] to deeply equal [ { kind: 'clock', by: 2, …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "by": 2,
+      "kind": "clock",
+-     "skipped": "This story has no date yet, so its clock can't move. Set the story clock in the lorebook's Book settings first.",
++     "skipped": "This story has no clock yet: set one in the lorebook to track time.",
+      "unit": "hours",
+    },
+  ]
+
+ ❯ src/lib/server/state/clockProposal.int.test.ts:160:31
+    158|   const unset = await world({ clock: false })
+    159|   const undatedMove = await resolveWith(unset.session.id, { clock: [{ …
+    160|   expect(undatedMove.changes).toEqual([{ kind: "clock", by: 2, unit: "…
+       |                               ^
+    161|   expect(undatedMove.clock).toBeNull()
+    162|   expect(undatedMove.refused).toEqual([noDate])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  |int| src/lib/server/state/sessionStoryClock.int.test.ts > 1 · where the clock starts > a book with no present leaves the clock unset: it follows the line
+AssertionError: expected 2026 to be null
+
+- Expected:
+null
+
++ Received:
+2026
+
+ ❯ src/lib/server/state/sessionStoryClock.int.test.ts:181:36
+    179|   const b = await book()
+    180|   const s = await create(b)
+    181|   expect((await clockRow(s)).year).toBeNull()
+       |                                    ^
+    182|   await b.dated({ year: 9 })
+    183|   expect(await sessionNow(s)).toEqual({ year: 9 })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  |int| src/lib/server/state/sessionStoryClock.int.test.ts > 3–4 · advance > a session with no clock of its own starts from its line's present
+AssertionError: expected { Object (year, month, ...) } to deeply equal { year: 9, month: 3 }
+
+- Expected
++ Received
+
+  {
+-   "month": 3,
+-   "year": 9,
++   "day": 16,
++   "hour": 18,
++   "minute": 29,
++   "month": 11,
++   "year": 2027,
+  }
+
+ ❯ src/lib/server/state/sessionStoryClock.int.test.ts:287:71
+    285|   await b.dated({ year: 8, month: 3 })
+    286|   const { advanceSessionStoryClock } = await import("$lib/server/state…
+    287|   expect((await advanceSessionStoryClock(db(), s, 1, "years")).clock).…
+       |                                                                       ^
+    288|  })
+    289|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  |int| src/lib/server/state/sessionStoryClock.int.test.ts > 3–4 · advance > a move by an amount on a story with no clock and no present is refused, nothing written
+AssertionError: promise resolved "{ clock: { year: 2026, …(4) }, …(2) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "clock": {
++     "day": 17,
++     "hour": 18,
++     "minute": 29,
++     "month": 11,
++     "year": 2026,
++   },
++   "from": {
++     "day": 16,
++     "hour": 18,
++     "minute": 29,
++     "month": 11,
++     "year": 2026,
++   },
++   "label": "Year 2026, Mo. 11, Day 17, 18:29",
+  }
+
+ ❯ src/lib/server/state/sessionStoryClock.int.test.ts:325:60
+    323|   const { advanceSessionStoryClock, StoryClockRefusal } = await import…
+    324|   const before = await clockRow(s)
+    325|   await expect(advanceSessionStoryClock(db(), s, 1, "days")).rejects.t…
+       |                                                            ^
+    326|   await expect(advanceSessionStoryClock(db(), s, 1, "days")).rejects.t…
+    327|    "This story has no date yet, so its clock can't move. Set the story…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.createStoryStart.int.test.ts > a new session on an existing lorebook > starts at the latest dated row when there is no present (unchanged)
+AssertionError: expected { year: null, month: null, …(3) } to match object { year: 9, month: 2 }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "month": 2,
+-   "year": 9,
++   "month": null,
++   "year": null,
+  }
+
+ ❯ src/lib/server/sockets/sessions.createStoryStart.int.test.ts:185:79
+    183|    fields: { year: 9, month: 2 }
+    184|   } as any)
+    185|   expect(await clockOf(await create(LIVING, "latest", { lorebookId: b.…
+       |                                                                               ^
+    186|  })
+    187|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts > the tavern (create) > one row: the Planner's greeting on the owner's lane with the world question; the annex and the rules written; no model
+AssertionError: expected { day: 16, hour: 18, minute: 29 } to match object { hour: 8, minute: +0 }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "hour": 8,
+-   "minute": 0,
++   "hour": 18,
++   "minute": 29,
+  }
+
+ ❯ src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts:472:41
+    470|   // Moved 2026-11-10 (hist-D1/D2): the crawl keeps no clock slot; cre…
+    471|   expect(await value(sessionId, world, "core:slot/crawl-time@1")).toBe…
+    472|   expect(await storyClockOf(sessionId)).toMatchObject({ hour: 8, minut…
+       |                                         ^
+    473|   // Whether dice count is the session's rigour, never a world field t…
+    474|   const [statMode] = await db.select().from(schema.attributeValues).wh…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts > the story turn > declared action → Planner JSON → roll line → Narrator reply → sheet changed → journal line; retake undoes the sheet
+AssertionError: expected { day: 16, hour: 19, minute: +0 } to match object { hour: 8, minute: 30 }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "hour": 8,
+-   "minute": 30,
++   "hour": 19,
++   "minute": 0,
+  }
+
+ ❯ src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts:869:41
+    867|   expect(await value(sessionId, seatOwner, "core:slot/hp@1")).toBe(6)
+    868|   // Moved 2026-11-10 (hist-D1/D2): the turn's 30 minutes move the ses…
+    869|   expect(await storyClockOf(sessionId)).toMatchObject({ hour: 8, minut…
+       |                                         ^
+    870|   // The round's `did` line (its other kinds — found, met, changed — a…
+    871|   const journal = after.filter((r) => r.channel === "travelogue" && (r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  6 failed | 12 passed (18)
+      Tests  11 failed | 182 passed (193)
+   Start at  18:29:29
+   Duration  267.50s (transform 21.64s, setup 125ms, import 28.28s, tests 313.53s, environment 357ms)
+

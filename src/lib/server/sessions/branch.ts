@@ -158,6 +158,8 @@ export async function branchSession(
 			.insert(schema.sessions)
 			.values({
 				name: request.title ?? original.name,
+				// The branch keeps its parent's turn order option.
+				turnOrderOption: original.turnOrderOption,
 				scenario: original.scenario,
 				userId: original.userId,
 				isGroup: original.isGroup,

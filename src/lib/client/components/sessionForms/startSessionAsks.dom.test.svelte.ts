@@ -169,12 +169,15 @@ const PRESETS = [
 	}
 ]
 
-async function render(presets: unknown[] = PRESETS) {
+async function render(presets: unknown[] = PRESETS, admin = false) {
 	host = document.createElement("div")
 	document.body.append(host)
 	app = mount(StartSessionForm, {
 		target: host,
-		context: new Map([["userSettingsCtx", { settings: { showAdvancedControls: true } }]]),
+		context: new Map<string, unknown>([
+			["userSettingsCtx", { settings: { showAdvancedControls: true } }],
+			...(admin ? ([["userCtx", { user: { isAdmin: true } }]] as [string, unknown][]) : [])
+		]),
 		props: { onCreated: () => {}, onCancel: () => {} }
 	})
 	await settle()
@@ -205,13 +208,21 @@ function startPayload(): any {
 }
 
 describe("Start a session › what the preset asks", () => {
-	test("preset cards print calls per turn derived from what each registers", async () => {
-		await render()
+	test("preset cards print calls per turn derived from what each registers, to an administrator", async () => {
+		await render(PRESETS, true)
 		await openPresets()
 		const living = host.querySelector<HTMLElement>('[data-preset-card="1"]')
 		expect(living?.textContent).toContain("2 calls per turn")
 		expect(living?.textContent).not.toContain("9 calls")
 		expect(host.querySelector<HTMLElement>('[data-preset-card="2"]')?.textContent).toContain("1 call per turn")
+	})
+
+	// What a turn costs is model plumbing: a member is shown the preset, never its calls.
+	test("a member's preset cards say nothing about calls", async () => {
+		await render()
+		await openPresets()
+		expect(host.querySelector<HTMLElement>('[data-preset-card="1"]')).not.toBeNull()
+		expect(host.textContent).not.toContain("per turn")
 	})
 
 	test("the preset's asks sit under it; a fixed one says it cannot change later", async () => {

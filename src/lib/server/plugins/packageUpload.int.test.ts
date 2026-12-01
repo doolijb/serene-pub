@@ -15,6 +15,7 @@ import {
 import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
+import { Readable } from "node:stream"
 import { zipSync } from "fflate"
 import * as schema from "$lib/server/db/schema"
 import type { TestDb } from "$lib/server/utils/testDb"
@@ -221,6 +222,65 @@ describe("package upload: pieces", () => {
 		expect(over.json.error).toMatch(/SP_PLUGIN_PACKAGE_MAX_MB/)
 		const after = await piece(s.json.upload, 2 * chunk.length, chunk)
 		expect(after.status).toBe(404)
+		expect(await partsLeft()).not.toContain(`${s.json.upload}.part`)
+	})
+
+	it.each([["application/octet-stream"], ["application/zip"]])(
+		"takes a piece sent as %s (200)",
+		async (type) => {
+			const s = await start()
+			const bytes = new Uint8Array([1, 2, 3, 4, 5])
+			const r = await call(
+				"PUT",
+				`?upload=${s.json.upload}&offset=0`,
+				bytes,
+				{ ...ORIGIN, "content-type": type }
+			)
+			expect(r.status).toBe(200)
+			expect(r.json.received).toBe(5)
+		}
+	)
+
+	it("takes a piece sent with no Content-Type from the raw request (200)", async () => {
+		const { handlePackagePiece } = await import("./packageUpload")
+		const s = await start()
+		const bytes = new Uint8Array([9, 8, 7, 6])
+		const url = new URL(
+			`http://localhost/api/admin/plugins/package?upload=${s.json.upload}&offset=0`
+		)
+		const event = {
+			request: new Request(url, { method: "PUT", headers: ORIGIN }),
+			url,
+			platform: { req: Readable.from([bytes]) },
+			cookies: { get: () => undefined },
+			getClientAddress: () => "127.0.0.1"
+		} as any
+		const res = await handlePackagePiece(event)
+		expect(res.status).toBe(200)
+		expect(((await res.json()) as any).received).toBe(4)
+	})
+
+	it("discards the upload on an empty piece (400, then 404, no part)", async () => {
+		const s = await start()
+		const r = await piece(s.json.upload, 0, new Uint8Array(0))
+		expect(r.status).toBe(400)
+		expect((await piece(s.json.upload, 0, new Uint8Array([1]))).status).toBe(
+			404
+		)
+		expect(await partsLeft()).not.toContain(`${s.json.upload}.part`)
+	})
+
+	it("discards the upload on a piece over the piece size (413, then 404, no part)", async () => {
+		const s = await start()
+		const r = await piece(
+			s.json.upload,
+			0,
+			new Uint8Array(s.json.pieceBytes + 1)
+		)
+		expect(r.status).toBe(413)
+		expect((await piece(s.json.upload, 0, new Uint8Array([1]))).status).toBe(
+			404
+		)
 		expect(await partsLeft()).not.toContain(`${s.json.upload}.part`)
 	})
 

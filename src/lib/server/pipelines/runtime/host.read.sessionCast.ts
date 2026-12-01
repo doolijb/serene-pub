@@ -20,20 +20,26 @@ import {
 	hostSeatRefOf,
 	seatCardAsRead,
 	cardlessSeatCard,
-	seatMembersAsRead
+	seatMemberIdsOf
 } from "$lib/server/pipelines/prompt/seatCards"
-import { membersAsRead } from "$lib/server/cast/memberAsRead"
+import {
+	membersAsRead,
+	readingAndChainHeldOf
+} from "$lib/server/cast/memberAsRead"
 import { cardsNow, type CardNow } from "$lib/server/cast/seatedCast"
 import { attachedOrOwnBookOf } from "$lib/server/lorebooks/ownBook"
 import { parseChannel, resolveChannel } from "$lib/server/messages/channels"
 import type { ChannelShaping, HostReadArgs } from "./host.types"
 import { ownBookDaysCounted } from "./host.loreWrites"
 import { assertScoped } from "./host.helpers"
+import type { MemoryMember } from "$lib/server/sessions/speakerMemory"
+import { createRunReads, type RunReads } from "./runReads"
 
 export async function readSessionCast(
 	{ db, scope, node, q }: HostReadArgs,
 	channelShaping: (sessionId: number) => Promise<ChannelShaping | null>,
-	narratorName: (sessionId: number) => Promise<string | null>
+	narratorName: (sessionId: number) => Promise<string | null>,
+	runReads: RunReads = createRunReads(db)
 ): Promise<unknown> {
 	/**
 	 * Who is in the session, and the prompt config they speak under.
@@ -209,14 +215,84 @@ export async function readSessionCast(
 	 * -> active card"); a seat name then wins over the member's
 	 * name (`withSeatName` below).
 	 */
-	// One member read per seat set (`seatMembersAsRead`), shared by
-	// the card filled from the member and the host-filled `cardId`.
-	const seatReads = await seatMembersAsRead(
+	const personaSeats = sessionPersonas.map((cp) => ({
+		...cp,
+		character: cp.persona
+	}))
+	// The attached book's members: the bindings this read carries.
+	const storedBindings = session.lorebookId
+		? await db
+				.select({
+					id: schema.lorebookBindings.id,
+					characterId: schema.lorebookBindings.characterId,
+					cardDeleted: schema.characters.isDeleted,
+					name: schema.lorebookBindings.name,
+					absorbedAliases: schema.lorebookBindings.absorbedAliases
+				})
+				.from(schema.lorebookBindings)
+				.leftJoin(
+					schema.characters,
+					eq(
+						schema.characters.id,
+						schema.lorebookBindings.characterId
+					)
+				)
+				.where(
+					eq(
+						schema.lorebookBindings.lorebookId,
+						session.lorebookId
+					)
+				)
+				// Stable, and the same order `loadVocabulary` reads
+				// them in: two bindings claiming one name must be
+				// settled the same way on both sides.
+				.orderBy(asc(schema.lorebookBindings.id))
+		: []
+	// One read of every member this cast names: the seat members
+	// (`seatMemberIdsOf`: the character seats, the player seats), the
+	// card-less player seats' stored members (for the host-filled
+	// `cardId` alone) and the attached book's members, all on the one
+	// reading and overlay chain the session has.
+	const readingAndChain = await readingAndChainHeldOf(
+		db,
+		sessionId,
+		await runReads.sessionReadingAndChain(sessionId),
+		session.branchAncestry
+	)
+	const seatMemberIds = await seatMemberIdsOf(
 		db,
 		sessionId,
 		seatsHeld,
 		{ cardless: true }
 	)
+	const personaMemberIds = await seatMemberIdsOf(
+		db,
+		sessionId,
+		personaSeats
+	)
+	const cardlessMemberIds = personaSeats.flatMap((cp) =>
+		cp.character == null && cp.castMemberId != null
+			? [cp.castMemberId]
+			: []
+	)
+	const memberReads = await membersAsRead(
+		db,
+		[
+			...seatMemberIds,
+			...personaMemberIds,
+			...cardlessMemberIds,
+			...storedBindings.map((b) => b.id)
+		].filter((id): id is number => id != null),
+		{
+			sessionId,
+			reading: readingAndChain.reading,
+			chain: readingAndChain.chain,
+			chainLines: readingAndChain.chainLines
+		}
+	)
+	const readOfSeat = (id: number | null) =>
+		id == null ? null : (memberReads.get(id) ?? null)
+	const seatReads = seatMemberIds.map(readOfSeat)
 	// A card-less seat reads its stored member (trusted when it lives
 	// in the session's books) as a card-shaped object with no `id`;
 	// one whose member does not read is dropped. `sessionCharacters`,
@@ -249,26 +325,15 @@ export async function readSessionCast(
 		const character = seatCardAsRead(row.character, asRead)
 		return character === row.character ? row : { ...row, character }
 	})
-	const personaSeats = sessionPersonas.map((cp) => ({
-		...cp,
-		character: cp.persona
-	}))
-	const personaReads = await seatMembersAsRead(
-		db,
-		sessionId,
-		personaSeats
-	)
-	// 🚧 A card-less player seat holds no card for `seatMembersAsRead`
-	// to read through, but may store a member: those are read in
-	// one batch, for the host-filled `cardId` alone.
-	const cardlessReads = await membersAsRead(
-		db,
-		personaSeats.flatMap((cp) =>
-			cp.character == null && cp.castMemberId != null
-				? [cp.castMemberId]
-				: []
-		),
-		{ sessionId }
+	const personaReads = personaMemberIds.map(readOfSeat)
+	// 🚧 A card-less player seat holds no card for `seatMemberIdsOf`
+	// to read through, but may store a member: its read is the
+	// host-filled `cardId`'s alone.
+	const cardlessReads = new Map(
+		cardlessMemberIds.flatMap((id) => {
+			const read = memberReads.get(id)
+			return read ? [[id, read] as const] : []
+		})
 	)
 	const personaRows = personaSeats.map((cp, i) => {
 		const asRead = personaReads[i]
@@ -361,46 +426,14 @@ export async function readSessionCast(
 		absorbedAliases: string[]
 	}> = []
 	if (session.lorebookId) {
-		const stored = await db
-			.select({
-				id: schema.lorebookBindings.id,
-				characterId:
-					schema.lorebookBindings.characterId,
-				cardDeleted: schema.characters.isDeleted,
-				name: schema.lorebookBindings.name,
-				absorbedAliases:
-					schema.lorebookBindings.absorbedAliases
-			})
-			.from(schema.lorebookBindings)
-			.leftJoin(
-				schema.characters,
-				eq(
-					schema.characters.id,
-					schema.lorebookBindings.characterId
-				)
-			)
-			.where(
-				eq(
-					schema.lorebookBindings.lorebookId,
-					session.lorebookId
-				)
-			)
-			// Stable, and the same order `loadVocabulary` reads
-			// them in: two bindings claiming one name must be
-			// settled the same way on both sides.
-			.orderBy(asc(schema.lorebookBindings.id))
+		const stored = storedBindings
 		/**
 		 * Each member as the session's reading sees them
 		 * (findings #38/#144): a name or an alias a cast version
 		 * set by the session's clock is what the story calls them
-		 * now (`membersAsRead`). The card stays the member's
-		 * own — it is the key a seat holds.
+		 * now (`membersAsRead`, in the one read above). The card stays
+		 * the member's own — it is the key a seat holds.
 		 */
-		const memberReads = await membersAsRead(
-			db,
-			stored.map((b) => b.id),
-			{ sessionId }
-		)
 		const bindings = stored.map((b) => {
 			const m = memberReads.get(b.id)
 			return {
@@ -567,10 +600,12 @@ export async function readSessionCast(
 	if (storyBook == null) return null
 	// 🚧 A session that reads an attached lorebook counts
 	// its own notes' history days too (`ownBookDaysCounted`).
+	// The reading is the one this read already resolved.
+	const { sessionReading } = readingAndChain
 	const storyNow = session.lorebookId
-		? ((await ownBookDaysCounted(db, sessionId))?.now ??
-			(await sessionStoryNowOf(db, sessionId)))
-		: await sessionStoryNowOf(db, sessionId)
+		? ((await ownBookDaysCounted(db, sessionId, sessionReading))?.now ??
+			(await sessionStoryNowOf(db, sessionId, sessionReading)))
+		: await sessionStoryNowOf(db, sessionId, sessionReading)
 	// One select of the calendar and the switch: no statement beyond the calendar read.
 	const [storyBookRow] = await db
 		.select({
@@ -615,11 +650,23 @@ export async function readSessionCast(
 	 * each of them for a fact none of them varies. ⚠ Absent —
 	 * no key — for a genre that declares no such field, so the
 	 * cast those sessions read is the object it was.
+	 *
+	 * `characterDetail` is core's key and stays so: the session's settings
+	 * document (`sessions/settings.ts` `readCast`) resolves the same cast
+	 * read with no pipeline, so no spec could wire it.
 	 */
-	const { genreFieldsFor, playerLabelFor } = await import(
-		"$lib/server/pipelines/entities/sessionGenres"
+	const { genreFieldsFor, playerLabelFor, STANDARD_GENRE_ID } =
+		await import("$lib/server/pipelines/entities/sessionGenres")
+	// The session row and its genre, resolved once for both helpers. A
+	// failed genre lookup hands them nothing: each then reads its own and
+	// keeps its own failure rule.
+	const heldGenre = await runReads.genre(
+		session.genreId ?? STANDARD_GENRE_ID
+	).then(
+		(genre) => ({ session, genre }),
+		() => undefined
 	)
-	const sessionFields = await genreFieldsFor(db, sessionId)
+	const sessionFields = await genreFieldsFor(db, sessionId, heldGenre)
 	const characterDetail = sessionFields.characterDetail
 	/**
 	 * 🚧 The session's AI replies so far (AN1), for the
@@ -664,8 +711,8 @@ export async function readSessionCast(
 	 * genre that declares none, so their cast is the object
 	 * it was.
 	 */
-	const playerLabel = await playerLabelFor(db, sessionId)
-	return {
+	const playerLabel = await playerLabelFor(db, sessionId, heldGenre)
+	const cast = {
 		...(playerLabel ? { playerLabel } : {}),
 		...(turnChannelVoice ? { turnChannelVoice } : {}),
 		storyTime,
@@ -733,4 +780,28 @@ export async function readSessionCast(
 		 */
 		sessionId
 	}
+	CAST_MEMORY_MEMBERS.set(
+		cast,
+		[...memberReads.values()].map((m) => ({
+			castMemberId: m.castMemberId,
+			activeCardId: m.activeCardId,
+			memory: m.memory
+		}))
+	)
+	return cast
+}
+
+const CAST_MEMORY_MEMBERS = new WeakMap<object, MemoryMember[]>()
+
+/**
+ * The members `readSessionCast` read at the session's reading, as the Memory
+ * judgement reads them; kept off the cast's own output (which reaches
+ * templates and prompt hashes). Empty for an object that is not a cast read.
+ */
+export function sessionCastMemoryMembersOf(cast: unknown): MemoryMember[] {
+	return (
+		(typeof cast === "object" && cast !== null
+			? CAST_MEMORY_MEMBERS.get(cast)
+			: undefined) ?? []
+	)
 }

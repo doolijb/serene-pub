@@ -23,8 +23,10 @@ vi.mock("$lib/server/db", async () => {
 })
 
 const STORY = "core:genre/story"
+const CHAT = "core:genre/chat"
 const RESPOND = "core:event/message-respond@1"
 const ADDED = "core:event/member-added@1"
+const ASKED = "core:event/turn-order-asked@1"
 let userId: number
 
 beforeAll(async () => {
@@ -115,8 +117,9 @@ describe("what a session runs", () => {
 		const { resolveSubjectVerdict, listSessionFunctions } = await import(
 			"$lib/server/pipelines/entities/sessionGenres"
 		)
-		const added = await resolveSessionEventVerdict(db as any, STORY, ADDED, { sessionId })
-		expect(added).toMatchObject({ spec: "core:spec/story-turn-order", registrationKey: "member-added→story-turn-order" })
+		// Moved 2026-11-18 (tc-1d): the turn order is registered on Turn order asked, one registration per option, never on the event that caused the ask. (was `member-added→story-turn-order` on `member-added`)
+		const added = await resolveSessionEventVerdict(db as any, STORY, ASKED, { sessionId, payload: { asked: ADDED } })
+		expect(added).toMatchObject({ spec: "core:spec/story-turn-order", registrationKey: "turn-order-asked→story-turn-order" })
 		const reply = await resolveSubjectVerdict(db as any, STORY, RESPOND, { sessionId })
 		// pr-6 (pass 9 S3): the resolution carries the registration's summary depth — 0 on an event.
 		expect(reply).toEqual({ spec: "core:spec/story-respond", registrationKey: "message-respond→story-respond", registrationMinAge: 0 })
@@ -207,6 +210,8 @@ describe("what a session runs", () => {
 		const { upsertRow } = await import("./write")
 		const { eventRegistration } = await import("./rows")
 		const scope = { kind: "session" as const, sessionId }
+		// Moved 2026-11-18 (tc-1d): core registers nothing on member-added any more (the turn order is on Turn order asked), so the session registers the stand-in itself. (was the turn order's own registration there)
+		await upsertRow(db as any, rowOfDecl(eventRegistration(ADDED, "core:spec/story-respond"), scope, "admin"))
 		// A second pipeline on member-added, first in order, whose `when` never holds…
 		await upsertRow(db as any, {
 			...rowOfDecl({ ...eventRegistration(ADDED, "core:spec/story-narrate"), order: -1 }, scope, "admin"),
@@ -214,7 +219,7 @@ describe("what a session runs", () => {
 		})
 		const { resolveSessionEventVerdict } = await import("$lib/server/pipelines/runtime/sessionEvents")
 		const skipped = await resolveSessionEventVerdict(db as any, STORY, ADDED, { sessionId })
-		expect(skipped.registrations?.map((r) => r.spec)).toEqual(["core:spec/story-turn-order"])
+		expect(skipped.registrations?.map((r) => r.spec)).toEqual(["core:spec/story-respond"])
 		expect(skipped.skipped?.map((r) => r.spec)).toEqual(["core:spec/story-narrate"])
 		// …then one with no condition: both run, the earlier order first.
 		await upsertRow(db as any, {
@@ -222,7 +227,7 @@ describe("what a session runs", () => {
 			when: null
 		})
 		const both = await resolveSessionEventVerdict(db as any, STORY, ADDED, { sessionId })
-		expect(both.registrations?.map((r) => r.spec)).toEqual(["core:spec/story-narrate", "core:spec/story-turn-order"])
+		expect(both.registrations?.map((r) => r.spec)).toEqual(["core:spec/story-narrate", "core:spec/story-respond"])
 		expect(both.spec).toBe("core:spec/story-narrate")
 	}, 60_000)
 
@@ -448,4 +453,136 @@ describe("a registration value holds a shared row (R38)", () => {
 			)
 		).toEqual([])
 	}, 60_000)
+})
+
+describe("routine groups across the three layers", () => {
+	const base = {
+		id: 0,
+		presetId: null,
+		sessionId: null,
+		isChange: false,
+		cadenceId: null,
+		cadenceOptions: null,
+		label: null,
+		when: null,
+		allowStacking: null,
+		caps: null,
+		run: null,
+		state: null,
+		createdAt: new Date(0),
+		updatedAt: new Date(0),
+		origin: "genre"
+	}
+	const mk = (scopeKind: string, scopeRef: string, key: string, over: Record<string, unknown>) =>
+		({ ...base, scopeKind, scopeRef, key, ...over }) as any
+
+	it("mergeGroupLayers: genre, a preset change and declaration, a session row; a change for an absent key is ignored", async () => {
+		const { mergeGroupLayers, sessionCadenceOf } = await import("./resolve")
+		const { coreCadences, everyNRounds } = await import("@serene-pub/sdk")
+		const round = coreCadences.afterEachRound.id
+		const turn = coreCadences.afterEachTurn.id
+		const two = everyNRounds({ n: 2 })
+		const five = everyNRounds({ n: 5 })
+		const groups = mergeGroupLayers({
+			genre: [
+				mk("genre", STORY, "scenes", { cadenceId: round, cadenceOptions: {} }),
+				mk("genre", STORY, "world", { cadenceId: two.id, cadenceOptions: { n: 2 }, allowStacking: false })
+			],
+			preset: [
+				mk("preset", "1", "scenes", { isChange: true, allowStacking: true, origin: "preset" }),
+				mk("preset", "1", "world", { cadenceId: five.id, cadenceOptions: { n: 5 }, origin: "preset" }),
+				mk("preset", "1", "ghost", { isChange: true, allowStacking: true, origin: "preset" })
+			],
+			session: [
+				mk("session", "2", "scenes", {
+					isChange: true,
+					cadenceId: turn,
+					cadenceOptions: { x: 1 },
+					allowStacking: false,
+					origin: "routine-state"
+				}),
+				mk("session", "2", "ghost", { isChange: true, allowStacking: true, origin: "routine-state" })
+			]
+		})
+		expect(groups.map((g) => g.key)).toEqual(["scenes", "world"])
+		const scenes = groups[0]!
+		expect(scenes.cadence).toEqual({ id: turn, options: { x: 1 } })
+		expect(scenes.allowStacking).toBe(false)
+		expect(scenes.caps).toBeUndefined()
+		expect(scenes.origin).toBe("genre")
+		expect(scenes.changedBy).toEqual(["preset", "session"])
+		const world = groups[1]!
+		expect(world.origin).toBe("preset")
+		expect(world.cadence).toEqual({ id: five.id, options: { n: 5 } })
+		// The shared rule: a swap only between turn and round, starting from no options.
+		expect(sessionCadenceOf({ id: round, options: { a: 1 } } as any, turn, { b: 2 })).toEqual({ id: turn, options: { b: 2 } })
+		expect(sessionCadenceOf(two, turn, null)).toEqual({ id: two.id, options: { n: 2 } })
+		expect(sessionCadenceOf(two, null, { m: 1 })).toEqual({ id: two.id, options: { n: 2, m: 1 } })
+	})
+
+	it("sessionRoutineGroups reads the three scopes in one statement and merges them", async () => {
+		const { sessionRoutineGroups } = await import("./resolve")
+		const { upsertGroupRow, rowOfGroupDecl, rowOfGroupChange, clearGroupScope } = await import("./groupRows")
+		const { everyNRounds, routineGroup } = await import("@serene-pub/sdk")
+		const [preset] = await db
+			.insert(schema.sessionPresets)
+			.values({ name: "Group layers", genreId: CHAT, bindings: {}, enabled: true, isDefault: false, isImmutable: false } as any)
+			.returning()
+		const [s] = await db
+			.insert(schema.sessions)
+			.values({ userId, genreId: CHAT, isGroup: false, name: "group layers", presetId: preset!.id })
+			.returning()
+		// Chat declares no routine group of its own, so the three layers' rows are all the session reads.
+		const genreScope = { kind: "genre" as const, genreId: CHAT }
+		try {
+			await upsertGroupRow(db as any, rowOfGroupDecl(routineGroup(everyNRounds({ n: 2 }), { key: "world" }), genreScope, "admin"))
+			await upsertGroupRow(db as any, rowOfGroupChange({ key: "world", allowStacking: true }, { kind: "preset", presetId: preset!.id }, "preset"))
+			await upsertGroupRow(
+				db as any,
+				rowOfGroupChange({ key: "world", caps: { maxRunsInRow: 2 } }, { kind: "session", sessionId: s!.id }, "routine-state")
+			)
+			let seen: string[] = []
+			const client = (db as any).$client as { query: (...a: unknown[]) => unknown }
+			const original = client.query
+			const bound = original.bind(client)
+			client.query = (...args: unknown[]) => {
+				const first = args[0] as string | { text?: string }
+				seen.push(typeof first === "string" ? first : (first?.text ?? ""))
+				return bound(...args)
+			}
+			let out
+			try {
+				out = await sessionRoutineGroups(db as any, s!.id)
+			} finally {
+				client.query = original
+			}
+			expect(seen.filter((q) => q.includes('"routine_groups"'))).toHaveLength(1)
+			expect(out!.genreId).toBe(CHAT)
+			expect(out!.presetId).toBe(preset!.id)
+			expect(out!.rows).toHaveLength(3)
+			expect(out!.groups).toHaveLength(1)
+			expect(out!.groups[0]).toMatchObject({
+				key: "world",
+				allowStacking: true,
+				caps: { maxRunsInRow: 2 },
+				origin: "genre",
+				cadence: { id: everyNRounds({ n: 2 }).id }
+			})
+			expect(await sessionRoutineGroups(db as any, 987654321)).toBeNull()
+		} finally {
+			await clearGroupScope(db as any, genreScope)
+		}
+	}, 60_000)
+
+	it("a registration row resolves with `group` only when it carries a group_key", async () => {
+		const { declOfRow } = await import("./rows")
+		const [row] = await db
+			.select()
+			.from(schema.registrations)
+			.where(and(eq(schema.registrations.scopeKind, "genre"), eq(schema.registrations.scopeRef, STORY), eq(schema.registrations.dropped, false)))
+			.limit(1)
+		const plain = declOfRow({ ...row!, groupKey: null })!
+		expect("group" in plain).toBe(false)
+		expect(declOfRow({ ...row!, groupKey: "scenes" })!.group).toBe("scenes")
+	})
 })

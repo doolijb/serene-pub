@@ -20,6 +20,7 @@ import type { ModelFacts } from "$lib/shared/connections/modelFacts"
 import type { MachineHardware as MachineHardwareShape } from "$lib/shared/connections/machineHardware"
 import type {
 	I18n as SdkI18n,
+	RoutineLogEntryV1 as SdkRoutineLogEntryV1,
 	StoryCalendar as SdkStoryCalendar,
 	Stroke as SdkStroke,
 	TemplateScope as SdkTemplateScope
@@ -29,6 +30,7 @@ import type { CharacterLikenessInput } from "$lib/shared/characters/likeness"
 import type { CharacterCreatorNotes } from "$lib/shared/characters/profile"
 import type { LoreWriteMode } from "$lib/shared/lorebooks/loreWriteMode"
 import type { EntryTimeWire } from "$lib/shared/lorebooks/amendments"
+import type { CastMemory } from "$lib/shared/lorebooks/castMemory"
 import type {
 	GenreRulesOffer,
 	RulesChoice
@@ -326,6 +328,12 @@ declare global {
 					currentCardVersionId?: number
 					/** Every card version, by number ascending. */
 					cardVersions?: CardVersionSummary[]
+					/**
+					 * Present for a provided card (the card of a plugin's or the
+					 * pub's lorebook): nobody changes it, so the client offers no
+					 * edit controls and shows `reason` once beside its copy action.
+					 */
+					readOnly?: { reason: string }
 					// The vector and its bookkeeping are deliberately
 					// excluded — see the `columns` restriction in
 					// charactersGet (characters.ts) — unlike Create/Update
@@ -1404,10 +1412,12 @@ declare global {
 				lorebookId: number | null
 				/** 🚧 (M2e) An administrator switched it off: hidden from lists, pickers and attach menus, the rows kept. A disabled book not yet imported reads `pending` + `disabled`. */
 				disabled: boolean
-				/** `imported` · `held` (a newer version not applied: Review/Off) · `pending` (will import at the next sync) · `waiting` (not switched on, or not approved) · 🚧 `failed` (the last import or upgrade failed; `why` says how). */
-				state: "imported" | "held" | "pending" | "waiting" | "failed"
+				/** `imported` · `pending` (will import at the next sync) · `waiting` (not switched on, or not approved) · 🚧 `failed` (the last import or upgrade failed; `why` says how). */
+				state: "imported" | "pending" | "waiting" | "failed"
 				/** The sentence that says why it is not simply imported. */
 				why?: string
+				/** 🚧 What the last update removed, as one or two sentences; absent when it removed nothing. */
+				removed?: string
 			}
 			/**
 			 * A plugin's settings surface (12 §6): the manifest's schema, the
@@ -2835,8 +2845,8 @@ declare global {
 					label: string
 					/** What that connection's `baseUrl` is saved as. */
 					baseUrl: string
-					/** Chat models it lists; empty when none is loaded. */
-					models: { model: string; name: string }[]
+					/** Chat models it lists, each with the facts the server gave; empty when none is loaded. */
+					models: { model: string; name: string; facts?: ModelFacts }[]
 					/** It answered, but listing its models failed. */
 					error: string | null
 					/** The connection already pointing at it, if any. */
@@ -3052,7 +3062,14 @@ declare global {
 		 */
 		namespace Admin {
 			namespace Overview {
-				interface Params {}
+				interface Params {
+					/**
+					 * Only the Overview page's own open sets this: re-check the
+					 * connections that fill a loadout, after the answer. Every
+					 * other asker (rail, sidebar, tick, stale push) leaves it off.
+					 */
+					recheck?: boolean
+				}
 				type AttentionLevel = "error" | "attention"
 				/** One thing an admin should act on, with the button that fixes it. */
 				interface AttentionItem {
@@ -3101,6 +3118,13 @@ declare global {
 							/** The capabilities it is the default for; empty for none. */
 							capabilities: string[]
 						}>
+						/**
+						 * When the connections that fill a loadout were last
+						 * checked (the oldest `models_synced_at` among them,
+						 * ISO-8601); null when none fills a loadout or one has
+						 * never been synced.
+						 */
+						checkedAt: string | null
 						/**
 						 * Capability defaults whose registered pair cannot
 						 * do its job (`readRefusedDefaults`): the model's
@@ -3907,7 +3931,8 @@ declare global {
 			}
 			namespace Create {
 				interface Params {
-					ownerSlug: string
+					/** Absent once the pub has an owner slug. */
+					ownerSlug?: string
 					name: string
 					label: string
 					/** A registered ruleset or a ruleset template to copy; from scratch when left out. */
@@ -4039,8 +4064,8 @@ declare global {
 			 */
 			namespace CreateGenre {
 				interface Params {
-					/** The owner segment; not `core`, not an installed plugin's id. */
-					ownerSlug: string
+					/** The owner segment while the pub has no owner slug; absent once it has one. */
+					ownerSlug?: string
 					/** The genre's own name: lowercase words joined by hyphens. */
 					name: string
 					/** The display name people see. */
@@ -4115,10 +4140,19 @@ declare global {
 					}
 					slots: Slot[]
 					presets: PresetRow[]
+					/** 🚧 Per preset id, then event: the pipeline the resolver says answers it (the stored `bindings` plus the genre's own registrations). */
+					effectiveBindings?: Record<number, Record<string, EffectiveBinding>>
 					sessionCount: number
 					/** Plugins' swap contributions to this genre's pipelines, with the admin's switch (R66). */
 					swaps?: SwapRow[]
 					error?: string
+				}
+				interface EffectiveBinding {
+					slug: string
+					/** The pipeline's display name. */
+					name: string
+					/** Set when the pipeline is another genre's (a copy's source): that genre's display name. */
+					sourceGenre?: string
 				}
 				interface SwapRow {
 					pluginId: string
@@ -4327,12 +4361,18 @@ declare global {
 			 * registrations (`{ key, trigger, pipeline, when?, values?, order?,
 			 * mode?, allowStacking?, caps?, label? }`, the key re-derived by
 			 * the server), `drop` are registration keys, `change` are `{ key,
-			 * …fields }`.
+			 * …fields }`. A `register` or `change` entry may carry `group` (the
+			 * key of the routine group a routine joins); `groups` declare
+			 * routine groups (`{ key, cadence: { id, options }, label?, when?,
+			 * allowStacking?, caps?, run? }`) and `changeGroups` change one
+			 * (`{ key, cadence?, …the same fields }`).
 			 */
 			interface PresetRegistrations {
 				register?: Array<Record<string, unknown>>
 				drop?: string[]
 				change?: Array<Record<string, unknown>>
+				groups?: Array<Record<string, unknown>>
+				changeGroups?: Array<Record<string, unknown>>
 			}
 			/** One action a preset includes, as `effectiveIncludedActions` lists it. */
 			interface PresetIncludedAction {
@@ -4481,10 +4521,25 @@ declare global {
 					values?: Record<string, unknown>
 					order?: number
 					label?: string
+					/** The key of the routine group a routine joins. */
+					group?: string
 					/** Which layer it stands at: the genre's defaults, or this preset. */
 					origin: "genre" | "preset" | "session" | string
 					/** 🚧 R56: its pipeline needs a model nothing on this pub serves — "Unavailable: needs a model that can draw pictures." A routine or an action so marked is disabled until one is set. */
 					unavailable?: string
+				}
+				/** One routine group, as the editor lists it. */
+				interface RoutineGroup {
+					key: string
+					label?: string
+					cadence: Record<string, unknown>
+					allowStacking?: boolean
+					caps?: { idleTimeoutMinutes?: number; maxRunsInRow?: number }
+					run?: "sequential" | "parallel"
+					/** Which layer it stands at: the genre, or this preset's declaration. */
+					origin: "genre" | "preset" | string
+					/** The layers that changed it. */
+					changedBy?: string[]
 				}
 				/** One of the genre's settings, with each layer's say. */
 				interface Setting {
@@ -4506,6 +4561,8 @@ declare global {
 					/** One of the rules a session plays (a column): ruleset, How strict. */
 					rules?: true
 					advanced?: true
+					/** The declaration's `showIf` (`FieldDecl.showIf`), as declared: the editor draws the row only while the values as drawn meet it (the SDK's `isVisible`). */
+					showIf?: { field: string; equals: unknown }
 				}
 				interface Catalogue {
 					events: { id: string; name: string; carries: string[] }[]
@@ -4535,6 +4592,10 @@ declare global {
 					defaults?: Registration[]
 					changes?: PresetRegistrations
 					effective?: Registration[]
+					/** The routine groups a session on this preset would run: the genre's with this preset's changes and declarations. */
+					groups?: RoutineGroup[]
+					/** The genre's routine groups alone. */
+					defaultGroups?: RoutineGroup[]
 					settings?: Setting[]
 					catalogue?: Catalogue
 					/** 🚧 R56: what this preset needs and what would make it better (see `PresetRow.recommendations`). */
@@ -5088,7 +5149,29 @@ declare global {
 					sessionId: number
 					/** The owner first, then the guests in the order they were added. */
 					people: Person[]
+					/**
+					 * 🚧 ★ Present (true) when the session has a routine on the real
+					 * clock: the page then reports whether its person is playing
+					 * (`sessions:playing`). Absent otherwise, and the page reports nothing.
+					 */
+					realTimeRoutines?: true
 				}
+			}
+			/**
+			 * 🚧 ★ Client → server only (RGN10, RGN11): whether this tab's person
+			 * is playing the session — its tab on screen, and whether they did
+			 * something since the last report (`shared/sessions/playing.ts`).
+			 * Sent only by a page whose attendance push carries
+			 * `realTimeRoutines`. Nothing answers it; one the server will not
+			 * take is ignored without a word.
+			 */
+			namespace Playing {
+				interface Params {
+					sessionId: number
+					visible: boolean
+					acted: boolean
+				}
+				type Response = never
 			}
 			namespace RowChanged {
 				interface Params {}
@@ -5227,9 +5310,18 @@ declare global {
 								/**
 								 * 🚧 pr-6 (B §B-1): the settle line — `settledLineOf`: the
 								 * stored line or a done scene's close/selection. Null = nothing
-								 * settled.
+								 * settled. It is `main`'s point; a line on no story channel
+								 * reads it too.
 								 */
 								settledLine?: number | null
+								/**
+								 * 🚧 ★ Each further story channel's settle point, by channel
+								 * (CP10). Sent only when the genre declares more than one story
+								 * channel everyone at the table reads (`sharedStoryChannelsOf`),
+								 * as `rewind.channels` is. `settledLine` is `main`'s point and
+								 * every line on no story channel reads it.
+								 */
+								settledLineBy?: Record<string, number | null>
 								/**
 								 * 🚧 pr-6 (B §B-3): the session's own book — the "Session notes"
 								 * lorebook (`lorebooks.session_id` = this session). Null only while
@@ -5963,6 +6055,17 @@ declare global {
 							/** `mode`, `cadence` (🚧 R52: after each turn ⇄ after each round, the owner's), `allowStacking`, `idleTimeoutMinutes`, `maxRunsInRow`, or `cadence.<option>`. */
 							field: string
 					  }
+					/** 🚧 The session's **turn order option** (`sessions.turn_order_option`): which option on Turn order asked runs. Offered only when the session has more than one. */
+					| { kind: "turnOrderOption" }
+					| {
+							kind: "routineGroup"
+							/** The routine group's key. */
+							groupKey: string
+							/** `cadence` (after each turn ⇄ after each round, the owner's), `cadence.<option>`, `allowStacking`, `idleTimeoutMinutes`, `maxRunsInRow`, or `run`. */
+							field: string
+					  }
+					/** 🚧 Keep running while nobody is playing (`sessions.idle_run_minutes`): `on`, or `minutes`. */
+					| { kind: "idleRun"; field: "on" | "minutes" }
 				/** The layer a value came from, top (the declaration) to bottom (the session). */
 				type Layer = "declaration" | "author" | "genre" | "preset" | "session"
 				interface Field {
@@ -5971,6 +6074,8 @@ declare global {
 					address: Address
 					label: string
 					description?: string
+					/** 🚧 The heading the declaration files it under inside its group (`FieldDecl.group`); absent draws it first, under no heading. */
+					group?: string
 					control: "integer" | "number" | "boolean" | "enum" | "string" | "text" | "list" | "json"
 					min?: number
 					max?: number
@@ -5978,8 +6083,13 @@ declare global {
 					maxBytes?: number
 					/** A `json` field type's JSON Schema subset, when declared. */
 					jsonSchema?: Record<string, unknown>
-					/** An enum's choices, in order. */
-					members?: { key: string; label: string; description?: string }[]
+					/**
+					 * An enum's choices, in order. `group` is the heading a choice is listed
+					 * under (absent: first, under no heading); the choices of one group are
+					 * contiguous. `groupKey` keeps two groups with the same heading apart
+					 * (absent: the heading is the group); it is never shown.
+					 */
+					members?: { key: string; label: string; description?: string; group?: string; groupKey?: string }[]
 					/** What the session runs with now. */
 					value: unknown
 					/** What it runs with when the session sets nothing — a reset returns here. */
@@ -5993,6 +6103,8 @@ declare global {
 					fixed?: true
 					/** Folded under "Advanced" until opened. */
 					advanced?: true
+					/** The field's declared `showIf` is not met by the values as stored; the client draws it only while the values as drawn meet it; a write to it is refused. */
+					showIfUnmet?: true
 					/** Whether the asker may change it here. */
 					editable: boolean
 					/** Why not, in a sentence — present when `editable` is false. */
@@ -6007,7 +6119,18 @@ declare global {
 					cadence: { id: string; name: string; options: Record<string, unknown> }
 					/** Off · Review · Full (R37). */
 					mode: "off" | "review" | "full"
-					/** Mode for everyone with access; cadence options, Allow stacking and caps for administrators (R36). */
+					/** 🚧 The declared routine group it runs in (its key); absent: a routine in no group. */
+					group?: string
+					/** Mode for everyone with access; cadence options, Allow stacking and caps for administrators (R36). A routine in a declared group carries its mode only. */
+					fields: Field[]
+				}
+				/** 🚧 A declared routine group as its row draws it. */
+				interface RoutineGroup {
+					key: string
+					label: string
+					cadence: { id: string; name: string; options: Record<string, unknown> }
+					run: "sequential" | "parallel"
+					/** What belongs to the group: When it runs for anyone with the settings; cadence options, Allow stacking, the run limit (system clock only) and Run its routines for administrators. */
 					fields: Field[]
 				}
 				interface Group {
@@ -6024,6 +6147,8 @@ declare global {
 					triggers?: string[]
 					fields: Field[]
 					routines?: Routine[]
+					/** 🚧 `routines`: the declared routine groups that have a routine that is not Off. */
+					routineGroups?: RoutineGroup[]
 				}
 				/**
 				 * 🚧 One seated envoy's Read aloud settings (speech follow-ups
@@ -6061,6 +6186,8 @@ declare global {
 					 * only for administrators.
 					 */
 					speechNarrator?: { voiceName: string | null; loadoutName?: string }
+					/** 🚧 The sentence the Read aloud card shows when replies are not read aloud by themselves in this session. */
+					readAloudAbsent?: string
 					error?: string
 				}
 			}
@@ -6162,7 +6289,7 @@ declare global {
 					registrationKey: string
 					pipeline: string
 					name: string
-					kind: "ran" | "skipped" | "paused" | "failed" | "stopped"
+					kind: SdkRoutineLogEntryV1["kind"]
 					reason?: string
 					startedAt: number
 					endedAt: number
@@ -6593,6 +6720,30 @@ declare global {
 					/** The cursor for the next older page; absent when this was the last. */
 					nextCursor?: string
 					/** Refused (no access, a bad cursor): the sentence, and `rows` is empty. */
+					error?: string
+				}
+			}
+			/**
+			 * The order the session played its story dates in, read once per open
+			 * of the line picker. Reads the session's live messages on its story
+			 * channels that the asker may read, ordered by place in play (a
+			 * branched session's copy sits where the message it copies sat), and
+			 * collapses consecutive messages on one day into one played date. Nothing
+			 * is written. A book with its Timeline off answers empty.
+			 */
+			namespace PlayedDates {
+				interface Params {
+					sessionId: number
+				}
+				interface Response {
+					sessionId: number
+					/** In played order; the newest 200 when there are more. */
+					dates: import("$lib/shared/lorebooks/playedOrder").PlayedDate[]
+					/** Played dates before the cap. */
+					total: number
+					/** Messages with no story date, left out. */
+					undated: number
+					/** Refused (no access, a bad id): the sentence, and `dates` is empty. */
 					error?: string
 				}
 			}
@@ -7565,6 +7716,8 @@ declare global {
 				interface Response {
 					sessionId: number
 					members: Member[]
+					/** 🚧 The shared cards the caller already has a copy of in this session (`copiedCardIdsOf`); the pickers leave them out. Empty with `error`. */
+					copiedCardIds: number[]
 					/** Set (with `members: []`) when the caller is not in the session. */
 					error?: string
 				}
@@ -7580,6 +7733,8 @@ declare global {
 					event: string
 					payload: unknown
 					at: number
+					/** The channel of the run that recorded the event, non-`main`; absent = everyone in the session. */
+					channel?: string
 				}
 			}
 			/**
@@ -7606,6 +7761,17 @@ declare global {
 					 * Absent on the view's push.
 					 */
 					autoAdvancing?: boolean
+					/**
+					 * 🚧 Why nothing starts by itself in this session, for its
+					 * owner alone: `no-turn-order` (the genre registers no
+					 * turn order option), `no-auto-advance` (the genre declares
+					 * no Auto-advance), `no-extent` (Auto-advance is on and
+					 * nothing says how far it runs). Stated only on the frame
+					 * sent to the owner with `sessions:view` and after a change
+					 * that can move it; `null` there clears it. Absent (every
+					 * push) leaves the last stated value in place.
+					 */
+					standstill?: "no-turn-order" | "no-auto-advance" | "no-extent" | null
 				}
 			}
 			/**
@@ -7660,6 +7826,8 @@ declare global {
 			namespace RewindTurn {
 				interface Params {
 					sessionId: number
+					/** 🚧 The composer's channel (CP4): Back takes the newest turn of that story channel, else main's. Forward ignores it. */
+					channel?: string
 				}
 				interface Response {
 					sessionId: number
@@ -8212,6 +8380,11 @@ declare global {
 					sessionId: number
 					messageIds: number[] | "all"
 					/**
+					 * 🚧 With `messageIds: "all"`: the story channel whose lines are summarized; absent, or not a story
+					 * channel of this session the caller may read, `main`.
+					 */
+					channel?: string
+					/**
 					 * World or character lore. A scene summary is not this
 					 * event's: the modal creates the scene and hands it to
 					 * `scenes:process` (Phase D cut the dead scene/history
@@ -8287,6 +8460,15 @@ declare global {
 					sessionId: number
 					content: string
 					personaId?: number | null
+					/**
+					 * 🚧 The player seat the line is written from, by its participant
+					 * reference (`player-seat:<session_personas.id>`, the seat's
+					 * `SessionCastV1.sessionPersonas[].ref`): one of the sender's own
+					 * seats in play in this session, carded or card-less
+					 * (`maySpeakAsSeat`). When given it decides the speaker and
+					 * `personaId` is not read; absent, `personaId` decides as before.
+					 */
+					seatRef?: string
 					/**
 					 * Which of the session's channels this line is written on
 					 * (20 §7; R-C) — the composer's pick, `main` when absent,
@@ -8605,6 +8787,12 @@ declare global {
 					date: StoryClock | null
 					cause: "undated" | "present" | "latest" | "today" | "asks"
 				}
+				/**
+				 * 🚧 ★ name. Where a fork made at now from each line starts (`forkDateFor`): the later of the
+				 * line's present and the latest dated row it reads. `null` when the lorebook keeps no timeline
+				 * or nothing on the line is dated: the person chooses the date.
+				 */
+				forkAtNow?: { main: StoryClock | null; branches: { branchId: number; date: StoryClock | null }[] }
 			}
 			namespace StoryTime {
 				interface Params {
@@ -8630,6 +8818,47 @@ declare global {
 					forkYear: number | null
 					forkMonth: number | null
 					forkDay: number | null
+					/** How many characters have a Memory on this line (a member and its overlay count once; versions written on the line itself are not counted). */
+					memoryCharacters: number
+					/** At least one of those Memories is dated later than this line's fork date. */
+					memoryLaterThanFork: boolean
+				}
+				interface Response {
+					lorebookId: number
+					lines: Line[]
+				}
+			}
+			/**
+			 * 🚧 The line picker's read (line navigator, nav-1a): only what the
+			 * picker lacks from `lorebooks:lines` and `lorebooks:storyTime` —
+			 * each line's dated points and the asker's own sessions on it.
+			 * Names, fork points, presents and the calendar are joined on the
+			 * client. Asked when the picker opens, never re-sent by a write.
+			 * Scoped on `lorebookId`. A lorebook with its timeline off has no
+			 * points. Lines in `lorebooks:lines` order: main first (`id` null).
+			 */
+			namespace LineSpans {
+				interface Params {
+					lorebookId: number
+				}
+				interface Point {
+					year: number
+					month: number | null
+					day: number | null
+					/** The day's first row, history before amendment before version. */
+					kind: "history" | "amendment" | "version"
+					/** That row's words: a history entry's title, else what the amendment is to. */
+					label: string
+				}
+				interface Line {
+					/** Null is main. */
+					id: number | null
+					/** One per distinct date on the line's own rows, oldest first; the latest kept when capped. */
+					points: Point[]
+					/** Every distinct date on the line's own rows, before any cap. */
+					pointCount: number
+					/** The asker's own sessions that read this line. */
+					sessions: { id: number; name: string | null }[]
 				}
 				interface Response {
 					lorebookId: number
@@ -8916,6 +9145,15 @@ declare global {
 					}
 					/** The `requestId` the save was sent with, when it had one. */
 					requestId?: string
+					/**
+					 * 🚧 The forks this save gave a fork date, when it switched the Timeline on (`dateDatelessForks`):
+					 * `dated` were given the date of the newest thing they read from the line they left, or, where that
+					 * line holds nothing dated, the day before the first dated thing written on the fork itself; `left`
+					 * could be given none (nothing dated on them or the line they left, or a date that cannot be stored)
+					 * and keep following that line. Counts the lorebook's forks and those of the
+					 * session notes that follow its switch. Absent when both are 0 and on every other save.
+					 */
+					forksDated?: { dated: number; left: number }
 				}
 			}
 			/**
@@ -9146,6 +9384,8 @@ declare global {
 				castVersionId: number | null
 				/** 🚧 The member's base version (undated, main, no life point): what *From the beginning* saves. Null when the member has none. */
 				baseVersionId: number | null
+				/** 🚧 The member's base version's Memory (empty by default): what From the beginning's Memory fold shows. Null when the member has none. */
+				baseMemory?: CastMemory | null
 				/** 🚧 That version's own greetings marked for group sessions only. */
 				groupOnlyGreetings: string[]
 				/** 🚧 The shown version's own post-history instructions (a version-only field; no row column). */
@@ -10139,6 +10379,8 @@ declare global {
 				 * (`fields` stays what changed from the version before it).
 				 */
 				columns: Lorebooks.CastVersionColumns
+				/** 🚧 The version's Memory (empty by default); the server always sends it, a reader treats an absent one as empty. */
+				memory?: CastMemory
 				/** 🚧 The version's write order (`character_versions.write_order`): what orders two versions at one date and life point. */
 				writeOrder: number
 				/** 🚧 The session that wrote this version; null = a person's. */
@@ -10178,6 +10420,9 @@ declare global {
 				forkYear: number | null
 				forkMonth: number | null
 				forkDay: number | null
+				/** As on `Lorebooks.Lines.Line`; absent from a source that does not count them. */
+				memoryCharacters?: number
+				memoryLaterThanFork?: boolean
 			}
 
 			/**
@@ -10252,6 +10497,14 @@ declare global {
 					month?: number | null
 					day?: number | null
 					fields?: Record<string, unknown>
+					/**
+					 * 🚧 A cast version's Memory (`subject: "cast"` only): a key
+					 * left out stays, `null` clears that value. A Memory-only save
+					 * is valid. A person may set it on a locked member.
+					 */
+					memory?: Partial<CastMemory>
+					/** Echoed on a refusal, so the asking view shows it and no toast is raised. */
+					requestId?: string
 					/**
 					 * 🚧 Also write these changes onto the member's later
 					 * authored cast versions on that line (a session-written
@@ -10358,7 +10611,8 @@ declare global {
 					lorebookId: number
 					id: number
 				}
-				type Response = List.Response
+				/** `memoryCharactersMoved`: the characters whose Memory was on the line and now remembers as of the line it forked from. */
+				type Response = List.Response & { memoryCharactersMoved: number }
 			}
 
 			/**
@@ -12450,6 +12704,8 @@ declare global {
 			namespace Library {
 				interface Params {}
 				interface LibraryPipeline {
+					/** `pipeline_specs.id` — what a prompt's `createdForSpecId` names. */
+					specId: number
 					slug: string
 					name: string
 					/**
@@ -12484,6 +12740,8 @@ declare global {
 					poolLabel: string
 					/** The pipeline it was authored in, when it records one. */
 					origin?: string
+					/** The pipeline (`LibraryPipeline.specId`) it is filed under; null = administrators only. */
+					createdForSpecId: number | null
 					name: string
 					isImmutable: boolean
 					/** 🚧 R54: hidden from session owners' prompt choice. */
@@ -12584,9 +12842,10 @@ declare global {
 					engine?: string | null
 					/**
 					 * Variable layouts only: the reference to give the new row
-					 * (`<ownerSlug>/<slug>@<the variable's major>`).
+					 * (`<ownerSlug>/<slug>@<the variable's major>`). `ownerSlug`
+					 * is absent once the pub has an owner slug.
 					 */
-					reference?: { ownerSlug: string; slug: string }
+					reference?: { ownerSlug?: string; slug: string }
 					/** Variable layouts only: make the new row the pub's layout. */
 					useEverywhere?: boolean
 				}
@@ -12605,8 +12864,9 @@ declare global {
 					/**
 					 * Variable layouts only: give a row with no reference one.
 					 * Refused once it has one (a reference is fixed once set).
+					 * `ownerSlug` is absent once the pub has an owner slug.
 					 */
-					reference?: { ownerSlug: string; slug: string }
+					reference?: { ownerSlug?: string; slug: string }
 				}
 				interface DeleteParams {
 					kind: Kind
@@ -12784,7 +13044,8 @@ declare global {
 			namespace StampVariableTemplateReference {
 				interface Params {
 					templateId: number
-					ownerSlug: string
+					/** Absent once the pub has an owner slug. */
+					ownerSlug?: string
 				}
 				interface Response {
 					library?: Library.Response
@@ -13011,11 +13272,15 @@ declare global {
 				interface CloneParams {
 					id: number
 					name?: string
+					/** File the copy under this pipeline (`LibraryPipeline.specId`); absent or null = administrators only. */
+					createdForSpecId?: number | null
 				}
 				interface UpdateParams {
 					id: number
 					name?: string
 					fields?: Record<string, string>
+					/** File it under this pipeline (`LibraryPipeline.specId`), or null to clear; absent = unchanged. */
+					createdForSpecId?: number | null
 					/**
 					 * 🚧 R54: hide it from session owners' prompt choice (or offer
 					 * it again). Allowed on a built-in prompt too — it is the
@@ -13484,8 +13749,8 @@ declare global {
 			namespace Fork {
 				interface Params {
 					slug: string
-					/** The owner segment the admin picks — plugin slug grammar, never `core`. */
-					ownerSlug: string
+					/** The owner segment while the pub has no owner slug; absent once it has one. */
+					ownerSlug?: string
 					name: string
 					label: string
 				}
@@ -13582,6 +13847,8 @@ declare global {
 						startedAt: string
 						/** Which family of registration started it: event, action or routine; null when none did. */
 						triggerFamily: string | null
+						/** What a routine-log line is (a run, a skip, a pause, a note); null on a row that is not a routine's; absent from a single run's read. */
+						routineKind?: SdkRoutineLogEntryV1["kind"] | null
 						/** The registration that started it, as its derived key; null when none did. */
 						registrationKey: string | null
 						/** The receipt's trigger source. */
@@ -15091,6 +15358,7 @@ declare global {
 						| "charaVaultEncryptedToken"
 						| "charaVaultTokenIv"
 						| "charaVaultTokenAuthTag"
+						| "ownerSlug"
 					>
 					ollamaSettings: Omit<SelectOllamaSettings, "id">
 					// koboldCppManagedAdminPassword is deliberately never sent to
@@ -15265,6 +15533,28 @@ declare global {
 				interface Response {
 					success: boolean
 					enabled: boolean
+				}
+			}
+			/**
+			 * The pub's owner slug, read by administrators only: null until
+			 * stated; `suggested` is the one owner slug rows already made here
+			 * use, only while it is null.
+			 */
+			namespace GetOwnerSlug {
+				interface Params {}
+				interface Response {
+					ownerSlug: string | null
+					suggested: string | null
+				}
+			}
+			/** Change the pub's owner slug (administrators only); only new items take it. */
+			namespace UpdateOwnerSlug {
+				interface Params {
+					ownerSlug: string
+				}
+				interface Response {
+					success: boolean
+					ownerSlug: string
 				}
 			}
 			/**
@@ -18023,16 +18313,19 @@ declare global {
 			}
 
 			/**
-			 * A database a recovery set aside, or an attempted restore that did
-			 * not open. Never deleted automatically — listed here so the owner
-			 * can reclaim the disk without going back to the recovery page,
-			 * which is unreachable once the instance is working again.
+			 * A database a recovery set aside, a restore that did not open, or
+			 * the original kept by a database engine conversion. Never deleted
+			 * automatically — listed here so the owner can reclaim the disk
+			 * without going back to the recovery page, which is unreachable once
+			 * the instance is working again.
 			 */
 			interface SetAsideRow {
 				name: string
 				bytes: number
 				modifiedAt: string
-				kind: "broken" | "restore-failed"
+				kind: "broken" | "restore-failed" | "kept-original"
+				/** On the kept original of a move whose table check named tables: those names as stored. */
+				suspectTables?: string[]
 			}
 
 			namespace List {

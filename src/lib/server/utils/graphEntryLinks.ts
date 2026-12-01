@@ -81,10 +81,21 @@ export interface GraphEntryLink {
  * `null` when the session has no lorebook, which is the same answer
  * `graph_relationships` gives and means "there is no graph here" rather than
  * "there is one and it is empty".
+ *
+ * `opts.edgeReadingOf`: asked once, after the session's own reading is read and
+ * given it, for the reading of the attached book to read at in place of the
+ * session's own — a speaker with a Memory is told only of the links formed by
+ * then (`speakerMemoryReadingOf`). Absent, or answering nothing, the session's
+ * reading.
  */
 export async function readGraphEntryLinks(
 	db: Db,
-	sessionId: number
+	sessionId: number,
+	opts: {
+		edgeReadingOf?: (
+			sessionReading: Awaited<ReturnType<typeof sessionReadingOf>>
+		) => Promise<Parameters<typeof rowsOnReading>[2] | undefined>
+	} = {}
 ): Promise<GraphEntryLink[] | null> {
 	const [session] = await db
 		.select({ lorebookId: schema.sessions.lorebookId })
@@ -100,12 +111,16 @@ export async function readGraphEntryLinks(
 	const ownBook = await ownBookOf(db, sessionId)
 	if (!session?.lorebookId && !ownBook) return null
 	const out: GraphEntryLink[] = []
+	let memoryAt: Parameters<typeof rowsOnReading>[2] | undefined
 	if (session?.lorebookId) {
 		const lorebookId = session.lorebookId
-		const reading = (await sessionReadingOf(db, sessionId)) ?? {
-			lorebookId,
-			...MAIN_HEAD
-		}
+		const own = await sessionReadingOf(db, sessionId)
+		memoryAt = await opts.edgeReadingOf?.(own)
+		const reading = memoryAt ??
+			own ?? {
+				lorebookId,
+				...MAIN_HEAD
+			}
 		out.push(...(await bookEntryLinks(db, lorebookId, reading, sessionId)))
 	}
 	if (ownBook && ownBook.id !== session?.lorebookId) {
@@ -115,7 +130,8 @@ export async function readGraphEntryLinks(
 		// Beside an attached lorebook, an end in the lorebook is read on the
 		// session's own reading: its line, its moment, its held names.
 		const sessionReading = session?.lorebookId
-			? ((await sessionReadingOf(db, sessionId)) ?? {
+			? (memoryAt ??
+				(await sessionReadingOf(db, sessionId)) ?? {
 					lorebookId: session.lorebookId,
 					...MAIN_HEAD
 				})

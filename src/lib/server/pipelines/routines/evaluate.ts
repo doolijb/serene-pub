@@ -1,7 +1,15 @@
 /**
  * 🚧 **Cadence evaluation** (PLAN-layering D2, D7, R5, R9, R15–R21; lane 6,
- * 2026-10-20) — at a session moment, which of the session's routines come
- * due.
+ * 2026-10-20) — at a session moment, which of the session's routine groups
+ * come due.
+ *
+ * The unit is a **group firing** (RG2): a declared routine group, or a
+ * routine with none — a group of one. One cadence counter per (session,
+ * group) decides when it is due, and one queue entry carries the whole
+ * firing. A group's `when` decides the whole firing. A member that is Off is
+ * skipped inside it and the group keeps step; a group of Off members is not
+ * evaluated. A group never wakes itself: a moment one of its members' writes
+ * caused wakes none of it.
  *
  * The host evaluates cadences only at moments: every session event (each
  * routine whose cadence wakes on `event`, and the moments five of them are —
@@ -16,17 +24,19 @@
  *    sandbox — a verdict and its state, no data out (R9) — and never when
  *    the scripts kill switch is off.
  *  · **Off** routines are not evaluated (R37): an Off routine keeps no time.
+ *    A group with no member that is on keeps none either.
  *  · **System-clock** cadences wait for the session's first interaction
  *    since the process started (R21) and sleep while a cap paused them (R11).
  *  · **Not recursive** (R19): a routine never wakes itself, and a moment a
  *    routine's own write caused wakes other routines one level deep only —
  *    the reckoning moving the clock wakes a Timeline Cron, whose own writes
  *    wake nothing.
- *  · A routine's `when` (R31) is asked once its cadence is due; when it
- *    does not hold the routine does not fire, keeps its cadence state and
- *    leaves an inspector line.
+ *  · A `when` (R31) is asked once the cadence is due; when it does not hold
+ *    nothing fires, the cadence state is kept and one inspector line says so
+ *    for the whole firing.
  *  · A Timeline Cron or story-clock Schedule skipped because the clock
- *    jumped past its ceiling leaves an inspector line (R19).
+ *    jumped past its ceiling leaves one inspector line per group (R19).
+ *  · A session with no declared group reads no routine groups.
  */
 import { v4 as uuidv4 } from "uuid"
 import { eq } from "drizzle-orm"
@@ -40,15 +50,25 @@ import {
 	storyTimeText,
 	type CadenceDef,
 	type CadenceMoment,
+	type CadenceRef,
 	type CadenceState,
 	type CadenceVerdict,
+	type ConditionDecl,
 	type EffectiveRegistration,
 	type RoutineCause,
+	type RoutineCaps,
 	type StoryTime
 } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
+import { MAIN_STORY_LANE } from "$lib/server/channels/storyChannels"
 import type { SessionIo } from "$lib/server/pipelines/runtime/liveRow"
-import { cadenceStateOf, saveCadenceState } from "$lib/server/pipelines/routines/state"
+import { groupSettingsOf, type SessionRegistrations, type SessionRoutineGroups } from "$lib/server/pipelines/registrations/resolve"
+import {
+	cadenceStateOf,
+	groupCadenceStateOf,
+	saveCadenceState,
+	saveGroupCadenceState
+} from "$lib/server/pipelines/routines/state"
 import { routinesEnabled, type RoutineRunFact } from "$lib/server/pipelines/routines/runs"
 import { isResumed, pauseOf } from "$lib/server/pipelines/routines/interaction"
 
@@ -71,25 +91,106 @@ export interface MomentContext {
 	fromRoutine?: RoutineRunFact
 }
 
-/** A session's routines a moment could wake: registered, not Off, not the one whose write caused it. */
-export function wakeableRoutines(
-	effective: readonly EffectiveRegistration[],
-	fromRoutine?: Pick<RoutineRunFact, "registrationKey">
-): Array<EffectiveRegistration & { trigger: { family: "routine" } }> {
-	return effective.filter(
-		(r) =>
-			r.trigger.family === "routine" &&
-			(r.mode ?? "full") !== "off" &&
-			r.key !== fromRoutine?.registrationKey
-	) as Array<EffectiveRegistration & { trigger: { family: "routine" } }>
+/** An effective registration of the routine family. */
+export type RoutineRegistration = EffectiveRegistration & { trigger: { family: "routine"; cadence: CadenceRef } }
+
+/** What fires together (RG2): a declared routine group, or a routine with none (a group of one). */
+export interface RoutineUnit {
+	/** The routine group's key; a group of one: the routine's registration key. */
+	key: string
+	/** A declared group keeps its cadence state on its session row; a group of one on the routine's own row. */
+	declared: boolean
+	cadence: CadenceRef
+	when?: ConditionDecl
+	allowStacking: boolean
+	caps?: RoutineCaps
+	label?: unknown
+	/** Every routine of the group, Off ones too, in `order` then key. */
+	members: RoutineRegistration[]
 }
 
-/** The moment kinds a set of routines wakes on. */
-export function wakesOf(routines: ReadonlyArray<EffectiveRegistration>): Set<string> {
+/**
+ * The firing units of a session's routines, in the resolver's order. A
+ * routine naming an effective group joins that group's unit, created at its
+ * first member's position; any other routine is a unit of one.
+ */
+export function routineUnitsOf(
+	effective: readonly EffectiveRegistration[],
+	groups: SessionRoutineGroups["groups"] | null | undefined
+): RoutineUnit[] {
+	const units: RoutineUnit[] = []
+	const declared = new Map<string, RoutineUnit>()
+	const decls = new Map((groups ?? []).map((g) => [g.key, g]))
+	for (const r of effective) {
+		if (r.trigger.family !== "routine") continue
+		const reg = r as RoutineRegistration
+		const g = r.group !== undefined ? decls.get(r.group) : undefined
+		if (!g) {
+			units.push({
+				key: reg.key,
+				declared: false,
+				cadence: reg.trigger.cadence,
+				...(reg.when ? { when: reg.when as ConditionDecl } : {}),
+				allowStacking: reg.allowStacking === true,
+				...(reg.caps ? { caps: reg.caps } : {}),
+				...(reg.label !== undefined ? { label: reg.label } : {}),
+				members: [reg]
+			})
+			continue
+		}
+		let unit = declared.get(g.key)
+		if (!unit) {
+			unit = { key: g.key, declared: true, cadence: g.cadence, allowStacking: false, label: g.label, members: [] }
+			declared.set(g.key, unit)
+			units.push(unit)
+		}
+		unit.members.push(reg)
+	}
+	for (const unit of declared.values()) {
+		const g = decls.get(unit.key)!
+		const s = groupSettingsOf(g, unit.members)
+		unit.allowStacking = s.allowStacking
+		if (s.when) unit.when = s.when
+		if (s.caps) unit.caps = s.caps
+	}
+	return units
+}
+
+/** The units a moment could wake: one member at least that is not Off, none of them the routine whose write caused it. */
+export function wakeableUnits(
+	units: readonly RoutineUnit[],
+	fromRoutine?: Pick<RoutineRunFact, "registrationKey">
+): RoutineUnit[] {
+	return units.filter(
+		(u) =>
+			u.members.some((m) => (m.mode ?? "full") !== "off") &&
+			!u.members.some((m) => m.key === fromRoutine?.registrationKey)
+	)
+}
+
+/** The moment kinds a set of units (or of routine registrations) wakes on. */
+export function wakesOf(
+	units: ReadonlyArray<{ cadence: CadenceRef } | EffectiveRegistration>
+): Set<string> {
 	const out = new Set<string>()
-	for (const r of routines)
-		if (r.trigger.family === "routine") for (const k of cadenceMomentKinds(getCadence(r.trigger.cadence.id))) out.add(k)
+	for (const u of units) {
+		const ref = "cadence" in u ? u.cadence : u.trigger.family === "routine" ? u.trigger.cadence : undefined
+		if (ref) for (const k of cadenceMomentKinds(getCadence(ref.id))) out.add(k)
+	}
 	return out
+}
+
+/** The session's declared groups; null — nothing read — unless some routine names one. */
+export async function declaredGroupsOf(
+	db: Db,
+	resolved: Pick<SessionRegistrations, "effective" | "sessionId" | "genreId" | "presetId">
+): Promise<SessionRoutineGroups | null> {
+	if (!resolved.effective.some((r) => r.trigger.family === "routine" && r.group !== undefined)) return null
+	const { sessionRoutineGroups } = await import("$lib/server/pipelines/registrations/resolve")
+	return await sessionRoutineGroups(db, resolved.sessionId, {
+		genreId: resolved.genreId,
+		presetId: resolved.presetId
+	})
 }
 
 /** A participant reference, when a value is one. */
@@ -113,9 +214,6 @@ export function causeOf(moment: CadenceMoment, ctx: { at: number; event?: string
 		if (typeof p.round === "number") base.round = p.round
 		if (p.turnsBy && typeof p.turnsBy === "object") base.turnsBy = { ...(p.turnsBy as Record<string, number>) }
 		if (Array.isArray(p.speakers)) base.speakers = p.speakers.filter((x): x is string => typeof x === "string")
-		// 🚧 Only a genre that declares `shape.turnSeatChanges: true` has it on the payload.
-		if (moment.kind === "turn-ended" && Array.isArray(p.turnSeatChanges))
-			base.turnSeatChanges = p.turnSeatChanges as NonNullable<RoutineCause["turnSeatChanges"]>
 	}
 	if (typeof p.sceneId === "number") base.sceneId = p.sceneId
 	const castMember = refOf(p.ref)
@@ -185,6 +283,12 @@ export async function scriptVerdict(
 	return { due: false, state, reason: "its script said nothing" }
 }
 
+/** A group's label in English, when it has one. */
+export const labelNameOf = (v: unknown): string | undefined => {
+	const text = typeof v === "string" ? v : (v as { en?: unknown } | null | undefined)?.en
+	return typeof text === "string" && text.trim() ? text : undefined
+}
+
 /** "from 412-03-05 22:30 to 412-03-08 09:00" — what a jump says beside its ceiling. */
 const jumpWords = (from: StoryTime, to: StoryTime) => {
 	try {
@@ -205,7 +309,9 @@ export async function evaluateMoments(
 	sessionId: number,
 	moments: ReadonlyArray<{ moment: CadenceMoment; event?: string; payload?: unknown }>,
 	ctx: MomentContext,
-	resolved?: Awaited<ReturnType<typeof import("$lib/server/pipelines/registrations/resolve").effectiveRegistrations>>
+	resolved?: Awaited<ReturnType<typeof import("$lib/server/pipelines/registrations/resolve").effectiveRegistrations>>,
+	/** The session's declared groups, when the caller holds them; undefined: read them when a routine names one. */
+	groups?: SessionRoutineGroups | null
 ): Promise<string[]> {
 	const queued: string[] = []
 	if (!routinesEnabled() || !moments.length) return queued
@@ -217,29 +323,37 @@ export async function evaluateMoments(
 		const { effectiveRegistrations } = await import("$lib/server/pipelines/registrations/resolve")
 		const regs = resolved === undefined ? await effectiveRegistrations(db, sessionId) : resolved
 		if (!regs) return queued
-		const wakeable = wakeableRoutines(regs.effective, ctx.fromRoutine)
+		const declared = groups === undefined ? await declaredGroupsOf(db, regs) : groups
+		const wakeable = wakeableUnits(routineUnitsOf(regs.effective, declared?.groups), ctx.fromRoutine)
 		if (!wakeable.length) return queued
 		// 🚧 R56: a routine whose pipeline needs a model nothing here serves is
 		// disabled — not evaluated, as if Off — never a run that fails.
 		const { unservedPipelines } = await import("$lib/server/pipelines/registrations/unserved")
-		const unserved = await unservedPipelines(db, wakeable.map((r) => r.pipeline))
-		const routines = wakeable.filter((r) => !unserved.has(r.pipeline))
-		if (!routines.length) return queued
+		const unserved = await unservedPipelines(db, wakeable.flatMap((u) => u.members.map((m) => m.pipeline)))
+		const units = wakeable
+			.map((u) => ({ ...u, members: u.members.filter((m) => !unserved.has(m.pipeline)) }))
+			.filter((u) => u.members.some((m) => (m.mode ?? "full") !== "off"))
+		if (!units.length) return queued
 		const { routineQueue, routineLine } = await import("$lib/server/pipelines/routines/run")
 		let sessionFacts: Readonly<Record<string, unknown>> | undefined
 		let values: unknown
 		for (const { moment, event, payload } of moments) {
-			for (const r of routines) {
-				const ref = r.trigger.cadence
+			for (const unit of units) {
+				const ref = unit.cadence
 				const def = getCadence(ref.id)
 				if (!def || !cadenceMomentKinds(def).includes(moment.kind)) continue
 				if (cadenceClock(ref) === "system") {
 					// R21: after a restart, nothing on the system clock until someone plays.
 					if (!isResumed(sessionId)) continue
 					// R11: a cap paused it until the next interaction.
-					if (pauseOf(sessionId, r.key)) continue
+					if (pauseOf(sessionId, unit.key)) continue
 				}
-				const state = await cadenceStateOf(db, sessionId, r.key, ref, regs.rows.session)
+				// Every line about the whole firing, and its queue entry, go under the first member that is on.
+				const first = unit.members.find((m) => (m.mode ?? "full") !== "off")!
+				const name = unit.declared ? labelNameOf(unit.label) : undefined
+				const state = unit.declared
+					? await groupCadenceStateOf(db, sessionId, unit.key, ref, declared?.rows)
+					: await cadenceStateOf(db, sessionId, unit.key, ref, regs.rows.session)
 				const verdict =
 					def.evaluate === "host"
 						? cadenceDue(ref, moment, state)
@@ -249,34 +363,46 @@ export async function evaluateMoments(
 								cadenceOptionsOf(ref),
 								moment,
 								state,
-								`cadence:${sessionId}:${r.key}`,
+								`cadence:${sessionId}:${unit.key}`,
 								(sessionFacts ??= await sessionTurnFacts(db, sessionId))
 							)
-				// A routine's `when` (R31) is asked as the event path asks it, over the
-				// session's published values, once a cadence says it is due. A
-				// routine whose `when` fails fires nothing and keeps the cadence
-				// state it had: it is due again at the next moment it wakes on.
-				if (verdict.due && r.when) {
+				// A `when` (R31) is asked as the event path asks it, over the
+				// session's published values, once a cadence says it is due: once for
+				// the whole firing. A firing whose `when` fails fires nothing and
+				// keeps the cadence state it had: it is due again at the next moment
+				// it wakes on.
+				if (verdict.due && unit.when) {
 					const { whenHolds } = await import("$lib/server/pipelines/registrations/resolve")
 					const { publishedValues } = await import("$lib/server/pipelines/entities/publishedValues")
-					const held = await whenHolds(db, sessionId, [r], (values ??= await publishedValues(db, sessionId)))
+					const held = await whenHolds(
+						db,
+						sessionId,
+						[{ ...first, when: unit.when }],
+						(values ??= await publishedValues(db, sessionId))
+					)
 					if (!held.run.length) {
 						await routineLine(db, {
-							firing: { sessionId, registrationKey: r.key, pipeline: r.pipeline },
+							firing: { sessionId, registrationKey: first.key, pipeline: first.pipeline },
 							reason: "Skipped: its `when` condition does not hold now",
-							kind: "skipped"
+							peopleSentence: "Skipped: its condition does not hold now.",
+							kind: "skipped",
+							...(name ? { name } : {})
 						})
 						continue
 					}
 				}
-				if (!same(verdict.state, state)) await saveCadenceState(db, sessionId, r.key, verdict.state)
+				if (!same(verdict.state, state)) {
+					if (unit.declared) await saveGroupCadenceState(db, sessionId, unit.key, verdict.state)
+					else await saveCadenceState(db, sessionId, unit.key, verdict.state)
+				}
 				if (!verdict.due) {
 					if (verdict.reason?.startsWith("Skipped:") && moment.kind === "story-clock-moved")
 						await routineLine(db, {
-							firing: { sessionId, registrationKey: r.key, pipeline: r.pipeline },
+							firing: { sessionId, registrationKey: first.key, pipeline: first.pipeline },
 							reason: `${verdict.reason}${jumpWords(moment.from, moment.to)}`,
 							kind: "skipped",
-							forPeople: true
+							forPeople: true,
+							...(name ? { name } : {})
 						})
 					continue
 				}
@@ -285,17 +411,26 @@ export async function evaluateMoments(
 						id: uuidv4(),
 						db,
 						sessionId,
-						registrationKey: r.key,
-						pipeline: r.pipeline,
+						registrationKey: first.key,
+						pipeline: first.pipeline,
 						cause: causeOf(moment, { at: ctx.at, event, payload }),
 						firedAt: { ...(ctx.firedAt ?? {}) },
 						depth: ctx.fromRoutine ? ctx.fromRoutine.depth + 1 : 0,
+						...(cadenceClock(unit.cadence) === "system" || ctx.fromRoutine?.startedByTick ? { startedByTick: true as const } : {}),
 						...(ctx.io ? { io: ctx.io } : {}),
-						queuedAt: Date.now()
+						queuedAt: Date.now(),
+						...(unit.declared
+							? {
+									group: {
+										key: unit.key,
+										members: unit.members.map((m) => ({ registrationKey: m.key, pipeline: m.pipeline }))
+									}
+								}
+							: {})
 					},
-					{ allowStacking: r.allowStacking === true }
+					{ allowStacking: unit.allowStacking }
 				)
-				if (outcome.queued) queued.push(r.key)
+				if (outcome.queued) queued.push(unit.key)
 			}
 		}
 	} catch (err) {
@@ -361,15 +496,17 @@ export async function onSessionEvent(
 		const { effectiveRegistrations } = await import("$lib/server/pipelines/registrations/resolve")
 		const resolved = await effectiveRegistrations(db, ev.sessionId)
 		if (!resolved) return []
-		const wakes = wakesOf(wakeableRoutines(resolved.effective, ev.fromRoutine))
+		const groups = await declaredGroupsOf(db, resolved)
+		const wakes = wakesOf(wakeableUnits(routineUnitsOf(resolved.effective, groups?.groups), ev.fromRoutine))
 		if (!wakes.size) return []
 		const p = (ev.payload && typeof ev.payload === "object" ? ev.payload : {}) as Record<string, unknown>
 		const moments: Array<{ moment: CadenceMoment; event?: string; payload?: unknown }> = []
 		const of = (moment: CadenceMoment) => moments.push({ moment, event: ev.event, payload: ev.payload })
 		// R51: every lane's lines are turns, but core's turn and round
-		// cadences count the story's lane; another lane's turn reaches a
-		// routine only through an `onEvent` cadence (the `event` moment below).
-		const storyLane = p.lane === undefined || p.lane === "main"
+		// cadences count the main story lane; another lane's turn (a further
+		// story channel's too) reaches a routine only through an `onEvent`
+		// cadence (the `event` moment below).
+		const storyLane = p.lane === undefined || p.lane === MAIN_STORY_LANE
 		switch (ev.event) {
 			case sdkSessionEvents.turnEnded:
 				if (wakes.has("turn-ended") && storyLane && typeof p.turn === "number")
@@ -430,7 +567,8 @@ export async function onSessionEvent(
 				...(ev.io ? { io: ev.io } : {}),
 				...(ev.fromRoutine ? { fromRoutine: ev.fromRoutine } : {})
 			},
-			resolved
+			resolved,
+			groups
 		)
 	} catch (err) {
 		console.warn(`[routines] ${ev.event} in session ${ev.sessionId} was not evaluated:`, err)

@@ -172,7 +172,7 @@ describe("refusals", () => {
 			branches
 		})
 		expect(moveDownSentence(p[0], words)).toBe(
-			"C is not a line B was forked from. An entry moves only down the tree, toward main."
+			"C is not a line B was forked from. An entry moves only down the tree, toward Main."
 		)
 		const history = row({ id: 1, isHistory: true, name: "Day 4" })
 		expect(

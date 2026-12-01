@@ -3,9 +3,18 @@
  * itself once the order has been written, and how far.
  *
  * One listener, run by `emitSessionEvent` on `turn-order-changed` and
- * nowhere else. It reads two things — the session's `autoAdvance` field
- * (through the settings document, so the §4.13 cascade applies) and the
- * `cause` the recompute carried — and fires the head entry or does not.
+ * nowhere else. It reads the session's Auto-advance (through the settings
+ * document, so the §4.13 cascade applies) and the `cause` the recompute
+ * carried, and fires the head entry or does not.
+ *
+ * Auto-advance is two fields: the switch `autoAdvance` (a boolean; ⏳ an old
+ * `off` · `next` · `round` is read through `autoAdvanceOf`) and how far,
+ * `autoAdvanceRuns`. A genre that does not declare the switch never
+ * auto-advances, one that declares it with no extent fires nothing, and a
+ * session on an old Manual turn order reads off. ⏳ Both old readings stay
+ * for what the stored-data pass (`pipelines/boot/turnControlsPass.ts`) never
+ * converts: a plugin preset's settings, projected as declared, and the
+ * sessions the pass leaves and lists at boot.
  *
  * ```
  * off    never
@@ -13,6 +22,7 @@
  * round  the head on a person's cause, AND again on an auto run's own
  *        cause, until the order empties or reaches a person's entry
  * ```
+ * (`next` and `round` are the extent, `autoAdvanceRuns`, with the switch on.)
  *
  * 🚧 **A planned turn** (`via: 'plan'`, Lair character turns, owner ruling
  * 2026-09-30) is the rest of a turn already taken: the run that planned it
@@ -48,6 +58,7 @@
 import { readTurnOrder, type EventCause } from "@serene-pub/sdk"
 import type { SessionIo } from "$lib/server/pipelines/runtime/liveRow"
 import { fireTurnEntry } from "$lib/server/sessions/fireTurn"
+import { autoAdvanceOf, oldManualOf, type AutoAdvanceSetting } from "$lib/server/sessions/turnControlsMapping"
 
 /** How many turns one send may fire before the round is declared runaway. */
 export const MAX_AUTO_ADVANCE_PER_SEND = 12
@@ -102,7 +113,12 @@ export type AutoAdvanceMode = "off" | "next" | "round"
 export interface AutoAdvanceOutcome {
 	fired: boolean
 	mode: AutoAdvanceMode
-	/** Why not, when it did not: cause · empty · person · cap · off. */
+	/**
+	 * Why not, when it did not: cause · empty · person · cap · off (the switch
+	 * is off, the genre does not declare it, or the session is on an old Manual
+	 * turn order) · no-extent (the switch is on and the genre states no extent)
+	 * · settings (the settings document could not be read).
+	 */
 	reason?: string
 	runId?: string
 }
@@ -193,22 +209,31 @@ async function decideAndFire(
 		(kind === "run" && (cause?.auto === true || planned))
 	if (!mayFire) return { fired: false, mode: "off", reason: "cause" }
 
-	let mode: AutoAdvanceMode = "next"
+	let setting: AutoAdvanceSetting
 	try {
 		const { resolveSessionSettings } = await import(
 			"$lib/server/sessions/settings"
 		)
 		const doc = await resolveSessionSettings(db, opts.sessionId)
-		const declared = doc?.fields?.autoAdvance
-		if (declared === "off" || declared === "next" || declared === "round")
-			mode = declared
+		const manual = doc
+			? await oldManualOf(db, { sessionId: opts.sessionId, genreId: doc.genreId, pipelines: doc.pipelines })
+			: false
+		setting = autoAdvanceOf(doc?.fields?.autoAdvance, doc?.fields?.autoAdvanceRuns, { manual })
 	} catch (err) {
-		// The settings document is the cascade (§4.13); if it cannot be read
-		// the safe answer is core's own default, not a guess at the genre's.
+		// Core supplies no default: a settings document that cannot be read
+		// fires nothing, and the person can press Continue.
 		console.warn("[autoAdvance] could not read the session's settings:", err)
+		return { fired: false, mode: "off", reason: "settings" }
 	}
 
-	if (mode === "off") return { fired: false, mode, reason: "off" }
+	if (!setting.on) return { fired: false, mode: "off", reason: "off" }
+	if (setting.runs === null) {
+		console.warn(
+			`[autoAdvance] session ${opts.sessionId}: Auto-advance is on, but this genre does not say how far it runs.`
+		)
+		return { fired: false, mode: "off", reason: "no-extent" }
+	}
+	const mode: AutoAdvanceMode = setting.runs
 	// `next` fires once per send, and only on the send itself — or on the
 	// planned turns that send's turn goes on with.
 	if (mode === "next" && kind !== "user" && !planned)

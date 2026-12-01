@@ -1,0 +1,36 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/scenes/liveScenes.castRule.int.test.ts > probe — what one refresh costs > statements per refresh, by a speaker already in the cast and by a new one
+Using PGlite database at: /tmp/serene-pub-vitest-castrule-zk7pez/data/serene-pub.db
+
+stdout | src/lib/server/scenes/liveScenes.castRule.int.test.ts > probe — what one refresh costs > statements per refresh, by a speaker already in the cast and by a new one
+[wt-1a refresh] same=82 new=87
+
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > probe — what one refresh costs > statements per refresh, by a speaker already in the cast and by a new one 2058ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > who sent a line > a speaker is listed; a seated, active, silent seat and a silent player seat are not 93ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > who sent a line > a name only in a speech tag or spoken to is not listed, and no member is minted for it 63ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > benching plays no part > benched after speaking is listed; benched and silent is not 71ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the place rule > a member whose own place at its line differs from the scene's place is not listed; the same place is 189ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the place rule > a member with no own place is listed; a place is compared as words 137ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the place rule > a genre that declares no place key lists a member whose place differs 79ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the place rule > a member who spoke once elsewhere and once in the scene's place is listed 143ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the place rule > the scene's place is read as of each line, not as it stands now 187ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > each live write > refresh adds a new speaker, never a silent seat, and a line by one already in writes nothing 132ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > each live write > close lists the speakers of the range it closes at 708ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > each live write > move: a speaker moved out of the range leaves the cast 94ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > each live write > merge: the joined scene lists the speakers of both 132ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the latest write of a scene's cast stands > a hand-written cast on an open scene is replaced at the next refresh that differs 114ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the latest write of a scene's cast stands > a closed scene's stored cast is untouched by later lines and a later scene's open and refresh 120ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the window > open and close hold the story clock at their lines 81ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  14:29:33
+   Duration  8.34s (transform 3.21s, setup 13ms, import 1.80s, tests 6.43s, environment 0ms)
+

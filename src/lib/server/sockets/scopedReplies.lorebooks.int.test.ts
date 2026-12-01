@@ -406,7 +406,7 @@ describe("lorebook-family replies carry their scope key", () => {
 			async (emit) => {
 				forked = await a.amendmentsForkHandler.handler(
 					socket,
-					{ lorebookId, name: "What if" },
+					{ lorebookId, name: "What if", forkYear: 3 },
 					emit
 				)
 			},

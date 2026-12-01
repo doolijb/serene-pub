@@ -6,7 +6,7 @@
  *
  * A member's line, an action a person fires, a form answer, an owner's
  * setting change — and Run now (R39). Each sets the session's
- * `last_interaction_at` and resets `routine_runs_since_interaction`
+ * `last_interaction_at` and resets `routine_group_runs`
  * (`noteInteraction`), and resumes the session's system-clock routines.
  *
  * ## After a restart (R21)
@@ -20,13 +20,26 @@
  *
  * ## The caps (R11)
  *
- * Each system-clock routine run checks the session's effective **idle cron
- * timeout** and **most cron runs in a row** — min(system, the owner's user
- * setting, the registration's caps) — and past either the routine pauses,
- * with its reason ("Paused: no one has played for 3 days" / "Paused after
- * 12 runs in a row"), until the next interaction.
+ * The caps are checked per routine group (a group of one is the routine).
+ * Each system-clock firing checks the group's effective **idle cron timeout**
+ * and **most cron runs in a row** — min(system, the owner's user setting,
+ * the session's Keep running, the group's caps) — and past either the group
+ * pauses, with its reason ("Paused: no one has played for 3 days" / "Paused
+ * after 12 runs in a row"), until the next interaction. Runs are counted per
+ * group key in `sessions.routine_group_runs`, reset by an interaction; only
+ * system-clock firings that are not Run now are counted.
+ *
+ * Keep running while nobody is playing (`sessions.idle_run_minutes`) governs
+ * every firing whose chain began at a system tick, at any depth. Null is off:
+ * the routines run only while someone is playing the session (`sessionHeldOpen`:
+ * its tab on screen, and they did something in the last 10 minutes)
+ * and the group pauses, once, with `KEEP_RUNNING_OFF` when nobody is; the
+ * caps above still apply while someone is. A number keeps them running
+ * after everyone has left, up to that time. Run now and a chain that began at
+ * a send are not governed.
  */
 import { eq, sql } from "drizzle-orm"
+import { sessionHeldOpen } from "$lib/server/sessions/heldOpen"
 import type { RoutineCaps } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
 
@@ -36,7 +49,7 @@ export type InteractionKind = "line" | "action" | "form" | "setting" | "run-now"
 interface InteractionFacts {
 	/** Sessions resumed since this process started → their last interaction (epoch ms). */
 	resumed: Map<number, number>
-	/** Routines paused by a cap, per session: registration key → the reason. */
+	/** Routine groups paused by a cap, per session: group key → the reason. */
 	paused: Map<number, Map<string, string>>
 }
 
@@ -48,7 +61,7 @@ const facts = ((globalThis as Record<symbol, unknown>)[KEY] ??= {
 
 /**
  * A person interacted with the session: stamp it, reset the runs-in-a-row
- * count, resume its crons (R21) and lift every cap's pause (R11). Never
+ * counts, resume its crons (R21) and lift every cap's pause (R11). Never
  * throws — an interaction is the person's, and it has already happened.
  */
 export async function noteInteraction(db: Db, sessionId: number, _kind: InteractionKind): Promise<void> {
@@ -59,7 +72,7 @@ export async function noteInteraction(db: Db, sessionId: number, _kind: Interact
 	try {
 		await db
 			.update(schema.sessions)
-			.set({ lastInteractionAt: new Date(now), routineRunsSinceInteraction: 0 })
+			.set({ lastInteractionAt: new Date(now), routineGroupRuns: {} })
 			.where(eq(schema.sessions.id, sessionId))
 	} catch (err) {
 		console.warn(`[routines] the interaction with session ${sessionId} was not stamped:`, err)
@@ -81,24 +94,39 @@ export function _resetInteractions(): void {
 	facts.paused.clear()
 }
 
-/** The routine's pause by a cap, if it is paused. */
-export const pauseOf = (sessionId: number, key: string): string | undefined => facts.paused.get(sessionId)?.get(key)
+/**
+ * The routine group's pause, if it is paused. A `KEEP_RUNNING_OFF` pause
+ * reads as no pause while someone is playing the session (visible, acted within
+ * 10 minutes).
+ */
+export function pauseOf(sessionId: number, groupKey: string): string | undefined {
+	const why = facts.paused.get(sessionId)?.get(groupKey)
+	return why === KEEP_RUNNING_OFF && sessionHeldOpen(sessionId) ? undefined : why
+}
 
-/** Pause a routine until the next interaction; true when it was not paused already. */
-export function pause(sessionId: number, key: string, reason: string): boolean {
+/** Remove the group's pause, only when it was stored with this reason. */
+export function liftPause(sessionId: number, groupKey: string, reason: string): void {
+	const m = facts.paused.get(sessionId)
+	if (m?.get(groupKey) === reason) m.delete(groupKey)
+}
+
+/** Pause a routine group until the next interaction; true when it was not paused already. */
+export function pause(sessionId: number, groupKey: string, reason: string): boolean {
 	let m = facts.paused.get(sessionId)
 	if (!m) facts.paused.set(sessionId, (m = new Map()))
-	const fresh = !m.has(key)
-	m.set(key, reason)
+	const fresh = !m.has(groupKey)
+	m.set(groupKey, reason)
 	return fresh
 }
 
-/** A count of runs since the last interaction went up by one (a system-clock routine ran). */
-export async function countSystemClockRun(db: Db, sessionId: number): Promise<void> {
+/** A group's count of runs since the last interaction went up by one (a system-clock firing ran). */
+export async function countSystemClockRun(db: Db, sessionId: number, groupKey: string): Promise<void> {
 	try {
 		await db
 			.update(schema.sessions)
-			.set({ routineRunsSinceInteraction: sql`coalesce(${schema.sessions.routineRunsSinceInteraction}, 0) + 1` })
+			.set({
+				routineGroupRuns: sql`jsonb_set(coalesce(${schema.sessions.routineGroupRuns}, '{}'::jsonb), array[${groupKey}]::text[], to_jsonb(coalesce((${schema.sessions.routineGroupRuns} ->> ${groupKey})::int, 0) + 1))`
+			})
 			.where(eq(schema.sessions.id, sessionId))
 	} catch (err) {
 		console.warn(`[routines] the run count of session ${sessionId} was not kept:`, err)
@@ -116,17 +144,29 @@ const lower = (...vs: Array<number | null | undefined>): number | null => {
 	return xs.length ? Math.min(...xs) : null
 }
 
-/** min(system, the owner's user setting, the registration's caps) — R11. Pure. */
+/**
+ * min(system, the owner's user setting, the session's Keep running, the routine group's caps — a group of one: the routine's own) — R11 as RG2 has it.
+ * Pure. A session whose Keep running is off is checked before this (`KEEP_RUNNING_OFF`): `lower()` reads null as no limit.
+ */
 export function capsOf(
 	system: Partial<EffectiveCaps> | null | undefined,
 	user: Partial<EffectiveCaps> | null | undefined,
-	registration: RoutineCaps | null | undefined
+	group: RoutineCaps | null | undefined,
+	session?: { idleTimeoutMinutes?: number | null } | null
 ): EffectiveCaps {
 	return {
-		idleTimeoutMinutes: lower(system?.idleTimeoutMinutes, user?.idleTimeoutMinutes, registration?.idleTimeoutMinutes),
-		maxRunsInRow: lower(system?.maxRunsInRow, user?.maxRunsInRow, registration?.maxRunsInRow)
+		idleTimeoutMinutes: lower(
+			system?.idleTimeoutMinutes,
+			user?.idleTimeoutMinutes,
+			session?.idleTimeoutMinutes,
+			group?.idleTimeoutMinutes
+		),
+		maxRunsInRow: lower(system?.maxRunsInRow, user?.maxRunsInRow, group?.maxRunsInRow)
 	}
 }
+
+/** Why a tick-started firing does not run while the session's Keep running while nobody is playing is off. */
+export const KEEP_RUNNING_OFF = "Paused: nobody is playing this session right now."
 
 /** "3 days", "90 minutes", "1 hour" — a span of minutes in the largest whole unit. */
 export function spanWords(minutes: number): string {
@@ -161,7 +201,9 @@ export async function sessionCapsFacts(
 ): Promise<{
 	ownerId: number | null
 	lastInteractionAt: number | null
-	runsSinceInteraction: number
+	groupRuns: Readonly<Record<string, number>>
+	/** The session's Keep running while nobody is playing: minutes, or null = off. */
+	idleRunMinutes: number | null
 	system: Partial<EffectiveCaps>
 	user: Partial<EffectiveCaps>
 }> {
@@ -169,7 +211,8 @@ export async function sessionCapsFacts(
 		.select({
 			userId: schema.sessions.userId,
 			lastInteractionAt: schema.sessions.lastInteractionAt,
-			runs: schema.sessions.routineRunsSinceInteraction
+			idleRunMinutes: schema.sessions.idleRunMinutes,
+			groupRuns: schema.sessions.routineGroupRuns
 		})
 		.from(schema.sessions)
 		.where(eq(schema.sessions.id, sessionId))
@@ -196,7 +239,8 @@ export async function sessionCapsFacts(
 	return {
 		ownerId: session?.userId ?? null,
 		lastInteractionAt: memory ?? (session?.lastInteractionAt ? session.lastInteractionAt.getTime() : null),
-		runsSinceInteraction: session?.runs ?? 0,
+		groupRuns: (session?.groupRuns ?? {}) as Readonly<Record<string, number>>,
+		idleRunMinutes: session?.idleRunMinutes ?? null,
 		system: { idleTimeoutMinutes: system?.idleTimeoutMinutes ?? null, maxRunsInRow: system?.maxRunsInRow ?? null },
 		user: { idleTimeoutMinutes: user?.idleTimeoutMinutes ?? null, maxRunsInRow: user?.maxRunsInRow ?? null }
 	}

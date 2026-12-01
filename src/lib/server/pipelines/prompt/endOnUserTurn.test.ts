@@ -7,7 +7,7 @@
  * instructions alone.
  */
 import { describe, expect, it, vi } from "vitest"
-import { endOnUserTurn, NO_USER_TURN_REFUSAL } from "./endOnUserTurn"
+import { endOnUserTurn } from "./endOnUserTurn"
 import { foldedSystemAside, speakerCue } from "$lib/shared/utils/parseSplitChatPrompt"
 
 const sys = (content: string) => ({ role: "system", content })
@@ -59,10 +59,12 @@ describe("endOnUserTurn", () => {
 		expect(out.ok && out.messages.at(-1)).toEqual({ role: "user", content: speakerCue("Aria") })
 	})
 
-	it("instructions alone: the dropped seed's speaker is handed the turn; with nobody named, refused in a sentence", () => {
+	it("instructions alone: the dropped seed's speaker is handed the turn; with nobody named, the bare handoff turn", () => {
 		const named = endOnUserTurn([sys("Greet the party.")], { seedLabel: "Narrator" })
 		expect(named.ok && named.messages.at(-1)).toEqual({ role: "user", content: speakerCue("Narrator") })
-		expect(endOnUserTurn([sys("Greet the party."), sys("Remember.")])).toEqual({ ok: false, refusal: NO_USER_TURN_REFUSAL })
+		const bare = endOnUserTurn([sys("Greet the party."), sys("Remember.")])
+		expect(bare.ok && bare.messages).toEqual([sys("Greet the party."), sys("Remember."), { role: "user", content: "[Your turn]" }])
+		expect(bare.ok && bare.repaired).toMatch(/only instructions/)
 	})
 })
 
@@ -78,13 +80,12 @@ describe("dispatch's guard (endChatOnUserTurn)", () => {
 		expect(fixed.meta).toBe(split.meta)
 	})
 
-	it("a prompt that cannot be repaired is refused with the sentence, and logged", async () => {
+	it("a prompt of instructions alone goes out with the bare handoff turn, unrefused", async () => {
 		const { endChatOnUserTurn } = await import("$lib/server/pipelines/runtime/dispatch")
 		const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
-		expect(() => endChatOnUserTurn({ messages: [sys("only rules")], meta: {} }, { type: "openai", wireMode: "chat" })).toThrow(
-			NO_USER_TURN_REFUSAL
-		)
-		expect(warn).toHaveBeenCalled()
+		const sent = endChatOnUserTurn({ messages: [sys("only rules")], meta: {} }, { type: "openai", wireMode: "chat" })
+		expect(sent.messages).toEqual([sys("only rules"), { role: "user", content: "[Your turn]" }])
+		expect(warn).not.toHaveBeenCalled()
 		warn.mockRestore()
 	})
 })

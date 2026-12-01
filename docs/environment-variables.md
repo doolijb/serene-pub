@@ -160,7 +160,7 @@ Only someone who can change the server's settings can use these, and that access
 | `SERENE_PUB_ADMIN_PASSWORD` | unset | **First start only.** The first administrator's passphrase. Ignored once one is set, so it can never overwrite a passphrase chosen later. |
 | `SERENE_PUB_ENABLE_ACCOUNTS` | off | **First start only.** Turns user accounts on, for setting up a server unattended. Needs a valid `SERENE_PUB_ADMIN_PASSWORD` too, since accounts can't be turned off again. Ignored on an existing pub, and on Android. |
 | `SERENE_PUB_RECOVERY_KEY` | unset | Any string you choose, together with `SERENE_PUB_RECOVERY_PASSWORD`. On the next start, the first administrator's passphrase is reset, their two-factor is cleared and their sessions are signed out. The key is then used up, so the variables can stay in place harmlessly; use a **new** key to reset again. Only a hash of it is stored. |
-| `SERENE_PUB_RECOVERY_PASSWORD` | unset | The new passphrase for `SERENE_PUB_RECOVERY_KEY`. It must follow the usual rule (at least 10 characters, with an uppercase letter, a lowercase letter and a special character); one that doesn't is refused and the key stays unused. |
+| `SERENE_PUB_RECOVERY_PASSWORD` | unset | The new passphrase for `SERENE_PUB_RECOVERY_KEY`. It must follow the usual rule (at least 12 characters); one that doesn't is refused and the key stays unused. |
 
 ## Forwarded headers
 

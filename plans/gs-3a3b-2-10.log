@@ -1,0 +1,82 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+[vitest] removed 1 stale temp entry from /tmp
+stderr | src/lib/server/sockets/sessions.seatMoveToPerson.int.test.ts > the door: a move and the lists of the same save > 8d. all three lists at once
+Error updating session: Error: Door 208 is already in this session.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.update.ts:311:22
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at update (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.seatMoveToPerson.int.test.ts:272:3)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.seatMoveToPerson.int.test.ts:844:21
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/sessions.seatMoveToPerson.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-seatmovetoperson-RfaMoJ/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.seatMoveToPerson.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.seatMoveToPerson.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.seatMoveToPerson.int.test.ts (22 tests | 2 failed) 13863ms
+     × 1. the owner's card, AI seat to a guest: one live player seat, the AI seat removed, values and order follow, the line and its blocks stay 31ms
+     × 8d. all three lists at once 84ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.seatMoveToPerson.int.test.ts > the owner moves a character seat to a person > 1. the owner's card, AI seat to a guest: one live player seat, the AI seat removed, values and order follow, the line and its blocks stay
+Error: Something went wrong on the server. The server log has the details.
+ ❯ PglitePreparedQuery.queryWithCache node_modules/src/pg-core/session.ts:73:10
+ ❯ PglitePreparedQuery.execute node_modules/src/pglite/session.ts:95:17
+ ❯ src/lib/server/sockets/sessions.seatMoveToPerson.int.test.ts:358:20
+    356|   await valueOf(t, "seated_member", s.member.id)
+    357|   const line = await aiLine(t, s)
+    358|   const [mirror] = await testDb
+       |                    ^
+    359|    .insert(schema.messages)
+    360|    .values({ sessionId: t.sessionId, role: "character" })
+
+Caused by: error: duplicate key value violates unique constraint "messages_pkey"
+ ❯ ye.Ve node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540
+ ❯ ye.nt node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926
+ ❯ ye.parse node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678
+ ❯ pe.execProtocol node_modules/@electric-sql/pglite/dist/index.js:3:239489
+ ❯ pe.l node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911
+ ❯ node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 189, severity: 'ERROR', code: '23505', detail: 'Key (id)=(2) already exists.', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'messages', dataType: undefined, constraint: 'messages_pkey', file: 'nbtinsert.c', routine: '_bt_check_unique' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.seatMoveToPerson.int.test.ts > the door: a move and the lists of the same save > 8d. all three lists at once
+AssertionError: expected 'Door 208 is already in this session.' to be null
+
+- Expected:
+null
+
++ Received:
+"Door 208 is already in this session."
+
+ ❯ src/lib/server/sockets/sessions.seatMoveToPerson.int.test.ts:850:17
+    848|    personaIds: [s.card!.id]
+    849|   })
+    850|   expect(error).toBeNull()
+       |                 ^
+    851|   await settled(t)
+    852|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 20 passed (22)
+   Start at  20:00:46
+   Duration  15.14s (transform 3.39s, setup 13ms, import 1.16s, tests 13.86s, environment 0ms)
+

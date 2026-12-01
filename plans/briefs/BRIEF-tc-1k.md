@@ -1,0 +1,18 @@
+# BRIEF tc-1k — two turn-control follow-ups — 2026-11-19
+
+One worker. Read `plans/briefs/BRIEF-r4-common.md`, `plans/REPORT-tc-1i-2026-11-19.md`, `plans/REPORT-tc-1j-2026-11-19.md`, `plans/REPORT-walk-11-2026-11-19.md` (item 2). Return the full report in your final message. Another lane (tq-2) is editing `src/lib/server/plugins/`, `sockets/plugins.ts`, `pipelines/registrations/project.ts`, `boot/registrySync.ts`, `sockets/sessionSettings.ts`: not your files; if your fix needs one of them, stop and report.
+
+The Edit tool only (no `sed -i`, no `cat >>`, no scripted rewrites, no `prettier --write`); no git command that changes anything; no builds; no migration; comments state the rule, never the history.
+
+## A. A session that is both Manual-under-a-lock and whole-round-under-a-pin (S1+S3)
+Rulings (owner, 2026-11-19): TCP1 "The lock wins: such a session auto-advances from now on, and the upgrade note names it"; TCP3 "The genre's rule wins: they run to the next turn from now on, and the upgrade note names each"; "Rule priority core > genre > preset > config". Today `turnControlsPass.ts` leaves a session that is both cases. Convert it: both rulings applied in one transaction (`tx` only), with **both** notes (`MANUAL_UNDER_LOCK_NOTE`, `SESSION_EXTENT_PINNED_NOTE`), a second boot writing nothing. If the two cases cannot co-occur in stored data (say why from the code), say so and add a test that proves the combination is unreachable instead. Sessions that are also S2 (`dropped` rows) stay left. Files: `src/lib/server/pipelines/boot/turnControlsPass.ts`, its int test.
+
+## B. A turn order option's values on the first switch
+Rule (TN2, 2026-11-18): each turn order option keeps its own settings. Walk 11: in a Story group session the owner changed a setting on Round robin's card (Personas: Others), chose Random for the first time, and Random's card arrived already holding that value, marked "Set for this session", stored under Random's own key, still there after reload. Find the cause (candidates: `setTurnOrderOption` in `src/lib/server/sessions/settings.ts` copying values; the ⏳ bridge in `pipelines/registrations/values.ts` 85–99 `oldTurnOrderValues` reading the previous option's rows for the new one; the settings form's write path writing a shared key). Then:
+- If it is the old-shape bridge leaking a **new-shape** option's values into another option: fix it so the bridge applies only to rows on the old per-event keys, never to another option's own key; test: values set on A after the upgrade do not appear on B at first switch, and old-key values (the pre-upgrade case the bridge exists for) still reach the option they belong to.
+- If something deliberately copies values at a switch: do not change it; report where, why (quote the comment or the plan line), and what the owner would see.
+Files for B: `src/lib/server/sessions/settings.ts`, `src/lib/server/pipelines/registrations/values.ts`, `src/lib/server/sessions/turnControlsMapping.ts`, their tests.
+
+Done: `tsc` 0; under the shared lock, paths first, never `-u`: `src/lib/server/pipelines/boot`, `src/lib/server/pipelines/registrations`, `src/lib/server/sessions`, `src/lib/shared/conformance` green (two standing `paramsSlotWiring` failures):
+`flock /tmp/claude-1000/-home-jody-github-serene-pub/c4d03dff-b9b2-4178-92cd-10084eb4de8b/scratchpad/heavy.lock systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 --quiet bash -c "npx vitest run <paths> --maxWorkers=3 > <log in that scratchpad> 2>&1"`.
+Report under 300 words: A what was built or why unreachable; B the cause with file:line, the fix or the reason it stays; tests with log path; assumptions.

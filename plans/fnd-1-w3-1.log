@@ -1,0 +1,47 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ✓ |int| src/lib/server/utils/testDbTemplate.int.test.ts (1 test) 5626ms
+     ✓ holds the same database as replaying every migration  5624ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  01:13:21
+   Duration  6.16s (transform 1.32s, setup 14ms, import 415ms, tests 5.63s, environment 0ms)
+
+Import Duration Breakdown (Top 60)
+
+Module                                               Self  Total
+.../lib/server/utils/testDbTemplate.int.test.ts      14ms  409ms  ████████████████████
+src/lib/server/utils/testDb.ts                      151ms  286ms  ██████████████░░░░░░
+node_modules/drizzle-orm/index.js                   108ms  108ms  █████░░░░░░░░░░░░░░░
+node_modules/drizzle-orm/pglite/index.js             96ms   96ms  █████░░░░░░░░░░░░░░░
+src/lib/server/db/schema.ts                          25ms   26ms  █░░░░░░░░░░░░░░░░░░░
+...e_modules/@electric-sql/pglite/dist/index.js       8ms    8ms  ░░░░░░░░░░░░░░░░░░░░
+vitest.setup.ts                                       4ms    6ms  ░░░░░░░░░░░░░░░░░░░░
+node_modules/drizzle-orm/pglite/migrator.js           3ms    3ms  ░░░░░░░░░░░░░░░░░░░░
+node_modules/vitest/dist/index.js                     2ms    2ms  ░░░░░░░░░░░░░░░░░░░░
+node_modules/drizzle-orm/pg-core/index.js             1ms    1ms  ░░░░░░░░░░░░░░░░░░░░
+src/lib/server/db/errors.ts                           0ms    0ms  ░░░░░░░░░░░░░░░░░░░░
+scripts/testTempDirs.ts                               0ms    0ms  ░░░░░░░░░░░░░░░░░░░░
+src/lib/server/db/transactionGuard.ts                 0ms    0ms  ░░░░░░░░░░░░░░░░░░░░
+src/lib/shared/utils/releaseChannel.ts                0ms    0ms  ░░░░░░░░░░░░░░░░░░░░
+src/lib/shared/constants/PromptFormats.ts             0ms    0ms  ░░░░░░░░░░░░░░░░░░░░
+node:fs                                               0ms    0ms  ░░░░░░░░░░░░░░░░░░░░
+node:os                                               0ms    0ms  ░░░░░░░░░░░░░░░░░░░░
+src/lib/shared/constants/SessionTypes.ts              0ms    0ms  ░░░░░░░░░░░░░░░░░░░░
+crypto                                                0ms    0ms  ░░░░░░░░░░░░░░░░░░░░
+node:fs/promises                                      0ms    0ms  ░░░░░░░░░░░░░░░░░░░░
+node:path                                             0ms    0ms  ░░░░░░░░░░░░░░░░░░░░
+node:async_hooks                                      0ms    0ms  ░░░░░░░░░░░░░░░░░░░░
+
+Total imports: 22
+Slowest import (total-time): 409ms
+Total import time (self/total): 415ms / 948ms
+
+JSON report written to /tmp/claude-1000/-home-jody-github-serene-pub/c4d03dff-b9b2-4178-92cd-10084eb4de8b/scratchpad/fnd1-w3-run1.json

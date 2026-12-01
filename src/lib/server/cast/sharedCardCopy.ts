@@ -9,15 +9,18 @@
  * session's own book).
  *
  * It owns making the copy: a new card-less cast member carrying the card's
- * words, sheets, sprites, gallery and faces, with no link back to the card
- * (no `character_id`, no version parented on the card's versions). It does
+ * words, sheets, sprites, gallery and faces. The copy has no link the card's
+ * sharer can reach it through (no `character_id`); the card it came from is
+ * stored in `lorebook_bindings.copied_from_character_id`, used only to refuse
+ * a second copy by the same person in the same session (`alreadyCopiedRefusal`)
+ * and to hide the offer. It does
  * not own seating the asker on it (`sessions/seats.ts`) nor the share itself
  * (`utils/shares.ts`).
  *
  * It takes its handle first and never statically imports `$lib/server/db`.
  * Runs on the caller's `tx`.
  */
-import { eq, sql } from "drizzle-orm"
+import { and, eq, isNotNull, isNull, sql } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import {
 	ensureCardVersion,
@@ -27,6 +30,7 @@ import {
 } from "$lib/server/characters/versions"
 import { makeMemberCardless } from "$lib/server/cast/cardless"
 import { membersAsRead } from "$lib/server/cast/memberAsRead"
+import { memberMadeBy, seatBookOf } from "$lib/server/sessions/seats"
 import { isSharedWith } from "$lib/server/utils/shares"
 import { deriveNextBindingToken } from "$lib/server/utils/lorebookBindingToken"
 import {
@@ -36,7 +40,9 @@ import {
 
 export const SHARED_CARD_REFUSALS = {
 	notShared:
-		"Only a character someone shared with you can be copied into a session."
+		"Only a character someone shared with you can be copied into a session.",
+	alreadyCopied: (name: string) =>
+		`You already brought ${name} into this session.`
 }
 
 /** Null when `userId` may copy the card: it exists, is not deleted, is not theirs, and is shared with them. */
@@ -59,6 +65,76 @@ export async function sharedCardRefusal(
 	return null
 }
 
+/**
+ * The shared cards `userId` already holds a copy of in this session: the
+ * copies they made in the books the session's seats resolve against (attached
+ * book, own notes, ancestor notes up to each mark). Removing the member frees
+ * the card.
+ */
+export async function copiedCardIdsOf(
+	db: Db,
+	sessionId: number,
+	userId: number
+): Promise<number[]> {
+	const book = await seatBookOf(db, sessionId)
+	if (!book) return []
+	const places: { lorebookId: number | null; mark: number | null }[] = [
+		{ lorebookId: book.attachedId, mark: null },
+		{ lorebookId: book.ownBookId, mark: null },
+		...book.ancestorBooks.map((a) => ({ lorebookId: a.lorebookId, mark: a.mark }))
+	]
+	const seen = new Set<number>()
+	const ids = new Set<number>()
+	for (const { lorebookId, mark } of places) {
+		if (lorebookId == null || seen.has(lorebookId)) continue
+		seen.add(lorebookId)
+		const rows = await db
+			.select({
+				id: schema.lorebookBindings.id,
+				cardId: schema.lorebookBindings.copiedFromCharacterId
+			})
+			.from(schema.lorebookBindings)
+			.where(
+				and(
+					eq(schema.lorebookBindings.lorebookId, lorebookId),
+					eq(schema.lorebookBindings.createdBy, userId),
+					isNotNull(schema.lorebookBindings.copiedFromCharacterId),
+					isNull(schema.lorebookBindings.overlayOf)
+				)
+			)
+		for (const row of rows) {
+			if (row.cardId == null) continue
+			if (mark != null && !(await memberMadeBy(db, row.id, mark))) continue
+			ids.add(row.cardId)
+		}
+	}
+	return [...ids]
+}
+
+/** Null when the card may be copied; else the sentence. `pickedAgain`: the same save already picks this card once. */
+export async function alreadyCopiedRefusal(
+	db: Db,
+	input: {
+		sessionId: number
+		cardId: number
+		userId: number
+		pickedAgain?: boolean
+	}
+): Promise<string | null> {
+	const { sessionId, cardId, userId, pickedAgain } = input
+	if (
+		!pickedAgain &&
+		!(await copiedCardIdsOf(db, sessionId, userId)).includes(cardId)
+	)
+		return null
+	const [card] = await db
+		.select({ name: schema.characters.name })
+		.from(schema.characters)
+		.where(eq(schema.characters.id, cardId))
+	if (!card) return SHARED_CARD_REFUSALS.notShared
+	return SHARED_CARD_REFUSALS.alreadyCopied(card.name)
+}
+
 /** Makes the copy in the session's notes; a refusal is thrown as its sentence. */
 export async function copySharedCard(
 	tx: Db,
@@ -70,6 +146,8 @@ export async function copySharedCard(
 	const { ownBookFor } = await import("$lib/server/lorebooks/ownBook")
 	const { id: lorebookId } = await ownBookFor(tx, sessionId)
 	await tx.execute(sql`select pg_advisory_xact_lock(${lorebookId})`)
+	const copied = await alreadyCopiedRefusal(tx, { sessionId, cardId, userId })
+	if (copied) throw new Error(copied)
 	const token = await deriveNextBindingToken(lorebookId, tx)
 
 	const [card] = await tx
@@ -83,7 +161,8 @@ export async function copySharedCard(
 		binding: token,
 		characterId: null,
 		name: card.name,
-		createdBy: userId
+		createdBy: userId,
+		copiedFromCharacterId: cardId
 	})
 	await insertCharacterVersions(tx, [
 		{

@@ -1,0 +1,21 @@
+✔ the item words: status, waiting for review, reading the speaker’s reply; elapsed words; tick rate (0.930535ms)
+✔ waitFor greys Back only, and swipe, retry, delete — never edit, branch, hide, extend or stop (0.390508ms)
+✔ lists the runs: name, status words, elapsed, Stop — and Stop asks stop-run with the id (797.13987ms)
+✔ no Stop when the viewer may not stop it or it is parked; parked reads waiting for review; a reply’s run says whose (404.121831ms)
+✔ more than three collapse to a count button that expands in place (381.690901ms)
+✔ a finished run stays a moment as “finished”, without Stop, then goes (4888.650023ms)
+✔ the elapsed time is not announced: the live region’s text holds still across a tick (1582.858967ms)
+✔ composerSendShown: the setting, absent as shown, and always at the compact width (0.190149ms)
+✔ at the compact width the Turn line treats Send as shown whatever the setting says (1080.9195ms)
+✔ Continue stays reachable with Send hidden, even under nextUp hidden; with Send shown, hidden hides it (729.980732ms)
+✔ the reply’s Stop shows here when the Composer beside shows no Send, and not when it does (1059.751436ms)
+✔ an older host (no runsInProgress) reads the old background line (355.525498ms)
+✔ Show the Send button off hides Send where Enter sends, and shows it at the compact width (1564.586312ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13094.349832

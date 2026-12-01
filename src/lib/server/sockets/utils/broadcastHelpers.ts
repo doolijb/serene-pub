@@ -290,7 +290,10 @@ export async function broadcastToSessionUsers(
 		])
 	}
 
-	const memo = opts?.recipients
+	// A scene event is cut per person from its own payload (`laneScopedRecipients`);
+	// a memo only holds who, so it never stands in for that cut.
+	const { SCENE_EVENTS } = await import("$lib/server/channels/lanePush")
+	const memo = SCENE_EVENTS.has(event) ? undefined : opts?.recipients
 	let recipients: Array<{ userId: number; data: any }> | null
 	if (memo) {
 		if (!memo.value) {

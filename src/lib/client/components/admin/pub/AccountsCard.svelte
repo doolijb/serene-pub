@@ -20,7 +20,7 @@
 	import { noteSignedOutWhy } from "$lib/client/auth/signedOutNotice"
 	import {
 		passphraseSchema,
-		PASSPHRASE_MIN_LENGTH
+		PASSPHRASE_RULE_HINT
 	} from "$lib/shared/validation/passphrase"
 
 	const socket = useTypedSocket()
@@ -348,20 +348,9 @@
 								{#if passphraseError}
 									<InlineError>{passphraseError}</InlineError>
 								{/if}
-								<div class="text-surface-600-400 text-xs">
-									<p>Requirements:</p>
-									<ul
-										class="ml-2 list-inside list-disc space-y-1"
-									>
-										<li>
-											At least {PASSPHRASE_MIN_LENGTH} characters
-											long
-										</li>
-										<li>At least one lowercase letter</li>
-										<li>At least one uppercase letter</li>
-										<li>At least one special character</li>
-									</ul>
-								</div>
+								<p class="text-surface-600-400 text-xs">
+									{PASSPHRASE_RULE_HINT}
+								</p>
 							</div>
 						</div>
 					{/if}

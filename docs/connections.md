@@ -152,7 +152,7 @@ There are five kinds of state, each with its own dot colour:
 
 A connection you created a minute ago and haven't given a key yet is gold, not red: it is unfinished, not broken.
 
-**Red means a loadout is blocked.** A failing connection is drawn red (red words, a red dot and a red bar along the row's edge) only when one of your default loadouts runs on it, so replies, pictures or whatever that loadout does will fail until it is fixed. That is the same case **Admin › Overview** lists under _Needs you_. A failing connection that nothing uses keeps a grey dot and says what went wrong, quietly; fix it or delete it when you like.
+**Red means a loadout is blocked.** A failing connection is drawn red (red words, a red dot and a red bar along the row's edge) only when one of your default loadouts runs on it, so replies, pictures or whatever that loadout does will fail until it is fixed. That is the same case **Admin › Overview** lists under _Needs you_. Opening **Admin › Overview** re-checks the connections your default loadouts run on, so the list is fresh when you look; nothing re-checks in the background, and a connection that doesn't answer is just shown as failing. A failing connection that nothing uses keeps a grey dot and says what went wrong, quietly; fix it or delete it when you like.
 
 **Pick a model** means the connection works and lists models that can chat, but the Reply loadout is still empty. Its action, **Choose**, opens the connection, whose Models tab is where you choose. Every connection that can chat says this until the Reply loadout is filled from any of them; then they all read **Ready**.
 
@@ -280,7 +280,7 @@ Only administrators open this view; members never see it. A member can still rea
 
 ## Admin › Models › Loadouts
 
-**Admin › Models › Loadouts** (its address is still `/admin/defaults`) is the admin's table of [loadouts](#loadouts): each default loadout first, named by the loadout (_Reply_, _Images_, _Embeddings_…), then the other loadouts that do the same kind of work (such as _Extraction_ under text). Nothing is picked for you: a default loadout with no model is off. A line at the top says how many loadouts this pub needs that have no model (_1 loadout needs a model_), or, in green, _Every loadout this pub needs is filled_. The Overview's **Models** card and **Needs you** list count the same loadouts.
+**Admin › Models › Loadouts** (its address is still `/admin/defaults`) is the admin's table of [loadouts](#loadouts): each default loadout first, named by the loadout (_Reply_, _Images_, _Embeddings_…), then the other loadouts that do the same kind of work (such as _Extraction_ under text). Nothing is picked for you: a default loadout with no model is off. A line at the top says how many loadouts this pub needs that have no model (_1 loadout needs a model_), or, in green, _Every loadout this pub needs is filled_. The Overview's **Models** card and **Needs you** list count the same loadouts, and the card names, in red with a link, a connection that fills a loadout and has stopped answering.
 
 A default loadout is **needed** when it is Reply, which every session reply uses, or when a run needed it in the last 7 days and failed without it (someone pressed **Image** with the Images loadout empty, say). One a pipeline merely could use is not needed until then.
 

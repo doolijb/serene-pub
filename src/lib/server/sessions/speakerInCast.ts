@@ -18,10 +18,9 @@
  *    scenes kept: the day is unchanged, its whole text (scenes other sessions
  *    on a shared lorebook compiled into it are not judged). Some left out: the
  *    day's text is replaced by the summaries of the kept scenes, in story
- *    order from the start, never longer than `REPLACED_DAY_CAP` times the
- *    day's own length (the latest summaries go first; the first is always
- *    kept). None kept, or no kept scene with a usable summary: the day is left
- *    out. A day with none of this session's scenes is never judged.
+ *    order from the start, all of them. None kept, or no kept scene with a
+ *    usable summary: the day is left out. A day with none of this session's
+ *    scenes is never judged.
  * 4. A turn that is not one cast member's reads everything.
  *
  * Where it runs: the history judgement once, in the host's `lorebook_entries`
@@ -39,7 +38,7 @@
  * .shownName`.
  *
  * Pure core (`speakerInCastViewOf`, `keptScenesInCast`, `historyDaysInCast`,
- * `fitSummaries`, the receipt sentences) and two loaders
+ * the receipt sentences) and two loaders
  * (`loadSessionSceneCasts`, `loadSpeakerOfRef`), read-only, on the plain `db`:
  * one read of the session's scenes and one of their stored cast, never a query
  * per scene.
@@ -169,36 +168,6 @@ export function historyDaysInCast(
 	return days
 }
 
-/**
- * 🚧 ★ A replaced History day is never longer than this many times the day's
- * own length, in characters. The host read has no token budget (the lanes
- * publish band intents; the ranker spends the budget later), so the cap is
- * the day's own size, doubled.
- */
-export const REPLACED_DAY_CAP = 2
-
-/**
- * 🚧 The kept summaries in story order from the start, joined by a blank line,
- * each added while the joined text stays within `maxChars`; the rest are
- * dropped from the end. The first is always kept whole, even alone over the
- * cap: a day never loses how it began. `cut` is true when any was dropped.
- */
-export function fitSummaries(
-	summaries: readonly string[],
-	maxChars: number
-): { text: string; cut: boolean } {
-	if (summaries.length === 0) return { text: "", cut: false }
-	let text = summaries[0]
-	let used = 1
-	while (used < summaries.length) {
-		const next = `${text}\n\n${summaries[used]}`
-		if (next.length > maxChars) break
-		text = next
-		used++
-	}
-	return { text, cut: used < summaries.length }
-}
-
 const plural = (n: number, one: string, many: string): string =>
 	n === 1 ? `1 ${one}` : `${n} ${many}`
 
@@ -213,13 +182,12 @@ export function inCastScenesReceipt(name: string, leftOut: number): string {
 
 /**
  * 🚧 ★ The receipt for the history read: days shown as the scenes the speaker
- * was in (`cut` of them cut short), days left out.
+ * was in, days left out.
  */
 export function inCastHistoryReceipt(
 	name: string,
 	shown: number,
-	leftOut: number,
-	cut: number
+	leftOut: number
 ): string {
 	if (shown === 0 && leftOut === 0)
 		return `No history entries changed for ${name}`
@@ -229,7 +197,6 @@ export function inCastHistoryReceipt(
 					`${plural(shown, "day", "days")} shown as the scenes ${name} was in`
 				]
 			: []),
-		...(cut > 0 ? [`${cut} cut short`] : []),
 		...(leftOut > 0 ? [`${leftOut} left out`] : [])
 	]
 	return `History for ${name}: ${parts.join(", ")}`
@@ -242,7 +209,6 @@ export type InCastHistory =
 			kind: "judged"
 			name: string
 			shown: number
-			cut: number
 			leftOut: number
 	  }
 

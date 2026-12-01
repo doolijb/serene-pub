@@ -1,0 +1,40 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/client/components/sessionForms/sessionViewPanel.applied.dom.test.svelte.ts
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+
+ ❯ |dom| src/lib/client/components/sessionForms/sessionViewPanel.applied.dom.test.svelte.ts (10 tests | 1 failed) 175ms
+     × not writable: the card says so and offers Merge; no Apply, Take back or Share 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/sessionViewPanel.applied.dom.test.svelte.ts > Where the session's owner may not write the lorebook > not writable: the card says so and offers Merge; no Apply, Take back or Share
+AssertionError: expected 'its lorebook isn\'t yours to change, …' to contain 'Brackenvale isn\'t yours to change, s…'
+
+Expected: "Brackenvale isn't yours to change, so what waits here stays in this session."
+Received: "its lorebook isn't yours to change, so what waits here stays in this session. Merge its lorebook into these notes"
+
+ ❯ src/lib/client/components/sessionForms/sessionViewPanel.applied.dom.test.svelte.ts:337:30
+    335|   await mountPanel({ isOwner: true, mayApply: false, items: [ITEM, { .…
+    336|   const closed = document.querySelector("[data-apply-closed]")!
+    337|   expect(closed.textContent).toContain(`${BOOK} isn't yours to change,…
+       |                              ^
+    338|   expect(byText("Apply to the lorebook")).toBeFalsy()
+    339|   expect(buttons().some((b) => b.textContent?.trim().startsWith("Apply…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 22 passed (23)
+   Start at  13:07:31
+   Duration  9.55s (transform 15.95s, setup 43ms, import 23.65s, tests 471ms, environment 477ms)
+

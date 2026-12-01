@@ -1,0 +1,47 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/scenes/liveScenes.castRule.int.test.ts > what a narrator line costs a refresh > statements per refresh, by kind of line
+Using PGlite database at: /tmp/serene-pub-vitest-castrule-SrKH3T/data/serene-pub.db
+
+ ❯ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts (39 tests | 1 failed | 38 skipped) 4096ms
+     × statements per refresh, by kind of line 2034ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > what a narrator line costs a refresh > statements per refresh, by kind of line
+AssertionError: expected { Object (person, plain, ...) } to deeply equal {}
+
+- Expected
++ Received
+
+- {}
++ {
++   "listedTag": 12,
++   "newTag": 54,
++   "noTag": 10,
++   "person": 5,
++   "plain": 2,
++ }
+
+ ❯ src/lib/server/scenes/liveScenes.castRule.int.test.ts:1132:55
+    1130|   const listedTag = await statementsOf(w, await say(w, null, tagged("M…
+    1131|   const newTag = await statementsOf(w, await say(w, null, tagged("Grus…
+    1132|   expect({ person, plain, noTag, listedTag, newTag }).toEqual({})
+       |                                                       ^
+    1133|   expect(person).toBeLessThanOrEqual(LISTED_CEILING)
+    1134|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 38 skipped (39)
+   Start at  18:04:49
+   Duration  6.00s (transform 2.74s, setup 12ms, import 1.79s, tests 4.10s, environment 0ms)
+

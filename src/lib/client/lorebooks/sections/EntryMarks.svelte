@@ -11,7 +11,9 @@
 	 * Priority, regex and case sensitivity are properties of the keyword
 	 * mechanism, so they are shown only where that mechanism is the one
 	 * deciding — a badge for a knob the instance does not read is noise. A
-	 * pinned entry outranks its priority, so the two never show together.
+	 * pinned entry outranks its priority, so the two never show together. The
+	 * priority chip names the priority in words, in its title and to assistive
+	 * tech.
 	 *
 	 * Off and archived are words rather than icons at every size: both say the
 	 * row will not be read in, and a dimmed row with a glyph on it is not a
@@ -37,6 +39,11 @@
 
 	let icon = $derived(size === "sm" ? 11 : 14)
 	let pad = $derived(size === "sm" ? "px-1.5 py-0.5" : "px-2 py-1")
+	/** "Very High" reads "Very high": sentence case, as stored otherwise. */
+	let priorityName = $derived.by(() => {
+		const label: string = Priorities[(entry.priority ?? 1) - 1]?.label ?? ""
+		return label.charAt(0) + label.slice(1).toLowerCase()
+	})
 </script>
 
 <EmbeddingStatusIcon
@@ -95,14 +102,16 @@
 		class:preset-filled-success-500={entry.priority === 1}
 		class:preset-filled-primary-500={entry.priority === 2}
 		class:preset-filled-tertiary-500={entry.priority === 3}
-		title="{Priorities[(entry.priority ?? 1) - 1]?.label} Priority"
+		title="{priorityName} priority. Higher priorities are ranked first when entries compete for room in the prompt. Change it under Priority in the editor, with advanced controls on."
+		data-priority-mark
 	>
 		{#if size === "lg"}
-			{Priorities[(entry.priority ?? 1) - 1]?.label} Priority
+			{priorityName} priority
 		{:else}
 			{#each { length: entry.priority ?? 1 } as _}
-				<Icons.Plus size={10} class="inline" />
+				<Icons.Plus size={10} class="inline" aria-hidden="true" />
 			{/each}
+			<span class="sr-only">{priorityName} priority</span>
 		{/if}
 	</span>
 {/if}

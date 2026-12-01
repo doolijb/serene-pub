@@ -1,0 +1,41 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sessions/sessionSettings.runHost.int.test.ts > the settings read on a run's host > one host serves both: the cast read after it issues no statements
+DBG 58 51 0
+
+ ❯ |int| src/lib/server/sessions/sessionSettings.runHost.int.test.ts (5 tests | 1 failed) 4258ms
+     × one host serves both: the cast read after it issues no statements 61ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sessions/sessionSettings.runHost.int.test.ts > the settings read on a run's host > one host serves both: the cast read after it issues no statements
+AssertionError: expected 51 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 51
+
+ ❯ src/lib/server/sessions/sessionSettings.runHost.int.test.ts:210:28
+    208|   const after = await counting(() => readOn(host))
+    209|   console.log("DBG", first.statements, after.statements, (await counti…
+    210|   expect(after.statements).toBe(0)
+       |                            ^
+    211|   expect(seatRow(after.value).enabled).toBe(true)
+    212|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  06:14:57
+   Duration  5.94s (transform 2.61s, setup 14ms, import 1.57s, tests 4.26s, environment 0ms)
+

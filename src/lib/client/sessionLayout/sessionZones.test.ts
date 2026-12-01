@@ -3,8 +3,10 @@ import {
 	SessionZones,
 	rovingStep,
 	rovingStop,
-	switchOn
+	switchOn,
+	zoneSwitchLabels
 } from "./sessionZones.svelte"
+import { STAGE_MEASURE_PX } from "./tuckedSides"
 
 const base = {
 	narrow: false,
@@ -31,6 +33,27 @@ describe("switchOn", () => {
 		expect(switchOn({ ...base, bodyPx: 300, leftPx: 0, rightPx: 0 })).toBe(
 			false
 		)
+	})
+})
+
+describe("switchOn — a 1px wobble cannot flip it", () => {
+	const edge = 300 + 300 + 32 + STAGE_MEASURE_PX
+	/** Feeds each width in turn, passing the answer before as `wasOn`. */
+	const walk = (widths: number[]) => {
+		let was: boolean | undefined
+		return widths.map((bodyPx) => (was = switchOn({ ...base, bodyPx, wasOn: was })))
+	}
+	test("going down: kept off at -1, on at -9", () => {
+		expect(walk([edge + 20, edge - 1])).toEqual([false, false])
+		expect(walk([edge + 20, edge - 1, edge - 9])).toEqual([false, false, true])
+	})
+	test("going up: kept on at +1, off at +8", () => {
+		expect(walk([edge - 20, edge + 1])).toEqual([true, true])
+		expect(walk([edge - 20, edge + 1, edge + 8])).toEqual([true, true, false])
+	})
+	test("no previous answer is exact", () => {
+		expect(switchOn({ ...base, bodyPx: edge - 1 })).toBe(true)
+		expect(switchOn({ ...base, bodyPx: edge })).toBe(false)
 	})
 })
 
@@ -104,6 +127,89 @@ describe("SessionZones", () => {
 			0,
 			null
 		])
+	})
+	test("the same labels twice write once; reset clears them", () => {
+		const z = new SessionZones()
+		const mk = () => ({
+			left: { label: "Cast", title: "Cast" },
+			middle: { label: "Story", title: "Story" }
+		})
+		z.publish({
+			switchOn: true,
+			available: all,
+			opening: "middle",
+			labels: mk()
+		})
+		const first = z.labels
+		z.publish({
+			switchOn: true,
+			available: all,
+			opening: "middle",
+			labels: mk()
+		})
+		expect(z.labels).toBe(first)
+		z.publish({
+			switchOn: true,
+			available: all,
+			opening: "middle",
+			labels: { ...mk(), middle: { label: "Tale", title: "Tale" } }
+		})
+		expect(z.labels).not.toBe(first)
+		expect(z.labels.middle?.label).toBe("Tale")
+		z.reset()
+		expect(z.labels).toEqual({})
+	})
+})
+
+describe("zoneSwitchLabels", () => {
+	const tab = (instanceId: string) => ({ instanceId })
+	const title = (id: string) =>
+		({ a: "Cast", b: "Notes", c: "Story", d: "World", e: "  ", f: "cast" })[
+			id
+		] ?? id
+	const none = { left: [], middle: [], right: [] }
+
+	test("the first tab of the top panel; the title lists every tab, top panel first", () => {
+		const out = zoneSwitchLabels(
+			{
+				...none,
+				left: [{ tabs: [tab("a"), tab("b")] }, { tabs: [tab("d")] }],
+				middle: [{ tabs: [tab("c")] }]
+			},
+			title
+		)
+		expect(out.left).toEqual({
+			label: "Cast",
+			title: "Cast · Notes · World"
+		})
+		expect(out.middle).toEqual({ label: "Story", title: "Story" })
+	})
+	test("a zone with no panel has no entry", () => {
+		const out = zoneSwitchLabels(
+			{ ...none, middle: [{ tabs: [tab("c")] }] },
+			title
+		)
+		expect(Object.keys(out)).toEqual(["middle"])
+	})
+	test("two zones reading alike read their position words; a third keeps its title", () => {
+		const out = zoneSwitchLabels(
+			{
+				left: [{ tabs: [tab("a")] }],
+				middle: [{ tabs: [tab("c")] }],
+				right: [{ tabs: [tab("f")] }]
+			},
+			title
+		)
+		expect(out.left).toEqual({ label: "Left", title: "Cast" })
+		expect(out.right).toEqual({ label: "Right", title: "cast" })
+		expect(out.middle).toEqual({ label: "Story", title: "Story" })
+	})
+	test("a blank title falls back to the position word", () => {
+		const out = zoneSwitchLabels(
+			{ ...none, right: [{ tabs: [tab("e")] }] },
+			title
+		)
+		expect(out.right?.label).toBe("Right")
 	})
 })
 

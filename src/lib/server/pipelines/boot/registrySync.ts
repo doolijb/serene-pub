@@ -1286,8 +1286,13 @@ export function declaredTemplateSeeds(
 			nodeDefinitionId: decl.nodeType,
 			slot: decl.slot,
 			label: i18nText(decl.label as I18n) ?? slug,
-			body: decl.fields
-		} as TemplateSeed)
+			body: decl.fields,
+			// The pipeline the package files the prompt under; the SDK's seed
+			// type does not carry it. `writeTemplateSeed` resolves it.
+			...(typeof decl.forPipeline === "string"
+				? { forPipeline: decl.forPipeline }
+				: {})
+		} as TemplateSeed & { forPipeline?: string })
 	}
 	// Last, so a layout the package ships for a variable always wins: every
 	// OBJECT variable the manifest declares and lays out nowhere gets an
@@ -1311,11 +1316,9 @@ function projectionOf(
 			slot: t.slot!,
 			name,
 			fields: t.body as Record<string, string>,
-			// A shipped row belongs to no pipeline of this instance's —
-			// `created_for_spec_id` decides whether a call offers the row
-			// (`promptsOffered`: none recorded means administrators only, or a
-			// default or in force) and would need a local spec id, which a
-			// manifest cannot carry.
+			// Null here: `created_for_spec_id` is a local spec id, which this
+			// synchronous projection cannot look up. `writeTemplateSeed`
+			// resolves the seed's `forPipeline` and writes it.
 			createdForSpecId: null,
 			ownerPluginId: ownerId
 		}
@@ -1421,6 +1424,21 @@ async function writeTemplateSeed(
 		}
 
 	const values = projectionOf(kind, seed, ownerId)
+	// A shipped prompt's pipeline is its source's: resolved from the manifest
+	// on every write, so a changed or removed `forPipeline` follows the
+	// manifest. A non-string value or a pipeline not installed files it under
+	// none, which `promptsOffered` shows to administrators only.
+	if (kind === "prompts") {
+		const forPipeline = (seed as { forPipeline?: unknown }).forPipeline
+		if (typeof forPipeline === "string") {
+			const [spec] = await db
+				.select({ id: schema.pipelineSpecs.id })
+				.from(schema.pipelineSpecs)
+				.where(eq(schema.pipelineSpecs.slug, forPipeline))
+				.limit(1)
+			values.createdForSpecId = spec?.id ?? null
+		}
+	}
 	try {
 		if (!existing) {
 			await db
@@ -1498,8 +1516,10 @@ export async function projectObjectVariableLayouts(
  * It differs from a preset in one place, and deliberately: a projected template
  * is **not** disabled on arrival. `enabled` on a preset is the instance owner's
  * decision about what non-admins are offered; a template row is offered to an
- * administrator in a picker beside every other row and is selected by nothing
- * until one of them selects it. There is nothing to approve.
+ * administrator in a picker beside every other row. A prompt the package files
+ * under a pipeline (`forPipeline`) is offered to session owners on that
+ * pipeline's steps from the moment it lands; everything else waits for an
+ * administrator to select it.
  *
  * ## Validated here, not trusted from the manifest
  *

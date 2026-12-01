@@ -107,6 +107,30 @@ describe("the routine queue", () => {
 		expect(h.ran).toEqual(["a:1", "a:2"])
 	})
 
+	it("a declared group's firing waits as one entry: another firing of the group is refused, a routine alone is not (RG2)", async () => {
+		const h = harness()
+		const groupFiring = (id: string): RoutineFiringEntry => ({
+			...h.firing(id, "a"),
+			group: {
+				key: "g",
+				members: [
+					{ registrationKey: "a", pipeline: "p:a" },
+					{ registrationKey: "b", pipeline: "p:b" }
+				]
+			}
+		})
+		h.setBusy(true)
+		expect(await h.queue.fire(groupFiring("1"))).toEqual({ queued: true })
+		expect(h.queue.isWaiting(1, "g")).toBe(true)
+		expect(h.queue.view(1).waiting).toMatchObject([{ registrationKey: "a", groupKey: "g", members: ["a", "b"] }])
+		expect(await h.queue.fire(groupFiring("2"))).toEqual({ queued: false, reason: ALREADY_WAITING })
+		expect(h.refused).toEqual([{ key: "a", reason: "Skipped: already waiting" }])
+		// Run now queues the routine alone, keyed by its own registration key.
+		expect(await h.queue.fire(h.firing("3", "a"))).toEqual({ queued: true })
+		expect(h.queue.isWaiting(1, "a")).toBe(true)
+		expect(h.queue.view(1).waiting[1]).toMatchObject({ groupKey: "a", members: ["a"] })
+	})
+
 	it("Allow stacking on: every firing queues, none merged", async () => {
 		const h = harness()
 		h.setBusy(true)

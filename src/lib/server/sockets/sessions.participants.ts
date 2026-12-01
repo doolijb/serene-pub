@@ -29,6 +29,7 @@ import {
 import { GUEST_SEAT_SENTENCES } from "$lib/shared/sessions/guestSeats"
 import type { Handler } from "$lib/shared/events"
 import { checkSessionAccess } from "$lib/server/utils/sessionAccess"
+import { copiedCardIdsOf } from "$lib/server/cast/sharedCardCopy"
 import {
 	checkCharacterOwnership,
 	checkPersonaOwnership,
@@ -816,11 +817,17 @@ export const sessionsCastToTakeHandler: Handler<
 		const res: Sockets.Sessions.CastToTake.Response = sessionAccess.hasAccess
 			? {
 					sessionId: params.sessionId,
-					members: await castToTakeOf(db, params.sessionId)
+					members: await castToTakeOf(db, params.sessionId),
+					copiedCardIds: await copiedCardIdsOf(
+						db,
+						params.sessionId,
+						socket.user!.id
+					)
 				}
 			: {
 					sessionId: params.sessionId,
 					members: [],
+					copiedCardIds: [],
 					error: "no access to this session"
 				}
 		emitToUser("sessions:castToTake", res)

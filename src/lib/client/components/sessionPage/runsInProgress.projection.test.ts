@@ -6,6 +6,7 @@ import {
 	summaryRunsOf
 } from "./sessionPageProjections"
 import type { SessionRunRecord } from "$lib/client/sessions/store/records"
+import { HIDDEN_RUN_WORDS, SESSION_BUSY_SENTENCE } from "$lib/shared/sessions/runsInProgress"
 
 const st = { i18n: { en: "Working" } } as SessionRunRecord["status"]
 const run = (over: Partial<SessionRunRecord>): SessionRunRecord => ({
@@ -85,6 +86,19 @@ describe("summaryRunsOf", () => {
 		expect(member[0]!.since).toBe(Date.parse("2026-11-16T10:00:00Z"))
 		expect(member[2]).not.toHaveProperty("since")
 		expect(summaryRunsOf({ ...base, viewer: { id: 7, isAdmin: true } }).every((r) => r.mayStop)).toBe(true)
+	})
+})
+
+describe("the neutral run a person cannot read", () => {
+	const hidden = { i18n: { en: HIDDEN_RUN_WORDS } } as SessionRunRecord["status"]
+	const neutral = run({ runId: "h", name: HIDDEN_RUN_WORDS, since: 3, status: hidden, mayStop: false })
+	test("is listed once: the status is left out when it equals the name", () => {
+		expect(runsInProgressOf([neutral], { ...words, statusOf: () => HIDDEN_RUN_WORDS }, [])).toEqual([
+			{ id: "h", kind: "action", name: HIDDEN_RUN_WORDS, since: 3, mayStop: false }
+		])
+	})
+	test("greys the re-run actions with the session-busy sentence, never naming the run", () => {
+		expect(rerunWaitsForOf([neutral])).toBe(SESSION_BUSY_SENTENCE)
 	})
 })
 

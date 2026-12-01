@@ -1,0 +1,66 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/lorebooks/bulkEditBar.dom.test.svelte.ts (25 tests | 1 failed) 199ms
+     × axe finds no violations with the dialog open 32ms
+ ❯ |unit| src/lib/client/lorebooks/bulkEdit.test.ts (24 tests | 1 failed) 33ms
+     × both ways, none selected = first word 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/lorebooks/bulkEditBar.dom.test.svelte.ts > mark not common knowledge > axe finds no violations with the dialog open
+AssertionError: expected [ 'aria-dialog-name', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "aria-dialog-name",
++   "aria-hidden-focus",
++ ]
+
+ ❯ src/lib/client/lorebooks/bulkEditBar.dom.test.svelte.ts:585:46
+    583|    rules: { "color-contrast": { enabled: false } }
+    584|   })
+    585|   expect(result.violations.map((v) => v.id)).toEqual([])
+       |                                              ^
+    586|  })
+    587| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |unit| src/lib/client/lorebooks/bulkEdit.test.ts > toggleActions > both ways, none selected = first word
+AssertionError: expected { pin: 'pin', off: 'off', …(2) } to deeply equal { pin: 'pin', off: 'off', …(1) }
+
+- Expected
++ Received
+
+  {
+    "archive": "archive",
++   "knowledge": "notCommon",
+    "off": "off",
+    "pin": "pin",
+  }
+
+ ❯ src/lib/client/lorebooks/bulkEdit.test.ts:106:29
+    104| describe("toggleActions", () => {
+    105|  test("both ways, none selected = first word", () => {
+    106|   expect(toggleActions([])).toEqual({
+       |                             ^
+    107|    pin: "pin",
+    108|    off: "off",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 3 passed (5)
+      Tests  2 failed | 65 passed (67)
+   Start at  14:17:48
+   Duration  8.88s (transform 14.78s, setup 75ms, import 23.37s, tests 581ms, environment 584ms)
+

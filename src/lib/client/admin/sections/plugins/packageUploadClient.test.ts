@@ -56,6 +56,11 @@ describe("uploadPackage", () => {
 		expect(calls[0].headers["x-package-filename"]).toBe("a%20b.zip")
 		expect(calls[0].headers["x-package-size"]).toBe("10")
 		expect(calls.slice(1, 4).map((c) => c.size)).toEqual([4, 4, 2])
+		expect(
+			calls.slice(1, 4).map((c) => c.headers["content-type"])
+		).toEqual(Array(3).fill("application/octet-stream"))
+		expect(calls[0].headers["content-type"]).toBeUndefined()
+		expect(calls[4].headers).toBeUndefined()
 		expect(progress).toEqual([
 			[4, 10],
 			[8, 10],

@@ -93,7 +93,7 @@ const SPOKEN_META = (template: string | null = "core:template/spoken-line-whole@
 async function attach(
 	target: number,
 	file: { uuid: string } | null,
-	opts: { replace?: boolean; meta?: object | null } = {}
+	opts: { replace?: boolean; meta?: object | null; media?: Array<{ uuid: string }> } = {}
 ) {
 	const slug = `test.v3b:spec/attach-audio-${++n}`
 	const doc = compile(
@@ -103,6 +103,9 @@ async function attach(
 				C.attachAudio.v1({
 					target,
 					audio: file ? ({ uuid: file.uuid, kind: "audio", mime: "audio/wav" } as any) : (null as any),
+					...(opts.media
+						? { media: opts.media.map((f) => ({ uuid: f.uuid, kind: "audio", mime: "audio/wav" })) as any }
+						: {}),
 					...(opts.meta ? { meta: opts.meta as any } : {}),
 					params: { replace: opts.replace === true }
 				} as any)
@@ -264,5 +267,141 @@ describe("attach-audio", () => {
 		const fresh = await audioFile(14, true)
 		await attach(m, fresh, { replace: true })
 		expect((await metaOf(m)).spoken).toBeNull()
+	})
+})
+
+describe("attach-audio: a take of several files", () => {
+	const assetIdsOf = async (m: number) =>
+		(await audioParts(m))
+			.sort((a, b) => a.ordinal - b.ordinal)
+			.map((p) => (p.data as any).assetId as number)
+
+	it("`media` is the take: one part per file in order, assetIds on the record, one announcement", async () => {
+		const m = await message()
+		const [a, b, c] = [await audioFile(20, true), await audioFile(21, true), await audioFile(22, true)]
+		const r = await attach(m, a, { media: [a, b, c], meta: SPOKEN_META() })
+		expect(r.outcome, r.haltReason).toBe("ok")
+		expect(await assetIdsOf(m)).toEqual([a.id, b.id, c.id])
+		expect((await metaOf(m)).spoken.assetIds).toEqual([a.id, b.id, c.id])
+		expect(broadcast).toHaveBeenCalledTimes(1)
+	})
+
+	it("a repeated file is one part each time it is named", async () => {
+		const m = await message()
+		const a = await audioFile(23, true)
+		const b = await audioFile(24, true)
+		await attach(m, a, { media: [a, b, a], meta: SPOKEN_META() })
+		expect(await assetIdsOf(m)).toEqual([a.id, b.id, a.id])
+		expect((await metaOf(m)).spoken.assetIds).toEqual([a.id, b.id, a.id])
+	})
+
+	it("replace swaps the whole earlier take by the whole new one and deletes only what nothing shows", async () => {
+		const m = await message()
+		const note = await audioFile(25, false)
+		const [o1, o2] = [await audioFile(26, true), await audioFile(27, true)]
+		await addPart(m, note.id)
+		await attach(m, o1, { media: [o1, o2], meta: SPOKEN_META() })
+		const [n1, n2] = [await audioFile(28, true), await audioFile(29, true)]
+		// The new take re-uses one of the old files.
+		const r = await attach(m, n1, { replace: true, media: [n1, o2, n2], meta: SPOKEN_META() })
+		expect(r.outcome, r.haltReason).toBe("ok")
+		expect((await assetIdsOf(m)).sort()).toEqual([note.id, n1.id, o2.id, n2.id].sort())
+		expect(await fileExists(o1.id)).toBe(false)
+		expect(await fileExists(o2.id)).toBe(true)
+		expect(await fileExists(note.id)).toBe(true)
+		expect((await metaOf(m)).spoken.assetIds).toEqual([n1.id, o2.id, n2.id])
+	})
+
+	it("an empty `media` falls back to `audio` as a one-file take", async () => {
+		const m = await message()
+		const a = await audioFile(30, true)
+		await attach(m, a, { media: [], meta: SPOKEN_META() })
+		expect(await assetIdsOf(m)).toEqual([a.id])
+		expect((await metaOf(m)).spoken.assetIds).toEqual([a.id])
+	})
+
+	it("a file that is not there fails the whole attach and leaves the earlier take as it was", async () => {
+		const m = await message()
+		const old = await audioFile(31, true)
+		await attach(m, old, { meta: SPOKEN_META() })
+		const a = await audioFile(32, true)
+		const r = await attach(m, a, { replace: true, media: [a, { uuid: "00000000-0000-4000-8000-000000000000" }], meta: SPOKEN_META() })
+		expect(r.outcome).not.toBe("ok")
+		expect(await assetIdsOf(m)).toEqual([old.id])
+		expect(await fileExists(old.id)).toBe(true)
+	})
+})
+
+/** The swipe built-in (the `swipe-message` outlet) on `m`. */
+async function swipe(m: number, payload: Record<string, unknown>) {
+	const { runBuiltIn } = await import("$lib/server/pipelines/runtime/builtins")
+	const out = await runBuiltIn(db, { kind: "swipe", sessionId, actor: userId, payload: { target: m, ...payload } as any, io: {} as any })
+	expect(out.ok, out.error).toBe(true)
+}
+
+describe("swipe and the spoken record", () => {
+	beforeAll(async () => {
+		const { bootstrapPipelines } = await import("$lib/server/pipelines/boot/bootstrap")
+		await bootstrapPipelines(db)
+	}, 120_000)
+
+	it("a never-spoken alternative shows no spoken record; swiping back shows its own", async () => {
+		const m = await message()
+		const f = await audioFile(40, true)
+		const meta = SPOKEN_META()
+		await attach(m, f, { meta })
+		await swipe(m, { text: "Another way to say it." })
+		let md = await metaOf(m)
+		expect(md.swipes.currentIdx).toBe(1)
+		expect(md.spoken).toBeNull()
+		expect(md.swipes.spokenHistory[0]).toMatchObject({ at: meta.at })
+		await swipe(m, { index: 0 })
+		md = await metaOf(m)
+		expect(md.spoken).toMatchObject({ at: meta.at })
+		await swipe(m, { index: 1 })
+		expect((await metaOf(m)).spoken).toBeNull()
+	})
+
+	it("each alternative keeps its own spoken record", async () => {
+		const m = await message()
+		const a = SPOKEN_META()
+		const b = { ...SPOKEN_META(), at: "2026-10-28T13:00:00.000Z" }
+		await attach(m, await audioFile(41, true), { meta: a })
+		await swipe(m, { text: "Second." })
+		await attach(m, await audioFile(42, true), { meta: b })
+		expect((await metaOf(m)).spoken).toMatchObject({ at: b.at })
+		await swipe(m, { index: 0 })
+		expect((await metaOf(m)).spoken).toMatchObject({ at: a.at })
+		await swipe(m, { index: 1 })
+		expect((await metaOf(m)).spoken).toMatchObject({ at: b.at })
+	})
+
+	it("a live pending marker stays on the line across a swipe, without being filed", async () => {
+		const m = await message()
+		await attach(m, await audioFile(43, true), { meta: SPOKEN_META() })
+		const pending = { runId: "run-live", at: "2026-10-28T14:00:00.000Z" }
+		const { updateLegacy } = await import("$lib/server/messages/store")
+		const md0 = await metaOf(m)
+		await updateLegacy(db, m, { metadata: { ...md0, spoken: { ...md0.spoken, pending } } as any })
+		await swipe(m, { text: "Second." })
+		let md = await metaOf(m)
+		expect(md.spoken).toEqual({ pending })
+		expect(md.swipes.spokenHistory[0].pending).toBeUndefined()
+		expect(md.swipes.spokenHistory[0].at).toBe(SPOKEN_META().at)
+		await swipe(m, { index: 0 })
+		md = await metaOf(m)
+		expect(md.spoken.pending).toEqual(pending)
+		expect(md.spoken.at).toBe(SPOKEN_META().at)
+	})
+
+	it("a row with no spokenHistory heals on its first swipe", async () => {
+		const m = await message({ spoken: SPOKEN_META(), swipes: { currentIdx: 0, history: ["Hello there.", "Other."] } })
+		await swipe(m, { index: 1 })
+		let md = await metaOf(m)
+		expect(md.spoken).toBeNull()
+		expect(md.swipes.spokenHistory).toHaveLength(2)
+		await swipe(m, { index: 0 })
+		md = await metaOf(m)
+		expect(md.spoken).toMatchObject({ at: SPOKEN_META().at })
 	})
 })

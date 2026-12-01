@@ -9,6 +9,11 @@
  * own `duration` option is one number for every type, which is why the
  * typed helpers are wrapped instead of configured.
  *
+ * At desk width an error or a warning stays 8s and a success or an info 4s.
+ * On a phone (below the shell's `lg` breakpoint, `desktop` in
+ * `./breakpoint.svelte`) an error lasts as long as a success. The width is
+ * read when the toast is made.
+ *
  * New code raises toasts through `notify` (`./notify`), which adds the rules
  * that decide WHETHER to toast at all — a source key so repeats replace one
  * another, `silent` for a state the control already shows, `fromPoll` for a
@@ -19,6 +24,7 @@
  * existing `toaster.error(...)` keep working unchanged.
  */
 import { createToaster } from "@skeletonlabs/skeleton-svelte"
+import { desktop } from "./breakpoint.svelte"
 
 /** How long a toast stays, by type, unless its caller says otherwise. */
 export const TOAST_DURATION_MS = {
@@ -30,7 +36,9 @@ export const TOAST_DURATION_MS = {
 
 type TimedType = keyof typeof TOAST_DURATION_MS
 
-const store = createToaster()
+// Top centre on every route, 4rem down so the card sits below the 3.5rem
+// header band (and below the phone's top safe-area inset) instead of over it.
+const store = createToaster({ placement: "top", offsets: "4rem" })
 
 type Store = typeof store
 type ToastOptions = Parameters<Store["create"]>[0]
@@ -39,11 +47,16 @@ function isTimed(type: unknown): type is TimedType {
 	return typeof type === "string" && type in TOAST_DURATION_MS
 }
 
+function defaultDuration(type: TimedType): number {
+	if (type === "error" && !desktop.matches) return TOAST_DURATION_MS.success
+	return TOAST_DURATION_MS[type]
+}
+
 function timed(type: TimedType, data: ToastOptions): ToastOptions {
 	return {
 		...data,
 		type,
-		duration: data.duration ?? TOAST_DURATION_MS[type]
+		duration: data.duration ?? defaultDuration(type)
 	}
 }
 

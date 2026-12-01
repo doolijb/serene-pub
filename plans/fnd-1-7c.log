@@ -1,0 +1,1844 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/client/components/host/remoteMessages.dom.test.svelte.ts > the log a remote widget is handed > 50 content frames on a 40-row window: one row projected per frame, the same values
+[remoteMessages] projectMessageRow over 50 frames: before 2000, after 50
+
+ ✓ |dom| src/lib/client/components/host/remoteMessages.dom.test.svelte.ts (2 tests) 57ms
+stdout | src/lib/server/sessions/rewind.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-rewind-zwKSWA/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.lairWalk.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-lair-walk-EsA86h/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.lairWalk.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sessions/rewind.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sessions/rewind.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/sockets/sessions.lairWalk.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-YbyPV4/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[db] previous shutdown: unknown
+
+stderr | src/lib/server/sessions/rewind.int.test.ts
+[cast] cast member 4 has no character version at all; it is left out
+[cast] cast member 5 has no character version at all; it is left out
+
+stdout | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts > dispatchImage — the render step's own Sampling > renders on the picked config's parameters
+[pipelines] post (core:outlet/create-message): a query failed; the run reads the plain sentence. It was: DrizzleQueryError: Failed query: select "id", "uuid", "rev", "display_variant_id", "display_mime", "display_bytes", "user_id", "character_id", "session_id", "message_id", "conversation_id", "lorebook_id", "visibility", "kind", "hash", "filename", "width", "height", "duration_ms", "transcript", "frame", "position", "meta", "created_at" from "files" where "files"."uuid" = $1 limit $2
+params: uuid-1,1
+    at PglitePreparedQuery.queryWithCache (file:///home/jody/github/serene-pub/node_modules/drizzle-orm/pg-core/session.js:41:15)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at PglitePreparedQuery.execute (file:///home/jody/github/serene-pub/node_modules/drizzle-orm/pglite/session.js:70:20)
+    at mediaParts (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/host.ts:1308:17)
+    at Object.commit (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/host.ts:9017:21)
+    at Object.host.commit (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/host.ts:12901:11)
+    at Object.commit (file:///home/jody/github/serene-pub-sdk/sdk/dist/executor.js:1237:31)
+    at bindings.core:outlet/create-message@1.ports (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/bindings.ts:9030:12) {
+  query: 'select "id", "uuid", "rev", "display_variant_id", "display_mime", "display_bytes", "user_id", "character_id", "session_id", "message_id", "conversation_id", "lorebook_id", "visibility", "kind", "hash", "filename", "width", "height", "duration_ms", "transcript", "frame", "position", "meta", "created_at" from "files" where "files"."uuid" = $1 limit $2',
+  params: [ 'uuid-1', 1 ],
+  cause: error: invalid input syntax for type uuid: "uuid-1"
+      at ye.Ve (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540)
+      at ye.nt (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926)
+      at ye.parse (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678)
+      at pe.execProtocol (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/index.js:3:239489)
+      at processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at pe.l (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911)
+      at file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2407 {
+    length: 138,
+    severity: 'ERROR',
+    code: '22P02',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: "unnamed portal parameter $1 = '...'",
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'uuid.c',
+    line: '136',
+    routine: 'string_to_uuid'
+  }
+}
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts > dispatchImage — the render step's own Sampling > renders on the picked config's parameters
+[generationStatus] generation failed: ComposedError: Something went wrong on the server. The server log has the details.
+    at Object.finish (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/liveRow.ts:513:7)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.onRunEnd (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1220:5)
+    at run (file:///home/jody/github/serene-pub-sdk/sdk/dist/executor.js:1748:13)
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1106:18)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:607:10)
+    at runImage (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts:553:10)
+    at /home/jody/github/serene-pub/src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts:832:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  connection: undefined
+}
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts > dispatchImage — the render step's own Sampling > falls through to the image capability default when nothing is picked
+[pipelines] post (core:outlet/create-message): a query failed; the run reads the plain sentence. It was: DrizzleQueryError: Failed query: select "id", "uuid", "rev", "display_variant_id", "display_mime", "display_bytes", "user_id", "character_id", "session_id", "message_id", "conversation_id", "lorebook_id", "visibility", "kind", "hash", "filename", "width", "height", "duration_ms", "transcript", "frame", "position", "meta", "created_at" from "files" where "files"."uuid" = $1 limit $2
+params: uuid-1,1
+    at PglitePreparedQuery.queryWithCache (file:///home/jody/github/serene-pub/node_modules/drizzle-orm/pg-core/session.js:41:15)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at PglitePreparedQuery.execute (file:///home/jody/github/serene-pub/node_modules/drizzle-orm/pglite/session.js:70:20)
+    at mediaParts (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/host.ts:1308:17)
+    at Object.commit (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/host.ts:9017:21)
+    at Object.host.commit (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/host.ts:12901:11)
+    at Object.commit (file:///home/jody/github/serene-pub-sdk/sdk/dist/executor.js:1237:31)
+    at bindings.core:outlet/create-message@1.ports (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/bindings.ts:9030:12) {
+  query: 'select "id", "uuid", "rev", "display_variant_id", "display_mime", "display_bytes", "user_id", "character_id", "session_id", "message_id", "conversation_id", "lorebook_id", "visibility", "kind", "hash", "filename", "width", "height", "duration_ms", "transcript", "frame", "position", "meta", "created_at" from "files" where "files"."uuid" = $1 limit $2',
+  params: [ 'uuid-1', 1 ],
+  cause: error: invalid input syntax for type uuid: "uuid-1"
+      at ye.Ve (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540)
+      at ye.nt (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926)
+      at ye.parse (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678)
+      at pe.execProtocol (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/index.js:3:239489)
+      at processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at pe.l (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911)
+      at file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2407 {
+    length: 138,
+    severity: 'ERROR',
+    code: '22P02',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: "unnamed portal parameter $1 = '...'",
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'uuid.c',
+    line: '136',
+    routine: 'string_to_uuid'
+  }
+}
+
+stderr | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts > dispatchImage — the render step's own Sampling > falls through to the image capability default when nothing is picked
+[generationStatus] generation failed: ComposedError: Something went wrong on the server. The server log has the details.
+    at Object.finish (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/liveRow.ts:513:7)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.onRunEnd (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1220:5)
+    at run (file:///home/jody/github/serene-pub-sdk/sdk/dist/executor.js:1748:13)
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1106:18)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:607:10)
+    at runImage (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts:553:10)
+    at /home/jody/github/serene-pub/src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts:847:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  connection: undefined
+}
+
+stdout | src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ✓ |int| src/lib/server/pipelines/runtime/samplingSlotDispatch.int.test.ts (9 tests) 21929ms
+     ✓ sends the picked config's samplers, not the capability default's  1154ms
+     ✓ resolves the capability default's own row when nothing is picked  589ms
+     ✓ sends to the picked connection, not the capability default's  566ms
+     ✓ resolves the capability default when nothing is picked  574ms
+     ✓ agrees with the budget: the cut and the request use one window  375ms
+     ✓ renders on the picked config's parameters  2089ms
+stdout | src/lib/server/pipelines/routines/roundTick.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-round-tick-qxd4HY/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/routines/roundTick.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/routines/roundTick.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ✓ |int| src/lib/server/sessions/rewind.int.test.ts (22 tests) 30992ms
+     ✓ Back takes the newest turn out of the history: everything it changed goes back; no routine and no reply runs  976ms
+     ✓ Back again takes the turn before onto the forward stack  620ms
+     ✓ Forward brings the newest rewound turn back, with the same ids, the clock forward again  381ms
+     ✓ a new line while rewound deletes the turns ahead for good, and play goes on from the live tail  2441ms
+     ✓ deletion is refused while no pipeline is registered, and offered and done once one is  1202ms
+     ✓ a group's round is the unit: the person's line and every reply of the round  623ms
+     ✓ a branch's fork is the floor: Back takes what the branch played, never what it copied  1137ms
+       ✓ 'message': each press takes the newest message with the rows after it  1071ms
+       ✓ Forward after a one-message Back restores it  574ms
+       ✓ backTakes: personLines at a table, newestMessage under 'message'  484ms
+     ✓ Back takes all seven rows, Regenerate the five that are not a person's, and Forward brings Back's seven home  1850ms
+     ✓ an updated-only run doesn't widen the unit  432ms
+stdout | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+Using PGlite database at: /tmp/sp-presetlayouts-data-KTtNAY/data/serene-pub.db
+
+stdout | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ✓ |int| src/lib/server/pipelines/routines/roundTick.int.test.ts (6 tests) 20972ms
+     ✓ a Story session with a story clock moves 5 minutes once when a round ends, with a line under the closing message  3686ms
+     ✓ a round worth of 0 does not move the clock and writes no line  2799ms
+     ✓ a Story session with no story clock does not move, starts none and writes no line  2536ms
+     ✓ deleting the closing message takes the move back  2790ms
+     ✓ a second boot changes nothing  2637ms
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/plugins/presetVariableLayouts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stdout | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-gFho1l/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[db] previous shutdown: unknown
+
+ ✓ |int| src/lib/server/plugins/presetVariableLayouts.int.test.ts (3 tests) 17315ms
+     ✓ lands in the column at install, a layout nobody installed accepted  367ms
+     ✓ a second boot changes nothing, and a re-projection keeps it in step with the declaration  1257ms
+stdout | src/lib/server/pipelines/config/deviations.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-j5OV4f/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/deviations.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stdout | src/lib/server/pipelines/config/deviations.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/config/deviations.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/boot/layoutReferences.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ✓ |int| src/lib/server/pipelines/boot/layoutReferences.int.test.ts (9 tests) 15667ms
+stdout | src/lib/server/pipelines/config/deviations.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/sockets/localOnnxModels.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-onnx-handlers-00MjJ0/data/serene-pub.db
+
+stdout | src/lib/server/sockets/localOnnxModels.int.test.ts
+[db] previous shutdown: unknown
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/deviations.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stdout | src/lib/server/pipelines/config/deviations.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ✓ |int| src/lib/server/pipelines/config/deviations.int.test.ts (13 tests) 17265ms
+stdout | src/lib/server/sockets/sessions.rulesIncompatible.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-rules-incompatible-TzbMwB/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.rulesIncompatible.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.rulesIncompatible.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/sockets/localOnnxModels.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/sockets/localOnnxModels.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/localOnnxModels.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stderr | src/lib/server/sockets/localOnnxModels.int.test.ts > downloading a model > keeps one registry row per modality when one Hub id is downloaded for both, and removing one leaves the other
+[onnx-download] post-download model sync: DrizzleQueryError: Failed query: insert into "connection_models" ("id", "connection_id", "model", "name", "enabled", "capabilities", "context_window", "facts", "modality", "reads", "writes", "prompt_format", "token_counter", "extra_json", "sort_order", "missing_since", "created_at", "updated_at") values (default, $1, $2, $3, $4, default, default, $5, $6, $7, $8, default, default, default, default, default, default, default), (default, $9, $10, $11, $12, default, default, $13, $14, $15, $16, default, default, default, default, default, default, default), (default, $17, $18, $19, $20, default, default, $21, $22, $23, $24, default, default, default, default, default, default, default) on conflict ("connection_id","model") do nothing returning "id"
+params: 18,Xenova/bert-base-NER,bert-base-NER,true,{},,,,18,Xenova/distilbert-base-multilingual-cased-ner-hrl,distilbert-multilingual-NER,true,{},,,,18,some-org/both-ways,some-org/both-ways,true,{},,,
+    at PglitePreparedQuery.queryWithCache (file:///home/jody/github/serene-pub/node_modules/drizzle-orm/pg-core/session.js:41:15)
+    at PglitePreparedQuery.execute (file:///home/jody/github/serene-pub/node_modules/drizzle-orm/pglite/session.js:70:20)
+    at syncConnectionModels (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:366:20)
+    at syncConnectionModelsById (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:575:17)
+    at runWarm (/home/jody/github/serene-pub/src/lib/server/sockets/localOnnxModels.ts:601:3) {
+  query: 'insert into "connection_models" ("id", "connection_id", "model", "name", "enabled", "capabilities", "context_window", "facts", "modality", "reads", "writes", "prompt_format", "token_counter", "extra_json", "sort_order", "missing_since", "created_at", "updated_at") values (default, $1, $2, $3, $4, default, default, $5, $6, $7, $8, default, default, default, default, default, default, default), (default, $9, $10, $11, $12, default, default, $13, $14, $15, $16, default, default, default, default, default, default, default), (default, $17, $18, $19, $20, default, default, $21, $22, $23, $24, default, default, default, default, default, default, default) on conflict ("connection_id","model") do nothing returning "id"',
+  params: [
+    18,
+    'Xenova/bert-base-NER',
+    'bert-base-NER',
+    true,
+    '{}',
+    null,
+    null,
+    null,
+    18,
+    'Xenova/distilbert-base-multilingual-cased-ner-hrl',
+    'distilbert-multilingual-NER',
+    true,
+    '{}',
+    null,
+    null,
+    null,
+    18,
+    'some-org/both-ways',
+    'some-org/both-ways',
+    true,
+    '{}',
+    null,
+    null,
+    null
+  ],
+  cause: error: insert or update on table "connection_models" violates foreign key constraint "connection_models_connection_id_connections_id_fk"
+      at ye.Ve (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540)
+      at ye.nt (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926)
+      at ye.parse (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678)
+      at pe.execProtocol (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/index.js:3:239489)
+      at pe.l (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911)
+      at file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539 {
+    length: 341,
+    severity: 'ERROR',
+    code: '23503',
+    detail: 'Key (connection_id)=(18) is not present in table "connections".',
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: 'public',
+    table: 'connection_models',
+    column: undefined,
+    dataType: undefined,
+    constraint: 'connection_models_connection_id_connections_id_fk',
+    file: 'ri_triggers.c',
+    line: '2619',
+    routine: 'ri_ReportViolation'
+  }
+}
+
+stderr | src/lib/server/sockets/localOnnxModels.int.test.ts > downloading a model > keeps one registry row per modality when one Hub id is downloaded for both, and removing one leaves the other
+[onnx-download] post-download model sync: DrizzleQueryError: Failed query: insert into "connection_models" ("id", "connection_id", "model", "name", "enabled", "capabilities", "context_window", "facts", "modality", "reads", "writes", "prompt_format", "token_counter", "extra_json", "sort_order", "missing_since", "created_at", "updated_at") values (default, $1, $2, $3, $4, default, default, $5, $6, $7, $8, default, default, default, default, default, default, default), (default, $9, $10, $11, $12, default, default, $13, $14, $15, $16, default, default, default, default, default, default, default) on conflict ("connection_id","model") do nothing returning "id"
+params: 19,Xenova/bert-base-NER,bert-base-NER,true,{},,,,19,Xenova/distilbert-base-multilingual-cased-ner-hrl,distilbert-multilingual-NER,true,{},,,
+    at PglitePreparedQuery.queryWithCache (file:///home/jody/github/serene-pub/node_modules/drizzle-orm/pg-core/session.js:41:15)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at PglitePreparedQuery.execute (file:///home/jody/github/serene-pub/node_modules/drizzle-orm/pglite/session.js:70:20)
+    at syncConnectionModels (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:366:20)
+    at syncConnectionModelsById (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:575:17)
+    at runWarm (/home/jody/github/serene-pub/src/lib/server/sockets/localOnnxModels.ts:601:3) {
+  query: 'insert into "connection_models" ("id", "connection_id", "model", "name", "enabled", "capabilities", "context_window", "facts", "modality", "reads", "writes", "prompt_format", "token_counter", "extra_json", "sort_order", "missing_since", "created_at", "updated_at") values (default, $1, $2, $3, $4, default, default, $5, $6, $7, $8, default, default, default, default, default, default, default), (default, $9, $10, $11, $12, default, default, $13, $14, $15, $16, default, default, default, default, default, default, default) on conflict ("connection_id","model") do nothing returning "id"',
+  params: [
+    19,
+    'Xenova/bert-base-NER',
+    'bert-base-NER',
+    true,
+    '{}',
+    null,
+    null,
+    null,
+    19,
+    'Xenova/distilbert-base-multilingual-cased-ner-hrl',
+    'distilbert-multilingual-NER',
+    true,
+    '{}',
+    null,
+    null,
+    null
+  ],
+  cause: error: insert or update on table "connection_models" violates foreign key constraint "connection_models_connection_id_connections_id_fk"
+      at ye.Ve (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540)
+      at ye.nt (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926)
+      at ye.parse (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678)
+      at pe.execProtocol (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/index.js:3:239489)
+      at processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at pe.l (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911)
+      at file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539 {
+    length: 341,
+    severity: 'ERROR',
+    code: '23503',
+    detail: 'Key (connection_id)=(19) is not present in table "connections".',
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: 'public',
+    table: 'connection_models',
+    column: undefined,
+    dataType: undefined,
+    constraint: 'connection_models_connection_id_connections_id_fk',
+    file: 'ri_triggers.c',
+    line: '2619',
+    routine: 'ri_ReportViolation'
+  }
+}
+
+stdout | src/lib/server/sockets/localOnnxModels.int.test.ts > a restart during a download > settles every stale `downloading` row to an error naming the restart
+[onnx-download] settled 1 interrupted download(s): Xenova/interrupted
+
+ ✓ |int| src/lib/server/sockets/localOnnxModels.int.test.ts (24 tests) 10203ms
+     ✓ refuses a non-admin on every handler, and says why  406ms
+stdout | src/lib/server/pipelines/config/variableResolution.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-variable-resolution-3ulpj0/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/variableResolution.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/variableResolution.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stderr | src/lib/server/sockets/sessions.rulesIncompatible.int.test.ts > attaching a lorebook later is refused: the session keeps the lorebook it started with > sessions:update refuses it on a session with no messages
+Error updating session: Error: A session keeps the lorebook it started with.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.ts:6693:24
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.rulesIncompatible.int.test.ts:285:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ✓ |int| src/lib/server/sockets/sessions.rulesIncompatible.int.test.ts (9 tests) 9224ms
+     ✓ rules the genre can play are taken as picked  1033ms
+     ✓ a next chapter on such a book is allowed: no running story is re-judged for its rules  763ms
+     ✓ an old preset stored with a lock: no pick gets its value; the person's pick wins  455ms
+     ✓ a preset's default the genre can't play falls through to the genre's default, silently  603ms
+stdout | src/lib/server/sessions/annexChanges.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-annex-changes-vfRg7F/data/serene-pub.db
+
+stdout | src/lib/server/sessions/annexChanges.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sessions/annexChanges.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ✓ |int| src/lib/server/pipelines/config/variableResolution.int.test.ts (9 tests) 6499ms
+stdout | src/lib/server/sockets/pipelineDrafts.int.test.ts
+Using PGlite database at: /tmp/serene-pub-pipeline-drafts-int-test-bfNjyb/data/serene-pub.db
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/pipelineDrafts.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+ ✓ |int| src/lib/server/sessions/annexChanges.int.test.ts (6 tests) 7659ms
+     ✓ Back then Forward: the owner's document goes back and lands again  443ms
+stdout | src/lib/server/sockets/sessions.closeOut.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-yDWb1o/data/serene-pub.db
+
+ ✓ |int| src/lib/server/sockets/pipelineDrafts.int.test.ts (13 tests) 7085ms
+     ✓ publish with a bumped semver makes a new active version and removes the draft  350ms
+stdout | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-memberReexpress-419VMs/data/serene-pub.db
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.closeOut.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/images.drawingSheet.member.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.lairWalk.int.test.ts > lair fix 2: a party of one > a run that throws after its row settled still records its receipt
+[runReply] the reply could not run: Error: a host failure after the run-end hook
+    at run (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.lairWalk.int.test.ts:94:11)
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1106:18)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:607:10)
+    at runTurnUnderHold (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1902:18)
+    at withTurnHold (/home/jody/github/serene-pub/src/lib/server/indexing/turnHold.ts:141:10)
+    at runReply (/home/jody/github/serene-pub/src/lib/server/utils/runReply.ts:562:13)
+    at fireTurnEntry (/home/jody/github/serene-pub/src/lib/server/sessions/fireTurn.ts:256:19)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.ts:11334:20
+[generationStatus] generation failed: ComposedError: The reply could not be generated.
+    at runReply (/home/jody/github/serene-pub/src/lib/server/utils/runReply.ts:748:5)
+    at fireTurnEntry (/home/jody/github/serene-pub/src/lib/server/sessions/fireTurn.ts:256:19)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.ts:11334:20 {
+  connection: undefined
+}
+
+ ✓ |int| src/lib/server/sockets/sessions.closeOut.int.test.ts (10 tests) 6437ms
+ ✓ |int| src/lib/server/sockets/images.drawingSheet.member.int.test.ts (1 test) 5696ms
+stdout | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+Using PGlite database at: /tmp/serene-pub-genre-fields-merge-int-test-F6947a/data/serene-pub.db
+
+stdout | src/lib/server/state/write.int.test.ts > retraction > regenerating a reply retracts what that reply changed
+Using PGlite database at: /tmp/serene-pub-vitest-state-write-NLCPDt/data/serene-pub.db
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+ ✓ |int| src/lib/server/state/write.int.test.ts (36 tests) 4712ms
+     ✓ a hand-over is a remove and an add, counted  404ms
+     ✓ regenerating a reply retracts what that reply changed  388ms
+     ✓ every applied change moves the version by one and stamps the row; concurrent applies are monotonic  342ms
+stdout | src/lib/server/pipelines/runtime/liveRow.perframe.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-a1AqMY/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/runtime/liveRow.perframe.int.test.ts
+[db] previous shutdown: unknown
+
+ ✓ |int| src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts (4 tests) 6063ms
+     ✓ widget saves the note, then the form saves without touching it — the note is kept  374ms
+stdout | src/lib/server/lorebooks/redlines.callSites.int.test.ts > it never travels > a copy carries none; deleting the entry and a purge remove them; Share as a lorebook clears them
+Using PGlite database at: /tmp/serene-pub-vitest-redlines-sites-yLSQZ6/data/serene-pub.db
+
+stderr | src/lib/server/lorebooks/redlines.callSites.int.test.ts > it never travels > a copy carries none; deleting the entry and a purge remove them; Share as a lorebook clears them
+[own-book] session 8's notes moved from book 13 to null with entries in them
+
+ ✓ |int| src/lib/server/lorebooks/redlines.callSites.int.test.ts (8 tests) 2821ms
+     ✓ 30 swipes of a turn that rewrites an entry leave the person's edit and one row; Forward puts it back  1407ms
+stdout | src/lib/server/sockets/imports.hardening.int.test.ts > a character conflict holds the file instead of echoing it > the reply names a held import and carries no file
+Using PGlite database at: /tmp/serene-pub-import-hardening-int-test-P7L7GR/data/serene-pub.db
+
+ ✓ |int| src/lib/server/sockets/imports.hardening.int.test.ts (34 tests) 1942ms
+     ✓ a card just inside both ceilings still imports  378ms
+stdout | src/lib/server/sockets/appletSessions.int.test.ts > appletApi:updateSession > name + a declared field + a different book is refused, the same one passes; the ledger names the extension
+Using PGlite database at: /tmp/serene-pub-vitest-XoutMP/data/serene-pub.db
+
+stderr | src/lib/server/sockets/appletSessions.int.test.ts > appletApi:updateSession > name + a declared field + a different book is refused, the same one passes; the ledger names the extension
+Error updating session: Error: A session keeps the lorebook it started with.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.ts:6693:24
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/appletSessions.ts:224:4
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at call (/home/jody/github/serene-pub/src/lib/server/sockets/appletSessions.int.test.ts:90:15)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/appletSessions.int.test.ts:177:18
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/appletSessions.int.test.ts > sessions:create / sessions:delete fromApplet > delete: wrong genre or someone else's refused; own-genre own session goes; plain delete unchanged
+[sessions:delete] Received params: { id: 16, fromApplet: { pluginId: 'acme.games' } }
+[sessions:delete] Params type: object
+[sessions:delete] Params keys: [ 'id', 'fromApplet' ]
+
+stdout | src/lib/server/sockets/appletSessions.int.test.ts > sessions:create / sessions:delete fromApplet > delete: wrong genre or someone else's refused; own-genre own session goes; plain delete unchanged
+[sessions:delete] Session access check: {
+  sessionId: 16,
+  userId: 2,
+  isOwner: true,
+  isGuest: false,
+  hasAccess: true
+}
+
+stdout | src/lib/server/sockets/appletSessions.int.test.ts > sessions:create / sessions:delete fromApplet > delete: wrong genre or someone else's refused; own-genre own session goes; plain delete unchanged
+[sessions:delete] Received params: { id: 17 }
+[sessions:delete] Params type: object
+[sessions:delete] Params keys: [ 'id' ]
+
+stdout | src/lib/server/sockets/appletSessions.int.test.ts > sessions:create / sessions:delete fromApplet > delete: wrong genre or someone else's refused; own-genre own session goes; plain delete unchanged
+[sessions:delete] Session access check: {
+  sessionId: 17,
+  userId: 2,
+  isOwner: true,
+  isGuest: false,
+  hasAccess: true
+}
+
+stdout | src/lib/server/sockets/appletSessions.int.test.ts > sessions:create / sessions:delete fromApplet > delete: wrong genre or someone else's refused; own-genre own session goes; plain delete unchanged
+[sessions:delete] Received params: { id: 18 }
+[sessions:delete] Params type: object
+[sessions:delete] Params keys: [ 'id' ]
+
+stdout | src/lib/server/sockets/appletSessions.int.test.ts > sessions:create / sessions:delete fromApplet > delete: wrong genre or someone else's refused; own-genre own session goes; plain delete unchanged
+[sessions:delete] Session access check: {
+  sessionId: 18,
+  userId: 2,
+  isOwner: false,
+  isGuest: false,
+  hasAccess: false
+}
+
+ ✓ |int| src/lib/server/sockets/appletSessions.int.test.ts (9 tests) 1538ms
+     ✓ name + a declared field + a different book is refused, the same one passes; the ledger names the extension  600ms
+stdout | src/lib/server/pipelines/runtime/liveRow.perframe.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/runtime/liveRow.perframe.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/runtime/liveRow.perframe.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ✓ |int| src/lib/server/lorebooks/ownBook.branchNotes.int.test.ts (7 tests) 1626ms
+     ✓ the branch reads what its parent read at the fork; the parent reads as before  520ms
+ ✓ |int| src/lib/server/sockets/sessions.lairWalk.int.test.ts (18 tests) 108032ms
+     ✓ create: the Rules preset, the Castellan's greeting on the Sanctum, no model call  1805ms
+     ✓ a guest takes a seat: the GM is told in the Sanctum, and the Sanctum is the GM's alone  1123ms
+     ✓ the GM's talk in the Sanctum: the Castellan answers there, and the scratchpad routine keeps its notes — never on a row written whole  2812ms
+     ✓ direction → the plan → a roll form held for the GM; its answer rolls, the Oracle posts the dice, the voices follow  9454ms
+     ✓ a seated player's own line is their turn — never the GM's direction  13415ms
+     ✓ Show dice off: the dice row reads as its result in words in every prompt  1855ms
+     ✓ the knock: a drafted room with its typed fields, held at the review gate, which refuses a misfit  10986ms
+     ✓ a typed room's Exits line becomes links on save (D10)  9340ms
+     ✓ Regenerate the last turn takes the roll forms and the dice with it  562ms
+     ✓ the dice land before the plan row, no form is asked, and the voices go on  9523ms
+     ✓ the risk is compared against the band, and the Oracle posts a compare outcome block  10284ms
+     ✓ a plan naming nobody: the one delver takes the turn, the GM's lines read as the Dungeon Master's and are stopped on  6216ms
+     ✓ Pick who speaks: the picked turn leaves its pipeline_runs row  3275ms
+     ✓ a run that throws after its row settled still records its receipt  2673ms
+     ✓ the session keeps Wherewithal, its contest is the form's one check, and the Oracle posts the comparison  7109ms
+     ✓ published from scratch, its comparison is the table's check in its own words, decided at once  8439ms
+stderr | src/lib/server/pipelines/boot/pluginPresets.int.test.ts > plugin presets > projects a declaration into a row that is available on enable
+[pipelines] preset plugin:acme.dice:board-default binds 'core:event/message-respond@1' with config 'loud', which is not installed for 'acme.dice:spec/roll'; bound without one — the spec's shipped default applies
+
+stderr | src/lib/server/pipelines/boot/pluginPresets.int.test.ts > plugin presets > keeps a config slug that resolves to no installed row out of the id column, and says so
+[pipelines] preset plugin:acme.dice:board-default binds 'core:event/message-respond@1' with config 'loud', which is not installed for 'acme.dice:spec/roll'; bound without one — the spec's shipped default applies
+
+stderr | src/lib/server/pipelines/boot/pluginPresets.int.test.ts > plugin presets > is idempotent, and never rewrites the administrator's switch
+[pipelines] preset plugin:acme.dice:board-default binds 'core:event/message-respond@1' with config 'loud', which is not installed for 'acme.dice:spec/roll'; bound without one — the spec's shipped default applies
+
+stderr | src/lib/server/pipelines/boot/pluginPresets.int.test.ts > plugin presets > is idempotent, and never rewrites the administrator's switch
+[pipelines] preset plugin:acme.dice:board-default binds 'core:event/message-respond@1' with config 'loud', which is not installed for 'acme.dice:spec/roll'; bound without one — the spec's shipped default applies
+
+stderr | src/lib/server/pipelines/boot/pluginPresets.int.test.ts > plugin presets > restores it, with the administrator's decision intact
+[pipelines] preset plugin:acme.dice:board-default binds 'core:event/message-respond@1' with config 'loud', which is not installed for 'acme.dice:spec/roll'; bound without one — the spec's shipped default applies
+
+stderr | src/lib/server/pipelines/boot/pluginPresets.int.test.ts > plugin presets > resolves a locale-map label and description to en, as the catalogue's seed does (R-20, U5i)
+[pipelines] preset plugin:acme.dice:board-default binds 'core:event/message-respond@1' with config 'loud', which is not installed for 'acme.dice:spec/roll'; bound without one — the spec's shipped default applies
+
+stderr | src/lib/server/pipelines/boot/pluginPresets.int.test.ts > plugin presets > resolves a locale-map label and description to en, as the catalogue's seed does (R-20, U5i)
+[pipelines] preset plugin:acme.dice:board-default binds 'core:event/message-respond@1' with config 'loud', which is not installed for 'acme.dice:spec/roll'; bound without one — the spec's shipped default applies
+
+stderr | src/lib/server/pipelines/boot/pluginPresets.int.test.ts > plugin presets > offers a preset whether or not the declaration asks to be offered
+[pipelines] preset plugin:acme.dice:board-default binds 'core:event/message-respond@1' with config 'loud', which is not installed for 'acme.dice:spec/roll'; bound without one — the spec's shipped default applies
+
+stderr | src/lib/server/pipelines/boot/pluginPresets.int.test.ts > plugin presets > skips a binding keyed by anything but an event id, and says so once
+[pipelines] preset plugin:acme.dice:board-default binds 'core:event/message-respond@1' with config 'loud', which is not installed for 'acme.dice:spec/roll'; bound without one — the spec's shipped default applies
+
+stderr | src/lib/server/pipelines/boot/pluginPresets.int.test.ts > plugin presets > a second preset of a genre that has a default does not take it
+[pipelines] preset plugin:acme.dice:board-default binds 'core:event/message-respond@1' with config 'loud', which is not installed for 'acme.dice:spec/roll'; bound without one — the spec's shipped default applies
+
+stderr | src/lib/server/pipelines/boot/pluginPresets.int.test.ts > plugin presets > a second preset of a genre that has a default does not take it
+[pipelines] preset plugin:acme.dice:board-quick binds 'core:event/message-respond@1' with config 'loud', which is not installed for 'acme.dice:spec/roll'; bound without one — the spec's shipped default applies
+
+stderr | src/lib/server/pipelines/boot/pluginPresets.int.test.ts > plugin presets > a second preset of a genre that has a default does not take it
+[pipelines] preset plugin:acme.dice:board-default binds 'core:event/message-respond@1' with config 'loud', which is not installed for 'acme.dice:spec/roll'; bound without one — the spec's shipped default applies
+
+stdout | src/lib/server/sockets/embeddingLeak.getHandlers.int.test.ts > characters:get — no embedding leak (PGlite integration) > response has no embedding/embeddingModel/vectorizedAt keys
+Using PGlite database at: /tmp/serene-pub-embedding-leak-int-test-80I0G0/data/serene-pub.db
+
+stderr | src/lib/server/pipelines/boot/pluginPresets.int.test.ts > plugin presets > drops a withdrawn preset from the non-admin picker, and keeps it for an admin
+[pipelines] preset plugin:acme.dice:board-default binds 'core:event/message-respond@1' with config 'loud', which is not installed for 'acme.dice:spec/roll'; bound without one — the spec's shipped default applies
+
+ ✓ |int| src/lib/server/sockets/embeddingLeak.getHandlers.int.test.ts (2 tests) 958ms
+ ✓ |int| src/lib/server/pipelines/boot/pluginPresets.int.test.ts (16 tests) 1685ms
+stdout | src/lib/server/pipelines/runtime/liveRow.perframe.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ✓ |int| src/lib/server/pipelines/runtime/liveRow.perframe.int.test.ts (3 tests) 3379ms
+     ✓ costs three statements: the update, the stale-slot delete and the content upsert  1226ms
+     ✓ mirrors fully once — at the release — and a second caller still does  979ms
+     ✓ never runs two persists at once, and the final text lands after flush  666ms
+stdout | src/lib/server/sockets/lorebooks.tokenDerivation.int.test.ts > createLorebookBindingHandler — token derivation (PGlite integration) > a create -> delete -> create cycle never reuses the deleted row's token
+Using PGlite database at: /tmp/serene-pub-lorebooks-token-int-test-GliuLA/data/serene-pub.db
+
+stdout | src/lib/server/sockets/entries.singleSave.int.test.ts > a single-entry save > sends the targeted event and no entries:list, and the event carries every list-row field
+Using PGlite database at: /tmp/serene-pub-entries-singlesave-int-test-qixXsD/data/serene-pub.db
+
+stdout | src/lib/server/sockets/scenes.timelineOff.int.test.ts > compile and history filing with the timeline off > a by-date compile is refused with the history sentence and makes nothing
+Using PGlite database at: /tmp/serene-pub-vitest-scenes-timeline-off-mTdqd7/data/serene-pub.db
+
+ ✓ |int| src/lib/server/sockets/lorebooks.tokenDerivation.int.test.ts (6 tests) 1482ms
+     ✓ a create -> delete -> create cycle never reuses the deleted row's token  303ms
+ ✓ |int| src/lib/server/sockets/scenes.timelineOff.int.test.ts (3 tests) 990ms
+     ✓ a by-date compile is refused with the history sentence and makes nothing  412ms
+stdout | src/lib/server/sockets/entries.singleSave.int.test.ts > a single-entry save > sends the targeted event and no entries:list, and the event carries every list-row field
+PERF-C save bytes before=13557 after=717
+
+ ✓ |int| src/lib/server/sockets/entries.singleSave.int.test.ts (3 tests) 1505ms
+     ✓ sends the targeted event and no entries:list, and the event carries every list-row field  640ms
+stdout | src/lib/server/sockets/amendments.imprintsKept.int.test.ts > a person's write on a version keeps the turn's record of it > a create at the same date (merge) keeps the written keys' records and the made row's; retracting leaves the text
+Using PGlite database at: /tmp/serene-pub-vitest-amendments-imprints-kept-39SPfe/data/serene-pub.db
+
+stdout | src/lib/server/sockets/amendments.redlines.int.test.ts > amendments:update and the Edit history > create leaves no row; a fields edit leaves one with the amendment; a re-date leaves none
+Using PGlite database at: /tmp/serene-pub-vitest-amendments-redlines-kOETgC/data/serene-pub.db
+
+stdout | src/lib/server/sockets/lorebooks.memberTimbre.int.test.ts > the member save path checks the timbre > a non-admin's voice is not stored; the other fields are
+Using PGlite database at: /tmp/serene-pub-vitest-member-timbre-6cunja/data/serene-pub.db
+
+ ✓ |int| src/lib/server/sockets/amendments.imprintsKept.int.test.ts (4 tests) 1274ms
+     ✓ a create at the same date (merge) keeps the written keys' records and the made row's; retracting leaves the text  503ms
+ ✓ |int| src/lib/server/sockets/amendments.redlines.int.test.ts (2 tests) 1306ms
+     ✓ create leaves no row; a fields edit leaves one with the amendment; a re-date leaves none  468ms
+ ✓ |int| src/lib/server/sockets/lorebooks.memberTimbre.int.test.ts (7 tests) 1395ms
+     ✓ a non-admin's voice is not stored; the other fields are  510ms
+stdout | src/lib/server/sockets/lorebooks.cardlessWords.int.test.ts > a card-less member's own words through lorebooks:updateBinding > a member that never had a card edits each of the five and reads them back
+Using PGlite database at: /tmp/serene-pub-vitest-cardless-words-RDGK3J/data/serene-pub.db
+
+stdout | src/lib/server/sockets/amendments.oneVersion.int.test.ts > one change per entry, line and date > a second create at one date merges into the row and records an edit
+Using PGlite database at: /tmp/serene-pub-vitest-amendments-one-version-fHlMiS/data/serene-pub.db
+
+ ✓ |int| src/lib/server/sockets/lorebooks.cardlessWords.int.test.ts (6 tests) 1384ms
+     ✓ a member that never had a card edits each of the five and reads them back  518ms
+stdout | src/lib/server/pipelines/runtime/host.noteScene.int.test.ts > note-scene commit > lands on the open scene and answers its id
+Using PGlite database at: /tmp/serene-pub-vitest-host-note-scene-NWgLbm/data/serene-pub.db
+
+ ✓ |int| src/lib/server/sockets/amendments.oneVersion.int.test.ts (5 tests) 1384ms
+     ✓ a second create at one date merges into the row and records an edit  491ms
+ ✓ |int| src/lib/server/pipelines/runtime/host.noteScene.int.test.ts (2 tests) 1216ms
+     ✓ lands on the open scene and answers its id  428ms
+stdout | src/lib/server/sockets/narrativeGraph.undoMergeVectorized.int.test.ts > undoMerge with an embedded (vectorized) snapshot > restores the row instead of crashing on the ISO string
+Using PGlite database at: /tmp/serene-pub-undomerge-int-test-8yQhD7/data/serene-pub.db
+
+stdout | src/lib/server/sockets/gallery.responseIds.int.test.ts > characters gallery handlers thread characterId (PGlite integration) > listGallery success response includes characterId
+Using PGlite database at: /tmp/serene-pub-gallery-response-ids-int-test-RUPNjM/data/serene-pub.db
+
+stdout | src/lib/server/sockets/connections.models.int.test.ts > connections:create keeps every form working > a create carrying a model field gets a model row and marks nothing
+Using PGlite database at: /tmp/serene-pub-vitest-XbAtbX/data/serene-pub.db
+
+ ✓ |int| src/lib/server/sockets/narrativeGraph.undoMergeVectorized.int.test.ts (2 tests) 1161ms
+     ✓ restores the row instead of crashing on the ISO string  397ms
+ ✓ |int| src/lib/server/sockets/gallery.responseIds.int.test.ts (6 tests) 1025ms
+ ✓ |int| src/lib/server/sockets/connections.models.int.test.ts (25 tests) 1246ms
+stdout | src/lib/server/sockets/lorebooks.createRequestId.int.test.ts > lorebooks:create carries the asker's requestId back > on the broadcast and the reply
+Using PGlite database at: /tmp/serene-pub-lb-create-request-id-int-test-sKR3Mx/data/serene-pub.db
+
+stderr | src/lib/server/sockets/lorebooks.createRequestId.int.test.ts > lorebooks:create carries the asker's requestId back > on the refusal
+Error creating lorebook: DrizzleQueryError: Failed query: insert into "lorebooks" ("id", "uuid", "name", "description", "cover_media_id", "lore_write_mode", "kind", "extra_json", "user_id", "next_binding_number", "story_calendar", "timeline_enabled", "story_clock_year", "story_clock_month", "story_clock_day", "story_clock_hour", "story_clock_minute", "primary_ruleset", "ruleset_version", "session_id", "overlay_of", "surfaced_from_session_id", "annex", "annex_audiences", "annex_versions", "created_at", "updated_at") values (default, default, $1, default, default, default, default, default, $2, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default) returning "id", "uuid", "name", "description", "cover_media_id", "lore_write_mode", "kind", "extra_json", "user_id", "next_binding_number", "story_calendar", "timeline_enabled", "story_clock_year", "story_clock_month", "story_clock_day", "story_clock_hour", "story_clock_minute", "primary_ruleset", "ruleset_version", "session_id", "overlay_of", "surfaced_from_session_id", "annex", "annex_audiences", "annex_versions", "created_at", "updated_at"
+params: ,3
+    at PglitePreparedQuery.queryWithCache (file:///home/jody/github/serene-pub/node_modules/drizzle-orm/pg-core/session.js:41:15)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at PglitePreparedQuery.execute (file:///home/jody/github/serene-pub/node_modules/drizzle-orm/pglite/session.js:70:20)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.ts:748:18
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.createRequestId.int.test.ts:69:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  query: 'insert into "lorebooks" ("id", "uuid", "name", "description", "cover_media_id", "lore_write_mode", "kind", "extra_json", "user_id", "next_binding_number", "story_calendar", "timeline_enabled", "story_clock_year", "story_clock_month", "story_clock_day", "story_clock_hour", "story_clock_minute", "primary_ruleset", "ruleset_version", "session_id", "overlay_of", "surfaced_from_session_id", "annex", "annex_audiences", "annex_versions", "created_at", "updated_at") values (default, default, $1, default, default, default, default, default, $2, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default) returning "id", "uuid", "name", "description", "cover_media_id", "lore_write_mode", "kind", "extra_json", "user_id", "next_binding_number", "story_calendar", "timeline_enabled", "story_clock_year", "story_clock_month", "story_clock_day", "story_clock_hour", "story_clock_minute", "primary_ruleset", "ruleset_version", "session_id", "overlay_of", "surfaced_from_session_id", "annex", "annex_audiences", "annex_versions", "created_at", "updated_at"',
+  params: [ null, 3 ],
+  cause: error: null value in column "name" of relation "lorebooks" violates not-null constraint
+      at ye.Ve (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540)
+      at ye.nt (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926)
+      at ye.parse (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678)
+      at pe.execProtocol (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/index.js:3:239489)
+      at processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at pe.l (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911)
+      at file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539 {
+    length: 425,
+    severity: 'ERROR',
+    code: '23502',
+    detail: 'Failing row contains (3, null, , {}, 3, 2026-11-16 09:36:03.404+00, 2026-11-16 09:36:03.404+00, f2b78733-b114-4438-abe4-706d38354d3d, 1, null, null, null, null, null, null, core:ruleset/freeform@1, null, null, null, null, full, book, {}, {}, {}, null, t).',
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: 'public',
+    table: 'lorebooks',
+    column: 'name',
+    dataType: undefined,
+    constraint: undefined,
+    file: 'execMain.c',
+    line: '2009',
+    routine: 'ExecConstraints'
+  }
+}
+
+ ✓ |int| src/lib/server/pipelines/runtime/host.failedQuery.int.test.ts (2 tests) 1007ms
+ ✓ |int| src/lib/server/sockets/lorebooks.createRequestId.int.test.ts (3 tests) 985ms
+stdout | src/lib/server/sockets/narrativeGraph.emptyLinkDescription.int.test.ts > a link sent back with no description > an edit that sends a null description saves the empty string
+Using PGlite database at: /tmp/serene-pub-vitest-empty-link-description-QEaHZq/data/serene-pub.db
+
+ ✓ |int| src/lib/server/sockets/narrativeGraph.emptyLinkDescription.int.test.ts (1 test) 1135ms
+     ✓ an edit that sends a null description saves the empty string  367ms
+stderr | src/lib/server/utils/generationStatus.errorRedaction.int.test.ts > a stored generation error > names no connection to a non-admin — owner or guest — and still names one to an administrator
+[generationStatus] generation failed: Error: KoboldCPP API error at http://192.168.1.5:5001: model /home/admin/models/mythomax-q4.gguf not loaded (invalid API key sk-real-secret-fragment)
+    at /home/jody/github/serene-pub/src/lib/server/utils/generationStatus.errorRedaction.int.test.ts:154:4
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/lorebooks.updateMemberToCardVersion.int.test.ts > lorebooks:updateMemberToCardVersion > a carded member moves to the card's new version; a second call is refused
+Using PGlite database at: /tmp/serene-pub-vitest-update-member-card-HpGkJx/data/serene-pub.db
+
+stderr | src/lib/server/utils/generationStatus.errorRedaction.int.test.ts > a stored generation error > is STILL redacted the second time it is served — the reload the old fix missed
+[generationStatus] generation failed: Error: KoboldCPP API error at http://192.168.1.5:5001: model /home/admin/models/mythomax-q4.gguf not loaded (invalid API key sk-real-secret-fragment)
+    at /home/jody/github/serene-pub/src/lib/server/utils/generationStatus.errorRedaction.int.test.ts:198:4
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/utils/generationStatus.errorRedaction.int.test.ts > a stored generation error > shows this codebase's own sentence verbatim, and the connection it was about to nobody else
+[generationStatus] generation failed: ComposedError: This connection cannot do Image generation. Enable it on the connection, or choose one that can.
+    at /home/jody/github/serene-pub/src/lib/server/utils/generationStatus.errorRedaction.int.test.ts:242:4
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  connection: { id: 7, name: 'Studio', model: 'sd-1.5', type: 'a1111' }
+}
+
+stderr | src/lib/server/utils/generationStatus.errorRedaction.int.test.ts > a failure lands only on the row its run still owns > writes nothing when the row has moved on to another run
+[generationStatus] generation failed: Error: KoboldCPP API error at http://192.168.1.5:5001: model /home/admin/models/mythomax-q4.gguf not loaded (invalid API key sk-real-secret-fragment)
+    at /home/jody/github/serene-pub/src/lib/server/utils/generationStatus.errorRedaction.int.test.ts:287:4
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/utils/generationStatus.errorRedaction.int.test.ts > a failure lands only on the row its run still owns > writes nothing when the row has moved on to another run
+[generationStatus] generation failed: Error: KoboldCPP API error at http://192.168.1.5:5001: model /home/admin/models/mythomax-q4.gguf not loaded (invalid API key sk-real-secret-fragment)
+    at /home/jody/github/serene-pub/src/lib/server/utils/generationStatus.errorRedaction.int.test.ts:305:4
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ✓ |int| src/lib/server/utils/generationStatus.errorRedaction.int.test.ts (5 tests) 1111ms
+ ✓ |int| src/lib/server/sockets/lorebooks.updateMemberToCardVersion.int.test.ts (4 tests) 1156ms
+     ✓ a carded member moves to the card's new version; a second call is refused  474ms
+stdout | src/lib/server/sockets/connections.testHandler.int.test.ts > connections:test — unsupported type > returns a clean {ok:false, error} response instead of throwing uncaught
+Using PGlite database at: /tmp/serene-pub-vitest-TQ0b2N/data/serene-pub.db
+
+stderr | src/lib/server/sockets/connections.testHandler.int.test.ts > connections:test — unsupported type > returns a clean {ok:false, error} response instead of throwing uncaught
+Connection test error: Error: Unsupported connection type: totally-unsupported-type
+    at getConnectionAdapter (/home/jody/github/serene-pub/src/lib/server/utils/getConnectionAdapter.ts:27:19)
+    at Module.adapterIO (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:61:72)
+    at adapterIO (/home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:37:26)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/connections.ts:1389:49)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:82:37
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/connections.testHandler.int.test.ts > connections:test — rate limiting > the 6th call within the window is rejected as rate limited
+Connection test error: Error: Unsupported connection type: rate-limit-probe-0
+    at getConnectionAdapter (/home/jody/github/serene-pub/src/lib/server/utils/getConnectionAdapter.ts:27:19)
+    at Module.adapterIO (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:61:72)
+    at adapterIO (/home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:37:26)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/connections.ts:1389:49)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:107:38
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/connections.testHandler.int.test.ts > connections:test — rate limiting > the 6th call within the window is rejected as rate limited
+Connection test error: Error: Unsupported connection type: rate-limit-probe-1
+    at getConnectionAdapter (/home/jody/github/serene-pub/src/lib/server/utils/getConnectionAdapter.ts:27:19)
+    at Module.adapterIO (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:61:72)
+    at adapterIO (/home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:37:26)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/connections.ts:1389:49)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:107:38
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/connections.testHandler.int.test.ts > connections:test — rate limiting > the 6th call within the window is rejected as rate limited
+Connection test error: Error: Unsupported connection type: rate-limit-probe-2
+    at getConnectionAdapter (/home/jody/github/serene-pub/src/lib/server/utils/getConnectionAdapter.ts:27:19)
+    at Module.adapterIO (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:61:72)
+    at adapterIO (/home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:37:26)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/connections.ts:1389:49)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:107:38
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/connections.testHandler.int.test.ts > connections:test — rate limiting > the 6th call within the window is rejected as rate limited
+Connection test error: Error: Unsupported connection type: rate-limit-probe-3
+    at getConnectionAdapter (/home/jody/github/serene-pub/src/lib/server/utils/getConnectionAdapter.ts:27:19)
+    at Module.adapterIO (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:61:72)
+    at adapterIO (/home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:37:26)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/connections.ts:1389:49)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:107:38
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/connections.testHandler.int.test.ts > connections:test — rate limiting > the 6th call within the window is rejected as rate limited
+Connection test error: Error: Unsupported connection type: rate-limit-probe-4
+    at getConnectionAdapter (/home/jody/github/serene-pub/src/lib/server/utils/getConnectionAdapter.ts:27:19)
+    at Module.adapterIO (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:61:72)
+    at adapterIO (/home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:37:26)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/connections.ts:1389:49)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:107:38
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/connections.testHandler.int.test.ts > connections:test — rate limiting > the budget is per user: one admin's tests do not refuse another's
+Connection test error: Error: Unsupported connection type: rate-limit-busy-0
+    at getConnectionAdapter (/home/jody/github/serene-pub/src/lib/server/utils/getConnectionAdapter.ts:27:19)
+    at Module.adapterIO (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:61:72)
+    at adapterIO (/home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:37:26)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/connections.ts:1389:49)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:131:26
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/connections.testHandler.int.test.ts > connections:test — rate limiting > the budget is per user: one admin's tests do not refuse another's
+Connection test error: Error: Unsupported connection type: rate-limit-busy-1
+    at getConnectionAdapter (/home/jody/github/serene-pub/src/lib/server/utils/getConnectionAdapter.ts:27:19)
+    at Module.adapterIO (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:61:72)
+    at adapterIO (/home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:37:26)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/connections.ts:1389:49)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:131:26
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/connections.testHandler.int.test.ts > connections:test — rate limiting > the budget is per user: one admin's tests do not refuse another's
+Connection test error: Error: Unsupported connection type: rate-limit-busy-2
+    at getConnectionAdapter (/home/jody/github/serene-pub/src/lib/server/utils/getConnectionAdapter.ts:27:19)
+    at Module.adapterIO (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:61:72)
+    at adapterIO (/home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:37:26)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/connections.ts:1389:49)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:131:26
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/connections.testHandler.int.test.ts > connections:test — rate limiting > the budget is per user: one admin's tests do not refuse another's
+Connection test error: Error: Unsupported connection type: rate-limit-busy-3
+    at getConnectionAdapter (/home/jody/github/serene-pub/src/lib/server/utils/getConnectionAdapter.ts:27:19)
+    at Module.adapterIO (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:61:72)
+    at adapterIO (/home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:37:26)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/connections.ts:1389:49)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:131:26
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/connections.testHandler.int.test.ts > connections:test — rate limiting > the budget is per user: one admin's tests do not refuse another's
+Connection test error: Error: Unsupported connection type: rate-limit-busy-4
+    at getConnectionAdapter (/home/jody/github/serene-pub/src/lib/server/utils/getConnectionAdapter.ts:27:19)
+    at Module.adapterIO (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:61:72)
+    at adapterIO (/home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:37:26)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/connections.ts:1389:49)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:131:26
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/connections.testHandler.int.test.ts > connections:test — rate limiting > the budget is per user: one admin's tests do not refuse another's
+Connection test error: Error: Unsupported connection type: rate-limit-other
+    at getConnectionAdapter (/home/jody/github/serene-pub/src/lib/server/utils/getConnectionAdapter.ts:27:19)
+    at Module.adapterIO (/home/jody/github/serene-pub/src/lib/server/connections/modelSync.ts:61:72)
+    at adapterIO (/home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:37:26)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/connections.ts:1389:49)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/connections.testHandler.int.test.ts:136:37
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ✓ |int| src/lib/server/sockets/connections.testHandler.int.test.ts (6 tests) 959ms
+stdout | src/lib/server/sockets/lorebooks.timeline.int.test.ts > the Timeline switch on lorebooks:update > the owner switches it off; notes over the book follow, and follow back on
+Using PGlite database at: /tmp/serene-pub-vitest-lorebooksTimeline-hoJJqD/data/serene-pub.db
+
+ ✓ |int| src/lib/server/audiocpp/process.gate.int.test.ts (4 tests) 929ms
+stderr | src/lib/server/sockets/lorebooks.timeline.int.test.ts > the Timeline switch on lorebooks:update > a person it is shared with, and anyone else, cannot change it
+Error updating lorebook: Error: Lorebook not found.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.ts:1080:23
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.timeline.int.test.ts:104:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/lorebooks.timeline.int.test.ts > the Timeline switch on lorebooks:update > a person it is shared with, and anyone else, cannot change it
+Error updating lorebook: Error: Lorebook not found.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.ts:1080:23
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.timeline.int.test.ts:105:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/lorebooks.timeline.int.test.ts > the Timeline switch on lorebooks:update > notes that overlay a lorebook refuse it; notes that are the whole world may be switched
+Error updating lorebook: Error: A session's own notes follow their session's lorebook.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.ts:1091:12
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.timeline.int.test.ts:113:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/lorebooks.timeline.int.test.ts > the Timeline switch on lorebooks:update > a value that is not on or off is refused
+Error updating lorebook: Error: The timeline is on or off.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.ts:1060:11
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.timeline.int.test.ts:130:4
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/lorebooks.timeline.int.test.ts > the Timeline switch on lorebooks:update > a value that is not on or off is refused
+Error updating lorebook: Error: The timeline is on or off.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.ts:1060:11
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.timeline.int.test.ts:130:4
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/lorebooks.timeline.int.test.ts > the Timeline switch on lorebooks:update > a value that is not on or off is refused
+Error updating lorebook: Error: The timeline is on or off.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.ts:1060:11
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.timeline.int.test.ts:130:4
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ✓ |int| src/lib/server/sockets/lorebooks.timeline.int.test.ts (5 tests) 1076ms
+     ✓ the owner switches it off; notes over the book follow, and follow back on  310ms
+ ✓ |int| src/lib/server/state/write.turnMessages.int.test.ts (1 test) 867ms
+ ✓ |int| src/lib/server/connections/logitBiasTokens.int.test.ts (14 tests) 817ms
+ ✓ |int| src/lib/server/messages/permissions.cardless.int.test.ts (4 tests) 892ms
+ ✓ |int| src/lib/server/pipelines/runtime/loreMatch.seatedMember.int.test.ts (1 test) 858ms
+ ✓ |int| src/lib/server/sessions/seatKeys.memberMove.int.test.ts (3 tests) 833ms
+stdout | src/lib/server/sockets/samplingConfigs.usedBy.int.test.ts > samplingConfigs:usedBy > lists every job of every shape, with the config each one names
+Using PGlite database at: /tmp/serene-pub-vitest-7AXMJQ/data/serene-pub.db
+
+ ✓ |int| src/lib/server/sockets/samplingConfigs.usedBy.int.test.ts (7 tests) 920ms
+ ✓ |int| src/lib/server/rulesets/pubRulesets.int.test.ts (10 tests) 986ms
+ ✓ |int| src/lib/server/sessions/honorModeRetired.int.test.ts (8 tests) 795ms
+stdout | src/lib/server/messages/store.contentMirror.int.test.ts > content-only mirror > issues fewer statements than the full mirror
+statements per frame: full=5 content=3
+
+ ✓ |int| src/lib/server/messages/store.contentMirror.int.test.ts (5 tests) 816ms
+stdout | src/lib/server/sockets/configCrud.hasUpdatesGuard.int.test.ts > samplingConfigsUpdate — empty .set() guard > an {id}-only payload on a mutable row doesn't throw and returns the row unchanged
+Using PGlite database at: /tmp/serene-pub-vitest-vgnEpK/data/serene-pub.db
+
+ ✓ |int| src/lib/server/sockets/configCrud.hasUpdatesGuard.int.test.ts (4 tests) 873ms
+ ✓ |int| src/lib/server/connectionAdapters/speech/speechFactsStore.int.test.ts (11 tests) 780ms
+ ✓ |int| src/lib/server/connections/openRouterKey.int.test.ts (4 tests) 759ms
+ ✓ |int| src/lib/server/sockets/refusable.int.test.ts (4 tests) 725ms
+ ✓ |int| src/lib/server/sessions/turnOrder.write.int.test.ts (10 tests) 764ms
+ ✓ |int| src/lib/server/library/writes.bookLock.int.test.ts (4 tests) 729ms
+ ✓ |int| src/lib/server/sessions/dcCrawlClock.int.test.ts (1 test) 727ms
+stdout | src/lib/server/lorebooks/tableRegistry.versions.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-gbvbnF/data/serene-pub.db
+
+ ✓ |int| src/lib/server/embedding/vectorizationQueue.writeEmbeddingIfFresh.int.test.ts (6 tests) 613ms
+ ✓ |int| src/lib/server/pipelines/boot/seedContextTemplates.int.test.ts (1 test) 539ms
+ ✓ |unit| src/lib/server/rulesets/bookRules.test.ts (9 tests) 4ms
+ ✓ |int| src/lib/server/lorebooks/tableRegistry.versions.int.test.ts (5 tests) 387ms
+stdout | src/lib/server/pipelines/runtime/undescribedName.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-ieEVf3/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/runtime/undescribedName.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/runtime/undescribedName.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ✓ |int| src/lib/server/pipelines/runtime/undescribedName.int.test.ts (8 tests) 406ms
+
+ Test Files  65 passed (65)
+      Tests  494 passed (494)
+   Start at  01:34:05
+   Duration  129.97s (transform 8.15s, setup 384ms, import 33.25s, tests 348.57s, environment 148ms)
+
+Import Duration Breakdown (Top 60)
+
+Module                                               Self  Total
+...pelines/runtime/liveRow.perframe.int.test.ts       6ms  8.85s  ████████████████████
+ ↳ src/lib/server/pipelines/runtime/liveRow.ts        2ms  8.55s  ███████████████████░
+ ↳ ...lib/server/sockets/utils/broadcastHelpers.ts    2ms  8.52s  ███████████████████░
+ ↳ src/lib/server/db/index.ts                       8.33s  8.52s  ███████████████████░
+...ipelines/runtime/undescribedName.int.test.ts       8ms  1.25s  ███░░░░░░░░░░░░░░░░░
+ ↳ src/lib/server/pipelines/runtime/host.ts          13ms  757ms  ██░░░░░░░░░░░░░░░░░░
+ ↳ ...lib/server/sockets/utils/broadcastHelpers.ts  460ms  511ms  █░░░░░░░░░░░░░░░░░░░
+...lorebooks/tableRegistry.versions.int.test.ts      10ms  1.04s  ██░░░░░░░░░░░░░░░░░░
+ ↳ src/lib/server/lorebooks/tableRegistry.ts          2ms  585ms  █░░░░░░░░░░░░░░░░░░░
+ ↳ src/lib/server/media/index.ts                      3ms  569ms  █░░░░░░░░░░░░░░░░░░░
+ ↳ src/lib/server/media/access.ts                   464ms  525ms  █░░░░░░░░░░░░░░░░░░░
+.../pipelines/boot/layoutReferences.int.test.ts       9ms  877ms  ██░░░░░░░░░░░░░░░░░░
+ ↳ ../serene-pub-sdk/core-catalog/dist/index.js     286ms  286ms  █░░░░░░░░░░░░░░░░░░░
+...ib/server/sockets/pipelineDrafts.int.test.ts      22ms  742ms  ██░░░░░░░░░░░░░░░░░░
+src/lib/server/sessions/rewind.int.test.ts           19ms  592ms  █░░░░░░░░░░░░░░░░░░░
+ ↳ src/lib/server/state/seatRefs.ts                 137ms  568ms  █░░░░░░░░░░░░░░░░░░░
+...server/sockets/sessions.lairWalk.int.test.ts      15ms  584ms  █░░░░░░░░░░░░░░░░░░░
+ ↳ src/lib/server/state/seatRefs.ts                 134ms  569ms  █░░░░░░░░░░░░░░░░░░░
+...rver/pipelines/config/deviations.int.test.ts       3ms  565ms  █░░░░░░░░░░░░░░░░░░░
+ ↳ src/lib/server/pipelines/boot/bootstrap.ts         6ms  285ms  █░░░░░░░░░░░░░░░░░░░
+.../lib/server/rulesets/pubRulesets.int.test.ts      17ms  535ms  █░░░░░░░░░░░░░░░░░░░
+...er/plugins/presetVariableLayouts.int.test.ts      41ms  485ms  █░░░░░░░░░░░░░░░░░░░
+...server/sockets/sessions.closeOut.int.test.ts      21ms  481ms  █░░░░░░░░░░░░░░░░░░░
+...ationQueue.writeEmbeddingIfFresh.int.test.ts       8ms  481ms  █░░░░░░░░░░░░░░░░░░░
+...erver/sockets/scenes.timelineOff.int.test.ts       7ms  463ms  █░░░░░░░░░░░░░░░░░░░
+...nents/host/remoteMessages.dom.test.svelte.ts      34ms  456ms  █░░░░░░░░░░░░░░░░░░░
+ ↳ ..._modules/svelte/src/internal/client/index.js   92ms  338ms  █░░░░░░░░░░░░░░░░░░░
+...elines/boot/seedContextTemplates.int.test.ts       2ms  453ms  █░░░░░░░░░░░░░░░░░░░
+...ver/pipelines/boot/pluginPresets.int.test.ts       3ms  433ms  █░░░░░░░░░░░░░░░░░░░
+ ↳ ...rc/lib/server/pipelines/boot/registrySync.ts   10ms  325ms  █░░░░░░░░░░░░░░░░░░░
+...lib/server/sessions/dcCrawlClock.int.test.ts      11ms  422ms  █░░░░░░░░░░░░░░░░░░░
+src/lib/server/state/write.int.test.ts               13ms  420ms  █░░░░░░░░░░░░░░░░░░░
+...elines/config/variableResolution.int.test.ts      13ms  419ms  █░░░░░░░░░░░░░░░░░░░
+...ockets/sessions.genreFieldsMerge.int.test.ts      12ms  412ms  █░░░░░░░░░░░░░░░░░░░
+...nes/runtime/samplingSlotDispatch.int.test.ts      12ms  408ms  █░░░░░░░░░░░░░░░░░░░
+...er/lorebooks/ownBook.branchNotes.int.test.ts       8ms  386ms  █░░░░░░░░░░░░░░░░░░░
+...er/messages/permissions.cardless.int.test.ts       8ms  353ms  █░░░░░░░░░░░░░░░░░░░
+...ebooks.updateMemberToCardVersion.int.test.ts       7ms  345ms  █░░░░░░░░░░░░░░░░░░░
+...erver/sockets/connections.models.int.test.ts       8ms  335ms  █░░░░░░░░░░░░░░░░░░░
+.../sockets/lorebooks.cardlessWords.int.test.ts      21ms  332ms  █░░░░░░░░░░░░░░░░░░░
+...ver/sessions/seatKeys.memberMove.int.test.ts       7ms  331ms  █░░░░░░░░░░░░░░░░░░░
+...er/sockets/amendments.oneVersion.int.test.ts       8ms  328ms  █░░░░░░░░░░░░░░░░░░░
+...r/sockets/lorebooks.memberTimbre.int.test.ts       8ms  314ms  █░░░░░░░░░░░░░░░░░░░
+...ckets/configCrud.hasUpdatesGuard.int.test.ts       2ms  313ms  █░░░░░░░░░░░░░░░░░░░
+ ↳ ...lib/server/connections/capabilityDefaults.ts    6ms  279ms  █░░░░░░░░░░░░░░░░░░░
+...rver/connections/logitBiasTokens.int.test.ts       7ms  313ms  █░░░░░░░░░░░░░░░░░░░
+...ver/messages/store.contentMirror.int.test.ts       6ms  312ms  █░░░░░░░░░░░░░░░░░░░
+...r/sockets/samplingConfigs.usedBy.int.test.ts       7ms  309ms  █░░░░░░░░░░░░░░░░░░░
+.../server/sessions/turnOrder.write.int.test.ts       8ms  306ms  █░░░░░░░░░░░░░░░░░░░
+...b/server/library/writes.bookLock.int.test.ts       9ms  302ms  █░░░░░░░░░░░░░░░░░░░
+...b/server/sockets/localOnnxModels.int.test.ts      13ms  300ms  █░░░░░░░░░░░░░░░░░░░
+...s/runtime/loreMatch.seatedMember.int.test.ts       7ms  297ms  █░░░░░░░░░░░░░░░░░░░
+src/lib/server/sockets/refusable.int.test.ts          5ms  295ms  █░░░░░░░░░░░░░░░░░░░
+...ver/pipelines/routines/roundTick.int.test.ts       8ms  288ms  █░░░░░░░░░░░░░░░░░░░
+...server/sockets/imports.hardening.int.test.ts       5ms  285ms  █░░░░░░░░░░░░░░░░░░░
+ ↳ src/lib/server/utils/testDb.ts                     8ms  280ms  █░░░░░░░░░░░░░░░░░░░
+...ckets/images.drawingSheet.member.int.test.ts      11ms  285ms  █░░░░░░░░░░░░░░░░░░░
+...server/connections/openRouterKey.int.test.ts      17ms  282ms  █░░░░░░░░░░░░░░░░░░░
+.../sockets/connections.testHandler.int.test.ts       6ms  281ms  █░░░░░░░░░░░░░░░░░░░
+ ↳ src/lib/server/db/schema.ts                       27ms  274ms  █░░░░░░░░░░░░░░░░░░░
+
+Total imports: 1880
+Slowest import (total-time): 8.85s
+Total import time (self/total): 32.28s / 104.31s
+
+JSON report written to /tmp/claude-1000/-home-jody-github-serene-pub/c4d03dff-b9b2-4178-92cd-10084eb4de8b/scratchpad/fnd1-run7c.json

@@ -1,0 +1,40 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts (39 tests | 1 failed) 9157ms
+     × a name only in a speech tag or spoken to is not listed, and no member is minted for it 65ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > who sent a line > a name only in a speech tag or spoken to is not listed, and no member is minted for it
+AssertionError: expected [ 18, 20 ] to deeply equal [ 18 ]
+
+- Expected
++ Received
+
+  [
+    18,
++   20,
+  ]
+
+ ❯ src/lib/server/scenes/liveScenes.castRule.int.test.ts:421:42
+    419|   const before = await memberCount(w.book.id)
+    420|   const scene = await open(w, first)
+    421|   expect(await participantsOf(scene.id)).toEqual([mira.member.id])
+       |                                          ^
+    422|   expect(await memberCount(w.book.id)).toBe(before)
+    423|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 38 passed (39)
+   Start at  18:04:13
+   Duration  11.16s (transform 3.30s, setup 13ms, import 1.85s, tests 9.16s, environment 0ms)
+

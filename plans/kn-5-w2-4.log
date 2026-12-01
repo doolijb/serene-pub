@@ -1,0 +1,467 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-iTZtq4/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/pipelines/config/panel/groups.int.test.ts (19 tests | 1 failed) 25662ms
+     × gives no two groups of one spec the same heading, and no two steps of one group the same heading 4492ms
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-XkBPp4/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/index.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stdout | src/lib/server/pipelines/config/panel/index.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/pipelines/config/panel/index.int.test.ts (44 tests | 1 failed) 26769ms
+     × places each option once, whatever its kind 96ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "core:spec/assistant-memory › (one group): two steps headed \"What to look for, and what is kept · due\"",
++   "core:spec/story-sweep › (one group): two steps headed \"What to look for, and what is kept · due\"",
++ ]
+
+ ❯ src/lib/server/pipelines/config/panel/groups.int.test.ts:397:19
+    395|      clashes.push(`${slug} › ${g.heading ?? "(one group)"}: two steps …
+    396|   }
+    397|   expect(clashes).toEqual([])
+       |                   ^
+    398|  }, 120_000)
+    399|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/index.int.test.ts > every option drawn has a group > places each option once, whatever its kind
+AssertionError: expected Set{ …(144) } to deeply equal Set{ …(151) }
+
+- Expected
++ Received
+
+@@ -1,10 +1,8 @@
+  Set {
+-   "00bdaa9c69e955a1a622f21e887d4b84",
+    "02ae71eec9ee917bce8abe5d365607e2",
+    "031455f32f979f9a15d91858af8046a9",
+-   "04132059c86c8d564a89b50ee3cfc0a0",
+    "061a004ba7b55a7fdc575c17b808d30f",
+    "09b18919b56e0900db1236d44663c6f5",
+    "0b59d252d1a86cd4746b0fb50c965ce7",
+    "0ee2b0c84e9c60ddd01ef819b7d73b7b",
+    "10dcd9bf62dd46c4a9a24b042c6c0ee3",
+@@ -25,11 +23,10 @@
+    "2bdc62fd21fd4345e906e952471bdb2c",
+    "2e8a8ae604089c97ca1b94d1ebd9200b",
+    "2fd67b5a925b062a73949ddf92774b5f",
+    "3099a1ea6dd03ca3998f70d3a407bd7f",
+    "317bf988d7a2408e683a8b1371a3dc69",
+-   "32c49654002ea174390b6e4d69e9c3ad",
+    "33cdf6b6702395e69056bc7a615866de",
+    "34ef4a3a399c8a6489f6cb991986355a",
+    "359acb6bacf35e787c9d060d15002296",
+    "35dcd97642a4a2776d80a206108077d7",
+    "36ff5157dcfa500a86e17f7b9e08e4e8",
+@@ -39,10 +36,11 @@
+    "3fd1ec81322b6893040a2b548cd3528f",
+    "42541f4cf4074f910d4c2604305fc19e",
+    "45b931bdabf1c61f89e53c0616162bfb",
+    "49955b27efbec1c18b215ae811badc5a",
+    "4a0e203081c53020b9c56a4b394e4c80",
++   "4c3b4bb47d189e7e4c1b5f228733f66c",
+    "4c5777f5d91810bd890260320b64421b",
+    "4ef3a15021cdd1cc1a8147a48f730bb0",
+    "4f5ee86305141d2ec942eb655af64885",
+    "5454293a1c1d065ae648cf90e3b05894",
+    "54cd79ee705b01f162b2b43dc306daaa",
+@@ -92,11 +90,10 @@
+    "ad0a23d56b3d62d528a8024e7bde0f51",
+    "ae223bd7ce580831c4cfbe0c36819368",
+    "af3cc448f761b4512878970a02532151",
+    "aff9d3411716a621d81f6acfe0a740d1",
+    "b06fc55ca0fdb240ce032ca501c160d9",
+-   "b25431b361271241131730ec8068d00e",
+    "b456fceb27f6f6803fe87c64528b1b6d",
+    "b4f07c35bbaf0c81459b28d788834226",
+    "b53990117864f3ef8454853524e67be3",
+    "b5798a4253a377ef8b7ef5c43c3c1b56",
+    "b686024dbdb91d2dedaf15d78600718b",
+@@ -104,11 +101,10 @@
+    "bcf6f8bd7babb858f4211ad27b6eb292",
+    "bd2024bc518f58c84ecf6090606a18e6",
+    "bd365671a1d9ed9b5dc24190c855073c",
+    "bd3e3a4cfbce5eab01b45b6b916bbfd0",
+    "beb58d866bc3e69b881ec13b693c6da4",
+-   "c254b3852cd7288172b0aa0ae3ec9093",
+    "c2701156b48a547e3cd3e3c446e4c59f",
+    "c44352cd9593628629ee361b0f299d8f",
+    "c580ef33cdad8850e8bb3754f07f0081",
+    "c75c485ec535d19db59be032ad2c9f35",
+    "c8e5bca9a9dc52d5a031741b0cfef0ea",
+@@ -120,11 +116,10 @@
+    "d191ef4d154932629124c78d6d1aa104",
+    "d2543e8461ea7f2489dff886acde0a70",
+    "d595d048d94218928c58ddf45a38be6d",
+    "d61e9a631687e45e86778743c29ec29c",
+    "d74a8419e92ea87d9f64d12531b133c6",
+-   "d80b7e255ac6a6452fff09d740e5ab8a",
+    "d9485c8911abb4191a3c5658524e8f9e",
+    "d95a03bcce71fd7909a93f08489b693a",
+    "df64bccb28e80fde9656572d49eada34",
+    "e1a9bd5e60d3fef84ba455493d9676bd",
+    "e1c02b97f75ab427543d37e4ed998632",
+@@ -143,11 +138,9 @@
+    "f25a70dd40f37e118ee4d09579c4f84a",
+    "f2f978539a82b10bee4feab7130e7212",
+    "f4b986b67ab2eb25957e7e574c30e673",
+    "f51eac69c0af0a80778ef7d6c82e4876",
+    "f5edabf4a6e396dfe56047d86e5accf0",
+-   "f6479f597206db6b458d1e6f716d7fa3",
+-   "f6ae3c2552aa503fddfe1653932df55c",
+    "fa36c72cb77a2a19601cf7043bc6c1c7",
+    "fd2b624bbfe3a38b40e27f8ad6befa69",
+    "ffdc9c6a1d84db754b31ab030b294982",
+  }
+
+ ❯ src/lib/server/pipelines/config/panel/index.int.test.ts:1218:24
+    1216|   const ids = groupOptions(v.groups).map((o) => o.id)
+    1217|   expect(new Set(ids).size).toBe(ids.length)
+    1218|   expect(new Set(ids)).toEqual(
+       |                        ^
+    1219|    new Set(decls.map((d) => optionId(SECRET, d.nodeKey, d.slot, d.path…
+    1220|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 6 passed (8)
+      Tests  2 failed | 150 passed (152)
+   Start at  22:19:57
+   Duration  51.77s (transform 5.20s, setup 62ms, import 7.58s, tests 142.17s, environment 2ms)
+

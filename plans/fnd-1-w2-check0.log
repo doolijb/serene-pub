@@ -1,0 +1,40 @@
+
+> serene-pub@0.6.0-pr-8 check
+> svelte-kit sync && svelte-check --tsconfig ./tsconfig.json
+
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+1794817273522 START "/home/jody/github/serene-pub"
+1794817273545 WARNING "src/lib/client/components/modals/NewNameModal.svelte" 48:23 "This reference only captures the initial value of `checkboxChecked`. Did you mean to reference it inside a closure instead?\nhttps://svelte.dev/e/state_referenced_locally"
+1794817273545 WARNING "src/lib/client/components/connections/QuantPicker.svelte" 184:1 "Non-interactive element `<section>` should not be assigned mouse or keyboard event listeners\nhttps://svelte.dev/e/a11y_no_noninteractive_element_interactions"
+1794817273546 WARNING "src/lib/client/components/modals/SummarizeLoreModal.svelte" 141:57 "This reference only captures the initial value of `initialLoreType`. Did you mean to reference it inside a closure instead?\nhttps://svelte.dev/e/state_referenced_locally"
+1794817273546 WARNING "src/lib/client/components/pipelines/RunProgressCard.svelte" 324:4 "Screenreaders already announce `<img>` elements as an image\nhttps://svelte.dev/e/a11y_img_redundant_alt"
+1794817273546 WARNING "src/lib/client/components/media/MediaManagerTab.svelte" 1094:8 "Screenreaders already announce `<img>` elements as an image\nhttps://svelte.dev/e/a11y_img_redundant_alt"
+1794817273546 WARNING "src/lib/client/components/settingsTabs/ImportSettingsTab.svelte" 580:6 "A form label must be associated with a control\nhttps://svelte.dev/e/a11y_label_has_associated_control"
+1794817273547 WARNING "src/lib/client/lorebooks/bookTimelineProbe.svelte" 5:2 "This reference only captures the initial value of `out`. Did you mean to reference it inside a closure instead?\nhttps://svelte.dev/e/state_referenced_locally"
+1794817273549 WARNING "src/lib/client/components/Layout.svelte" 3274:6 "Non-interactive element `<div>` should not be assigned mouse or keyboard event listeners\nhttps://svelte.dev/e/a11y_no_noninteractive_element_interactions"
+1794817273549 WARNING "src/lib/client/components/modals/OllamaInstallModal.svelte" 14:26 "This reference only captures the initial value of `modelName`. Did you mean to reference it inside a closure instead?\nhttps://svelte.dev/e/state_referenced_locally"
+1794817273550 COMPLETED 11596 FILES 0 ERRORS 9 WARNINGS 9 FILES_WITH_PROBLEMS
+	Command being timed: "npm run check"
+	User time (seconds): 99.85
+	System time (seconds): 4.19
+	Percent of CPU this job got: 151%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:08.87
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 6227520
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1710704
+	Voluntary context switches: 40738
+	Involuntary context switches: 6640
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 2584
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,129 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > old file
+
+=== old file (format 2, 2026-11-16) imported by a fresh user, against a fresh base seed: 20 difference(s) ===
+lorebooks @book: coverMediaId a="file:50ec5226eb3c" b=null
+lorebooks @book: loreWriteMode a="review" b="full"
+lorebook_branches @branch:North road: missing in b
+lorebook_entries @entry:core:entry/world-lore:Ambush camp@North road: missing in b
+lorebook_entries @entry:core:entry/item:Kingsblade@main: provenance a="model" b="human"
+lorebook_entries @entry:core:entry/history:The road splits and the king r@North road: missing in b
+lorebook_entries @entry:core:entry/history:@main: extra in b
+scenes @scene:The open scene@main: historyEntryId a=null b="entry:core:entry/history:@main"
+scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null
+scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null
+scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null
+scene_characters @sceneCast:scene:The meeting@main/member:Hooded figure/mentioned: ordinal a=1 b=0
+narrative_relationships @link:member:Hooded figure->member:Maren:follows@North road~entry:core:entry/history:The road splits and the king r@North road: missing in b
+entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b
+entry_amendments @amend:entry:core:entry/world-lore:City of Ash@main#1200-3-1@North road: missing in b
+character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b="user:6"
+character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b="user:6"
+character_versions @version:member:Maren@North road#1200-3-1/p1: missing in b
+cast_presences @presence:member:Maren@main#1200----: missing in b
+lorebook_tags @tag:fantasy: missing in b
+
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-YIIrif/data/serene-pub.db
+
+ ❯ |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts (7 tests | 5 failed) 1492ms
+     × the full seed holds a value in every compared column 1113ms
+     × export, then import as a new book 61ms
+     × duplicate 62ms
+     × overwrite 57ms
+     × old file 192ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > the full seed holds a value in every compared column
+Error: this pub keeps no version of core:ruleset/vis-itineris@1; the seed needs one
+ ❯ extendSeed src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:1694:9
+    1692|   .where(eq(schema.rulesetVersions.rulesetId, VIS))
+    1693|  if (!kept)
+    1694|   throw new Error(`this pub keeps no version of ${VIS}; the seed needs…
+       |         ^
+    1695|  const rulesetVersion = kept.version
+    1696|  await testDb
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:3178:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > export, then import as a new book
+Error: this pub keeps no version of core:ruleset/vis-itineris@1; the seed needs one
+ ❯ extendSeed src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:1694:9
+    1692|   .where(eq(schema.rulesetVersions.rulesetId, VIS))
+    1693|  if (!kept)
+    1694|   throw new Error(`this pub keeps no version of ${VIS}; the seed needs…
+       |         ^
+    1695|  const rulesetVersion = kept.version
+    1696|  await testDb
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:3187:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > duplicate
+Error: this pub keeps no version of core:ruleset/vis-itineris@1; the seed needs one
+ ❯ extendSeed src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:1694:9
+    1692|   .where(eq(schema.rulesetVersions.rulesetId, VIS))
+    1693|  if (!kept)
+    1694|   throw new Error(`this pub keeps no version of ${VIS}; the seed needs…
+       |         ^
+    1695|  const rulesetVersion = kept.version
+    1696|  await testDb
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:3232:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > overwrite
+Error: this pub keeps no version of core:ruleset/vis-itineris@1; the seed needs one
+ ❯ extendSeed src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:1694:9
+    1692|   .where(eq(schema.rulesetVersions.rulesetId, VIS))
+    1693|  if (!kept)
+    1694|   throw new Error(`this pub keeps no version of ${VIS}; the seed needs…
+       |         ^
+    1695|  const rulesetVersion = kept.version
+    1696|  await testDb
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:3264:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > old file
+AssertionError: expected { unlisted: [], stale: [ …(2) ] } to deeply equal { unlisted: [], stale: [] }
+
+- Expected
++ Received
+
+  {
+-   "stale": [],
++   "stale": [
++     "/^lorebook_bindings @member:Maren: aliases a=\\[\"the smith\"\\] b=\\[\\]$/",
++     "/^character_versions @version:member:Maren@main#-----\\/p-: aliases a=\\[\"the smith\"\\] b=\\[\\]$/",
++   ],
+    "unlisted": [],
+  }
+
+ ❯ expectOnlyAllowed src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2440:30
+    2438|   .filter((a) => !diff.some((d) => a.match.test(d)))
+    2439|   .map((a) => String(a.match))
+    2440|  expect({ unlisted, stale }).toEqual({ unlisted: [], stale: [] })
+       |                              ^
+    2441| }
+    2442|
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:3336:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 2 passed (7)
+   Start at  12:41:19
+   Duration  6.04s (transform 2.45s, setup 16ms, import 4.42s, tests 1.49s, environment 0ms)
+

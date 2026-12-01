@@ -1,0 +1,8 @@
+src/lib/server/sockets/sessions.creationModes.int.test.ts(351,15): error TS2345: Argument of type 'StoryClock' is not assignable to parameter of type '{ year: number; month: number; day: number; }'.
+  Types of property 'month' are incompatible.
+    Type 'number | null | undefined' is not assignable to type 'number'.
+      Type 'undefined' is not assignable to type 'number'.
+src/lib/server/sockets/sessions.creationModes.int.test.ts(351,28): error TS2345: Argument of type 'StoryClock' is not assignable to parameter of type '{ year: number; month: number; day: number; }'.
+  Types of property 'month' are incompatible.
+    Type 'number | null | undefined' is not assignable to type 'number'.
+      Type 'undefined' is not assignable to type 'number'.

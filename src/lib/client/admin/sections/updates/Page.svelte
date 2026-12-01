@@ -91,6 +91,7 @@
 			!confirm(
 				`Restart Serene Pub to update to ${tag}?\n\n` +
 					"Everyone using this pub is disconnected for a minute or two. " +
+					"Serene Pub's own window closes while it updates and opens again by itself, showing progress. " +
 					"If the new version does not start, the launcher puts this one back."
 			)
 		)

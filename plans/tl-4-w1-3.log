@@ -1,0 +1,556 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+tar: Removing leading `/' from member names
+ ❯ |int| src/lib/server/pipelines/runtime/host.historyWrites.int.test.ts (21 tests | 1 failed) 2154ms
+     × refuses a branch entry re-dated on or before the fork 28ms
+stdout | src/lib/server/state/ownNotesLine.int.test.ts > a session reading its own notes on a line writes them there > a host lore write lands on the line with its history entry, and the session reads it back
+Using PGlite database at: /tmp/serene-pub-vitest-own-notes-line-ryEzTp/data/serene-pub.db
+
+ ❯ |int| src/lib/server/state/ownNotesLine.int.test.ts (18 tests | 8 failed) 1783ms
+     × a cast version lands on the line, dated at the clock, and reads back 184ms
+     × with no clock a cast version is dated at the line's latest dated history 60ms
+     × a durable capture lands on the line with the line's dating, and the session reads it back 97ms
+     × a host lore write lands on the line with its history entry, and the session reads it back 161ms
+     × a cast version is on main, dated only by the session clock 47ms
+     × with no clock a cast version on main is dated at the notes' newest history day 50ms
+     × lorebook_entries reads the notes on the line, at the clock 42ms
+     × on main the notes still read at their head 30ms
+ ❯ |int| src/lib/server/lorebooks/ownBook.branchNotes.int.test.ts (7 tests | 1 failed) 1747ms
+     × parent at an early moment: a later-dated row is not yet in force 105ms
+ ❯ |int| src/lib/server/sockets/ownNotesLine.sockets.int.test.ts (13 tests | 5 failed) 1420ms
+     × reads the own book, its line, the line's present and the own calendar 101ms
+     × a session clock is the own and the present 65ms
+     × on its notes' main it reads main's present 19ms
+     × set and step on the own line move the session's clock and read back 17ms
+     × answers from the own line's present, then from the session clock 53ms
+ ❯ |int| src/lib/server/sessions/noLorebook.int.test.ts (4 tests | 2 failed) 1029ms
+     × its story clock can be set, and advanced by a day, in Gregorian 75ms
+     × sessionStoryNowOf reads the own book's clock once it has one 26ms
+ ❯ |int| src/lib/server/lorebooks/ownBook.timeline.int.test.ts (7 tests | 1 failed) 1200ms
+     × made over an off book they are off, over an on book on, over none the default (on) 68ms
+ ❯ |int| src/lib/server/state/ownNotesReading.int.test.ts (8 tests | 2 failed) 1087ms
+     × rows dated after the clock are hidden, undated rows show 31ms
+     × the own book's own clock stands in when the session has none 24ms
+ ❯ |int| src/lib/server/lorebooks/timelinePass.int.test.ts (7 tests | 4 failed) 994ms
+     × a book with nothing dated is off; each stored fact turns its book on; an undated history entry does too (a held, undated amendment does not) 5ms
+     × a lorebook the pass switched off is marked, one it left on is not, and a copy never carries the mark 2ms
+     × each reason to stay on is held by its own book; a real-time genre's sessions are not one 4ms
+     × one-shot: a later switch stands, a later dated row switches nothing on, a second boot moves nothing 58ms
+ ❯ |int| src/lib/server/state/loreWriteDate.int.test.ts (11 tests | 1 failed) 1009ms
+     × a session on its own notes (no attached lorebook) with a dated notes history entry: dated 15ms
+ ❯ |int| src/lib/server/state/timelineOff.int.test.ts (4 tests | 1 failed) 918ms
+     × a session reading its notes alone follows the notes' switch 10ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 26 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/lorebooks/ownBook.branchNotes.int.test.ts > a member's value on the notes' main reads the same in the branch at the fork > parent at an early moment: a later-dated row is not yet in force
+AssertionError: expected [ 3 ] to deeply equal [ 10 ]
+
+- Expected
++ Received
+
+  [
+-   10,
++   3,
+  ]
+
+ ❯ src/lib/server/lorebooks/ownBook.branchNotes.int.test.ts:602:26
+    600|   })
+    601|   const r = await forkAndRead(s, [m])
+    602|   expect(r.parentBefore).toEqual([10])
+       |                          ^
+    603|   expect(r.inBranch).toEqual(r.parentBefore)
+    604|   expect(r.parentAfter).toEqual(r.parentBefore)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/26]⎯
+
+ FAIL  |int| src/lib/server/lorebooks/ownBook.timeline.int.test.ts > notes copy the switch > made over an off book they are off, over an on book on, over none the default (on)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/server/lorebooks/ownBook.timeline.int.test.ts:85:83
+     83|   expect((await notesOf((await session(me.id, off.id)).id, me.id, off.…
+     84|   expect((await notesOf((await session(me.id, on.id)).id, me.id, on.id…
+     85|   expect((await notesOf((await session(me.id)).id, me.id, null)).timel…
+       |                                                                                   ^
+     86|  })
+     87|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/26]⎯
+
+ FAIL  |int| src/lib/server/lorebooks/timelinePass.int.test.ts > timeline-switch pass > a book with nothing dated is off; each stored fact turns its book on; an undated history entry does too (a held, undated amendment does not)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/server/lorebooks/timelinePass.int.test.ts:294:55
+    292| describe("timeline-switch pass", () => {
+    293|  test("a book with nothing dated is off; each stored fact turns its bo…
+    294|   expect(beforeRun.every((s) => s.endsWith(":true"))).toBe(true)
+       |                                                       ^
+    295|   const { runWithBootMarker } = await import("$lib/server/startup/boot…
+    296|   await runWithBootMarker(db(), {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/26]⎯
+
+ FAIL  |int| src/lib/server/lorebooks/timelinePass.int.test.ts > timeline-switch pass > a lorebook the pass switched off is marked, one it left on is not, and a copy never carries the mark
+AssertionError: expected 'undefined' to be 'string' // Object.is equality
+
+Expected: "string"
+Received: "undefined"
+
+ ❯ src/lib/server/lorebooks/timelinePass.int.test.ts:318:38
+    316|      .where(eq(schema.lorebooks.id, id))
+    317|    )[0]!.extraJson?.timelineOffByPass
+    318|   expect(typeof (await mark(plain))).toBe("string")
+       |                                      ^
+    319|   expect(await mark(facts.clock!)).toBeUndefined()
+    320|   const { duplicateLorebookRows } = await import("$lib/server/utils/lo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/26]⎯
+
+ FAIL  |int| src/lib/server/lorebooks/timelinePass.int.test.ts > timeline-switch pass > each reason to stay on is held by its own book; a real-time genre's sessions are not one
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/lib/server/lorebooks/timelinePass.int.test.ts:331:36
+    329|   for (const name of ["historyBare", "storySession", "storyArchived", …
+    330|    expect(await flag(facts[name]!), name).toBe(true)
+    331|   expect(await flag(realTimeBook)).toBe(false)
+       |                                    ^
+    332|  })
+    333|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/26]⎯
+
+ FAIL  |int| src/lib/server/lorebooks/timelinePass.int.test.ts > timeline-switch pass > one-shot: a later switch stands, a later dated row switches nothing on, a second boot moves nothing
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/lib/server/lorebooks/timelinePass.int.test.ts:367:15
+    365|    }
+    366|   })
+    367|   expect(ran).toBe(false)
+       |               ^
+    368|   expect(await flag(facts.clock)).toBe(false)
+    369|   expect(await flag(plain)).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/26]⎯
+
+ FAIL  |int| src/lib/server/state/loreWriteDate.int.test.ts > loreWriteDateOf > a session on its own notes (no attached lorebook) with a dated notes history entry: dated
+AssertionError: expected { kind: 'timeless' } to deeply equal { kind: 'dated', …(2) }
+
+- Expected
++ Received
+
+  {
+-   "date": {
+-     "day": null,
+-     "month": 3,
+-     "year": 15,
+-   },
+-   "hangsOn": 8,
+-   "kind": "dated",
++   "kind": "timeless",
+  }
+
+ ❯ src/lib/server/state/loreWriteDate.int.test.ts:170:37
+    168|   const own = await ownBookFor(db(), session!.id)
+    169|   const entry = await dated(own.id, { year: 15, month: 3 })
+    170|   expect(await kindOf(session!.id)).toEqual({
+       |                                     ^
+    171|    kind: "dated",
+    172|    date: { year: 15, month: 3, day: null },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/26]⎯
+
+ FAIL  |int| src/lib/server/state/ownNotesLine.int.test.ts > a session reading its own notes on a line writes them there > a cast version lands on the line, dated at the clock, and reads back
+AssertionError: expected null to be 15 // Object.is equality
+
+- Expected:
+15
+
++ Received:
+null
+
+ ❯ src/lib/server/state/ownNotesLine.int.test.ts:327:21
+    325|    const row = await versionRow(version.id)
+    326|    expect(row.branchId).toBe(s.line.id)
+    327|    expect(row.year).toBe(15)
+       |                     ^
+    328|    expect(await readName(s, maren.id)).toBe("Maren on the line")
+    329|    const { castVersionsInForce } = await import(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/26]⎯
+
+ FAIL  |int| src/lib/server/state/ownNotesLine.int.test.ts > a session reading its own notes on a line writes them there > with no clock a cast version is dated at the line's latest dated history
+AssertionError: expected null to be 18 // Object.is equality
+
+- Expected:
+18
+
++ Received:
+null
+
+ ❯ src/lib/server/state/ownNotesLine.int.test.ts:355:21
+    353|    const row = await versionRow(version.id)
+    354|    expect(row.branchId).toBe(s.line.id)
+    355|    expect(row.year).toBe(18)
+       |                     ^
+    356|    expect(await readName(s, maren.id)).toBe("Maren at the line's end")
+    357|   },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/26]⎯
+
+ FAIL  |int| src/lib/server/state/ownNotesLine.int.test.ts > a session reading its own notes on a line writes them there > a durable capture lands on the line with the line's dating, and the session reads it back
+AssertionError: expected null to be 12 // Object.is equality
+
+- Expected:
+12
+
++ Received:
+null
+
+ ❯ src/lib/server/state/ownNotesLine.int.test.ts:381:36
+    379|    expect(rows[0]!.branchId).toBe(s.line.id)
+    380|    // Clock Year 15: the line's Year 12, never main's Year 15 (after t…
+    381|    expect(rows[0]!.historyEntryId).toBe(s.lineTwelve.id)
+       |                                    ^
+    382|    // Only the durable row can answer now.
+    383|    await testDb
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/26]⎯
+
+ FAIL  |int| src/lib/server/state/ownNotesLine.int.test.ts > a session reading its own notes on a line writes them there > a host lore write lands on the line with its history entry, and the session reads it back
+AssertionError: expected null to be 16 // Object.is equality
+
+- Expected:
+16
+
++ Received:
+null
+
+ ❯ src/lib/server/state/ownNotesLine.int.test.ts:407:32
+    405|    const link = await storedLink(wrote.linkIds[0]!)
+    406|    expect(link.branchId).toBe(s.line.id)
+    407|    expect(link.historyEntryId).toBe(s.lineTwelve.id)
+       |                                ^
+    408|    const { sessionEntriesAsRead } = await import(
+    409|     "$lib/server/lorebooks/ownBook"
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/26]⎯
+
+ FAIL  |int| src/lib/server/state/ownNotesLine.int.test.ts > a session on its notes' main writes exactly as before > a cast version is on main, dated only by the session clock
+AssertionError: expected null to be 15 // Object.is equality
+
+- Expected:
+15
+
++ Received:
+null
+
+ ❯ src/lib/server/state/ownNotesLine.int.test.ts:431:21
+    429|    const row = await versionRow(version.id)
+    430|    expect(row.branchId).toBeNull()
+    431|    expect(row.year).toBe(15)
+       |                     ^
+    432|    expect(await readName(s, maren.id)).toBe("Maren on main")
+    433|   },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/26]⎯
+
+ FAIL  |int| src/lib/server/state/ownNotesLine.int.test.ts > a session on its notes' main writes exactly as before > with no clock a cast version on main is dated at the notes' newest history day
+AssertionError: expected null to be 15 // Object.is equality
+
+- Expected:
+15
+
++ Received:
+null
+
+ ❯ src/lib/server/state/ownNotesLine.int.test.ts:445:21
+    443|    const row = await versionRow(version.id)
+    444|    expect(row.branchId).toBeNull()
+    445|    expect(row.year).toBe(15)
+       |                     ^
+    446|    // Back on the turn it was written in takes the version away.
+    447|    const { retractStateAnchoredTo } = await import("$lib/server/state/…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/26]⎯
+
+ FAIL  |int| src/lib/server/state/ownNotesLine.int.test.ts > pipeline reads of the own notes stand at the session's reading > lorebook_entries reads the notes on the line, at the clock
+AssertionError: expected [] to include 'Main 5.'
+ ❯ src/lib/server/state/ownNotesLine.int.test.ts:666:17
+    664|    const said = rows.map((r) => r.content)
+    665|    // Clock Year 15 on the line: main's Year 5 and the line's Year 12 …
+    666|    expect(said).toContain("Main 5.")
+       |                 ^
+    667|    expect(said).toContain("Line 12.")
+    668|    expect(said).not.toContain("Line 18.")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/26]⎯
+
+ FAIL  |int| src/lib/server/state/ownNotesLine.int.test.ts > pipeline reads of the own notes stand at the session's reading > on main the notes still read at their head
+AssertionError: expected [] to include 'Main 5.'
+ ❯ src/lib/server/state/ownNotesLine.int.test.ts:685:17
+    683|    )) as any[]
+    684|    const said = rows.map((r) => r.content)
+    685|    expect(said).toContain("Main 5.")
+       |                 ^
+    686|    expect(said).toContain("Main 15.")
+    687|    expect(said).not.toContain("Line 12.")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/26]⎯
+
+ FAIL  |int| src/lib/server/state/ownNotesReading.int.test.ts > a session clock cuts the own notes > rows dated after the clock are hidden, undated rows show
+AssertionError: expected { lorebookId: 5, branchId: null, …(5) } to match object { lorebookId: 5, …(2) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "lorebookId": 5,
+-   "moment": {
+-     "year": 10,
+-   },
++   "moment": null,
+    "onOwnBook": true,
+  }
+
+ ❯ src/lib/server/state/ownNotesReading.int.test.ts:318:41
+    316|   const s = await setup({ clock: { year: 10 } })
+    317|   const { maren } = await ownNotes(s)
+    318|   expect(await readingOf(s.session.id)).toMatchObject({
+       |                                         ^
+    319|    lorebookId: s.own.id,
+    320|    moment: { year: 10 },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/26]⎯
+
+ FAIL  |int| src/lib/server/state/ownNotesReading.int.test.ts > a session clock cuts the own notes > the own book's own clock stands in when the session has none
+AssertionError: expected { lorebookId: 6, branchId: null, …(5) } to match object { moment: { year: 10 }, …(1) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "moment": {
+-     "year": 10,
+-   },
++   "moment": null,
+    "onOwnBook": true,
+  }
+
+ ❯ src/lib/server/state/ownNotesReading.int.test.ts:340:41
+    338|    .where(eq(schema.lorebooks.id, s.own.id))
+    339|   const { maren } = await ownNotes(s)
+    340|   expect(await readingOf(s.session.id)).toMatchObject({
+       |                                         ^
+    341|    moment: { year: 10 },
+    342|    onOwnBook: true
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/26]⎯
+
+ FAIL  |int| src/lib/server/state/timelineOff.int.test.ts > a session on a book whose timeline is off > a session reading its notes alone follows the notes' switch
+AssertionError: expected null to deeply equal { year: 4, month: null, day: null }
+
+- Expected:
+{
+  "day": null,
+  "month": null,
+  "year": 4,
+}
+
++ Received:
+null
+
+ ❯ src/lib/server/state/timelineOff.int.test.ts:235:21
+    233|   const on = (await sessionReadingOf(db(), session!.id))!
+    234|   expect(on.onOwnBook).toBe(true)
+    235|   expect(on.moment).toEqual({ year: 4, month: null, day: null })
+       |                     ^
+    236|   await setBook(own.id, false)
+    237|   const off = (await sessionReadingOf(db(), session!.id))!
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/26]⎯
+
+ FAIL  |int| src/lib/server/sessions/noLorebook.int.test.ts > a session with no shared lorebook > its story clock can be set, and advanced by a day, in Gregorian
+Error: This lorebook has no timeline, so its story time doesn't move.
+ ❯ setSessionStoryClock src/lib/server/sockets/storyClock.ts:245:56
+    243|  }
+    244|  // A book with no timeline refuses a set; following its line only cle…
+    245|  if (clock && !(await timelineOfBook(db, book))) throw new StoryClockR…
+       |                                                        ^
+    246|  if (sameClock(was, clock)) return { moved: false }
+    247|  const branched = await moveBackGate(
+ ❯ src/lib/server/sessions/noLorebook.int.test.ts:72:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/26]⎯
+
+ FAIL  |int| src/lib/server/sessions/noLorebook.int.test.ts > a session with no shared lorebook > sessionStoryNowOf reads the own book's clock once it has one
+AssertionError: expected null not to be null
+ ❯ src/lib/server/sessions/noLorebook.int.test.ts:92:19
+     90|    .where(eq(schema.sessions.id, w.session.id))
+     91|   const now = await sessionStoryNowOf(testDb as any, w.session.id)
+     92|   expect(now).not.toBeNull()
+       |                   ^
+     93|   expect(JSON.stringify(now)).toContain("3")
+     94|  }, 60_000)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/26]⎯
+
+ FAIL  |int| src/lib/server/sockets/ownNotesLine.sockets.int.test.ts > the story clock on a session's own notes > reads the own book, its line, the line's present and the own calendar
+AssertionError: expected null to match object { year: 18 }
+
+- Expected:
+{
+  "year": 18,
+}
+
++ Received:
+null
+
+ ❯ src/lib/server/sockets/ownNotesLine.sockets.int.test.ts:177:25
+    175|   expect(r.branchId).toBe(s.line.id)
+    176|   expect(r.own).toBeNull()
+    177|   expect(r.linePresent).toMatchObject({ year: 18 })
+       |                         ^
+    178|   expect(r.present).toMatchObject({ year: 18 })
+    179|   expect(r.calendar).not.toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/26]⎯
+
+ FAIL  |int| src/lib/server/sockets/ownNotesLine.sockets.int.test.ts > the story clock on a session's own notes > a session clock is the own and the present
+AssertionError: expected null to match object { year: 13 }
+
+- Expected:
+{
+  "year": 13,
+}
+
++ Received:
+null
+
+ ❯ src/lib/server/sockets/ownNotesLine.sockets.int.test.ts:188:21
+    186|   const r = await readSessionStoryClock(s.session.id, s.user.id)
+    187|   expect(r.own).toMatchObject({ year: 13 })
+    188|   expect(r.present).toMatchObject({ year: 13 })
+       |                     ^
+    189|   expect(r.linePresent).toMatchObject({ year: 18 })
+    190|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/26]⎯
+
+ FAIL  |int| src/lib/server/sockets/ownNotesLine.sockets.int.test.ts > the story clock on a session's own notes > on its notes' main it reads main's present
+AssertionError: expected null to match object { year: 15 }
+
+- Expected:
+{
+  "year": 15,
+}
+
++ Received:
+null
+
+ ❯ src/lib/server/sockets/ownNotesLine.sockets.int.test.ts:198:25
+    196|   expect(r.lorebookId).toBe(s.own.id)
+    197|   expect(r.branchId).toBeNull()
+    198|   expect(r.linePresent).toMatchObject({ year: 15 })
+       |                         ^
+    199|  })
+    200|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/26]⎯
+
+ FAIL  |int| src/lib/server/sockets/ownNotesLine.sockets.int.test.ts > the story clock on a session's own notes > set and step on the own line move the session's clock and read back
+Error: This lorebook has no timeline, so its story time doesn't move.
+ ❯ setSessionStoryClock src/lib/server/sockets/storyClock.ts:245:56
+    243|  }
+    244|  // A book with no timeline refuses a set; following its line only cle…
+    245|  if (clock && !(await timelineOfBook(db, book))) throw new StoryClockR…
+       |                                                        ^
+    246|  if (sameClock(was, clock)) return { moved: false }
+    247|  const branched = await moveBackGate(
+ ❯ src/lib/server/sockets/ownNotesLine.sockets.int.test.ts:215:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/26]⎯
+
+ FAIL  |int| src/lib/server/sockets/ownNotesLine.sockets.int.test.ts > the session links' story date on its own notes > answers from the own line's present, then from the session clock
+AssertionError: expected null to match object { year: 18 }
+
+- Expected:
+{
+  "year": 18,
+}
+
++ Received:
+null
+
+ ❯ src/lib/server/sockets/ownNotesLine.sockets.int.test.ts:246:27
+    244|   const s = await setup({ line: true })
+    245|   let links = await sessionLinks(db(), s.session.id)
+    246|   expect(links.storyDate).toMatchObject({ year: 18 })
+       |                           ^
+    247|   await testDb
+    248|    .update(schema.sessions)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/26]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.historyWrites.int.test.ts > update-lore-entry moving a history entry's date > refuses a branch entry re-dated on or before the fork
+AssertionError: promise resolved "{ id: 13, entryId: 13, …(2) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "entryId": 13,
++   "id": 13,
++   "lorebookId": 12,
++   "route": "own-book",
+  }
+
+ ❯ src/lib/server/pipelines/runtime/host.historyWrites.int.test.ts:307:3
+    305|   await expect(
+    306|    (await w.host()).commit!({ entry: mine.id, fields: { year: 3, month…
+    307|   ).rejects.toThrow(/shares everything up to/)
+       |   ^
+    308|   expect((await entry(mine.id))!.fields).toMatchObject({ year: 6 })
+    309|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/26]⎯
+
+
+ Test Files  10 failed | 88 passed (98)
+      Tests  26 failed | 1008 passed | 1 skipped (1035)
+   Start at  22:09:58
+   Duration  116.58s (transform 8.11s, setup 547ms, import 49.28s, tests 291.40s, environment 23ms)
+

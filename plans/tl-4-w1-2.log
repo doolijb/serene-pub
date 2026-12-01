@@ -1,0 +1,53 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/sessions.creationModes.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-creation-modes-Oc6TnV/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.creationModes.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.creationModes.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.creationModes.int.test.ts (19 tests | 1 failed) 15935ms
+     × the owner's branch off: that line, that clock, the flag; the first write forks a line from it 240ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.creationModes.int.test.ts > a surfaced book (★B-3) > the owner's branch off: that line, that clock, the flag; the first write forks a line from it
+AssertionError: expected [ null, null, null ] to deeply equal [ 1200, 3, 4 ]
+
+- Expected
++ Received
+
+  [
+-   1200,
+-   3,
+-   4,
++   null,
++   null,
++   null,
+  ]
+
+ ❯ src/lib/server/sockets/sessions.creationModes.int.test.ts:461:66
+    459|   const [forked] = await testDb.select().from(schema.lorebookBranches)…
+    460|   expect(forked!.forkedFromBranchId).toBe(line.id)
+    461|   expect([forked!.forkYear, forked!.forkMonth, forked!.forkDay]).toEqu…
+       |                                                                  ^
+    462|   const after = await sessionRow(res.session.id)
+    463|   expect(after.lorebookBranchId).toBe(newLine)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 50 passed (51)
+   Start at  22:09:27
+   Duration  17.51s (transform 7.19s, setup 43ms, import 3.32s, tests 32.77s, environment 1ms)
+

@@ -246,7 +246,12 @@ export const GUIDE_ORDER = [
 	},
 	{
 		group: "Reference and help",
-		pages: ["environment-variables", "troubleshooting", "code-signing-policy", "release-notes/0.6.0-pr-7", "release-notes/0.6.0-pr-6", "release-notes/0.6.0-pr-3", "release-notes/0.6.0-pr-1"]
+		pages: ["environment-variables", "troubleshooting", "code-signing-policy"]
+	},
+	{
+		// Newest first; the Help sidebar shows this group folded.
+		group: "Release notes",
+		pages: ["release-notes/0.6.0-pr-7", "release-notes/0.6.0-pr-6", "release-notes/0.6.0-pr-3", "release-notes/0.6.0-pr-1"]
 	}
 ]
 

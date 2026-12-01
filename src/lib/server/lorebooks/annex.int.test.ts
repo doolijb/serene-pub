@@ -71,7 +71,8 @@ const FIELDS = () => [
 	annexField({ key: "mood", shape: { type: "string" }, see: ["participant"], scope: "lorebook", act: ["participant"] }),
 	annexField({ key: "tension", shape: { type: "integer", min: 0 }, see: ["participant"], scope: "lorebook" }),
 	annexField({ key: "hidden", shape: { type: "string" }, see: ["owner"], scope: "lorebook" }),
-	annexField({ key: "clock", shape: { type: "integer", min: 0 }, see: ["participant"] })
+	annexField({ key: "clock", shape: { type: "integer", min: 0 }, see: ["participant"] }),
+	annexField({ key: "scened", shape: { type: "string" }, see: ["participant"], scope: "lorebook", act: ["participant"], genre: "test:genre/elsewhere" })
 ]
 
 const WRITE = { key: "set", definitionId: "core:outlet/set-lorebook-annex", definitionVersion: 1 } as any
@@ -332,5 +333,27 @@ describe("scope: 'lorebook' fields", () => {
 		expect((await annexOf(w.book.id)).annex[OWNER]).toEqual({ mood: "elated" })
 		const [session] = await testDb.select({ annex: schema.sessions.annex }).from(schema.sessions).where(eq(schema.sessions.id, w.session.id))
 		expect((session!.annex ?? {}) as any).toEqual({})
+	}, 60_000)
+})
+
+describe("no genre means every field", () => {
+	const FIELD = { key: "field", definitionId: "core:outlet/set-lorebook-annex-field", definitionVersion: 1 } as any
+
+	it("a run on a lorebook with no session writes a field scoped to another genre", async () => {
+		const w = await world()
+		const { createHost } = await import("$lib/server/pipelines/runtime/host")
+		const host = createHost(db(), { lorebookId: w.book.id, userId: w.user.id, specId: `${OWNER}:spec/world`, runId: "book-genre" } as any)
+		const done: any = await host.commit!({ payload: { field: annexFieldAction(OWNER, "scened"), value: "yes" } }, FIELD)
+		expect(done).toMatchObject({ written: true, lorebookId: w.book.id })
+		expect((await annexOf(w.book.id)).annex[OWNER]).toEqual({ scened: "yes" })
+	}, 60_000)
+
+	it("a session of a different genre is still refused it", async () => {
+		const w = await world()
+		await w.message()
+		await expect(
+			(await w.host("run-genre")).commit!({ payload: { field: annexFieldAction(OWNER, "scened"), value: "yes" } }, FIELD)
+		).rejects.toThrow(/'scened' is not a lorebook annex field '.*' declares for this session/)
+		expect((await annexOf(w.book.id)).annex[OWNER]).toBeUndefined()
 	}, 60_000)
 })

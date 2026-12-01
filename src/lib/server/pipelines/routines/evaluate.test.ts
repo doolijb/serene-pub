@@ -45,6 +45,10 @@ vi.mock("$lib/server/pipelines/routines/state", () => ({
 	cadenceStateOf: async (_db: unknown, sessionId: number, key: string) => stored.get(`${sessionId}:${key}`) ?? {},
 	saveCadenceState: async (_db: unknown, sessionId: number, key: string, state: Record<string, unknown>) => {
 		stored.set(`${sessionId}:${key}`, state)
+	},
+	groupCadenceStateOf: async (_db: unknown, sessionId: number, key: string) => stored.get(`${sessionId}:group:${key}`) ?? {},
+	saveGroupCadenceState: async (_db: unknown, sessionId: number, key: string, state: Record<string, unknown>) => {
+		stored.set(`${sessionId}:group:${key}`, state)
 	}
 }))
 vi.mock("$lib/server/pipelines/entities/publishedValues", () => ({ publishedValues: async () => published.values }))
@@ -85,10 +89,25 @@ const routine = (cadence: CadenceRef, pipeline: string, extra: Partial<Effective
 		...extra
 	}) as EffectiveRegistration
 
-const resolvedOf = (...effective: EffectiveRegistration[]) =>
-	({ effective, rows: { genre: [], preset: [], session: [] } }) as never
-
 const SESSION = 7
+
+const resolvedOf = (...effective: EffectiveRegistration[]) =>
+	({ sessionId: SESSION, genreId: "standard", presetId: null, effective, rows: { genre: [], preset: [], session: [] } }) as never
+
+/** A declared routine group (RG2), as `sessionRoutineGroups` answers. */
+const groupDecl = (key: string, cadence: CadenceRef, extra: Record<string, unknown> = {}) => ({ key, cadence, origin: "genre", ...extra })
+const groupsOf = (...groups: Array<ReturnType<typeof groupDecl>>) =>
+	({ genreId: "standard", presetId: null, groups, rows: [] }) as never
+/** A member of a declared group. */
+const member = (group: string, pipeline: string, extra: Partial<EffectiveRegistration> = {}) =>
+	({
+		key: `${group}/${pipeline}`,
+		trigger: { family: "routine", cadence: afterEachRound() },
+		pipeline,
+		origin: "genre",
+		group,
+		...extra
+	}) as EffectiveRegistration
 
 describe("turn and round moments", () => {
 	it("every few turns fires on each multiple, carrying the turn's line and speaker (R9)", async () => {
@@ -114,19 +133,34 @@ describe("turn and round moments", () => {
 		expect(simulateCadence(everyNTurns({ n: 2 }), turnMoments(1, 6)).fired).toEqual([1, 3, 5])
 	})
 
-	it("turn-ended's turnSeatChanges ride the cause when the payload has them, and are absent when it has none", async () => {
-		const { causeOf } = await import("./evaluate")
-		const moment = turnMoments(1, 1)[0]!
-		const list = [{ ref: "seated-member:4", seatKind: "character", castMemberId: 4, change: "added" }]
-		expect(causeOf(moment, { at: 1, payload: { messageId: 5, turn: 1, turnSeatChanges: list } })).toMatchObject({ turnSeatChanges: list })
-		expect(causeOf(moment, { at: 1, payload: { messageId: 5, turn: 1, turnSeatChanges: [] } })).toMatchObject({ turnSeatChanges: [] })
-		expect("turnSeatChanges" in causeOf(moment, { at: 1, payload: { messageId: 5, turn: 1 } })).toBe(false)
-	})
-
 	it("a routine that is Off is never asked (R37)", async () => {
 		const off = routine(afterEachRound(), "core:spec/story-reckoning", { mode: "off" })
 		await evaluateMoments(fakeDb, SESSION, [{ moment: { kind: "round-ended", round: 1 } }], { at: 1 }, resolvedOf(off))
 		expect(fired).toEqual([])
+	})
+
+	it("a group whose members are all Off is not asked and keeps no state; with one member Off it still fires one entry carrying both", async () => {
+		const round = [{ moment: { kind: "round-ended", round: 1 } as const }]
+		const g = groupDecl("pair", afterEachRound())
+		const a = member("pair", "acme:spec/a", { mode: "off" })
+		const offToo = member("pair", "acme:spec/b", { mode: "off" })
+		await evaluateMoments(fakeDb, SESSION, round, { at: 1 }, resolvedOf(a, offToo), groupsOf(g))
+		expect(fired).toEqual([])
+		expect(stored.size).toBe(0)
+		const b = member("pair", "acme:spec/b")
+		await evaluateMoments(fakeDb, SESSION, round, { at: 1 }, resolvedOf(a, b), groupsOf(g))
+		expect(fired).toHaveLength(1)
+		expect(fired[0]).toMatchObject({
+			registrationKey: b.key,
+			pipeline: "acme:spec/b",
+			group: {
+				key: "pair",
+				members: [
+					{ registrationKey: a.key, pipeline: "acme:spec/a" },
+					{ registrationKey: b.key, pipeline: "acme:spec/b" }
+				]
+			}
+		})
 	})
 
 	it("routines are not recursive (R19): never their own moment, and a routine's routine wakes nothing", async () => {
@@ -138,6 +172,22 @@ describe("turn and round moments", () => {
 		fired.length = 0
 		await evaluateMoments(fakeDb, SESSION, moment, { at: 1, fromRoutine: { sessionId: SESSION, registrationKey: other.key, depth: 1 } }, resolvedOf(reckoning, other))
 		expect(fired).toEqual([])
+	})
+
+	it("a moment one member's write caused does not wake its group, and wakes the others one level deep", async () => {
+		const g = groupDecl("pair", afterEachRound())
+		const a = member("pair", "acme:spec/a")
+		const b = member("pair", "acme:spec/b")
+		const other = routine(afterEachRound(), "acme:spec/other")
+		await evaluateMoments(
+			fakeDb,
+			SESSION,
+			[{ moment: { kind: "round-ended", round: 1 } }],
+			{ at: 1, fromRoutine: { sessionId: SESSION, registrationKey: a.key, depth: 0 } },
+			resolvedOf(a, b, other),
+			groupsOf(g)
+		)
+		expect(fired.map((f) => [f.registrationKey, f.depth])).toEqual([[other.key, 1]])
 	})
 
 	it("a routine's `when` (R31) is asked once it is due: true fires; false does not, says why, and keeps its cadence state", async () => {
@@ -155,6 +205,23 @@ describe("turn and round moments", () => {
 		await evaluateMoments(fakeDb, SESSION, [{ moment: turn(2) }], { at: 2 }, resolvedOf(gated))
 		expect(fired.map((f) => f.pipeline)).toEqual(["acme:spec/gated"])
 		expect(before).toBeUndefined()
+	})
+
+	it("a group's `when` decides the whole firing: one entry or none, one skip line under the first member", async () => {
+		const g = groupDecl("pair", everyNTurns({ n: 2 }), { when: { on: "state.world.weather", equals: "storm" }, label: { en: "The pair" } })
+		const a = member("pair", "acme:spec/a")
+		const b = member("pair", "acme:spec/b")
+		const turn2 = [{ moment: turnMoments(2, 2)[0]! }]
+		published.values = { state: { world: { weather: "clear" } } }
+		await evaluateMoments(fakeDb, SESSION, turn2, { at: 1 }, resolvedOf(a, b), groupsOf(g))
+		expect(fired).toEqual([])
+		expect(lines).toHaveLength(1)
+		expect(lines[0]).toMatchObject({ kind: "skipped", name: "The pair", firing: { registrationKey: a.key } })
+		published.values = { state: { world: { weather: "storm" } } }
+		await evaluateMoments(fakeDb, SESSION, turn2, { at: 2 }, resolvedOf(a, b), groupsOf(g))
+		expect(fired).toHaveLength(1)
+		expect(fired[0]!.group.members.map((m: { registrationKey: string }) => m.registrationKey)).toEqual([a.key, b.key])
+		expect(lines).toHaveLength(1)
 	})
 
 	it("on an event, narrowed by its own fields", async () => {
@@ -218,6 +285,42 @@ describe("the system clock (R15, R21, R11)", () => {
 		expect(interaction.pauseOf(SESSION, cron().key)).toBeUndefined()
 	})
 
+	it("a pause keyed by the group key holds the whole group", async () => {
+		await interaction.noteInteraction(fakeDb, SESSION, "line")
+		const g = groupDecl("pair", systemCron({ every: 15, unit: "minutes" }))
+		const regs = [member("pair", "acme:spec/a"), member("pair", "acme:spec/b")]
+		interaction.pause(SESSION, "pair", "Paused after 12 runs in a row")
+		for (let t = 0; t <= 30; t += 5)
+			await evaluateMoments(fakeDb, SESSION, [{ moment: { kind: "system-tick", at: t * MIN, lastInteractionAt: null } }], { at: t * MIN }, resolvedOf(...regs), groupsOf(g))
+		expect(fired).toEqual([])
+	})
+
+	it("a declared group of two fires both on the same moment after one member was switched Off and On again", async () => {
+		await interaction.noteInteraction(fakeDb, SESSION, "line")
+		const g = groupDecl("pair", systemCron({ every: 15, unit: "minutes" }))
+		const bothAt = (at: number, aMode: "off" | "full") =>
+			evaluateMoments(
+				fakeDb,
+				SESSION,
+				[{ moment: { kind: "system-tick", at, lastInteractionAt: null } }],
+				{ at },
+				resolvedOf(member("pair", "acme:spec/a", { mode: aMode }), member("pair", "acme:spec/b")),
+				groupsOf(g)
+			)
+		for (let t = 0; t < 15; t += 5) await bothAt(t * MIN, "off")
+		await bothAt(15 * MIN, "off")
+		expect(fired).toHaveLength(1)
+		expect(fired[0]).toMatchObject({ registrationKey: "pair/acme:spec/b" })
+		expect(fired[0]!.group.members).toHaveLength(2)
+		expect(stored.get(`${SESSION}:group:pair`)).toBeDefined()
+		expect(stored.get(`${SESSION}:pair/acme:spec/a`)).toBeUndefined()
+		fired.length = 0
+		for (let t = 20; t <= 30; t += 5) await bothAt(t * MIN, "full")
+		expect(fired).toHaveLength(1)
+		expect(fired[0]).toMatchObject({ registrationKey: "pair/acme:spec/a" })
+		expect(fired[0]!.group.members.map((m: { registrationKey: string }) => m.registrationKey)).toEqual(["pair/acme:spec/a", "pair/acme:spec/b"])
+	})
+
 	it("a Schedule fires at its time in the owner's time zone, on the 5-minute grid (R20)", async () => {
 		await interaction.noteInteraction(fakeDb, SESSION, "setting")
 		const daily = routine(schedule({ clock: "system", at: { daily: "09:00" } }), "acme:spec/morning")
@@ -262,6 +365,23 @@ describe("the story clock (R17, R19)", () => {
 		])
 		await at({ year: 412, month: 3, day: 4, hour: 8, minute: 0 }, { year: 412, month: 3, day: 4, hour: 9, minute: 0 }, r)
 		expect(fired).toHaveLength(1)
+	})
+
+	it("a jump past the ceiling leaves one line per group, not per member", async () => {
+		const g = groupDecl("pair", timelineCron({ every: 30, unit: "minutes", maxJump: { every: 12, unit: "hours" } }))
+		const a = member("pair", "acme:spec/a")
+		const b = member("pair", "acme:spec/b")
+		await evaluateMoments(
+			fakeDb,
+			SESSION,
+			[{ moment: { kind: "story-clock-moved", from: { year: 412, month: 3, day: 1, hour: 8, minute: 0 } as never, to: { year: 412, month: 3, day: 4, hour: 8, minute: 0 } as never, calendar: null } }],
+			{ at: 1 },
+			resolvedOf(a, b),
+			groupsOf(g)
+		)
+		expect(fired).toEqual([])
+		expect(lines).toHaveLength(1)
+		expect(lines[0]).toMatchObject({ kind: "skipped", firing: { registrationKey: a.key } })
 	})
 })
 

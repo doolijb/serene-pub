@@ -11,14 +11,17 @@
  * sides are cast and the value goes back as `json`.
  */
 import { eq, sql } from "drizzle-orm"
+import { SCENE_BOUNDARIES_SPEC_ID, SCENE_SUMMARIES_SPEC_ID } from "@serene-pub/core-catalog"
 import type { RoutineMode } from "$lib/server/pipelines/routines/sessionRoutines"
 import * as schema from "$lib/server/db/schema"
+import { storyChannelsOf } from "$lib/server/channels/storyChannels"
 import {
 	declaredScenePlace,
 	declaredTriggerStates,
 	i18nText,
 	sceneSettingsFindings,
 	type BoundaryTriggerDecl,
+	type EffectiveRegistration,
 	type SceneSettings,
 	type SceneSettingsDecl
 } from "@serene-pub/sdk"
@@ -107,6 +110,8 @@ export interface SessionSceneContext {
 	 * (`shape.scenes.castRefresh === true`). Off unless the shape says exactly `true`.
 	 */
 	castRefresh: boolean
+	/** 🚧 The session's story lanes (`storyChannelsOf`): `main`, then each channel its genre declares with `lore: 'story'`. */
+	storyLanes: string[]
 	/** The genre's display name, for the words of a cause; null when it has none. */
 	genreName: string | null
 	/**
@@ -116,6 +121,31 @@ export interface SessionSceneContext {
 	 * stored: the routine's mode decides what is summarized by itself.
 	 */
 	summaryRoutine: RoutineMode | null
+	/**
+	 * 🚧 The session has Scene keeping (`sceneKeepingIn`): the open scene's cast
+	 * refresh on each landed line runs for it and does nothing for a session
+	 * without ("the scene hook is part of Scene keeping"). False when the
+	 * session's registrations could not be read.
+	 */
+	sceneKeeping: boolean
+}
+
+/**
+ * Scene keeping is there when any layer registers one of its two routines
+ * (*Find where scenes begin*, *Summarize finished scenes*), whatever its mode:
+ * the genre's defaults keep them when a preset or the session drops or
+ * switches off both (Story · Minimal), so only a genre with no Scene keeping
+ * at all reads false. Found by what the routines run, never by a group key.
+ */
+export function sceneKeepingIn(lists: {
+	defaults: readonly EffectiveRegistration[]
+	offered: readonly EffectiveRegistration[]
+	effective: readonly EffectiveRegistration[]
+}): boolean {
+	const keeps = (r: EffectiveRegistration) =>
+		r.trigger.family === "routine" &&
+		(r.pipeline === SCENE_BOUNDARIES_SPEC_ID || r.pipeline === SCENE_SUMMARIES_SPEC_ID)
+	return lists.defaults.some(keeps) || lists.offered.some(keeps) || lists.effective.some(keeps)
 }
 
 /** A `shape.scenes` flag read defensively: on only when it is exactly `true`. */
@@ -161,18 +191,25 @@ export async function sessionSceneContext(
 	}
 	let settings = sessionSceneSettings(shape, row.metadata)
 	let summaryRoutine: RoutineMode | null = null
+	let sceneKeeping = false
 	try {
 		const { sessionRoutineMode } = await import(
 			"$lib/server/pipelines/routines/sessionRoutines"
 		)
-		const { SCENE_SUMMARIES_SPEC_ID } = await import("@serene-pub/core-catalog")
-		summaryRoutine = await sessionRoutineMode(db, sessionId, SCENE_SUMMARIES_SPEC_ID)
+		const { SCENE_SUMMARIES_SPEC_ID: summariesSpec } = await import("@serene-pub/core-catalog")
+		// One read gives both: the summaries routine's mode and whether Scene keeping is there.
+		// The awaits stay these two imports and this call: two scene pushes that race
+		// after a close-out keep their order only on this sequence.
+		summaryRoutine = await sessionRoutineMode(db, sessionId, summariesSpec, (resolved) => {
+			sceneKeeping = resolved ? sceneKeepingIn(resolved) : false
+		})
 		if (summaryRoutine !== null) settings = { ...settings, summary: "onRequest" }
 	} catch (e) {
 		console.warn(
 			`[scenes] session ${sessionId}: its routines could not be read (${e instanceof Error ? e.message : String(e)}); Summaries reads On request`
 		)
 		summaryRoutine = null
+		sceneKeeping = false
 		settings = { ...settings, summary: "onRequest" }
 	}
 	const { sessionBoundaryTriggers } = await import("$lib/server/scenes/liveScenes")
@@ -199,7 +236,9 @@ export async function sessionSceneContext(
 		declaredTriggers,
 		first: shapeFlag(shape, "first"),
 		castRefresh: shapeFlag(shape, "castRefresh"),
+		storyLanes: storyChannelsOf(shape),
 		genreName,
-		summaryRoutine
+		summaryRoutine,
+		sceneKeeping
 	}
 }

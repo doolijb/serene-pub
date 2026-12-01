@@ -1,0 +1,155 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |unit| src/lib/server/pipelines/boot/paramsSlotWiring.test.ts (11 tests | 2 failed) 38ms
+     × no shipped spec leaves a declared slot unwired 4ms
+     × names the node when `params: slot.params()` is removed 27ms
+stdout | src/lib/server/pipelines/runtime/allPipelines.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-YqfedG/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/runtime/allPipelines.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/runtime/allPipelines.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/runtime/allPipelines.int.test.ts (5 tests | 1 failed) 4503ms
+     × routes each provider the specs use, with none falling through 5ms
+stdout | src/lib/server/pipelines/runtime/bindings.fnd2aKeys.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-WgyUSm/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/runtime/bindings.fnd2aKeys.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/runtime/bindings.fnd2aKeys.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/runtime/bindings.fnd2aKeys.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/runtime/bindings.fnd2aKeys.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/pipelines/runtime/bindings.fnd2aKeys.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |unit| src/lib/server/pipelines/runtime/bindings.fnd2aKeys.test.ts (1 test | 1 failed) 62ms
+     × matches the baseline 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/server/pipelines/boot/paramsSlotWiring.test.ts > every declared slot is named by the spec that uses it > no shipped spec leaves a declared slot unwired
+AssertionError: a node type declares this slot, `config/panel/declarations.ts` renders a control for it, and `resolveInput` resolves only the config keys a spec named — so the value a person sets is stored and never read. Wire it (`params: slot.params()`), or delete the declaration.: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "core:spec/speak-message@1.0.0 node \"spoken.words.speak\" (core:oracle/speak@1) declares a connection slot the spec never wires — the control renders and does nothing.",
++   "core:spec/speak-message@1.0.0 node \"spoken.words.speak\" (core:oracle/speak@1) declares a sampling slot the spec never wires — the control renders and does nothing.",
++ ]
+
+ ❯ src/lib/server/pipelines/boot/paramsSlotWiring.test.ts:402:5
+    400|     "and never read. Wire it (`" +
+    401|     "params: slot.params()`), or delete the declaration."
+    402|   ).toEqual([])
+       |     ^
+    403|  })
+    404|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |unit| src/lib/server/pipelines/boot/paramsSlotWiring.test.ts > the check fails when a slot goes unwired > names the node when `params: slot.params()` is removed
+AssertionError: expected [ …(3) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    "core:spec/story-respond node \"gather.history.read\" slot \"params\"",
++   "core:spec/speak-message node \"spoken.words.speak\" slot \"connection\"",
++   "core:spec/speak-message node \"spoken.words.speak\" slot \"sampling\"",
+  ]
+
+ ❯ src/lib/server/pipelines/boot/paramsSlotWiring.test.ts:600:5
+    598|   expect(
+    599|    broken.findings.filter((f) => !LEDGER.has(f.key)).map((f) => f.key)
+    600|   ).toEqual([
+       |     ^
+    601|    'core:spec/story-respond node "gather.history.read" slot "params"'
+    602|   ])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |unit| src/lib/server/pipelines/runtime/bindings.fnd2aKeys.test.ts > fnd-2a key-set probe > matches the baseline
+AssertionError: src differs from the baseline: expected 'core:inlet/built-in-request@1\nasync …' to be 'core:inlet/built-in-request@1\nasync …' // Object.is equality
+
+- Expected
++ Received
+
+@@ -3872,18 +3872,18 @@
+            return halt(
+              "there is no form to answer — the inlet's `form` port carried no choices or form block"
+            );
+          const question = form.question ?? "";
+          const formOptions = form.kind === "choices" ? form.actions.filter((o) => o.choice).map((o) => `- ${o.choice}: ${o.label}`).join("\n") : Object.entries(form.fields).map(([key, decl]) => `- ${key}: ${fieldLabel(decl) ?? key}`).join("\n");
+-         const templateContext2 = {
++         const templateContext = {
+            ...input?.templateContext ?? {},
+            formQuestion: question,
+            formOptions
+          };
+          return ok({
+-           main: templateContext2,
+-           templateContext: templateContext2,
++           main: templateContext,
++           templateContext,
+            schema: formAnswerSchema(form),
+            question
+          });
+        }
+
+
+ ❯ src/lib/server/pipelines/runtime/bindings.fnd2aKeys.test.ts:37:59
+     35|    const base = `${DIR}/fnd-2a-${name}-baseline.txt`
+     36|    if (!existsSync(base)) writeFileSync(base, text)
+     37|    else expect(text, `${name} differs from the baseline`).toBe(readFil…
+       |                                                           ^
+     38|   }
+     39|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/allPipelines.int.test.ts > every provider has a dispatch path > routes each provider the specs use, with none falling through
+AssertionError: providers with no dispatch path: core:oracle/speak: expected [ 'core:oracle/speak' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "core:oracle/speak",
++ ]
+
+ ❯ src/lib/server/pipelines/runtime/allPipelines.int.test.ts:150:5
+    148|    missing,
+    149|    `providers with no dispatch path: ${missing.join(", ")}`
+    150|   ).toEqual([])
+       |     ^
+    151|  })
+    152| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed | 10 passed (13)
+      Tests  4 failed | 100 passed (104)
+   Start at  03:27:31
+   Duration  34.31s (transform 7.57s, setup 87ms, import 76.85s, tests 13.91s, environment 3ms)
+

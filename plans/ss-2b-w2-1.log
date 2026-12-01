@@ -1,0 +1,44 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sessions/settingsWrite.int.test.ts (10 tests | 1 failed) 3624ms
+     × hands change {} when the column is null 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sessions/settingsWrite.int.test.ts > writeGenreFields > hands change {} when the column is null
+Error: Something went wrong on the server. The server log has the details.
+ ❯ PglitePreparedQuery.queryWithCache node_modules/src/pg-core/session.ts:73:10
+ ❯ PglitePreparedQuery.execute node_modules/src/pglite/session.ts:95:17
+ ❯ newSession src/lib/server/sessions/settingsWrite.int.test.ts:21:16
+     19|
+     20| async function newSession(genreFields: Record<string, unknown> | null …
+     21|  const [row] = await db
+       |                ^
+     22|   .insert(schema.sessions)
+     23|   .values({
+ ❯ src/lib/server/sessions/settingsWrite.int.test.ts:76:14
+
+Caused by: error: null value in column "genre_fields" of relation "sessions" violates not-null constraint
+ ❯ ye.Ve node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540
+ ❯ ye.nt node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926
+ ❯ ye.parse node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678
+ ❯ pe.execProtocol node_modules/@electric-sql/pglite/dist/index.js:3:239489
+ ❯ pe.l node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911
+ ❯ node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 529, severity: 'ERROR', code: '23502', detail: 'Failing row contains (3, null, f, 2, 2026-11-16 22:11:54.611+00, 2026-11-16 22:11:54.611+00, null, {}, null, {}, f, core:genre/story, null, t, null, roleplay, {}, {}, null, null, null, null, null, null, 0, null, {}, core:ruleset/freeform@1, null, prose, overwrite, {}, null, 0, null, null, null, null, null, {}, null, f, null, null, null, null).', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'sessions', dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecConstraints' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 15 passed (16)
+   Start at  14:11:50
+   Duration  4.18s (transform 1.39s, setup 31ms, import 2.58s, tests 3.63s, environment 0ms)
+

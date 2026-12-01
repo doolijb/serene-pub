@@ -24,7 +24,9 @@
 	 * reason: those directories are kept forever by design, and `/recovery` (the
 	 * only other place they are listed) is unreachable the moment the instance
 	 * works again. Without this, the honest "nothing is ever deleted" promise
-	 * would leave tens of gigabytes with no way to find them.
+	 * would leave tens of gigabytes with no way to find them. The same list also
+	 * holds the original database a database engine conversion keeps; nothing
+	 * deletes it by itself.
 	 */
 	import { getContext } from "svelte"
 	import * as Icons from "@lucide/svelte"
@@ -134,15 +136,29 @@
 		socket.emit("backups:delete", { name, kind: "backup" })
 	}
 
-	function deleteSetAside(name: string, bytes: number) {
-		if (
-			!confirm(
-				`Delete "${name}" and everything in it?\n\n` +
+	function deleteSetAside(
+		name: string,
+		bytes: number,
+		kind: Sockets.Backups.SetAsideRow["kind"],
+		suspectTables: string[] = []
+	) {
+		const names =
+			suspectTables.length <= 1
+				? (suspectTables[0] ?? "")
+				: `${suspectTables.slice(0, -1).join(", ")} and ${suspectTables[suspectTables.length - 1]}`
+		const checkFirst =
+			kind === "kept-original" && suspectTables.length > 0
+				? `When this database was moved to the newer engine, the check found that ${names} may be missing rows: keep this original until that has been looked at.\n\n`
+				: ""
+		const question =
+			checkFirst +
+			(kind === "kept-original"
+				? `Delete "${name}" (${formatBytes(bytes)}) and everything in it?\n\n` +
+					`This is your database as it was before Serene Pub moved it to a newer database engine. Without a backup file, it is the last way back to the older version of Serene Pub. This cannot be undone.`
+				: `Delete "${name}" and everything in it?\n\n` +
 					`This is a database Serene Pub set aside during a recovery — ${formatBytes(bytes)}. ` +
-					`It is the only copy of whatever was in it, and it may still be repairable. This cannot be undone.`
-			)
-		)
-			return
+					`It is the only copy of whatever was in it, and it may still be repairable. This cannot be undone.`)
+		if (!confirm(question)) return
 		busy = true
 		socket.emit("backups:delete", { name, kind: "setAside" })
 	}
@@ -277,7 +293,9 @@
 					When a database will not open, Serene Pub moves it aside
 					rather than deleting it. These are those copies. They may
 					still be repairable, so they are kept until you decide
-					otherwise.
+					otherwise. The original database kept when Serene Pub moved
+					to a newer database engine is listed here too, and stays
+					until you delete it.
 				</p>
 				<ul class="flex flex-col gap-2">
 					{#each listing.setAside as dir (dir.name)}
@@ -295,14 +313,21 @@
 									·
 									{dir.kind === "broken"
 										? "set aside by a recovery"
-										: "a restore that did not open"}
+										: dir.kind === "restore-failed"
+												? "a restore that did not open"
+												: "the original database, kept when it moved to a newer database engine"}
 								</div>
 							</div>
 							<button
 								type="button"
 								class="btn preset-tonal-error btn-sm"
 								onclick={() =>
-									deleteSetAside(dir.name, dir.bytes)}
+									deleteSetAside(
+										dir.name,
+										dir.bytes,
+										dir.kind,
+										dir.suspectTables
+									)}
 								disabled={busy}
 								aria-label={`Delete set-aside database ${dir.name}`}
 							>

@@ -16,7 +16,7 @@ import { EditorView } from "@codemirror/view"
 
 vi.mock("$app/environment", () => ({ dev: true, building: false }))
 
-const { emitted, socket, listeners, listen, request, gone, page } = vi.hoisted(() => {
+const { emitted, socket, listeners, listen, request, gone, page, probes } = vi.hoisted(() => {
 	const emitted: Array<[string, any]> = []
 	const listeners = new Map<string, Set<(msg: any) => void>>()
 	const listen = (key: string, handler: (msg: any) => void) => {
@@ -40,6 +40,7 @@ const { emitted, socket, listeners, listen, request, gone, page } = vi.hoisted((
 		listeners,
 		listen,
 		gone: [] as Array<[string, unknown]>,
+		probes: [] as Array<() => boolean>,
 		page: {
 			url: new URL("http://localhost/admin/rulesets/new"),
 			params: {} as Record<string, string>
@@ -67,7 +68,7 @@ vi.mock("$lib/client/admin/adminRouter.svelte", () => ({
 		return Promise.resolve()
 	},
 	adminPage: page,
-	adminUnsavedEdits: () => {},
+	adminUnsavedEdits: (probe: () => boolean) => void probes.push(probe),
 	adminRouter: { setQuery: () => {}, path: "/admin/rulesets" },
 	interceptAdminLink: () => {}
 }))
@@ -99,6 +100,7 @@ afterEach(() => {
 	listeners.clear()
 	emitted.length = 0
 	gone.length = 0
+	probes.length = 0
 	page.url = new URL("http://localhost/admin/rulesets/new")
 })
 
@@ -123,6 +125,11 @@ const click = (el: Element | null | undefined) => {
 }
 const sent = (event: string) => emitted.filter(([e]) => e === event).map(([, p]) => p)
 const text = (selector: string) => document.querySelector(selector)?.textContent?.replace(/\s+/g, " ").trim() ?? ""
+
+/** The server's answer about the pub's owner slug: set, or unset with what it suggests. */
+const feedOwner = (ownerSlug: string | null, suggested: string | null = null) =>
+	feed("systemSettings:getOwnerSlug", { ownerSlug, suggested })
+const field = (id: string) => document.getElementById(id) as HTMLInputElement | null
 
 const FREEFORM = "core:ruleset/freeform@1"
 const VIS = "core:ruleset/vis-itineris@1"
@@ -166,9 +173,10 @@ const starts = (selector: string) => [...document.querySelectorAll(`${selector} 
 const picked = (value: string) => (document.querySelector(`[data-start="${value}"] input`) as HTMLInputElement | null)?.checked ?? false
 
 describe("Admin › Rulesets › New ruleset", () => {
-	test("from scratch comes first and is picked; the id follows the label under the pub's owner; Save sends no source", async () => {
+	test("from scratch comes first and is picked; the name follows the label under the pub's owner; Save sends no source", async () => {
 		app = mount(NewPage, { target: document.body, context: ctx() })
 		flushSync()
+		feedOwner("acme.lab")
 		feed("rulesets:list", { rulesets: [...LIST, MINE], templates: TEMPLATES })
 		expect(starts("[data-start-from]")).toEqual(["scratch", TEMPLATES[1]!.id, TEMPLATES[2]!.id])
 		expect(picked("scratch")).toBe(true)
@@ -177,9 +185,9 @@ describe("Admin › Rulesets › New ruleset", () => {
 		expect(text("[data-starting]")).toContain("Starting from scratch.")
 
 		type("ruleset-new-label", "Hollow Hearts")
-		expect((document.getElementById("ruleset-new-id") as HTMLInputElement).value).toBe("acme.lab:ruleset/hollow-hearts@1")
+		expect(field("ruleset-new-id")!.value).toBe("hollow-hearts")
 		click(button("Save"))
-		expect(sent("rulesets:create")).toEqual([{ ownerSlug: "acme.lab", name: "hollow-hearts", label: "Hollow Hearts", from: null }])
+		expect(sent("rulesets:create")).toEqual([{ name: "hollow-hearts", label: "Hollow Hearts", from: null }])
 		feed("rulesets:create", { rulesetId: "acme.lab:ruleset/hollow-hearts@1" })
 		await tick()
 		expect(gone).toEqual([[`/admin/rulesets/${encodeURIComponent("acme.lab:ruleset/hollow-hearts@1")}`, { replaceState: true }]])
@@ -188,6 +196,7 @@ describe("Admin › Rulesets › New ruleset", () => {
 	test("an archetype card says how it decides, what it tracks and holds; picking one sends its id; the rest wait under the fold", () => {
 		app = mount(NewPage, { target: document.body, context: ctx() })
 		flushSync()
+		feedOwner("acme.lab")
 		feed("rulesets:list", { rulesets: [...LIST, MINE], templates: TEMPLATES })
 		expect(text(`[data-start="${TEMPLATES[1]!.id}"]`)).toContain("Decided by: Compare against a target · Spend to succeed · 3 attributes · Bonds, Moods")
 		expect(text(`[data-start="${TEMPLATES[2]!.id}"]`)).toContain("Draw a card · 1 attribute · Cards · Deck, Hand, Discard")
@@ -197,24 +206,26 @@ describe("Admin › Rulesets › New ruleset", () => {
 		expect(text("[data-starting]")).toContain("Starting from Romance.")
 		type("ruleset-new-label", "Hearts")
 		click(button("Save"))
-		expect(sent("rulesets:create")).toEqual([{ ownerSlug: "acme.lab", name: "hearts", label: "Hearts", from: TEMPLATES[1]!.id }])
+		expect(sent("rulesets:create")).toEqual([{ name: "hearts", label: "Hearts", from: TEMPLATES[1]!.id }])
 	})
 
 	test("?from=<a ruleset> opens the fold on A copy of rules you have", () => {
 		page.url = new URL(`http://localhost/admin/rulesets/new?from=${encodeURIComponent(VIS)}`)
 		app = mount(NewPage, { target: document.body, context: ctx() })
 		flushSync()
+		feedOwner("acme.lab")
 		feed("rulesets:list", { rulesets: [...LIST, MINE], templates: TEMPLATES })
 		expect(picked("copy")).toBe(true)
 		expect((document.querySelector("[data-more-starts]") as HTMLDetailsElement).open).toBe(true)
 		type("ruleset-new-label", "My Vis")
 		click(button("Save"))
-		expect(sent("rulesets:create")).toEqual([{ ownerSlug: "acme.lab", name: "my-vis", label: "My Vis", from: VIS }])
+		expect(sent("rulesets:create")).toEqual([{ name: "my-vis", label: "My Vis", from: VIS }])
 	})
 
 	test("Paste a document: not JSON is named on the field and nothing is sent; JSON goes as the document", async () => {
 		app = mount(NewPage, { target: document.body, context: ctx() })
 		flushSync()
+		feedOwner("acme.lab")
 		feed("rulesets:list", { rulesets: [...LIST, MINE], templates: TEMPLATES })
 		click(document.querySelector('[data-start="paste"] input'))
 		type("ruleset-new-label", "Shared")
@@ -228,24 +239,119 @@ describe("Admin › Rulesets › New ruleset", () => {
 		flushSync()
 		click(button("Save"))
 		expect(sent("rulesets:create")).toEqual([
-			{ ownerSlug: "acme.lab", name: "shared", label: "Shared", from: null, document: { name: { en: "Theirs" }, attributes: [] } }
+			{ name: "shared", label: "Shared", from: null, document: { name: { en: "Theirs" }, attributes: [] } }
 		])
 		await tick()
 	})
 
-	test("with no owner slug yet, the id asks for one; a refusal about the owner lands on the id", () => {
+	test("an unset pub asks for the owner slug, prefilled from the suggestion; with none suggested it is empty", () => {
 		app = mount(NewPage, { target: document.body, context: ctx() })
 		flushSync()
+		expect(field("ruleset-new-owner")).toBeNull()
+		expect(document.querySelector("[data-owner-slug-line]")).toBeNull()
+		feedOwner(null, "acme")
 		feed("rulesets:list", { rulesets: LIST, templates: [] })
+		expect(field("ruleset-new-owner")!.value).toBe("acme")
+		expect(document.querySelector("[data-owner-slug-line]")).toBeNull()
 		type("ruleset-new-label", "Hearts")
-		expect((document.getElementById("ruleset-new-id") as HTMLInputElement).value).toBe(":ruleset/hearts@1")
+		expect(text("[data-ruleset-id-preview]")).toBe("acme:ruleset/hearts@1")
+		click(button("Save"))
+		expect(sent("rulesets:create")).toEqual([{ ownerSlug: "acme", name: "hearts", label: "Hearts", from: null }])
+	})
+
+	test("the first save, owner slug typed, leaves nothing unsaved when it moves to the new ruleset", () => {
+		app = mount(NewPage, { target: document.body, context: ctx() })
+		flushSync()
+		feedOwner(null, null)
+		feed("rulesets:list", { rulesets: LIST, templates: [] })
+		type("ruleset-new-owner", "walkpub")
+		type("ruleset-new-label", "Hearts")
+		click(button("Save"))
+		feed("rulesets:create", { rulesetId: "walkpub:ruleset/hearts@1" })
+		expect(gone[0]?.[0]).toBe("/admin/rulesets/walkpub%3Aruleset%2Fhearts%401")
+		expect(probes.some((p) => p())).toBe(false)
+	})
+
+	test("an unset pub with nothing suggested starts empty and refuses an empty or core owner", () => {
+		app = mount(NewPage, { target: document.body, context: ctx() })
+		flushSync()
+		feedOwner(null, null)
+		feed("rulesets:list", { rulesets: LIST, templates: [] })
+		expect(field("ruleset-new-owner")!.value).toBe("")
+		type("ruleset-new-label", "Hearts")
 		click(button("Save"))
 		expect(sent("rulesets:create")).toEqual([])
-		expect(text("form, main, body")).toContain("Start the id with an owner slug of your own")
-		type("ruleset-new-id", "plugin.x:ruleset/hearts@1")
+		expect(text("form, main, body")).toContain("An owner slug is needed")
+		type("ruleset-new-owner", "core")
 		click(button("Save"))
-		expect(sent("rulesets:create")).toEqual([{ ownerSlug: "plugin.x", name: "hearts", label: "Hearts", from: null }])
-		feed("rulesets:create:error", { error: "'plugin.x' is an installed plugin's name — a ruleset made here needs an owner name no plugin uses." })
-		expect((document.getElementById("ruleset-new-id") as HTMLInputElement).getAttribute("aria-invalid")).toBe("true")
+		expect(text("form, main, body")).toContain("'core' is Serene Pub's own name")
+		expect(sent("rulesets:create")).toEqual([])
+	})
+
+	test("a set pub shows the owner slug as a line, not a field, and the name with its preview", () => {
+		app = mount(NewPage, { target: document.body, context: ctx() })
+		flushSync()
+		feedOwner("acme.lab")
+		feed("rulesets:list", { rulesets: LIST, templates: [] })
+		expect(field("ruleset-new-owner")).toBeNull()
+		const line = document.querySelector("[data-owner-slug-line]")!
+		expect(line.textContent).toContain("acme.lab")
+		expect(line.querySelector("a")!.getAttribute("href")).toBe("/admin/general")
+		expect(field("ruleset-new-id")).not.toBeNull()
+		type("ruleset-new-label", "Hollow Hearts")
+		expect(text("[data-ruleset-id-preview]")).toBe("acme.lab:ruleset/hollow-hearts@1")
+		type("ruleset-new-id", "Bad Name")
+		click(button("Save"))
+		expect(sent("rulesets:create")).toEqual([])
+		expect(text("form, main, body")).toContain("The ruleset name takes lowercase letters and digits, joined by single hyphens.")
+	})
+
+	const OWNER_SENTENCES = [
+		"An owner slug is needed — every id you make lives under it.",
+		"'core' is Serene Pub's own name — choose an owner slug of your own.",
+		"The owner slug takes lowercase letters and digits, joined by single dots or hyphens.",
+		"'authored' is reserved for authored components — choose another owner slug.",
+		"'plugin.x' is an installed plugin's name — a ruleset made here needs an owner slug no plugin uses.",
+		"This pub's owner slug is 'acme.lab': everything made here is named under it. Reopen this form to use it."
+	]
+	test("every owner-slug refusal lands on the owner field while it is shown; a name refusal does not", () => {
+		for (const sentence of OWNER_SENTENCES) {
+			app = mount(NewPage, { target: document.body, context: ctx() })
+			flushSync()
+			feedOwner(null, "plugin.x")
+			feed("rulesets:list", { rulesets: LIST, templates: [] })
+			type("ruleset-new-label", "Hearts")
+			click(button("Save"))
+			feed("rulesets:create:error", { error: sentence })
+			expect(field("ruleset-new-owner")!.getAttribute("aria-invalid"), sentence).toBe("true")
+			expect(field("ruleset-new-id")!.getAttribute("aria-invalid"), sentence).not.toBe("true")
+			unmount(app)
+			app = null
+			document.body.innerHTML = ""
+			listeners.clear()
+			emitted.length = 0
+		}
+		app = mount(NewPage, { target: document.body, context: ctx() })
+		flushSync()
+		feedOwner(null, "acme")
+		feed("rulesets:list", { rulesets: LIST, templates: [] })
+		type("ruleset-new-label", "Hearts")
+		click(button("Save"))
+		feed("rulesets:create:error", { error: "There is already a ruleset with that id." })
+		expect(field("ruleset-new-id")!.getAttribute("aria-invalid")).toBe("true")
+		expect(field("ruleset-new-owner")!.getAttribute("aria-invalid")).not.toBe("true")
+	})
+
+	test("with the line shown, an owner-slug refusal goes to the form's errors and the stored slug is asked again", () => {
+		app = mount(NewPage, { target: document.body, context: ctx() })
+		flushSync()
+		feedOwner("acme.lab")
+		feed("rulesets:list", { rulesets: LIST, templates: [] })
+		type("ruleset-new-label", "Hearts")
+		click(button("Save"))
+		const before = emitted.filter(([e]) => e === "systemSettings:getOwnerSlug").length
+		feed("rulesets:create:error", { error: OWNER_SENTENCES[5]! })
+		expect(text("form, main, body")).toContain("This pub's owner slug is 'acme.lab'")
+		expect(emitted.filter(([e]) => e === "systemSettings:getOwnerSlug").length).toBeGreaterThan(before)
 	})
 })

@@ -22,7 +22,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import fs from "fs/promises"
 import os from "os"
 import path from "path"
-import { desc, eq } from "drizzle-orm"
+import { and, desc, eq } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import type { TestDb } from "$lib/server/utils/testDb"
 import { sessionEvents } from "@serene-pub/sdk"
@@ -278,10 +278,20 @@ describe("emitSessionEvent", () => {
 			},
 			wait: true
 		})
-		// Chat binds `core:spec/<genre>-turn-order` to this event since A6
-		// (PLAN-turn-order §4.5), so the emit dispatches it — which is the
-		// whole road: an event recomputes the order.
-		expect(result.dispatched?.specSlug).toBe("core:spec/story-turn-order")
+		// Moved 2026-11-18 (tc-1d): the event raises Turn order asked and the genre's option answers that, so the emit itself dispatches nothing and the order's run is the ask's. (was `result.dispatched?.specSlug` = the turn order spec)
+		expect(result.dispatched).toBeFalsy()
+		const { settleSessionEvents } = await import("$lib/server/pipelines/runtime/sessionEvents")
+		await settleSessionEvents(s.sessionId)
+		const turnOrderRuns = await db
+			.select({ id: schema.pipelineRuns.id })
+			.from(schema.pipelineRuns)
+			.where(
+				and(
+					eq(schema.pipelineRuns.sessionId, s.sessionId),
+					eq(schema.pipelineRuns.specSlug, "core:spec/story-turn-order")
+				)
+			)
+		expect(turnOrderRuns.length).toBeGreaterThan(0)
 		// Scoped to the event under test: since A6 a session event also
 		// recomputes the turn order, whose write lands on this same ledger.
 		const rows = await ofEvent(s.sessionId, sessionEvents.messageHidden)
@@ -816,6 +826,21 @@ describe("M3 review · annex-changed is bounded, and the envoy seat emits only o
 		expect(stopped!.outcome).toBe("cancelled")
 		expect(stopped!.depth).toBe(2 * MAX_RUN_DEPTH + 1)
 		expect(stopped!.haltReason).toMatch(/stopped at the cycle cap by the session owner/)
+		// The people sentence rides on the receipt; the halt reason stays technical.
+		const stoppedRow = await db
+			.select({ receipt: schema.pipelineRuns.receipt })
+			.from(schema.pipelineRuns)
+			.where(eq(schema.pipelineRuns.runId, stopped!.runId))
+		expect((stoppedRow[0]!.receipt as any).meta.peopleSentence).toBe(
+			"The session's owner stopped this after it ran too many times in a row."
+		)
+		// A member reads the sentence alone; the run record an administrator inspects keeps the technical text.
+		const { receiptHaltFor } = await import("$lib/server/pipelines/runtime/haltExplanation")
+		const stoppedReceipt = stoppedRow[0]!.receipt as any
+		expect(receiptHaltFor({ isAdmin: false }, "action", stoppedReceipt, stopped!.haltReason!)).toBe(
+			"The session's owner stopped this after it ran too many times in a row."
+		)
+		expect(stoppedReceipt.haltReason).toMatch(/stopped at the cycle cap by the session owner/)
 		expect(descendantCount("run-root")).toBe(0)
 		expect(_treeCount()).toBe(trees - 1)
 	})
@@ -886,6 +911,15 @@ describe("M3 review · annex-changed is bounded, and the envoy seat emits only o
 		})
 		expect(out!.refused).toMatch(/changed while this waited at the cycle cap/)
 		expect(out!.receipt!.outcome).toBe("halt")
+		expect(out!.receipt!.meta?.peopleSentence).toBe(
+			"The session's setup changed while this was paused, so it was not continued."
+		)
+		expect(out!.receipt!.haltReason).toMatch(/changed while this waited at the cycle cap/)
+		const { receiptHaltFor } = await import("$lib/server/pipelines/runtime/haltExplanation")
+		const said = out!.receipt!.haltReason!
+		const sentence = "The session's setup changed while this was paused, so it was not continued."
+		expect(receiptHaltFor({ isAdmin: false }, "action", out!.receipt as any, said)).toBe(sentence)
+		expect(receiptHaltFor({ isAdmin: true }, "action", out!.receipt as any, said)).toBe(sentence)
 	})
 
 	it("R65 · a listener-lane park shows every hop of its chain, not just its depth", async () => {

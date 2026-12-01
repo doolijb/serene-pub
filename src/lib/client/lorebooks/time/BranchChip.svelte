@@ -1,5 +1,8 @@
 <script lang="ts">
-	import { bookReadOnly } from "../bookData.svelte"
+	import { untrack } from "svelte"
+	import { bookReadOnly, bookTimeline } from "../bookData.svelte"
+	import LinePickerDialog from "../navigator/LinePickerDialog.svelte"
+	import { openBookTime } from "./bookTime.svelte"
 	import * as Icons from "@lucide/svelte"
 	import { Popover, Portal } from "@skeletonlabs/skeleton-svelte"
 	import { useTypedSocket } from "$lib/client/sockets/typedSocket"
@@ -8,21 +11,29 @@
 	import { formatDate } from "../sections/historyDates"
 	import { momentLabel, parseMoment } from "./moment"
 	import { deleteLineWarning } from "./deleteLine"
+	import { survivingLineOf } from "$lib/shared/lorebooks/lineReading"
+	import StoryDateField from "$lib/client/components/inputs/StoryDateField.svelte"
+	import type { StoryClock } from "$lib/shared/lorebooks/storyDate"
 
 	/**
-	 * Which line of the story is being read, and the fork that makes another.
+	 * Which line of the story is being read, the fork that makes another, and
+	 * the button that opens the line picker to switch lines. Rename and Delete
+	 * act on the line being read.
 	 *
 	 * ⚠ **`main` is not a branch.** It is the absence of one: the chip says
-	 * "main" when `branchId` is null, "main" is refused as a name, and
+	 * "Main" when `branchId` is null, "main" is refused as a name, and
 	 * switching to it clears the address rather than setting it. A row called
 	 * main would make `branch_id IS NULL` ambiguous in every query in the book.
 	 *
 	 * ⚠ A fork takes its date from the moment being READ, so the date is never
 	 * asked for twice. Forking while reading as of Y3 parts the two lines at
 	 * Y3: from then on main's changes are not this line's (ruled 2026-09-23).
-	 * Forking at NOW stores no date at all, which is not the same thing — that
-	 * line keeps following the line it left, and the list says so rather than
-	 * calling it a fork "from the start".
+	 * On a lorebook that keeps a timeline a new fork always has a date: the
+	 * moment being read, else where the line stands now (`forkAtNow`, the
+	 * server's `forkDateFor`), else a date the person types in the form; the
+	 * server refuses a fork without one. With no timeline a fork stores no
+	 * date: that line keeps following the line it left, and the chip says so
+	 * rather than calling it a fork "from the start".
 	 *
 	 * ⚠ A fork of a BRANCH reads through it (owner ruling 5, 2026-09-28):
 	 * the parent's own rows and amendments up to this fork's date, and the
@@ -46,6 +57,8 @@
 		short?: boolean
 		/** Where the menu opens: above the chip when it sits at the foot. */
 		placement?: "bottom-end" | "top-start"
+		/** Whether the lines dialog is open; a host above a layout switch binds it so the dialog outlives a remount. */
+		linesOpen?: boolean
 	}
 
 	let {
@@ -57,12 +70,17 @@
 		onCompare,
 		comparing = false,
 		short = false,
-		placement = "bottom-end"
+		placement = "bottom-end",
+		linesOpen = $bindable(false)
 	}: Props = $props()
 
 	const socket = useTypedSocket()
 
 	let open = $state(false)
+	let linesMounted = $state(untrack(() => linesOpen))
+	/** Wraps the trigger so the line picker can hand focus back to it. */
+	let triggerWrap = $state<HTMLElement | null>(null)
+	const timeline = bookTimeline()
 	let forking = $state(false)
 	let newName = $state("")
 	let renaming = $state<number | null>(null)
@@ -73,8 +91,39 @@
 	let readOnly = $derived(readOnlyBook.value)
 
 	let current = $derived(branches.find((b) => b.id === branchId) ?? null)
-	let label = $derived(current?.name ?? "main")
+	let label = $derived(current?.name ?? "Main")
 	let forkDate = $derived(parseMoment(moment))
+	/** A lorebook that keeps a timeline: every new fork has a date. */
+	let dated = $derived(timeline.value === true)
+	/** Where the server says a fork made at now from this line starts. */
+	let forkAtNow = $derived.by(() => {
+		const known = openBookTime.forkAtNow
+		if (!known) return null
+		const at =
+			branchId === null
+				? known.main
+				: (known.branches.find((b) => b.branchId === branchId)?.date ??
+					null)
+		return at ? { year: at.year, month: at.month, day: at.day } : null
+	})
+	/** The date a fork made here starts at, when one is known without asking. */
+	let knownDate = $derived(forkDate ?? (dated ? forkAtNow : null))
+	/** The date the person typed, for a dated book with no date known. */
+	let typedDate = $state<StoryClock | null>(null)
+	let typedProblem = $state<string | null>(null)
+	let typedValid = $derived(typedDate !== null && typedProblem === null)
+	/**
+	 * The known date the open form shows and forks at. It follows `knownDate`
+	 * (the date known when the form opens, then the answer to the form's own
+	 * read) only while the person has typed no date; once they have, a later
+	 * answer neither replaces their date nor removes the field.
+	 */
+	let formKnown = $state<typeof knownDate>(null)
+	$effect.pre(() => {
+		if (forking && typedDate === null) formKnown = knownDate
+	})
+	/** What the fork button and Fork it need besides a name. */
+	let dateReady = $derived(!dated || formKnown !== null || typedValid)
 
 	/**
 	 * What a line says about where it left, and what that costs it.
@@ -101,7 +150,7 @@
 		return b.forkedFromBranchId
 			? (branches.find((x) => x.id === b.forkedFromBranchId)?.name ??
 					"a deleted line")
-			: "main"
+			: "Main"
 	}
 
 	/** Whether any line forked from this one (deleting it moves them). */
@@ -112,6 +161,9 @@
 	function reset() {
 		forking = false
 		newName = ""
+		formKnown = null
+		typedDate = null
+		typedProblem = null
 		renaming = null
 		renameTo = ""
 		confirmingDelete = null
@@ -139,15 +191,16 @@
 
 	function fork() {
 		const name = newName.trim()
-		if (!name) return
+		if (!name || !dateReady) return
+		const at = formKnown ?? (dated && typedValid ? typedDate : null)
 		pendingFork = name
 		socket.emit("amendments:fork", {
 			lorebookId,
 			name,
 			forkedFromBranchId: branchId,
-			forkYear: forkDate?.year ?? null,
-			forkMonth: forkDate?.month ?? null,
-			forkDay: forkDate?.day ?? null
+			forkYear: at?.year ?? null,
+			forkMonth: at?.month ?? null,
+			forkDay: at?.day ?? null
 		} satisfies Sockets.Amendments.Fork.Params)
 		reset()
 		open = false
@@ -169,8 +222,16 @@
 			lorebookId,
 			id
 		} satisfies Sockets.Amendments.DeleteBranch.Params)
-		// The line being read is going away; the reader lands back on main.
-		if (branchId === id) onSwitch(undefined)
+		// The line being read is going away; the reader follows to the line it
+		// left, as its sessions do (`survivingLineOf`; main when none survives).
+		if (branchId === id)
+			onSwitch(
+				survivingLineOf(
+					id,
+					branches,
+					branches.filter((b) => b.id !== id)
+				) ?? undefined
+			)
 		reset()
 	}
 </script>
@@ -183,19 +244,23 @@
 	}}
 	positioning={{ placement }}
 >
-	<Popover.Trigger
-		class="chip shrink-0 gap-1 text-xs {branchId === null
-			? 'preset-tonal-surface'
-			: 'preset-pressed'}"
-		title="Which line of the story is being read"
-		data-lore-branch={label}
-	>
-		<Icons.GitBranch size={12} aria-hidden="true" />
-		<span class="truncate {short ? 'max-w-20' : 'max-w-28'}">{label}</span>
-	</Popover.Trigger>
+	<span class="contents" bind:this={triggerWrap}>
+		<Popover.Trigger
+			class="chip shrink-0 gap-1 text-xs {branchId === null
+				? 'preset-tonal-surface'
+				: 'preset-pressed'}"
+			title="Which line of the story is being read"
+			data-lore-branch={current?.name ?? "main"}
+		>
+			<Icons.GitBranch size={12} aria-hidden="true" />
+			<!-- prettier-ignore -->
+			<span class="truncate {short ? 'max-w-20' : 'max-w-28'}">{label}</span>
+		</Popover.Trigger>
+	</span>
 	<Portal>
 		<Popover.Positioner class="z-[1000]!">
 			<Popover.Content
+				aria-label={label}
 				class="card bg-surface-100-900 flex w-[min(90vw,320px)] flex-col gap-3 p-4 shadow-xl"
 			>
 				<div class="flex flex-col gap-1">
@@ -212,152 +277,122 @@
 					</p>
 				</div>
 
-				<ul class="flex flex-col gap-1" role="menu" tabindex="-1">
-					<li>
-						<button
-							class="btn btn-sm w-full justify-start {branchId ===
-							null
-								? 'preset-pressed'
-								: 'preset-tonal-surface'}"
-							type="button"
-							role="menuitem"
-							onclick={() => {
-								onSwitch(undefined)
-								open = false
-							}}
-						>
-							<Icons.GitBranch size={14} aria-hidden="true" />
-							<span class="flex-1 text-left">main</span>
-							{#if branchId === null}
-								<Icons.Check size={14} aria-hidden="true" />
-							{/if}
-						</button>
-					</li>
-					{#each branches as b (b.id)}
-						<li class="flex flex-col gap-1">
-							{#if renaming === b.id}
-								<div class="flex items-center gap-1">
-									<input
-										class="input input-sm min-w-0 flex-1"
-										bind:value={renameTo}
-										aria-label="New name for {b.name}"
-										onkeydown={(e) =>
-											e.key === "Enter" && rename(b.id)}
-									/>
-									<button
-										class="btn btn-sm preset-filled-primary-500 p-2"
-										type="button"
-										onclick={() => rename(b.id)}
-										aria-label="Rename this line"
-									>
-										<Icons.Check size={14} />
-									</button>
-								</div>
-							{:else if confirmingDelete === b.id}
-								<div class="flex flex-col gap-1">
-									<p
-										class="text-surface-700-300 text-xs leading-relaxed"
-									>
-										Deleting <strong>{b.name}</strong>
-										{deleteLineWarning(
-											{
-												name: b.name,
-												leftFrom: leftFrom(b),
-												forkDate:
-													b.forkYear == null
-														? null
-														: {
-																year: b.forkYear,
-																month: b.forkMonth,
-																day: b.forkDay
-															},
-												hasForks: hasForks(b)
-											},
-											formatDate
-										).join(" ")}
-									</p>
-									<div class="flex gap-1">
-										<button
-											class="btn btn-sm preset-tonal-error flex-1"
-											type="button"
-											onclick={() => remove(b.id)}
-										>
-											Delete {b.name}
-										</button>
-										<button
-											class="btn btn-sm preset-tonal-surface"
-											type="button"
-											onclick={() =>
-												(confirmingDelete = null)}
-										>
-											Cancel
-										</button>
-									</div>
-								</div>
-							{:else}
-								<div class="flex items-center gap-1">
-									<button
-										class="btn btn-sm min-w-0 flex-1 justify-start {branchId ===
-										b.id
-											? 'preset-pressed'
-											: 'preset-tonal-surface'}"
-										type="button"
-										role="menuitem"
-										onclick={() => {
-											onSwitch(b.id)
-											open = false
-										}}
-									>
-										<Icons.GitBranch
-											size={14}
-											aria-hidden="true"
-										/>
-										<span
-											class="min-w-0 flex-1 truncate text-left"
-										>
-											{b.name}
-										</span>
-										{#if branchId === b.id}
-											<Icons.Check
-												size={14}
-												aria-hidden="true"
-											/>
-										{/if}
-									</button>
-									{#if !readOnly}
-										<button
-											class="btn btn-sm preset-tonal-surface p-2"
-											type="button"
-											onclick={() => {
-												renaming = b.id
-												renameTo = b.name
-											}}
-											title="Rename {b.name}"
-											aria-label="Rename {b.name}"
-										>
-											<Icons.PenLine size={14} />
-										</button>
-										<button
-											class="btn btn-sm preset-tonal-error p-2"
-											type="button"
-											onclick={() =>
-												(confirmingDelete = b.id)}
-											title="Delete {b.name}"
-											aria-label="Delete {b.name}"
-										>
-											<Icons.Trash2 size={14} />
-										</button>
-									{/if}
-								</div>
-								<span
-									class="text-surface-600-400 text-meta pl-2"
+				<button
+					class="btn btn-sm preset-tonal-surface w-full justify-start"
+					type="button"
+					data-lore-open-lines
+					onclick={() => {
+						open = false
+						reset()
+						linesMounted = true
+						linesOpen = true
+					}}
+				>
+					<Icons.GitBranch size={14} aria-hidden="true" />
+					Open lines
+				</button>
+
+				{#if current}
+					<div class="flex flex-col gap-1">
+						{#if renaming === current.id}
+							<div class="flex items-center gap-1">
+								<input
+									class="input input-sm min-w-0 flex-1"
+									bind:value={renameTo}
+									aria-label="New name for {current.name}"
+									onkeydown={(e) =>
+										e.key === "Enter" && rename(current.id)}
+								/>
+								<button
+									class="btn btn-sm preset-filled-primary-500 p-2"
+									type="button"
+									onclick={() => rename(current.id)}
+									aria-label="Rename this line"
 								>
-									{forkedAt(b)}
-								</span>
+									<Icons.Check size={14} />
+								</button>
+							</div>
+						{:else if confirmingDelete === current.id}
+							<div class="flex flex-col gap-1">
+								<p
+									class="text-surface-700-300 text-xs leading-relaxed"
+								>
+									Deleting <strong>{current.name}</strong>
+									{deleteLineWarning(
+										{
+											name: current.name,
+											leftFrom: leftFrom(current),
+											forkDate:
+												current.forkYear == null
+													? null
+													: {
+															year: current.forkYear,
+															month: current.forkMonth,
+															day: current.forkDay
+														},
+											hasForks: hasForks(current),
+											memoryCharacters:
+												current.memoryCharacters ?? 0,
+											memoryLaterThanFork:
+												current.memoryLaterThanFork ??
+												false
+										},
+										formatDate
+									).join(" ")}
+								</p>
+								<div class="flex gap-1">
+									<button
+										class="btn btn-sm preset-tonal-error flex-1"
+										type="button"
+										onclick={() => remove(current.id)}
+									>
+										Delete {current.name}
+									</button>
+									<button
+										class="btn btn-sm preset-tonal-surface"
+										type="button"
+										onclick={() =>
+											(confirmingDelete = null)}
+									>
+										Cancel
+									</button>
+								</div>
+							</div>
+						{:else}
+							<span class="text-surface-600-400 text-meta">
+								{forkedAt(current)}
+							</span>
+							{#if !readOnly}
+								<button
+									class="btn btn-sm preset-tonal-surface w-full justify-start"
+									type="button"
+									onclick={() => {
+										renaming = current.id
+										renameTo = current.name
+									}}
+								>
+									<Icons.PenLine
+										size={14}
+										aria-hidden="true"
+									/>
+									Rename {current.name}
+								</button>
+								<button
+									class="btn btn-sm preset-tonal-error w-full justify-start"
+									type="button"
+									onclick={() =>
+										(confirmingDelete = current.id)}
+								>
+									<Icons.Trash2
+										size={14}
+										aria-hidden="true"
+									/>
+									Delete {current.name}
+								</button>
 							{/if}
-						</li>
-					{/each}
-				</ul>
+						{/if}
+					</div>
+				{/if}
 
 				<hr class="border-surface-200-800" />
 
@@ -371,7 +406,7 @@
 						}}
 					>
 						<Icons.GitCompare size={14} aria-hidden="true" />
-						Compare {label} with main
+						Compare {label} with Main
 					</button>
 				{/if}
 
@@ -391,22 +426,38 @@
 						/>
 						<!-- prettier-ignore -->
 						<p class="text-surface-700-300 text-xs leading-relaxed">
-							It leaves <strong>{label}</strong>
 							{#if forkDate}
+								It leaves <strong>{label}</strong>
 								at <strong>{momentLabel(moment)}</strong>, the moment you are reading. Everything {label}
 								holds up to that date stays shared.
+							{:else if dated && formKnown}
+								It leaves <strong>{label}</strong>
+								at <strong>{formatDate(formKnown)}</strong>, where {label} stands now. Everything {label}
+								holds up to that date stays shared.
+							{:else if dated}
+								This lorebook keeps a timeline, so the new line needs the date it leaves
+								<strong>{label}</strong>. Everything {label} holds up to that date stays shared.
 							{:else}
+								It leaves <strong>{label}</strong>
 								<strong>with no fork date</strong>, so it keeps following {label}: a change made
-								there reads on this line too. Move the moment
-								first if the two should part at a date.
+								there reads on this line too.
 							{/if}
 						</p>
+						{#if dated && !formKnown}
+							<StoryDateField
+								bind:value={typedDate}
+								bind:problem={typedProblem}
+								calendar={openBookTime.calendar}
+								legend="Fork date"
+								onenter={fork}
+							/>
+						{/if}
 						<div class="flex gap-1">
 							<button
 								class="btn btn-sm preset-filled-primary-500 flex-1"
 								type="button"
 								onclick={fork}
-								disabled={!newName.trim()}
+								disabled={!newName.trim() || !dateReady}
 							>
 								Fork it
 							</button>
@@ -423,15 +474,41 @@
 					<button
 						class="btn btn-sm preset-tonal-primary w-full justify-start"
 						type="button"
-						onclick={() => (forking = true)}
+						onclick={() => {
+							forking = true
+							// A fork at now reads the date the server holds for the line.
+							if (dated && !forkDate)
+								socket.emit("lorebooks:storyTime", { lorebookId })
+						}}
 					>
 						<Icons.GitFork size={14} aria-hidden="true" />
 						Fork {label}{forkDate
 							? ` at ${momentLabel(moment)}`
-							: ""}
+							: dated
+								? forkAtNow
+									? ` at ${formatDate(forkAtNow)}`
+									: " at a date…"
+								: ""}
 					</button>
 				{/if}
 			</Popover.Content>
 		</Popover.Positioner>
 	</Portal>
 </Popover>
+
+<!-- Mounted from the first Open lines on: a closed dialog still draws its
+     list, so a chip that is never opened carries none of it. -->
+{#if linesMounted}
+	<LinePickerDialog
+		open={linesOpen}
+		opensFrom="workspace"
+		{lorebookId}
+		time={openBookTime}
+		timeline={timeline.value}
+		{branchId}
+		clock={null}
+		onpick={(choice) => onSwitch(choice.branchId ?? undefined)}
+		onclose={() => (linesOpen = false)}
+		finalFocus={() => triggerWrap?.querySelector("button") ?? null}
+	/>
+{/if}

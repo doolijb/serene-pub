@@ -39,6 +39,14 @@
 
 	const follows = $derived(mode === "branch" || mode === "next-chapter")
 	const candidates = $derived(follows ? followableSessions(sessions, { genreId, mode }) : [])
+	const followCount = $derived({
+		branch: followableSessions(sessions, { genreId, mode: "branch" }).length,
+		"next-chapter": followableSessions(sessions, { genreId, mode: "next-chapter" }).length
+	} as Partial<Record<SessionCreationMode, number>>)
+	const whyNot = $derived({
+		branch: `You have no ${genreName} sessions to branch yet.`,
+		"next-chapter": `You have no ${genreName} sessions to follow yet.`
+	} as Partial<Record<SessionCreationMode, string>>)
 	const shown = $derived.by(() => {
 		const q = filter.trim().toLowerCase()
 		if (!q || candidates.length <= 8) return candidates
@@ -56,34 +64,49 @@
 	<div class="mt-2 flex flex-col gap-1" role="radiogroup" aria-labelledby={headingId}>
 		{#each SESSION_CREATION_MODES as m (m)}
 			{@const selected = m === mode}
-			<button
-				type="button"
-				role="radio"
-				aria-checked={selected}
-				data-creation-mode={m}
-				class="hover:bg-surface-200-800 flex min-h-11 w-full items-center gap-2.5 rounded-base px-2 py-1.5 text-left {selected
-					? 'sidebar-row-active'
-					: ''}"
-				onclick={() => onmode(m)}
-			>
-				<span class="min-w-0 flex-1">
-					<span class="flex items-center gap-2">
-						<span class="text-lead font-medium">{CREATION_MODE_WORDS[m].label}</span>
-						{#if proposed === m}
-							<span
-								class="badge preset-tonal-primary text-meta"
-								title="{genreName} suggests starting this way"
-							>
-								Suggested
-							</span>
-						{/if}
+			{@const blocked = followCount[m] === 0}
+			<div>
+				<!-- aria-disabled, not disabled: a blocked row stays in the Tab order,
+				     its click does nothing, and its reason is the description. -->
+				<button
+					type="button"
+					role="radio"
+					aria-checked={selected}
+					aria-disabled={blocked ? "true" : undefined}
+					aria-describedby={blocked ? `start-mode-why-${m}` : undefined}
+					data-creation-mode={m}
+					class="flex min-h-11 w-full items-center gap-2.5 rounded-base px-2 py-1.5 text-left {blocked
+						? 'opacity-60'
+						: 'hover:bg-surface-200-800'} {selected ? 'sidebar-row-active' : ''}"
+					onclick={() => {
+						if (!blocked) onmode(m)
+					}}
+					onkeydown={(e) => {
+						if (blocked && (e.key === " " || e.key === "Enter")) e.preventDefault()
+					}}
+				>
+					<span class="min-w-0 flex-1">
+						<span class="flex items-center gap-2">
+							<span class="text-lead font-medium">{CREATION_MODE_WORDS[m].label}</span>
+							{#if proposed === m}
+								<span
+									class="badge preset-tonal-primary text-meta"
+									title="{genreName} suggests starting this way"
+								>
+									Suggested
+								</span>
+							{/if}
+						</span>
+						<span class="text-surface-600-400 block text-xs">{CREATION_MODE_WORDS[m].line}</span>
 					</span>
-					<span class="text-surface-600-400 block text-xs">{CREATION_MODE_WORDS[m].line}</span>
-				</span>
-				{#if selected}
-					<Icons.Check size={16} class="text-primary-500 shrink-0" aria-hidden="true" />
+					{#if selected}
+						<Icons.Check size={16} class="text-primary-500 shrink-0" aria-hidden="true" />
+					{/if}
+				</button>
+				{#if blocked}
+					<p id="start-mode-why-{m}" class="text-surface-600-400 px-2 pb-1 text-xs">{whyNot[m]}</p>
 				{/if}
-			</button>
+			</div>
 		{/each}
 	</div>
 

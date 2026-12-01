@@ -48,7 +48,7 @@
 	import LayoutBackdrop from "./LayoutBackdrop.svelte"
 	import ZoneColumn, { type CellAt } from "./ZoneColumn.svelte"
 	import ZoneSwitch from "./ZoneSwitch.svelte"
-	import { sessionZones } from "./sessionZones.svelte"
+	import { sessionZones, zoneSwitchLabels } from "./sessionZones.svelte"
 	import { backingShown, widgetBoxStyle } from "./panelBacking"
 	import { conversationKindOf } from "./conversationTarget"
 	import { CONVERSATION_MOUNTS } from "./conversationMounts"
@@ -146,7 +146,8 @@
 		sessionZones.publish({
 			switchOn: model.switchOn,
 			available: model.availableZones,
-			opening: model.openingZone
+			opening: model.openingZone,
+			labels: zoneSwitchLabels(model.zones, (id) => flow.widgetLabel(id))
 		})
 	)
 

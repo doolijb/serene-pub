@@ -49,7 +49,7 @@ import { pipelineLabelsById } from "$lib/server/pipelines/entities/pipelineLabel
 import { and, asc, eq, inArray } from "drizzle-orm"
 import { notCoreRow } from "$lib/server/plugins/frameHost"
 import * as schema from "$lib/server/db/schema"
-import { allEvents, getDefinition, i18nText, isEventId, packageEventById, sessionEvents } from "@serene-pub/sdk"
+import { allEvents, CORE_EVENTS, getDefinition, i18nText, isEventId, packageEventById, sessionEvents } from "@serene-pub/sdk"
 import { subscriptionsOf } from "$lib/server/plugins/eventHost"
 
 export type EventMapNodeKind = "event" | "spec" | "listener"
@@ -338,6 +338,11 @@ export async function eventMap(
 	addEdge(sessionEvents.turnOrderChanged, AUTO_ADVANCE_LISTENER_ID, "listens")
 	addEdge(AUTO_ADVANCE_LISTENER_ID, sessionEvents.messageRespond, "causes")
 	addEdge(sessionEvents.turnOrderChanged, TURN_ORDER_PUSH_LISTENER_ID, "listens")
+	// Core raises Turn order asked after each event on its list (`ASKS_TURN_ORDER`).
+	{
+		const { ASKS_TURN_ORDER } = await import("$lib/server/pipelines/runtime/sessionEvents")
+		for (const asking of ASKS_TURN_ORDER) addEdge(asking, eventIdOf(CORE_EVENTS.turnOrderAsked), "causes")
+	}
 
 	const pluginRows: Array<{ pluginId: string; manifest: unknown; adminDenied: string[] | null }> =
 		await db

@@ -1,0 +1,10 @@
+ALTER TABLE "character_versions" ADD COLUMN "remembers_as_of_branch_id" integer;--> statement-breakpoint
+ALTER TABLE "character_versions" ADD COLUMN "remembers_as_of_year" integer;--> statement-breakpoint
+ALTER TABLE "character_versions" ADD COLUMN "remembers_as_of_month" integer;--> statement-breakpoint
+ALTER TABLE "character_versions" ADD COLUMN "remembers_as_of_day" integer;--> statement-breakpoint
+ALTER TABLE "character_versions" ADD COLUMN "nothing_before_year" integer;--> statement-breakpoint
+ALTER TABLE "character_versions" ADD COLUMN "nothing_before_month" integer;--> statement-breakpoint
+ALTER TABLE "character_versions" ADD COLUMN "nothing_before_day" integer;--> statement-breakpoint
+ALTER TABLE "character_versions" ADD CONSTRAINT "character_versions_remembers_as_of_branch_id_lorebook_branches_id_fk" FOREIGN KEY ("remembers_as_of_branch_id") REFERENCES "public"."lorebook_branches"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "character_versions_memory_branch_idx" ON "character_versions" USING btree ("remembers_as_of_branch_id") WHERE "character_versions"."remembers_as_of_branch_id" IS NOT NULL;--> statement-breakpoint
+ALTER TABLE "character_versions" ADD CONSTRAINT "character_versions_memory_check" CHECK (("character_versions"."card_id" IS NULL OR ("character_versions"."remembers_as_of_year" IS NULL AND "character_versions"."remembers_as_of_branch_id" IS NULL AND "character_versions"."nothing_before_year" IS NULL)) AND ("character_versions"."remembers_as_of_branch_id" IS NULL OR "character_versions"."remembers_as_of_year" IS NOT NULL) AND ("character_versions"."remembers_as_of_month" IS NOT NULL OR "character_versions"."remembers_as_of_day" IS NULL) AND ("character_versions"."remembers_as_of_year" IS NOT NULL OR "character_versions"."remembers_as_of_month" IS NULL) AND ("character_versions"."nothing_before_month" IS NOT NULL OR "character_versions"."nothing_before_day" IS NULL) AND ("character_versions"."nothing_before_year" IS NOT NULL OR "character_versions"."nothing_before_month" IS NULL));

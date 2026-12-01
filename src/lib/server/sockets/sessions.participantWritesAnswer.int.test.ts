@@ -228,6 +228,14 @@ describe("sessions:setEnvoySeat — refusals answer", () => {
 describe("sessions:addGuest / sessions:removeGuest — refusals answer", () => {
 	test("each addGuest refusal answers the asker, ids echoed", async () => {
 		const { sessionsAddGuestHandler } = await import("./sessions")
+		// A pub where a member may add guests: accounts and Messages on.
+		await testDb
+			.insert(schema.systemSettings)
+			.values({ id: 1, isAccountsEnabled: true, messagingEnabled: true })
+			.onConflictDoUpdate({
+				target: schema.systemSettings.id,
+				set: { isAccountsEnabled: true, messagingEnabled: true }
+			})
 		const { owner, session } = await makeSessionWithCharacter()
 		const stranger = await makeUser("pw-add-stranger")
 		const already = await makeUser("pw-add-already")

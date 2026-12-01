@@ -6,15 +6,17 @@
  * cards, a comparison, a spend or a judgement — shown in the story under the
  * speaker that reports mechanics (the Lair's Oracle): the block for the
  * screen, the row's text for every prompt. A genre whose GM turns **Show
- * outcomes** off (the genre field `showDice: false` — its id kept) keeps
- * the result on the screen and takes the numbers out of every prompt: the
- * party read how it went, never the total or the target.
+ * outcomes** off keeps the result on the screen and takes the numbers out of
+ * the prompts of the reads that say so: the party read how it went, never the
+ * total or the target. A read says so by wiring `outcomeNumbers` (the genre's
+ * own field); ⏳ one that wires nothing reads the session's `showDice: false`.
  *
  * So the write stamps, beside the row, its result in words with no number in
  * it (`metadata.diceWords`, its key kept: "Bram — Stealth: Failure.", one
  * line a block; a check decided by another method says how — "Bram — Nerve,
  * by a spend: Success."), and the history read hands a prompt those words in
- * place of the row's text while the session's `showDice` is off (`host.ts`,
+ * place of the row's text when the read's `outcomeNumbers` is `false`, ⏳ or,
+ * unwired, while the session's `showDice` is off (`host.ts`,
  * `session-history`). The blocks themselves never enter a prompt
  * (`messages/blocks.ts`).
  */
@@ -23,7 +25,7 @@ import { inArray, eq } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import { memberFormOn } from "$lib/server/state/memberForm"
 
-/** The genre field a session turns the outcomes' numbers out of its prompts with — _Show outcomes_ (⏳ id `showDice`, kept). */
+/** ⏳ The genre field a session turns the outcomes' numbers out of its prompts with — _Show outcomes_ (id `showDice`). Read only for a history read that wires no `outcomeNumbers`; retires with 0.7. */
 export const SHOW_DICE_FIELD = "showDice"
 
 /** The metadata key the numberless reading of an outcome row is stored under (⏳ `diceWords`, kept: stored rows hold it). */
@@ -139,6 +141,6 @@ export async function outcomeWordsOf(
 /** ⏳ The outcome words' name before 2026-10-22, when every check was a die's. Say `outcomeWordsOf`. */
 export const diceWordsOf = outcomeWordsOf
 
-/** Whether a session's genre fields keep the outcomes' numbers out of its prompts (_Show outcomes_ off). */
+/** ⏳ Whether a session's genre fields keep the outcomes' numbers out of its prompts (_Show outcomes_ off) — the fallback for a history read that wires no `outcomeNumbers`; retires with 0.7. */
 export const diceHidden = (fields: unknown): boolean =>
 	!!fields && typeof fields === "object" && (fields as Record<string, unknown>)[SHOW_DICE_FIELD] === false

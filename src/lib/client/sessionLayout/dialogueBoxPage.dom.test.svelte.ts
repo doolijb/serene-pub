@@ -86,9 +86,15 @@ describe("one automatic voice", () => {
 		expect(model.dossierFor("messages")?.spokenPlayback).toBe("click")
 		expect(page.spokenPlayback).toBe("auto")
 		const never = dossier("never")
-		expect(build(WITH_BOX, never).model.dossierFor("messages")).toBe(never)
+		expect(build(WITH_BOX, never).model.dossierFor("messages")).toEqual({
+			...never,
+			composer: { ...never.composer, sendShown: true }
+		})
 		const click = dossier("click")
-		expect(build(WITH_BOX, click).model.dossierFor("messages")).toBe(click)
+		expect(build(WITH_BOX, click).model.dossierFor("messages")).toEqual({
+			...click,
+			composer: { ...click.composer, sendShown: true }
+		})
 	})
 
 	test("an absent playback counts as auto", () => {
@@ -102,11 +108,14 @@ describe("one automatic voice", () => {
 		expect(model.dossierFor("turn-line")?.spokenPlayback).toBe("auto")
 	})
 
-	test("with no Dialogue box the page's own object is handed", () => {
+	test("with no Dialogue box the page's own playback is handed", () => {
 		const page = dossier("auto")
 		const { model } = build(WITHOUT_BOX, page)
 		expect(model.holdsDialogueBox).toBe(false)
-		expect(model.dossierFor("messages")).toBe(page)
+		expect(model.dossierFor("messages")).toEqual({
+			...page,
+			composer: { ...page.composer, sendShown: true }
+		})
 	})
 })
 

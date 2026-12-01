@@ -21,6 +21,7 @@ import {
 	variableSlotNames,
 	VariableTemplateNotUsableError
 } from "$lib/server/pipelines/entities/variableTemplates"
+import { OwnerSlugRefusal, writeOwnerSlug } from "$lib/server/admin/ownerSlug"
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 180_000 })
 
@@ -45,6 +46,7 @@ const rowOf = async (id: number) =>
 
 beforeAll(async () => {
 	db = await createTestDb()
+	await db.insert(schema.systemSettings).values({ id: 1 }).onConflictDoNothing()
 	const { bootstrapPipelines } = await import("../boot/bootstrap")
 	await bootstrapPipelines(db)
 })
@@ -66,8 +68,12 @@ describe("references on create and update", () => {
 
 	it("refuses a malformed reference and a taken one, in words", async () => {
 		await expect(
-			make("Bad", { reference: { ownerSlug: "Acme Co", slug: "Prose!" } })
+			make("Bad", { reference: { ownerSlug: "acme", slug: "Prose!" } })
 		).rejects.toThrow(/not a valid layout reference/)
+		// The first reference above stored `acme`: no other owner is taken.
+		await expect(
+			make("Bad", { reference: { ownerSlug: "Acme Co", slug: "prose" } })
+		).rejects.toThrow(/This pub's owner slug is 'acme'/)
 		await expect(
 			make("Again", { reference: { ownerSlug: "acme", slug: "prose" } })
 		).rejects.toThrow(/already goes by 'acme\/prose@1'/)
@@ -118,29 +124,34 @@ describe("references on create and update", () => {
 	})
 })
 
-describe("the owner slug core belongs to Serene Pub", () => {
-	it("is refused, in words, on a person's create, stamp and update", async () => {
+describe("the pub's owner slug on a person's layout reference", () => {
+	it("is the owner once stored: another owner is refused in words on create, stamp and update, and none sent takes it", async () => {
+		await writeOwnerSlug(db, "acme", "change")
+		const stored = /This pub's owner slug is 'acme'/
 		await expect(
 			make("Mine A", { reference: { ownerSlug: "core", slug: "mine-a" } })
-		).rejects.toThrow(
-			/core is Serene Pub's own\. Use an owner slug of your own\./
-		)
+		).rejects.toThrow(stored)
 		await expect(
 			make("Mine A", { reference: { ownerSlug: "core", slug: "mine-a" } })
-		).rejects.toBeInstanceOf(VariableTemplateNotUsableError)
+		).rejects.toBeInstanceOf(OwnerSlugRefusal)
 
 		const old = await make("Mine B")
-		await expect(stampReference(db, old.id, "core")).rejects.toThrow(
-			/core is Serene Pub's own/
-		)
+		await expect(stampReference(db, old.id, "core")).rejects.toThrow(stored)
 		expect((await rowOf(old.id)).reference).toBeNull()
 
 		await expect(
 			updateVariableTemplate(db, old.id, {
-				reference: { ownerSlug: "core", slug: "mine-b" }
+				reference: { ownerSlug: "other", slug: "mine-b" }
 			})
-		).rejects.toThrow(/core is Serene Pub's own/)
+		).rejects.toThrow(stored)
 		expect((await rowOf(old.id)).reference).toBeNull()
+
+		await updateVariableTemplate(db, old.id, { reference: { slug: "mine-b" } })
+		expect((await rowOf(old.id)).reference).toBe("acme/mine-b@1")
+		const made = await make("Mine C", { reference: { slug: "mine-c" } })
+		expect(made.reference).toBe("acme/mine-c@1")
+		const stamped = await make("Mine D")
+		expect((await stampReference(db, stamped.id, "")).reference).toBe("acme/mine-d@1")
 	})
 
 	it("still passes for a shipped row (a seed key or immutable)", async () => {

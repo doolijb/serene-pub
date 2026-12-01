@@ -1,0 +1,47 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sockets/scenes.redlines.int.test.ts (7 tests | 1 failed) 3745ms
+     × brings the earlier participants back, keeps the mentioned list, drops a deleted member, records one restore row 26ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/scenes.redlines.int.test.ts > Restore > brings the earlier participants back, keeps the mentioned list, drops a deleted member, records one restore row
+AssertionError: expected { after: { v: [] }, …(1) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "after": {
+    "v": [],
+  },
+  "before": {
+    "v": [
+      9,
+    ],
+  },
+}
+
+ ❯ src/lib/server/sockets/scenes.redlines.int.test.ts:235:46
+    233|   const rows = await rowsOf(w.scene.id)
+    234|   const change = rows.find((x) => x.changes.participantCharacters?.aft…
+    235|   expect(change.changes.mentionedCharacters).toBeUndefined()
+       |                                              ^
+    236|   await testDb.delete(schema.lorebookBindings).where(eq(schema.loreboo…
+    237|   const before = (await rowsOf(w.scene.id)).length
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  20:03:41
+   Duration  5.66s (transform 2.47s, setup 17ms, import 1.79s, tests 3.74s, environment 0ms)
+

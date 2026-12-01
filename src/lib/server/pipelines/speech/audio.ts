@@ -1,10 +1,10 @@
 /**
  * 🚧 Joining the audio of a spoken line (seam S3; design §11.4).
  *
- * `speak@1` makes one call per group of cues, so a line spoken by two voices
- * is two files. This joins them: parse each WAV, lay `gapMs` of silence
- * between groups (none inside one), write one canonical WAV, and report where
- * each group sits so the cue map can say where each cue is.
+ * `speak@1` makes one call per group of cues (and one per piece a service's
+ * input limit splits a group into). This joins the pieces of ONE group into
+ * that group's file: parse each WAV, write one canonical WAV, and report where
+ * each piece sits. A group's pause is `withTrailingSilence` on its file.
  *
  * ## The non-WAV rule (decided here, reported to the lead)
  *  - ONE audio part, any format: passed through untouched. Its duration is the
@@ -17,7 +17,7 @@
  *  - WAVs that disagree on rate / channels / depth are converted to the FIRST
  *    part's format (linear interpolation) and the result says so (`resampled`).
  *  - Anything else (mixed formats, Opus/AAC/FLAC, a depth not handled): not joinable here. `joinAudio` returns `null` and the caller
- *    decides (the speak effect keeps the first group and says so on the receipt).
+ *    decides (the speak effect keeps each piece as its own file and says so on the receipt).
  * The speak effect asks for `wav` whenever the model's speech facts list it, so
  * the first row is the one that happens.
  */
@@ -327,6 +327,25 @@ export function splitForLimit(text: string, limit: number): string[] {
 export function speechBudgetMs(text: string): number {
 	const words = text.trim().split(/\s+/).filter(Boolean).length
 	return Math.round((1500 + words * 600) * 2.5)
+}
+
+/**
+ * The WAV with `ms` of silence after its last sample, in the file's own format
+ * (sample-exact, written as a canonical WAV). Null when the bytes are not a WAV
+ * this parser reads: such a file cannot take the pause. `durationMs` is the
+ * whole file's, silence included.
+ */
+export function withTrailingSilence(
+	bytes: Buffer,
+	ms: number
+): { bytes: Buffer; durationMs: number } | null {
+	const wav = parseWav(bytes)
+	if (!wav) return null
+	const data = Buffer.concat([wav.data, silence(wav.format, ms)])
+	return {
+		bytes: writeWav(wav.format, data),
+		durationMs: Math.round((data.length / (wav.format.sampleRate * wav.format.blockAlign)) * 1000)
+	}
 }
 
 /** The WAV cut at `maxMs` (null when it is not a WAV this parser reads or is already within the budget). */

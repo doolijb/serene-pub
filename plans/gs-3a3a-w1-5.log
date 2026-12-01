@@ -1,0 +1,68 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/server/sockets/sessions.seatHandover.int.test.ts > the owner hands over > refusals say why and write nothing, not even a seat change sent in the same save
+Error updating session: Error: G1card is someone else's character card, so its seat stays with the person who seated it.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.update.ts:319:29
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at update (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.seatHandover.int.test.ts:145:3)
+    at refused (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.seatHandover.int.test.ts:164:20)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.seatHandover.int.test.ts:408:4
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/sessions.seatHandover.int.test.ts > the owner hands over > refusals say why and write nothing, not even a seat change sent in the same save
+Error updating session: Error: G1card is someone else's character card, so its seat stays with the person who seated it.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.update.ts:319:29
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at update (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.seatHandover.int.test.ts:145:3)
+    at refused (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.seatHandover.int.test.ts:164:20)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.seatHandover.int.test.ts:408:4
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/sessions.seatHandover.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-seathandover-7by10t/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.seatHandover.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.seatHandover.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.seatHandover.int.test.ts (13 tests | 1 failed) 11235ms
+     × refusals say why and write nothing, not even a seat change sent in the same save 83ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.seatHandover.int.test.ts > the owner hands over > refusals say why and write nothing, not even a seat change sent in the same save
+AssertionError: expected null to be 'Ownerpersona is a persona with a card…' // Object.is equality
+
+- Expected:
+"Ownerpersona is a persona with a card, so its seat stays with the card's owner."
+
++ Received:
+null
+
+ ❯ refused src/lib/server/sockets/sessions.seatHandover.int.test.ts:165:16
+    163|  const before = await snapshot(sessionId)
+    164|  const { error } = await update(userId, sessionId, body)
+    165|  expect(error).toBe(sentence)
+       |                ^
+    166|  expect(await snapshot(sessionId)).toBe(before)
+    167| }
+ ❯ src/lib/server/sockets/sessions.seatHandover.int.test.ts:408:4
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 85 passed (86)
+   Start at  14:40:30
+   Duration  22.67s (transform 9.75s, setup 58ms, import 5.27s, tests 54.74s, environment 2ms)
+

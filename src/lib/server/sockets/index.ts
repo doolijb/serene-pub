@@ -104,6 +104,7 @@ import { installAdminOverviewStale } from "$lib/server/admin/overviewStale"
 import { installViewingIo } from "$lib/server/notifications/viewing"
 import { installStartedFromPush } from "$lib/server/sessions/startedFromPush"
 import { installAttendance } from "$lib/server/sessions/attendance"
+import { registerSessionsPlayingHandlers } from "./sessionsPlaying"
 import { evaluate, runHandler } from "./runHandler"
 import { redactConnections } from "$lib/server/connections/visibility"
 import { isGatedEvent, scopeOfPayload } from "$lib/shared/sockets/interest"
@@ -135,7 +136,7 @@ export function connectSockets(io: {
 	installStartedFromPush(io)
 	// Who's here (W10): a page taking or dropping `sessions:attendance#<id>`
 	// is a person opening or leaving that session (`sessions/attendance.ts`).
-	installAttendance()
+	installAttendance(io)
 
 	io.on("connect", (socket) => {
 		// authMiddleware (registered via io.use before connectSockets runs)
@@ -288,6 +289,8 @@ export function connectSockets(io: {
 		// Interest first: `interest:sync` is what every gated reply below
 		// consults, and a client sends it before the request it wants answered.
 		registerInterestHandlers(socket, emitToUser, register)
+		// A page's report that its person is playing the session (RGN10, RGN11).
+		registerSessionsPlayingHandlers(socket, emitToUser, register)
 		registerUserHandlers(socket, emitToUser, register)
 		registerUserSettingsHandlers(socket, emitToUser, register)
 		registerLanguageHandlers(socket, emitToUser, register)

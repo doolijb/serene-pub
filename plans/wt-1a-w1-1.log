@@ -1,0 +1,21 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/scenes/liveScenes.castRule.int.test.ts > probe — what one refresh costs > statements per refresh, by a speaker already in the cast and by a new one
+Using PGlite database at: /tmp/serene-pub-vitest-castrule-92wF1k/data/serene-pub.db
+
+stdout | src/lib/server/scenes/liveScenes.castRule.int.test.ts > probe — what one refresh costs > statements per refresh, by a speaker already in the cast and by a new one
+[wt-1a refresh] same=41 new=41
+
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > probe — what one refresh costs > statements per refresh, by a speaker already in the cast and by a new one 2011ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:26:18
+   Duration  6.17s (transform 2.83s, setup 12ms, import 1.87s, tests 4.19s, environment 0ms)
+

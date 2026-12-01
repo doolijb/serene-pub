@@ -56,6 +56,7 @@ import {
 } from "./sessions.shared"
 import {
 	sessionsMessagesPageHandler,
+	sessionsPlayedDatesHandler,
 	sessionsChannelLanesHandler,
 	sessionsLaneReadHandler,
 	sessionMessagesSendPersonaMessageHandler,
@@ -192,6 +193,7 @@ export {
 } from "./sessions.pipelines"
 export {
 	sessionsMessagesPageHandler,
+	sessionsPlayedDatesHandler,
 	sessionsChannelLanesHandler,
 	sessionsLaneReadHandler,
 	sessionMessagesSendPersonaMessageHandler,
@@ -383,6 +385,7 @@ export const sessionsDeleteHandler: Handler<
 				const moment = await newestHistoryEntryOf(db, params.id)
 				const report = await recordToTimeline(db, params.id, {
 					reason: "delete",
+					userId,
 					sceneId: moment.sceneId
 				})
 				// What the book would not take is said to whoever deleted
@@ -514,6 +517,8 @@ export const sessionsViewHandler: Handler<
 			// true of every session.
 			channels: [DEFAULT_CHANNEL]
 		}
+		/** The session's genre as read below, for the owner's turn frame (read once). */
+		let viewGenre: Awaited<ReturnType<typeof import("$lib/server/pipelines/entities/sessionGenres").getSessionGenre>> | undefined
 		if (access.hasAccess) {
 			// The viewer's language, as the envoys in this same response are
 			// resolved (`viewEnvoys`): it titles the declared widgets below,
@@ -550,6 +555,7 @@ export const sessionsViewHandler: Handler<
 			)
 			const genreId = await sessionGenreOf(db, params.sessionId)
 			const mode = await getSessionGenre(db, genreId)
+			viewGenre = mode
 			// The session's lanes (20 §7): `main` plus whatever the genre
 			// declares. Read from the shape rather than stored on the row —
 			// a genre gains a channel by declaring one, and a session of that
@@ -898,10 +904,16 @@ export const sessionsViewHandler: Handler<
 		// same state as one that was already here, and nobody else is told
 		// of an open. Page load is not an event.
 		try {
-			const { turnOrderFrameOf } = await import(
+			const { turnOrderViewOf, turnStandstillOf } = await import(
 				"$lib/server/sessions/turnOrderPush"
 			)
-			const frame = await turnOrderFrameOf(params.sessionId)
+			const held = await turnOrderViewOf(params.sessionId)
+			const base = held?.frame ?? null
+			// The standstill is stated for the owner alone; anyone else's frame has no such property.
+			const frame =
+				base && held && access.hasAccess && access.isOwner
+					? { ...base, standstill: await turnStandstillOf(params.sessionId, { genre: viewGenre, session: held.session }) }
+					: base
 			if (frame && access.hasAccess) {
 				const { laneScopedRecipients } = await import(
 					"$lib/server/channels/lanePush"
@@ -1056,6 +1068,12 @@ async function buildSessionGetResponse(
 	// INTEGRATING §1h): their own lane on each personal channel, and the
 	// attention each asks of them.
 	if (laneView) {
+		// The composer states carry only the channels this viewer can read (`composerStatesFor`), as the refresh push does.
+		const states = (sessionData as any).composerStates
+		if (!laneView.all && states && typeof states === "object") {
+			const { composerStatesFor } = await import("$lib/server/channels/lanePush")
+			;(sessionData as any).composerStates = composerStatesFor(laneView, states)
+		}
 		try {
 			const { sessionChannelsFor } = await import("$lib/server/channels/attention")
 			;(sessionData as any).channels = await sessionChannelsFor(db, laneView)
@@ -1257,21 +1275,42 @@ export const sessionsAddGuestHandler: Handler<
 				return res
 			}
 
+			// A member adds guests from the people they can message, so with
+			// Messages off for the pub they cannot add one; administrators
+			// are not held to the switch.
+			if (!socket.user!.isAdmin) {
+				const { assertMessagingOn } = await import(
+					"$lib/server/conversations/store"
+				)
+				try {
+					await assertMessagingOn(db)
+				} catch (off: any) {
+					const res: Sockets.Sessions.AddGuest.Response = {
+						sessionId: params.sessionId,
+						guestUserId: params.guestUserId,
+						success: false,
+						error: off.message
+					}
+					emitToUser("sessions:addGuest", res)
+					return res
+				}
+			}
+
 			// A soft-deleted user still has a real row (the FK alone wouldn't
 			// catch this), so check explicitly rather than silently adding a
 			// guest who can never actually authenticate as themselves again.
 			//
 			// This check and the "already a guest" one below deliberately
 			// share one generic error message rather than their own specific
-			// ones. Distinguishing "doesn't exist" from "already a guest"
-			// from success lets any session owner (this is ownership-gated, not
-			// admin-gated) binary-search valid user IDs on a multi-account
-			// instance they otherwise have no visibility into — the picker
-			// UI's own `users:list` call is admin-gated, but this handler
-			// itself has never been, so a non-admin owner could still reach
-			// this via a direct socket emission. A generic message closes
-			// that oracle without changing the ownership check above, which
-			// doesn't leak anything about other users.
+			// ones. A member owner can already list every live account with
+			// its id through `conversations:people` (an administrator through
+			// `users:list`), so a refusal that told "no such user" and
+			// "deleted" apart from success would add one thing to that list:
+			// which ids belong to deleted or never-issued accounts, which the
+			// roster leaves out. The generic message keeps that closed for a
+			// direct socket emission with guessed ids. It does not hide
+			// live accounts: they are in the roster. The ownership check above
+			// leaks nothing about other users.
 			// A solo genre (`GenreDecl.members`, ruled 2026-10-19) seats nobody
 			// else: the Guide's tools reach the app, so a guest there is a hole.
 			{
@@ -2045,6 +2084,7 @@ export function registerSessionHandlers(
 	register(socket, sessionsViewHandler, emitToUser)
 	register(socket, sessionsPanelLayoutGetHandler, emitToUser)
 	register(socket, sessionsMessagesPageHandler, emitToUser)
+	register(socket, sessionsPlayedDatesHandler, emitToUser)
 	register(socket, sessionsChannelLanesHandler, emitToUser)
 	register(socket, sessionsLaneReadHandler, emitToUser)
 	register(socket, sessionsPanelLayoutSetHandler, emitToUser)

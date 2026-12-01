@@ -1,0 +1,43 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |unit| src/lib/server/pipelines/boot/registryHashes.test.ts (8 tests | 1 failed) 40ms
+     × resolves every recorded pin to the hash recorded for it 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/server/pipelines/boot/registryHashes.test.ts > published type content hashes > resolves every recorded pin to the hash recorded for it
+AssertionError: 
+
+A pin now means something different from what it meant at this commit. That is shippable — the slug's pointer moves at the next boot and no migration is involved — but it must be deliberate: either bump the version (the honest answer when the change breaks the specs pinning it), or record the new hash here in the same commit as the edit. Read the comment above PUBLISHED_HASHES before editing it.: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "core:query/history-entries@1: recorded 12766ab08547dc, code 1f75b839ead8b3",
++   "core:query/earlier-scenes@1: recorded 3dbaa76aa7888, code 1b5872c29105dc",
++ ]
+
+ ❯ src/lib/server/pipelines/boot/registryHashes.test.ts:2063:60
+    2061|    .map(([pin, hash]) => `${pin}: recorded ${hash}, code ${now[pin]}`)
+    2062|
+    2063|   expect(drifted, drifted.length ? WHAT_TO_DO : undefined).toEqual([])
+       |                                                            ^
+    2064|  })
+    2065|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 31 passed (32)
+   Start at  03:58:56
+   Duration  11.77s (transform 4.59s, setup 33ms, import 14.89s, tests 283ms, environment 1ms)
+

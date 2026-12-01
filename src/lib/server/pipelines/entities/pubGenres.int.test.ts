@@ -33,6 +33,7 @@ beforeAll(async () => {
 	process.env.SERENE_PUB_DATA_DIR = dataDir
 	const dbModule = await import("$lib/server/db")
 	testDb = dbModule.db as unknown as TestDb
+	await testDb.insert(schema.systemSettings).values({ id: 1 }).onConflictDoNothing()
 	const { bootstrapPipelines } = await import("$lib/server/pipelines/boot/bootstrap")
 	await bootstrapPipelines(testDb as any)
 	const { syncLayoutPresets } = await import("$lib/server/db/layoutPresets")
@@ -142,7 +143,7 @@ describe("sessionGenres:create refusals", () => {
 		expect(denied.rec.last("sessionGenres:create:error")?.error).toMatch(/administrator/i)
 
 		const cases: Array<[Record<string, unknown>, RegExp]> = [
-			[{ ownerSlug: "Acme Lab" }, /owner name takes/],
+			[{ ownerSlug: "Acme Lab" }, /owner slug takes/],
 			[{ ownerSlug: "core" }, /'core' is Serene Pub's own name/],
 			[{ name: "Quest!" }, /genre name takes/],
 			[{ label: "  " }, /label/],
@@ -329,6 +330,14 @@ describe("create from Adventure, everything", () => {
 		expect(core.genre.editable).toBe(false)
 	}, 60_000)
 
+	test("the detail's effective bindings name the copy's own reply pipeline", async () => {
+		const { sessionGenresDetail } = await import("$lib/server/sockets/sessionAdmin")
+		const res: any = await sessionGenresDetail.handler(asAdmin(), { genreId: QUEST }, () => {})
+		const reply = res.effectiveBindings[res.genre.defaultPresetId][sessionEvents.messageRespond]
+		expect(reply.slug).toBe("acme.lab:spec/quest-respond")
+		expect(reply.sourceGenre).toBeUndefined()
+	}, 60_000)
+
 	test("update fields → a new active create version, and the detail returns them", async () => {
 		const before = (await activeLockedTo(QUEST)).find(
 			(r) => r.inputEvent === sessionEvents.sessionCreated
@@ -423,7 +432,11 @@ describe("create the create pipeline only", () => {
 			scope: "create"
 		})
 		expect(res.error).toBeUndefined()
-		const copies = await activeLockedTo("acme.lab:genre/solo")
+		// The copy registers Story's pipelines it did not copy (the helper counts a
+		// pipeline a genre's rows name), so the copies are the ones under its own slug.
+		const copies = (await activeLockedTo("acme.lab:genre/solo")).filter((r) =>
+			r.slug.startsWith("acme.lab:spec/solo-")
+		)
 		expect(copies).toHaveLength(1)
 		expect(copies[0].inputEvent).toBe(sessionEvents.sessionCreated)
 		const [preset]: any[] = await testDb
@@ -435,4 +448,24 @@ describe("create the create pipeline only", () => {
 			[sessionEvents.sessionCreated, sessionEvents.messageOffered].sort()
 		)
 	}, 120_000)
+
+	test("the detail's effective bindings name the source genre's reply and turn order", async () => {
+		const { sessionGenresDetail } = await import("$lib/server/sockets/sessionAdmin")
+		const res: any = await sessionGenresDetail.handler(
+			asAdmin(),
+			{ genreId: "acme.lab:genre/solo" },
+			() => {}
+		)
+		const story: any = await sessionGenresDetail.handler(asAdmin(), { genreId: STORY_GENRE_ID }, () => {})
+		const mine = res.effectiveBindings[res.genre.defaultPresetId]
+		const theirs = story.effectiveBindings[story.genre.defaultPresetId]
+		const reply = mine[sessionEvents.messageRespond]
+		expect(reply).toBeTruthy()
+		expect(reply.sourceGenre).toBe(story.genre.name)
+		expect(reply.slug).toBe(theirs[sessionEvents.messageRespond].slug)
+		expect(reply.name).not.toBe(reply.slug)
+		expect(mine["core:event/turn-order-asked@1"]?.sourceGenre).toBe(story.genre.name)
+		// The source's own answer names no other genre.
+		expect(theirs[sessionEvents.messageRespond].sourceGenre).toBeUndefined()
+	}, 60_000)
 })

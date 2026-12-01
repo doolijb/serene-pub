@@ -1,0 +1,2130 @@
+{
+  "delete": {
+    "steps": [
+      {
+        "name": "spoken",
+        "outcome": "ran",
+        "requests": [
+          {
+            "text": "Hello there, traveller.",
+            "voice": "voice-speaker",
+            "language": "en"
+          }
+        ],
+        "files": [
+          {
+            "index": 0,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 204,
+            "filename": "spoken-reply.wav",
+            "durationMs": 10,
+            "transcript": "Hello there, traveller.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          }
+        ],
+        "parts": [
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 2,
+            "content": "\"Hello there, traveller.\"",
+            "data": null
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 10,
+            "data": {
+              "assetId": 0,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 204,
+              "duration": 0.01
+            }
+          }
+        ],
+        "spoken": {
+          "spokenAs": {
+            "voice": "voice-speaker",
+            "model": "fake-voice",
+            "voiceFrom": "default",
+            "applied": [
+              "voice"
+            ],
+            "ignored": []
+          },
+          "cueMap": {
+            "source": "concatenated",
+            "spans": [
+              {
+                "cue": 0,
+                "startMs": 0,
+                "endMs": 10,
+                "text": "Hello there, traveller."
+              }
+            ]
+          },
+          "inflection": null,
+          "template": null,
+          "at": "<at>",
+          "assetIds": [
+            0
+          ]
+        },
+        "spokenHistory": null,
+        "frames": [
+          {
+            "event": "sessions:runStatus"
+          },
+          {
+            "event": "sessionMessage",
+            "message": "<message>",
+            "parts": [
+              {
+                "type": "core:markdown",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 2,
+                "data": null
+              },
+              {
+                "type": "core:audio",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 10,
+                "data": {
+                  "assetId": 0,
+                  "mime": "audio/wav",
+                  "name": "spoken-reply.wav",
+                  "bytes": 204,
+                  "duration": 0.01
+                }
+              }
+            ],
+            "spoken": {
+              "spokenAs": {
+                "voice": "voice-speaker",
+                "model": "fake-voice",
+                "voiceFrom": "default",
+                "applied": [
+                  "voice"
+                ],
+                "ignored": []
+              },
+              "cueMap": {
+                "source": "concatenated",
+                "spans": [
+                  {
+                    "cue": 0,
+                    "startMs": 0,
+                    "endMs": 10,
+                    "text": "Hello there, traveller."
+                  }
+                ]
+              },
+              "inflection": null,
+              "template": null,
+              "at": "<at>",
+              "assetIds": [
+                0
+              ]
+            },
+            "spokenHistory": null
+          },
+          {
+            "event": "sessions:runStatus"
+          }
+        ],
+        "statements": 283,
+        "transactionStatements": 10,
+        "deletedFiles": []
+      },
+      {
+        "name": "deleted",
+        "outcome": "ok",
+        "requests": [],
+        "files": [
+          {
+            "index": 0,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 204,
+            "filename": "spoken-reply.wav",
+            "durationMs": 10,
+            "transcript": "Hello there, traveller.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          }
+        ],
+        "parts": [],
+        "spoken": null,
+        "spokenHistory": null,
+        "frames": [
+          {
+            "event": "sessions:rowChanged"
+          },
+          {
+            "event": "sessions:turnOrder"
+          }
+        ],
+        "statements": 314,
+        "transactionStatements": 49,
+        "deletedFiles": []
+      }
+    ],
+    "messageRows": 0,
+    "partRows": 0
+  },
+  "legacyLine": {
+    "steps": [
+      {
+        "name": "stored",
+        "outcome": null,
+        "requests": [],
+        "files": [
+          {
+            "index": 0,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 204,
+            "filename": "spoken-reply.wav",
+            "durationMs": null,
+            "transcript": null,
+            "meta": {
+              "spoken": true
+            }
+          }
+        ],
+        "parts": [
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 2,
+            "content": "\"Hello there, traveller.\"",
+            "data": null
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 10,
+            "data": {
+              "assetId": 0
+            }
+          }
+        ],
+        "spoken": {
+          "spokenAs": {
+            "voice": "voice-speaker",
+            "model": "fake-voice",
+            "applied": [
+              "voice"
+            ],
+            "ignored": []
+          },
+          "cueMap": {
+            "source": "concatenated",
+            "spans": [
+              {
+                "startMs": 0,
+                "endMs": 100
+              }
+            ]
+          },
+          "inflection": null,
+          "template": "core:template/spoken-line-whole@1",
+          "at": "<at>"
+        },
+        "spokenHistory": null,
+        "frames": [],
+        "statements": 0,
+        "transactionStatements": 0,
+        "deletedFiles": []
+      },
+      {
+        "name": "press",
+        "outcome": "ran",
+        "requests": [
+          {
+            "text": "Hello there, traveller.",
+            "voice": "voice-speaker",
+            "language": "en"
+          }
+        ],
+        "files": [
+          {
+            "index": 1,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 204,
+            "filename": "spoken-reply.wav",
+            "durationMs": 10,
+            "transcript": "Hello there, traveller.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          }
+        ],
+        "parts": [
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 2,
+            "content": "\"Hello there, traveller.\"",
+            "data": null
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 10,
+            "data": {
+              "assetId": 1,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 204,
+              "duration": 0.01
+            }
+          }
+        ],
+        "spoken": {
+          "spokenAs": {
+            "voice": "voice-speaker",
+            "model": "fake-voice",
+            "voiceFrom": "default",
+            "applied": [
+              "voice"
+            ],
+            "ignored": []
+          },
+          "cueMap": {
+            "source": "concatenated",
+            "spans": [
+              {
+                "cue": 0,
+                "startMs": 0,
+                "endMs": 10,
+                "text": "Hello there, traveller."
+              }
+            ]
+          },
+          "inflection": null,
+          "template": null,
+          "at": "<at>",
+          "assetIds": [
+            1
+          ]
+        },
+        "spokenHistory": null,
+        "frames": [
+          {
+            "event": "sessions:runStatus"
+          },
+          {
+            "event": "sessions:rowChanged"
+          },
+          {
+            "event": "sessionMessage",
+            "message": "<message>",
+            "parts": [
+              {
+                "type": "core:markdown",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 2,
+                "data": null
+              },
+              {
+                "type": "core:audio",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 10,
+                "data": {
+                  "assetId": 1,
+                  "mime": "audio/wav",
+                  "name": "spoken-reply.wav",
+                  "bytes": 204,
+                  "duration": 0.01
+                }
+              }
+            ],
+            "spoken": {
+              "spokenAs": {
+                "voice": "voice-speaker",
+                "model": "fake-voice",
+                "voiceFrom": "default",
+                "applied": [
+                  "voice"
+                ],
+                "ignored": []
+              },
+              "cueMap": {
+                "source": "concatenated",
+                "spans": [
+                  {
+                    "cue": 0,
+                    "startMs": 0,
+                    "endMs": 10,
+                    "text": "Hello there, traveller."
+                  }
+                ]
+              },
+              "inflection": null,
+              "template": null,
+              "at": "<at>",
+              "assetIds": [
+                1
+              ]
+            },
+            "spokenHistory": null
+          },
+          {
+            "event": "sessions:runStatus"
+          }
+        ],
+        "statements": 296,
+        "transactionStatements": 12,
+        "deletedFiles": [
+          0
+        ]
+      }
+    ]
+  },
+  "oneVoice": {
+    "steps": [
+      {
+        "name": "press",
+        "outcome": "ran",
+        "requests": [
+          {
+            "text": "Hello there, traveller.",
+            "voice": "voice-speaker",
+            "language": "en"
+          }
+        ],
+        "files": [
+          {
+            "index": 0,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 204,
+            "filename": "spoken-reply.wav",
+            "durationMs": 10,
+            "transcript": "Hello there, traveller.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          }
+        ],
+        "parts": [
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 2,
+            "content": "\"Hello there, traveller.\"",
+            "data": null
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 10,
+            "data": {
+              "assetId": 0,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 204,
+              "duration": 0.01
+            }
+          }
+        ],
+        "spoken": {
+          "spokenAs": {
+            "voice": "voice-speaker",
+            "model": "fake-voice",
+            "voiceFrom": "default",
+            "applied": [
+              "voice"
+            ],
+            "ignored": []
+          },
+          "cueMap": {
+            "source": "concatenated",
+            "spans": [
+              {
+                "cue": 0,
+                "startMs": 0,
+                "endMs": 10,
+                "text": "Hello there, traveller."
+              }
+            ]
+          },
+          "inflection": null,
+          "template": null,
+          "at": "<at>",
+          "assetIds": [
+            0
+          ]
+        },
+        "spokenHistory": null,
+        "frames": [
+          {
+            "event": "sessions:runStatus"
+          },
+          {
+            "event": "sessionMessage",
+            "message": "<message>",
+            "parts": [
+              {
+                "type": "core:markdown",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 2,
+                "data": null
+              },
+              {
+                "type": "core:audio",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 10,
+                "data": {
+                  "assetId": 0,
+                  "mime": "audio/wav",
+                  "name": "spoken-reply.wav",
+                  "bytes": 204,
+                  "duration": 0.01
+                }
+              }
+            ],
+            "spoken": {
+              "spokenAs": {
+                "voice": "voice-speaker",
+                "model": "fake-voice",
+                "voiceFrom": "default",
+                "applied": [
+                  "voice"
+                ],
+                "ignored": []
+              },
+              "cueMap": {
+                "source": "concatenated",
+                "spans": [
+                  {
+                    "cue": 0,
+                    "startMs": 0,
+                    "endMs": 10,
+                    "text": "Hello there, traveller."
+                  }
+                ]
+              },
+              "inflection": null,
+              "template": null,
+              "at": "<at>",
+              "assetIds": [
+                0
+              ]
+            },
+            "spokenHistory": null
+          },
+          {
+            "event": "sessions:runStatus"
+          }
+        ],
+        "statements": 295,
+        "transactionStatements": 10,
+        "deletedFiles": []
+      }
+    ]
+  },
+  "overLimit": {
+    "steps": [
+      {
+        "name": "press",
+        "outcome": "ran",
+        "requests": [
+          {
+            "text": "I have walked the river road for nine days.",
+            "voice": "voice-speaker",
+            "format": "wav",
+            "language": "en"
+          },
+          {
+            "text": "The mill stands where you said it would stand.",
+            "voice": "voice-speaker",
+            "format": "wav",
+            "language": "en"
+          },
+          {
+            "text": "Nobody has lived in it for years, and the wheel is still.",
+            "voice": "voice-speaker",
+            "format": "wav",
+            "language": "en"
+          }
+        ],
+        "files": [
+          {
+            "index": 0,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 524,
+            "filename": "spoken-reply.wav",
+            "durationMs": 30,
+            "transcript": "I have walked the river road for nine days. The mill stands where you said it would stand. Nobody has lived in it for years, and the wheel is still.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          }
+        ],
+        "parts": [
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 2,
+            "content": "\"I have walked the river road for nine days. The mill stands where you said it would stand. Nobody has lived in it for years, and the wheel is still.\"",
+            "data": null
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 10,
+            "data": {
+              "assetId": 0,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 524,
+              "duration": 0.03
+            }
+          }
+        ],
+        "spoken": {
+          "spokenAs": {
+            "voice": "voice-speaker",
+            "model": "fake-voice",
+            "voiceFrom": "default",
+            "applied": [
+              "voice"
+            ],
+            "ignored": []
+          },
+          "cueMap": {
+            "source": "concatenated",
+            "spans": [
+              {
+                "cue": 0,
+                "startMs": 0,
+                "endMs": 30,
+                "text": "I have walked the river road for nine days. The mill stands where you said it would stand. Nobody has lived in it for years, and the wheel is still."
+              }
+            ]
+          },
+          "inflection": null,
+          "template": null,
+          "at": "<at>",
+          "assetIds": [
+            0
+          ]
+        },
+        "spokenHistory": null,
+        "frames": [
+          {
+            "event": "sessions:runStatus"
+          },
+          {
+            "event": "sessionMessage",
+            "message": "<message>",
+            "parts": [
+              {
+                "type": "core:markdown",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 2,
+                "data": null
+              },
+              {
+                "type": "core:audio",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 10,
+                "data": {
+                  "assetId": 0,
+                  "mime": "audio/wav",
+                  "name": "spoken-reply.wav",
+                  "bytes": 524,
+                  "duration": 0.03
+                }
+              }
+            ],
+            "spoken": {
+              "spokenAs": {
+                "voice": "voice-speaker",
+                "model": "fake-voice",
+                "voiceFrom": "default",
+                "applied": [
+                  "voice"
+                ],
+                "ignored": []
+              },
+              "cueMap": {
+                "source": "concatenated",
+                "spans": [
+                  {
+                    "cue": 0,
+                    "startMs": 0,
+                    "endMs": 30,
+                    "text": "I have walked the river road for nine days. The mill stands where you said it would stand. Nobody has lived in it for years, and the wheel is still."
+                  }
+                ]
+              },
+              "inflection": null,
+              "template": null,
+              "at": "<at>",
+              "assetIds": [
+                0
+              ]
+            },
+            "spokenHistory": null
+          },
+          {
+            "event": "sessions:runStatus"
+          }
+        ],
+        "statements": 283,
+        "transactionStatements": 10,
+        "deletedFiles": []
+      }
+    ]
+  },
+  "reSpeak": {
+    "steps": [
+      {
+        "name": "first press",
+        "outcome": "ran",
+        "requests": [
+          {
+            "text": "Hello there, traveller.",
+            "voice": "voice-speaker",
+            "language": "en"
+          }
+        ],
+        "files": [
+          {
+            "index": 0,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 204,
+            "filename": "spoken-reply.wav",
+            "durationMs": 10,
+            "transcript": "Hello there, traveller.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          }
+        ],
+        "parts": [
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 2,
+            "content": "\"Hello there, traveller.\"",
+            "data": null
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 10,
+            "data": {
+              "assetId": 0,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 204,
+              "duration": 0.01
+            }
+          }
+        ],
+        "spoken": {
+          "spokenAs": {
+            "voice": "voice-speaker",
+            "model": "fake-voice",
+            "voiceFrom": "default",
+            "applied": [
+              "voice"
+            ],
+            "ignored": []
+          },
+          "cueMap": {
+            "source": "concatenated",
+            "spans": [
+              {
+                "cue": 0,
+                "startMs": 0,
+                "endMs": 10,
+                "text": "Hello there, traveller."
+              }
+            ]
+          },
+          "inflection": null,
+          "template": null,
+          "at": "<at>",
+          "assetIds": [
+            0
+          ]
+        },
+        "spokenHistory": null,
+        "frames": [
+          {
+            "event": "sessions:runStatus"
+          },
+          {
+            "event": "sessionMessage",
+            "message": "<message>",
+            "parts": [
+              {
+                "type": "core:markdown",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 2,
+                "data": null
+              },
+              {
+                "type": "core:audio",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 10,
+                "data": {
+                  "assetId": 0,
+                  "mime": "audio/wav",
+                  "name": "spoken-reply.wav",
+                  "bytes": 204,
+                  "duration": 0.01
+                }
+              }
+            ],
+            "spoken": {
+              "spokenAs": {
+                "voice": "voice-speaker",
+                "model": "fake-voice",
+                "voiceFrom": "default",
+                "applied": [
+                  "voice"
+                ],
+                "ignored": []
+              },
+              "cueMap": {
+                "source": "concatenated",
+                "spans": [
+                  {
+                    "cue": 0,
+                    "startMs": 0,
+                    "endMs": 10,
+                    "text": "Hello there, traveller."
+                  }
+                ]
+              },
+              "inflection": null,
+              "template": null,
+              "at": "<at>",
+              "assetIds": [
+                0
+              ]
+            },
+            "spokenHistory": null
+          },
+          {
+            "event": "sessions:runStatus"
+          }
+        ],
+        "statements": 283,
+        "transactionStatements": 10,
+        "deletedFiles": []
+      },
+      {
+        "name": "second press",
+        "outcome": "ran",
+        "requests": [
+          {
+            "text": "Hello there, traveller.",
+            "voice": "voice-speaker",
+            "language": "en"
+          }
+        ],
+        "files": [
+          {
+            "index": 1,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 204,
+            "filename": "spoken-reply.wav",
+            "durationMs": 10,
+            "transcript": "Hello there, traveller.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          }
+        ],
+        "parts": [
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 2,
+            "content": "\"Hello there, traveller.\"",
+            "data": null
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 10,
+            "data": {
+              "assetId": 1,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 204,
+              "duration": 0.01
+            }
+          }
+        ],
+        "spoken": {
+          "spokenAs": {
+            "voice": "voice-speaker",
+            "model": "fake-voice",
+            "voiceFrom": "default",
+            "applied": [
+              "voice"
+            ],
+            "ignored": []
+          },
+          "cueMap": {
+            "source": "concatenated",
+            "spans": [
+              {
+                "cue": 0,
+                "startMs": 0,
+                "endMs": 10,
+                "text": "Hello there, traveller."
+              }
+            ]
+          },
+          "inflection": null,
+          "template": null,
+          "at": "<at>",
+          "assetIds": [
+            1
+          ]
+        },
+        "spokenHistory": null,
+        "frames": [
+          {
+            "event": "sessions:runStatus"
+          },
+          {
+            "event": "sessionMessage",
+            "message": "<message>",
+            "parts": [
+              {
+                "type": "core:markdown",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 2,
+                "data": null
+              },
+              {
+                "type": "core:audio",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 10,
+                "data": {
+                  "assetId": 1,
+                  "mime": "audio/wav",
+                  "name": "spoken-reply.wav",
+                  "bytes": 204,
+                  "duration": 0.01
+                }
+              }
+            ],
+            "spoken": {
+              "spokenAs": {
+                "voice": "voice-speaker",
+                "model": "fake-voice",
+                "voiceFrom": "default",
+                "applied": [
+                  "voice"
+                ],
+                "ignored": []
+              },
+              "cueMap": {
+                "source": "concatenated",
+                "spans": [
+                  {
+                    "cue": 0,
+                    "startMs": 0,
+                    "endMs": 10,
+                    "text": "Hello there, traveller."
+                  }
+                ]
+              },
+              "inflection": null,
+              "template": null,
+              "at": "<at>",
+              "assetIds": [
+                1
+              ]
+            },
+            "spokenHistory": null
+          },
+          {
+            "event": "sessions:runStatus"
+          }
+        ],
+        "statements": 304,
+        "transactionStatements": 12,
+        "deletedFiles": [
+          0
+        ]
+      }
+    ]
+  },
+  "regenerate": {
+    "steps": [
+      {
+        "name": "first alternative spoken",
+        "outcome": "ran",
+        "requests": [
+          {
+            "text": "Hello there, traveller.",
+            "voice": "voice-speaker",
+            "language": "en"
+          }
+        ],
+        "files": [
+          {
+            "index": 0,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 204,
+            "filename": "spoken-reply.wav",
+            "durationMs": 10,
+            "transcript": "Hello there, traveller.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          }
+        ],
+        "parts": [
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 2,
+            "content": "\"Hello there, traveller.\"",
+            "data": null
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 10,
+            "data": {
+              "assetId": 0,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 204,
+              "duration": 0.01
+            }
+          }
+        ],
+        "spoken": {
+          "spokenAs": {
+            "voice": "voice-speaker",
+            "model": "fake-voice",
+            "voiceFrom": "default",
+            "applied": [
+              "voice"
+            ],
+            "ignored": []
+          },
+          "cueMap": {
+            "source": "concatenated",
+            "spans": [
+              {
+                "cue": 0,
+                "startMs": 0,
+                "endMs": 10,
+                "text": "Hello there, traveller."
+              }
+            ]
+          },
+          "inflection": null,
+          "template": null,
+          "at": "<at>",
+          "assetIds": [
+            0
+          ]
+        },
+        "spokenHistory": null,
+        "frames": [
+          {
+            "event": "sessions:runStatus"
+          },
+          {
+            "event": "sessionMessage",
+            "message": "<message>",
+            "parts": [
+              {
+                "type": "core:markdown",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 2,
+                "data": null
+              },
+              {
+                "type": "core:audio",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 10,
+                "data": {
+                  "assetId": 0,
+                  "mime": "audio/wav",
+                  "name": "spoken-reply.wav",
+                  "bytes": 204,
+                  "duration": 0.01
+                }
+              }
+            ],
+            "spoken": {
+              "spokenAs": {
+                "voice": "voice-speaker",
+                "model": "fake-voice",
+                "voiceFrom": "default",
+                "applied": [
+                  "voice"
+                ],
+                "ignored": []
+              },
+              "cueMap": {
+                "source": "concatenated",
+                "spans": [
+                  {
+                    "cue": 0,
+                    "startMs": 0,
+                    "endMs": 10,
+                    "text": "Hello there, traveller."
+                  }
+                ]
+              },
+              "inflection": null,
+              "template": null,
+              "at": "<at>",
+              "assetIds": [
+                0
+              ]
+            },
+            "spokenHistory": null
+          },
+          {
+            "event": "sessions:runStatus"
+          }
+        ],
+        "statements": 283,
+        "transactionStatements": 10,
+        "deletedFiles": []
+      },
+      {
+        "name": "new alternative recorded",
+        "outcome": "ok",
+        "requests": [],
+        "files": [
+          {
+            "index": 0,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 204,
+            "filename": "spoken-reply.wav",
+            "durationMs": 10,
+            "transcript": "Hello there, traveller.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          }
+        ],
+        "parts": [
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 2,
+            "content": "\"Hello there, traveller.\"",
+            "data": null
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 10,
+            "data": {
+              "assetId": 0,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 204,
+              "duration": 0.01
+            }
+          },
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 1,
+            "ordinal": 2,
+            "content": "\"Goodbye now, traveller.\"",
+            "data": null
+          }
+        ],
+        "spoken": null,
+        "spokenHistory": [
+          {
+            "spokenAs": {
+              "voice": "voice-speaker",
+              "model": "fake-voice",
+              "voiceFrom": "default",
+              "applied": [
+                "voice"
+              ],
+              "ignored": []
+            },
+            "cueMap": {
+              "source": "concatenated",
+              "spans": [
+                {
+                  "cue": 0,
+                  "startMs": 0,
+                  "endMs": 10,
+                  "text": "Hello there, traveller."
+                }
+              ]
+            },
+            "inflection": null,
+            "template": null,
+            "at": "<at>",
+            "assetIds": [
+              0
+            ]
+          },
+          null
+        ],
+        "frames": [
+          {
+            "event": "sessionMessage",
+            "message": "<message>",
+            "parts": null,
+            "spoken": null,
+            "spokenHistory": [
+              {
+                "spokenAs": {
+                  "voice": "voice-speaker",
+                  "model": "fake-voice",
+                  "voiceFrom": "default",
+                  "applied": [
+                    "voice"
+                  ],
+                  "ignored": []
+                },
+                "cueMap": {
+                  "source": "concatenated",
+                  "spans": [
+                    {
+                      "cue": 0,
+                      "startMs": 0,
+                      "endMs": 10,
+                      "text": "Hello there, traveller."
+                    }
+                  ]
+                },
+                "inflection": null,
+                "template": null,
+                "at": "<at>",
+                "assetIds": [
+                  0
+                ]
+              },
+              null
+            ]
+          }
+        ],
+        "statements": 146,
+        "transactionStatements": 0,
+        "deletedFiles": []
+      },
+      {
+        "name": "new alternative spoken",
+        "outcome": "ran",
+        "requests": [
+          {
+            "text": "Goodbye now, traveller.",
+            "voice": "voice-speaker",
+            "language": "en"
+          }
+        ],
+        "files": [
+          {
+            "index": 0,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 204,
+            "filename": "spoken-reply.wav",
+            "durationMs": 10,
+            "transcript": "Hello there, traveller.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          },
+          {
+            "index": 1,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 204,
+            "filename": "spoken-reply.wav",
+            "durationMs": 10,
+            "transcript": "Goodbye now, traveller.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          }
+        ],
+        "parts": [
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 2,
+            "content": "\"Hello there, traveller.\"",
+            "data": null
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 10,
+            "data": {
+              "assetId": 0,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 204,
+              "duration": 0.01
+            }
+          },
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 1,
+            "ordinal": 2,
+            "content": "\"Goodbye now, traveller.\"",
+            "data": null
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 1,
+            "ordinal": 10,
+            "data": {
+              "assetId": 1,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 204,
+              "duration": 0.01
+            }
+          }
+        ],
+        "spoken": {
+          "spokenAs": {
+            "voice": "voice-speaker",
+            "model": "fake-voice",
+            "voiceFrom": "default",
+            "applied": [
+              "voice"
+            ],
+            "ignored": []
+          },
+          "cueMap": {
+            "source": "concatenated",
+            "spans": [
+              {
+                "cue": 0,
+                "startMs": 0,
+                "endMs": 10,
+                "text": "Goodbye now, traveller."
+              }
+            ]
+          },
+          "inflection": null,
+          "template": null,
+          "at": "<at>",
+          "assetIds": [
+            1
+          ]
+        },
+        "spokenHistory": [
+          {
+            "spokenAs": {
+              "voice": "voice-speaker",
+              "model": "fake-voice",
+              "voiceFrom": "default",
+              "applied": [
+                "voice"
+              ],
+              "ignored": []
+            },
+            "cueMap": {
+              "source": "concatenated",
+              "spans": [
+                {
+                  "cue": 0,
+                  "startMs": 0,
+                  "endMs": 10,
+                  "text": "Hello there, traveller."
+                }
+              ]
+            },
+            "inflection": null,
+            "template": null,
+            "at": "<at>",
+            "assetIds": [
+              0
+            ]
+          },
+          {
+            "spokenAs": {
+              "voice": "voice-speaker",
+              "model": "fake-voice",
+              "voiceFrom": "default",
+              "applied": [
+                "voice"
+              ],
+              "ignored": []
+            },
+            "cueMap": {
+              "source": "concatenated",
+              "spans": [
+                {
+                  "cue": 0,
+                  "startMs": 0,
+                  "endMs": 10,
+                  "text": "Goodbye now, traveller."
+                }
+              ]
+            },
+            "inflection": null,
+            "template": null,
+            "at": "<at>",
+            "assetIds": [
+              1
+            ]
+          }
+        ],
+        "frames": [
+          {
+            "event": "sessions:runStatus"
+          },
+          {
+            "event": "sessionMessage",
+            "message": "<message>",
+            "parts": [
+              {
+                "type": "core:markdown",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 2,
+                "data": null
+              },
+              {
+                "type": "core:audio",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 10,
+                "data": {
+                  "assetId": 0,
+                  "mime": "audio/wav",
+                  "name": "spoken-reply.wav",
+                  "bytes": 204,
+                  "duration": 0.01
+                }
+              },
+              {
+                "type": "core:markdown",
+                "step": 0,
+                "revision": 1,
+                "ordinal": 2,
+                "data": null
+              },
+              {
+                "type": "core:audio",
+                "step": 0,
+                "revision": 1,
+                "ordinal": 10,
+                "data": {
+                  "assetId": 1,
+                  "mime": "audio/wav",
+                  "name": "spoken-reply.wav",
+                  "bytes": 204,
+                  "duration": 0.01
+                }
+              }
+            ],
+            "spoken": {
+              "spokenAs": {
+                "voice": "voice-speaker",
+                "model": "fake-voice",
+                "voiceFrom": "default",
+                "applied": [
+                  "voice"
+                ],
+                "ignored": []
+              },
+              "cueMap": {
+                "source": "concatenated",
+                "spans": [
+                  {
+                    "cue": 0,
+                    "startMs": 0,
+                    "endMs": 10,
+                    "text": "Goodbye now, traveller."
+                  }
+                ]
+              },
+              "inflection": null,
+              "template": null,
+              "at": "<at>",
+              "assetIds": [
+                1
+              ]
+            },
+            "spokenHistory": [
+              {
+                "spokenAs": {
+                  "voice": "voice-speaker",
+                  "model": "fake-voice",
+                  "voiceFrom": "default",
+                  "applied": [
+                    "voice"
+                  ],
+                  "ignored": []
+                },
+                "cueMap": {
+                  "source": "concatenated",
+                  "spans": [
+                    {
+                      "cue": 0,
+                      "startMs": 0,
+                      "endMs": 10,
+                      "text": "Hello there, traveller."
+                    }
+                  ]
+                },
+                "inflection": null,
+                "template": null,
+                "at": "<at>",
+                "assetIds": [
+                  0
+                ]
+              },
+              {
+                "spokenAs": {
+                  "voice": "voice-speaker",
+                  "model": "fake-voice",
+                  "voiceFrom": "default",
+                  "applied": [
+                    "voice"
+                  ],
+                  "ignored": []
+                },
+                "cueMap": {
+                  "source": "concatenated",
+                  "spans": [
+                    {
+                      "cue": 0,
+                      "startMs": 0,
+                      "endMs": 10,
+                      "text": "Goodbye now, traveller."
+                    }
+                  ]
+                },
+                "inflection": null,
+                "template": null,
+                "at": "<at>",
+                "assetIds": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "event": "sessions:runStatus"
+          }
+        ],
+        "statements": 296,
+        "transactionStatements": 10,
+        "deletedFiles": []
+      },
+      {
+        "name": "first alternative selected again",
+        "outcome": "ok",
+        "requests": [],
+        "files": [
+          {
+            "index": 0,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 204,
+            "filename": "spoken-reply.wav",
+            "durationMs": 10,
+            "transcript": "Hello there, traveller.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          },
+          {
+            "index": 1,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 204,
+            "filename": "spoken-reply.wav",
+            "durationMs": 10,
+            "transcript": "Goodbye now, traveller.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          }
+        ],
+        "parts": [
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 2,
+            "content": "\"Hello there, traveller.\"",
+            "data": null
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 10,
+            "data": {
+              "assetId": 0,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 204,
+              "duration": 0.01
+            }
+          },
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 1,
+            "ordinal": 2,
+            "content": "\"Goodbye now, traveller.\"",
+            "data": null
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 1,
+            "ordinal": 10,
+            "data": {
+              "assetId": 1,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 204,
+              "duration": 0.01
+            }
+          }
+        ],
+        "spoken": {
+          "spokenAs": {
+            "voice": "voice-speaker",
+            "model": "fake-voice",
+            "voiceFrom": "default",
+            "applied": [
+              "voice"
+            ],
+            "ignored": []
+          },
+          "cueMap": {
+            "source": "concatenated",
+            "spans": [
+              {
+                "cue": 0,
+                "startMs": 0,
+                "endMs": 10,
+                "text": "Hello there, traveller."
+              }
+            ]
+          },
+          "inflection": null,
+          "template": null,
+          "at": "<at>",
+          "assetIds": [
+            0
+          ]
+        },
+        "spokenHistory": [
+          {
+            "spokenAs": {
+              "voice": "voice-speaker",
+              "model": "fake-voice",
+              "voiceFrom": "default",
+              "applied": [
+                "voice"
+              ],
+              "ignored": []
+            },
+            "cueMap": {
+              "source": "concatenated",
+              "spans": [
+                {
+                  "cue": 0,
+                  "startMs": 0,
+                  "endMs": 10,
+                  "text": "Hello there, traveller."
+                }
+              ]
+            },
+            "inflection": null,
+            "template": null,
+            "at": "<at>",
+            "assetIds": [
+              0
+            ]
+          },
+          {
+            "spokenAs": {
+              "voice": "voice-speaker",
+              "model": "fake-voice",
+              "voiceFrom": "default",
+              "applied": [
+                "voice"
+              ],
+              "ignored": []
+            },
+            "cueMap": {
+              "source": "concatenated",
+              "spans": [
+                {
+                  "cue": 0,
+                  "startMs": 0,
+                  "endMs": 10,
+                  "text": "Goodbye now, traveller."
+                }
+              ]
+            },
+            "inflection": null,
+            "template": null,
+            "at": "<at>",
+            "assetIds": [
+              1
+            ]
+          }
+        ],
+        "frames": [
+          {
+            "event": "sessionMessage",
+            "message": "<message>",
+            "parts": null,
+            "spoken": {
+              "spokenAs": {
+                "voice": "voice-speaker",
+                "model": "fake-voice",
+                "voiceFrom": "default",
+                "applied": [
+                  "voice"
+                ],
+                "ignored": []
+              },
+              "cueMap": {
+                "source": "concatenated",
+                "spans": [
+                  {
+                    "cue": 0,
+                    "startMs": 0,
+                    "endMs": 10,
+                    "text": "Hello there, traveller."
+                  }
+                ]
+              },
+              "inflection": null,
+              "template": null,
+              "at": "<at>",
+              "assetIds": [
+                0
+              ]
+            },
+            "spokenHistory": [
+              {
+                "spokenAs": {
+                  "voice": "voice-speaker",
+                  "model": "fake-voice",
+                  "voiceFrom": "default",
+                  "applied": [
+                    "voice"
+                  ],
+                  "ignored": []
+                },
+                "cueMap": {
+                  "source": "concatenated",
+                  "spans": [
+                    {
+                      "cue": 0,
+                      "startMs": 0,
+                      "endMs": 10,
+                      "text": "Hello there, traveller."
+                    }
+                  ]
+                },
+                "inflection": null,
+                "template": null,
+                "at": "<at>",
+                "assetIds": [
+                  0
+                ]
+              },
+              {
+                "spokenAs": {
+                  "voice": "voice-speaker",
+                  "model": "fake-voice",
+                  "voiceFrom": "default",
+                  "applied": [
+                    "voice"
+                  ],
+                  "ignored": []
+                },
+                "cueMap": {
+                  "source": "concatenated",
+                  "spans": [
+                    {
+                      "cue": 0,
+                      "startMs": 0,
+                      "endMs": 10,
+                      "text": "Goodbye now, traveller."
+                    }
+                  ]
+                },
+                "inflection": null,
+                "template": null,
+                "at": "<at>",
+                "assetIds": [
+                  1
+                ]
+              }
+            ]
+          }
+        ],
+        "statements": 142,
+        "transactionStatements": 0,
+        "deletedFiles": []
+      }
+    ]
+  },
+  "twoVoices": {
+    "steps": [
+      {
+        "name": "press",
+        "outcome": "ran",
+        "requests": [
+          {
+            "text": "The door creaked open.",
+            "voice": "voice-narrator",
+            "format": "wav",
+            "language": "en"
+          },
+          {
+            "text": "Hello there,",
+            "voice": "voice-speaker",
+            "format": "wav",
+            "language": "en"
+          },
+          {
+            "text": "she said. Rain fell on the mill.",
+            "voice": "voice-narrator",
+            "format": "wav",
+            "language": "en"
+          }
+        ],
+        "files": [
+          {
+            "index": 0,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 3404,
+            "filename": "spoken-reply.wav",
+            "durationMs": 210,
+            "transcript": "The door creaked open.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          },
+          {
+            "index": 1,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 3404,
+            "filename": "spoken-reply.wav",
+            "durationMs": 210,
+            "transcript": "Hello there,",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          },
+          {
+            "index": 2,
+            "kind": "audio",
+            "mime": "audio/wav",
+            "bytes": 204,
+            "filename": "spoken-reply.wav",
+            "durationMs": 10,
+            "transcript": "she said. Rain fell on the mill.",
+            "meta": {
+              "spoken": true,
+              "step": "spoken.words.speak"
+            }
+          }
+        ],
+        "parts": [
+          {
+            "type": "core:markdown",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 2,
+            "content": "The door creaked open. \"Hello there,\" she said. Rain fell on the mill.",
+            "data": null
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 10,
+            "data": {
+              "assetId": 0,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 3404,
+              "duration": 0.21
+            }
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 11,
+            "data": {
+              "assetId": 1,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 3404,
+              "duration": 0.21
+            }
+          },
+          {
+            "type": "core:audio",
+            "step": 0,
+            "revision": 0,
+            "ordinal": 12,
+            "data": {
+              "assetId": 2,
+              "mime": "audio/wav",
+              "name": "spoken-reply.wav",
+              "bytes": 204,
+              "duration": 0.01
+            }
+          }
+        ],
+        "spoken": {
+          "spokenAs": {
+            "voice": "voice-narrator",
+            "voices": [
+              "voice-narrator",
+              "voice-speaker"
+            ],
+            "model": "fake-voice",
+            "voiceFrom": "default",
+            "applied": [
+              "voice"
+            ],
+            "ignored": []
+          },
+          "cueMap": {
+            "source": "concatenated",
+            "spans": [
+              {
+                "cue": 0,
+                "startMs": 0,
+                "endMs": 10,
+                "text": "The door creaked open."
+              },
+              {
+                "cue": 1,
+                "startMs": 0,
+                "endMs": 10,
+                "text": "Hello there,",
+                "assetIndex": 1
+              },
+              {
+                "cue": 2,
+                "startMs": 0,
+                "endMs": 10,
+                "text": "she said. Rain fell on the mill.",
+                "assetIndex": 2
+              }
+            ]
+          },
+          "inflection": null,
+          "template": null,
+          "at": "<at>",
+          "assetIds": [
+            0,
+            1,
+            2
+          ]
+        },
+        "spokenHistory": null,
+        "frames": [
+          {
+            "event": "sessions:runStatus"
+          },
+          {
+            "event": "sessionMessage",
+            "message": "<message>",
+            "parts": [
+              {
+                "type": "core:markdown",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 2,
+                "data": null
+              },
+              {
+                "type": "core:audio",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 10,
+                "data": {
+                  "assetId": 0,
+                  "mime": "audio/wav",
+                  "name": "spoken-reply.wav",
+                  "bytes": 3404,
+                  "duration": 0.21
+                }
+              },
+              {
+                "type": "core:audio",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 11,
+                "data": {
+                  "assetId": 1,
+                  "mime": "audio/wav",
+                  "name": "spoken-reply.wav",
+                  "bytes": 3404,
+                  "duration": 0.21
+                }
+              },
+              {
+                "type": "core:audio",
+                "step": 0,
+                "revision": 0,
+                "ordinal": 12,
+                "data": {
+                  "assetId": 2,
+                  "mime": "audio/wav",
+                  "name": "spoken-reply.wav",
+                  "bytes": 204,
+                  "duration": 0.01
+                }
+              }
+            ],
+            "spoken": {
+              "spokenAs": {
+                "voice": "voice-narrator",
+                "voices": [
+                  "voice-narrator",
+                  "voice-speaker"
+                ],
+                "model": "fake-voice",
+                "voiceFrom": "default",
+                "applied": [
+                  "voice"
+                ],
+                "ignored": []
+              },
+              "cueMap": {
+                "source": "concatenated",
+                "spans": [
+                  {
+                    "cue": 0,
+                    "startMs": 0,
+                    "endMs": 10,
+                    "text": "The door creaked open."
+                  },
+                  {
+                    "cue": 1,
+                    "startMs": 0,
+                    "endMs": 10,
+                    "text": "Hello there,",
+                    "assetIndex": 1
+                  },
+                  {
+                    "cue": 2,
+                    "startMs": 0,
+                    "endMs": 10,
+                    "text": "she said. Rain fell on the mill.",
+                    "assetIndex": 2
+                  }
+                ]
+              },
+              "inflection": null,
+              "template": null,
+              "at": "<at>",
+              "assetIds": [
+                0,
+                1,
+                2
+              ]
+            },
+            "spokenHistory": null
+          },
+          {
+            "event": "sessions:runStatus"
+          }
+        ],
+        "statements": 295,
+        "transactionStatements": 10,
+        "deletedFiles": []
+      }
+    ]
+  }
+}

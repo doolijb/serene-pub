@@ -142,6 +142,10 @@ export const ownCardlessPlayerSeats = <S extends PlayerSeatLike>(
 ): S[] =>
 	(seats ?? []).filter((s) => isCardlessPlayerSeat(s) && isOwnPlayerSeat(s, userId))
 
+/** 🚧 `userId`'s own seats in play, carded or card-less, in the order given (position): every seat they write as (`isOwnPlayerSeat`). */
+export const ownPlayerSeats = <S extends PlayerSeatLike>(seats: readonly S[] | null | undefined, userId: number | null | undefined): S[] =>
+	(seats ?? []).filter((s) => isOwnPlayerSeat(s, userId))
+
 /**
  * 🚧 Whom the viewer writes as with no persona, as the composer writes it
  * after "Write as" (`ConversationComposerV1.playerLabel`): their own

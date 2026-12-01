@@ -16,7 +16,11 @@
  */
 
 import { REPLY_SENT_BY_ADAPTER } from "$lib/shared/constants/replyReceipt"
-import { isStatusText, type StatusText } from "@serene-pub/sdk"
+import {
+	isStatusText,
+	type RoutineLogEntryV1,
+	type StatusText
+} from "@serene-pub/sdk"
 
 /** The run row `pipelines:run` answers with, as this projection needs it. */
 export interface InspectedRun {
@@ -421,11 +425,16 @@ export function lastStatusOf(
  * **Run now**; a firing that did not run is a halted receipt with no nodes
  * whose reason is the whole sentence — _Skipped: already waiting_, _Skipped:
  * the clock jumped 3 days (more than 12 hours)_, _Paused after 12 runs in a
- * row_. Null for every other run.
+ * row_. A note the pub wrote into the routine log is the same halted receipt,
+ * its reason the whole sentence, like a skip. Null for every other run.
  */
 export interface RoutineLine {
-	/** `ran` a run; `skipped` or `paused` a firing that did not run. */
-	kind: "ran" | "skipped" | "paused"
+	/**
+	 * `ran` a run; `skipped` or `paused` a firing that did not run; `remarked`
+	 * a note the pub wrote into the routine log. Failed and stopped are a run's
+	 * outcome, read from the receipt.
+	 */
+	kind: Exclude<RoutineLogEntryV1["kind"], "failed" | "stopped">
 	/** "routine ‹name›, for ‹owner›" — a run's; null on a skip or pause. */
 	said: string | null
 	/** The registration it fired under. */
@@ -438,11 +447,34 @@ export function routineLineOf(receipt: unknown): RoutineLine | null {
 	const r = asRecord(asRecord(asRecord(receipt)?.meta)?.routine)
 	if (!r) return null
 	return {
-		kind: r.skipped === true ? "skipped" : r.paused === true ? "paused" : "ran",
+		kind:
+			r.skipped === true
+				? "skipped"
+				: r.paused === true
+					? "paused"
+					: r.remarked === true
+						? "remarked"
+						: "ran",
 		said: asString(r.said) ?? null,
 		registrationKey: asString(r.registrationKey) ?? null,
 		runNow: r.runNow === true
 	}
+}
+
+/** A routine-log line that is not a run: a skip, a pause or a note. A failure or a stop is a run. */
+export function isRoutineLineNotARun(
+	kind: RoutineLogEntryV1["kind"] | null | undefined
+): kind is "skipped" | "paused" | "remarked" {
+	return kind === "skipped" || kind === "paused" || kind === "remarked"
+}
+
+/** What a routine-log line that is not a run is called: "routine skipped", "routine paused", "routine note". */
+export function routineLineWords(kind: "skipped" | "paused" | "remarked"): string {
+	return kind === "skipped"
+		? "routine skipped"
+		: kind === "remarked"
+			? "routine note"
+			: "routine paused"
 }
 
 /**
@@ -480,7 +512,7 @@ export function verdict(
 	const at = node ? ` at ${node}` : ""
 	const whileDoing = opts.status ? ` while ${opts.status}` : ""
 
-	// A routine's firing that did not run (lane 6's inspector lines): the
+	// A routine's firing that did not run, or a note in the routine log: the
 	// reason is the whole sentence — "Skipped: already waiting."
 	const routine = routineLineOf(receipt)
 	if (routine && routine.kind !== "ran" && reason)

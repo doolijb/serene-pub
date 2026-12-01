@@ -250,6 +250,8 @@ export async function writeCastMember(
 		runId?: number | string | null
 		/** The turn's message; undefined when none. */
 		messageId?: number
+		/** The person who hears a refusal to date the session's first line. */
+		userId?: number | null
 	}
 ): Promise<
 	| {
@@ -327,6 +329,7 @@ export async function writeCastMember(
 				session: {
 					id: sessionId,
 					messageId: input.messageId,
+					saidTo: input.userId,
 					...(input.runId != null && input.messageId != null
 						? { ownAnchor: true }
 						: {})

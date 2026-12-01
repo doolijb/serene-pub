@@ -11,9 +11,11 @@
 	 */
 	import {
 		leftoverLineWords,
-		ownerSlugProblem,
 		variablesAtSeveralLevels
 	} from "$lib/client/admin/sections/variable-layouts/variableLayoutWords"
+	import { requestWithInterest } from "$lib/client/sockets/interest.svelte"
+	import { isOwnerSlugSentence, ownerSlugProblem } from "$lib/shared/ownerSlug"
+	import { useOwnerSlug } from "$lib/client/admin/ownerSlug.svelte"
 	import type { LeftoverStepState } from "$lib/client/components/pipelines/leftoverPicks.svelte"
 
 	type Step = Sockets.Pipelines.LeftoverPicks.Step
@@ -33,18 +35,35 @@
 	let { href, steps, stateOf, onclear, onmove, templateUnsaved }: Props =
 		$props()
 
+	// The pub's owner slug: its field is asked only while none is stored.
+	const pub = useOwnerSlug({ requestWithInterest })
+	const askOwner = $derived(pub.loaded && pub.ownerSlug === null)
 	let owners = $state<Record<string, string>>({})
+	/** What the field holds: what was typed, else the pub's suggestion. */
+	const ownerOf = (id: string) => owners[id] ?? pub.suggested ?? ""
 	let unsavedAsked = $state<Record<string, boolean>>({})
 	/** Owner slug fields the person has typed in or pressed on: only then is a problem shown. */
 	let ownerSeen = $state<Record<string, boolean>>({})
 	const ownerProblemOf = (id: string) =>
-		ownerSeen[id] ? ownerSlugProblem(owners[id] ?? "") : null
+		ownerSeen[id] ? ownerSlugProblem(ownerOf(id)) : null
 	function moveWithOwner(step: Step) {
 		const id = idOf(step)
 		ownerSeen[id] = true
-		if (ownerSlugProblem(owners[id] ?? "")) return
-		move(step, owners[id]!.trim())
+		if (ownerSlugProblem(ownerOf(id))) return
+		move(step, ownerOf(id).trim())
 	}
+	/** A refusal about the owner slug: the field is asked for again, and the stored slug is re-read. */
+	const ownerRefused = (refusal: string | undefined) =>
+		!!refusal && isOwnerSlugSentence(refusal)
+	const reloadedFor = new Set<string>()
+	$effect(() => {
+		for (const step of steps) {
+			const refusal = stateOf(step).refusal
+			if (!ownerRefused(refusal) || reloadedFor.has(refusal!)) continue
+			reloadedFor.add(refusal!)
+			pub.reload()
+		}
+	})
 	/** Variables with picks at more than one level, across every step shown here. */
 	const severalLevels = $derived(
 		variablesAtSeveralLevels(steps.flatMap((s) => s.picks))
@@ -95,6 +114,12 @@
 			</p>
 		{/each}
 		{#if step.canMoveIntoTemplate && step.picks.length}
+			{#if pub.loaded && !askOwner}
+				<!-- prettier-ignore -->
+				<p class="text-surface-600-400 text-xs" data-owner-slug-line>
+					Made under this pub's owner slug, <span class="font-mono">{pub.ownerSlug}</span> — change it in <a class="underline" href="/admin/general">Admin › General</a>.
+				</p>
+			{/if}
 			<div class="flex flex-wrap items-center gap-2">
 				<button
 					type="button"
@@ -114,15 +139,18 @@
 			<p role="alert" class="text-error-600-400 text-xs">
 				{st.refusal}
 			</p>
-			{#if st.needsOwner}
+			{#if askOwner && (st.needsOwner || ownerRefused(st.refusal))}
 				<div class="flex flex-wrap items-end gap-2">
 					<label class="flex flex-col gap-1 text-xs font-medium">
 						Owner slug
+						<span class="text-surface-600-400 font-normal">
+							Asked once and stored for the whole pub: every id made here is named under it.
+						</span>
 						<input
 							type="text"
 							class="input"
-							placeholder="acme"
-							value={owners[id] ?? ""}
+							placeholder="acme.lab"
+							value={ownerOf(id)}
 							aria-invalid={ownerProblem ? "true" : undefined}
 							aria-describedby={ownerProblem
 								? `owner-slug-problem-${i}`

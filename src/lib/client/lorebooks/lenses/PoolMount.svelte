@@ -87,6 +87,8 @@
 		line={bench.line}
 		branchName={bench.branchName}
 		bind:hasUnsavedChanges
+		bind:memoryLinesOpen={() => bench.memoryLinesOpen,
+		(open) => bench.setMemoryLinesOpen(open)}
 		suggestionsRequest={bench.suggestionsRequest}
 		onViewRelationships={advanced ? viewRelationships : undefined}
 	/>

@@ -1,0 +1,68 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/config/panel/ganged.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-ganged-KNlqG0/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/panel/ganged.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/panel/ganged.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/config/panel/ganged.int.test.ts (14 tests | 2 failed) 37080ms
+       × Story's reply sits it on its home read's step 162ms
+       × shows one field for Story's reply and its write reaches every member 400ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/ganged.int.test.ts > 'speakerInCast' > one switch per pipeline > Story's reply sits it on its home read's step
+AssertionError: expected 'gather.worldLore.read' to be 'gather.earlierScenes.read' // Object.is equality
+
+Expected: "gather.earlierScenes.read"
+Received: "gather.worldLore.read"
+
+ ❯ src/lib/server/pipelines/config/panel/ganged.int.test.ts:213:30
+    211|    const gang = gangedMembersOf(decls, nodes, PATH)!
+    212|    expect(step.key).toBe((await import("$lib/server/pipelines/config/p…
+    213|    expect(gang.home.nodeKey).toBe(HOME)
+       |                              ^
+    214|    expect(members.map((m) => m.nodeKey)).toEqual(expect.arrayContainin…
+    215|    expect(o.description).toBe(P_DESCRIPTION)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/ganged.int.test.ts > 'speakerInCast' > the session settings form follows the same one control > shows one field for Story's reply and its write reaches every member
+AssertionError: expected { kind: 'pipeline', …(4) } to match object { kind: 'pipeline', …(1) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "kind": "pipeline",
+-   "nodeKey": "gather.earlierScenes.read",
++   "nodeKey": "gather.worldLore.read",
+  }
+
+ ❯ src/lib/server/pipelines/config/panel/ganged.int.test.ts:314:39
+    312|    const before = await fieldsNow()
+    313|    expect(before).toHaveLength(1)
+    314|    expect((before[0] as any).address).toMatchObject({ kind: "pipeline"…
+       |                                       ^
+    315|    expect((before[0] as any).value).toBe(true)
+    316|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+   Start at  05:03:55
+   Duration  38.77s (transform 2.85s, setup 12ms, import 1.58s, tests 37.08s, environment 0ms)
+

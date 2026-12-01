@@ -99,7 +99,9 @@ const row = {
 			version: "1.0.0",
 			lorebookId: 5,
 			disabled: false,
-			state: "imported"
+			state: "imported",
+			removed:
+				"This update removed 3 entries and 1 cast member the plugin no longer ships. 4 of them were in use, so they were copied into the notes of 2 sessions."
 		},
 		{
 			slug: "keep",
@@ -151,6 +153,22 @@ describe("provided books on the plugin page", () => {
 		expect(sw("The Keep").closest("label")?.getAttribute("title")).toBe(
 			"Show this book again"
 		)
+	})
+
+	test("a book that lost rows in an update shows the sentence; one without shows none", async () => {
+		await render()
+		const items = Array.from(document.querySelectorAll("li")).filter((li) =>
+			li.textContent?.match(/Harbour|The Keep/)
+		)
+		const harbour = items.find((li) => li.textContent?.includes("Harbour"))!
+		const keep = items.find((li) => li.textContent?.includes("The Keep"))!
+		expect(
+			harbour.querySelector('[data-testid="provided-removed"]')
+				?.textContent
+		).toContain("This update removed 3 entries and 1 cast member")
+		expect(
+			keep.querySelector('[data-testid="provided-removed"]')
+		).toBeNull()
 	})
 
 	test("pressing a switch sends nothing; Save sends the event", async () => {

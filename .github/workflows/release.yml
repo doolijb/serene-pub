@@ -424,6 +424,30 @@ jobs:
                   fi
                   "$NODE_BIN" scripts/onnx-smoke.mjs "$PAYLOAD" --target "$TARGET"
 
+            # Starts the bundle's own server with the bundle's own Node on a
+            # small 0.5 (Postgres 16) database in a temp data folder and
+            # checks the first start converts it to Postgres 18
+            # (scripts/smoke-engine-conversion.mjs; the fixture is read from
+            # this checkout). Catches a prune that left the old engine or its
+            # pg_dump without a file the converter loads. Needs no network.
+            # Before signing: it writes nothing into the payload and checks
+            # the payload's file list is unchanged.
+            - name: Smoke-test the database engine conversion in the bundle
+              shell: bash
+              run: |
+                  if [ "$RUNNER_OS" = "macOS" ]; then
+                    PAYLOAD="$(ls -d dist/serene-pub-*-"$TARGET"/serene-pub/"Serene Pub.app"/Contents/Resources/app | head -1)"
+                  else
+                    PAYLOAD="$(ls -d dist/serene-pub-*-"$TARGET"/serene-pub/app | head -1)"
+                  fi
+                  NODE_BIN="$PAYLOAD/node"
+                  if [ "$RUNNER_OS" = "Windows" ]; then NODE_BIN="$PAYLOAD/node.exe"; fi
+                  if [ -z "$PAYLOAD" ] || [ ! -x "$NODE_BIN" ]; then
+                    echo "::error::no bundled Node at '$NODE_BIN' (scripts/dist-layout.js)"
+                    exit 1
+                  fi
+                  "$NODE_BIN" scripts/smoke-engine-conversion.mjs "$PAYLOAD"
+
             # Ad-hoc signature over the finished bundle — after the payload is
             # complete, before zipping; nothing may touch the .app after this.
             # Not notarized (see docs/install.md for the first-run unblock).

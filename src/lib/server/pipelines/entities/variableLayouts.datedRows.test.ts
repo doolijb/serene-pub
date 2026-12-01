@@ -337,6 +337,57 @@ describe("the Story calendar layout", () => {
 		)
 		expect(row("storyCalendar").codeDefault(full)).toBe(out)
 	})
+	it("prints a leap rule's exceptions and the closing sentence", async () => {
+		const source = row("storyCalendar").source
+		const three = {
+			months: [{ name: "Thaw", days: 30 }],
+			leap: {
+				every: 4,
+				month: 2,
+				furtherLevels: [
+					{ every: 100, addsLeapDay: false },
+					{ every: 400, addsLeapDay: true }
+				]
+			}
+		}
+		const out3 = await through("core:var/story-calendar@1", "storyCalendar", source, three)
+		expect(out3).toBe(
+			"Months: Thaw (30 days)\n" +
+				"Leap day: every 4 years, in month 2; not in years divisible by 100; again in years divisible by 400. The last of these that fits a year decides."
+		)
+		expect(row("storyCalendar").codeDefault(three)).toBe(out3)
+		const five = {
+			...three,
+			leap: {
+				...three.leap,
+				furtherLevels: [
+					...three.leap.furtherLevels,
+					{ every: 2000, addsLeapDay: false },
+					{ every: 4000, addsLeapDay: true }
+				]
+			}
+		}
+		const out5 = await through("core:var/story-calendar@1", "storyCalendar", source, five)
+		expect(out5).toBe(
+			"Months: Thaw (30 days)\n" +
+				"Leap day: every 4 years, in month 2; not in years divisible by 100; again in years divisible by 400; not in years divisible by 2000; again in years divisible by 4000. The last of these that fits a year decides."
+		)
+		expect(row("storyCalendar").codeDefault(five)).toBe(out5)
+	})
+	it("prints a one-level rule as the every-N-years line alone when furtherLevels is empty", async () => {
+		const one = {
+			months: [{ name: "Thaw", days: 30 }],
+			leap: { every: 4, month: 2, furtherLevels: [] }
+		}
+		const out = await through(
+			"core:var/story-calendar@1",
+			"storyCalendar",
+			row("storyCalendar").source,
+			one
+		)
+		expect(out).toBe("Months: Thaw (30 days)\nLeap day: every 4 years, in month 2")
+		expect(row("storyCalendar").codeDefault(one)).toBe(out)
+	})
 	it("prints months alone for a calendar with only months", async () => {
 		const only = { months: [{ name: "Thaw", days: 30 }] }
 		const out = await through(

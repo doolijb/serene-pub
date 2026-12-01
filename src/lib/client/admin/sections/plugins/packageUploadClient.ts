@@ -73,7 +73,11 @@ export async function uploadPackage(
 		await answer<PackageUploadPiece>(
 			fetchImpl,
 			`${PLUGIN_PACKAGE_UPLOAD_PATH}?upload=${id}&offset=${offset}`,
-			{ method: "PUT", body: file.slice(offset, end) }
+			{
+				method: "PUT",
+				headers: { "content-type": "application/octet-stream" },
+				body: file.slice(offset, end)
+			}
 		)
 		offset = end
 		opts.onProgress?.(offset, file.size)

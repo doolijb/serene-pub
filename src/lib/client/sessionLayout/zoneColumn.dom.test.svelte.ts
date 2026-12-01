@@ -44,6 +44,7 @@ Object.defineProperty(HTMLElement.prototype, "getBoundingClientRect", {
 
 const apps: ReturnType<typeof mount>[] = []
 afterEach(() => {
+	columnHeight = 0
 	for (const app of apps.splice(0)) unmount(app)
 	document.body.innerHTML = ""
 })
@@ -61,6 +62,19 @@ const panelOf = (
 		height,
 		priority: "normal"
 	}) as unknown as DrawnPanel
+
+let columnHeight = 0
+Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+	configurable: true,
+	get() {
+		return this.classList?.contains("zone-column") ? columnHeight : 0
+	}
+})
+
+const tallPanel = createRawSnippet((p: () => DrawnPanel) => ({
+	render: () =>
+		`<div class="ptabs"><div class="wtab-pane"><div data-sp-widget-box><div class="root" data-h="200" data-k="${p().key}"></div></div></div></div>`
+}))
 
 const panel = createRawSnippet((p: () => DrawnPanel) => ({
 	render: () => `<div class="body">${p().key}</div>`
@@ -196,5 +210,82 @@ describe("ZoneColumn", () => {
 		await new Promise((r) => setTimeout(r, 0))
 		flushSync()
 		expect(col.style.gridTemplateRows === before).toBe(false)
+	})
+})
+
+describe("ZoneColumn box overflow", () => {
+	const boxOf = (col: HTMLElement) =>
+		col.querySelector<HTMLElement>("[data-sp-widget-box]")!
+	const settle = async () => {
+		await new Promise((r) => setTimeout(r, 0))
+		flushSync()
+	}
+
+	test("no stamp before the column is measured", async () => {
+		const col = render([panelOf("b", "fit", "full")], 12, boxPanel)
+		await settle()
+		const cell = col.querySelector<HTMLElement>('[data-panel-key="b"]')!
+		expect(cell.getAttribute("data-box-overflow")).toBe(null)
+	})
+
+	test("a squeezed Fit panel's cell is stamped scroll, one holding its want hidden", async () => {
+		columnHeight = 340
+		const col = render(
+			[panelOf("a", "fit"), panelOf("b", "fit")],
+			12,
+			tallPanel
+		)
+		await settle()
+		await settle()
+		const stamp = (k: string) =>
+			col
+				.querySelector(`[data-panel-key="${k}"]`)!
+				.getAttribute("data-box-overflow")
+		// Two 200px wants in 328px: the first gets its want, the second is squeezed.
+		expect(stamp("a")).toBe("hidden")
+		expect(stamp("b")).toBe("scroll")
+	})
+
+	test("a Fill panel's box keeps its own overflow", async () => {
+		columnHeight = 340
+		const col = render([panelOf("c", "fill")], 12, tallPanel)
+		await settle()
+		expect(
+			col
+				.querySelector('[data-panel-key="c"]')!
+				.getAttribute("data-box-overflow")
+		).toBe(null)
+	})
+
+	test("the measure restores the box's styles exactly", async () => {
+		const col = render([panelOf("b", "fit", "full")], 12, boxPanel)
+		const box = boxOf(col)
+		box.style.setProperty("overflow-y", "scroll")
+		box.style.setProperty("contain", "paint")
+		const before = box.getAttribute("style")
+		const cell = col.querySelector<HTMLElement>('[data-panel-key="b"]')!
+		cell.appendChild(document.createElement("span"))
+		await settle()
+		expect(box.getAttribute("style")).toBe(before)
+		expect(box.style.getPropertyValue("overflow")).toBe("")
+	})
+
+	test("the measure reads with the box's overflow forced hidden", async () => {
+		const col = render([panelOf("b", "fit", "full")], 12, boxPanel)
+		const box = boxOf(col)
+		const root = box.querySelector<HTMLElement>(".root")!
+		const seen: string[] = []
+		const orig = root.getBoundingClientRect.bind(root)
+		Object.defineProperty(root, "getBoundingClientRect", {
+			configurable: true,
+			value: () => {
+				seen.push(box.style.getPropertyValue("overflow"))
+				return orig()
+			}
+		})
+		root.appendChild(document.createElement("span"))
+		await settle()
+		expect(seen.length).toBeGreaterThan(0)
+		expect(seen.every((v) => v === "hidden")).toBe(true)
 	})
 })

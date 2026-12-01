@@ -44,11 +44,22 @@ const domTests = ["src/**/*.dom.test.ts", "src/**/*.dom.test.svelte.ts"]
  * searches nothing there — no embedding connection is starred — and never
  * reaches the timeout). Pulled into their own sequential project rather than
  * budgeted per-file, because the contention is the suite's, not any one
- * file's to fix.
+ * file's to fix. The engine-conversion files run real conversions of about
+ * 1.4 GB peak each, inside the test process itself (the stages are Workers),
+ * so they never run beside one another or the rest.
  */
 const serialInt = [
 	"src/lib/server/pipelines/measure/**/*.int.test.ts",
-	"src/lib/server/pipelines/parity/**/*.int.test.ts"
+	"src/lib/server/pipelines/parity/**/*.int.test.ts",
+	"src/lib/server/db/engineConversion/convert.int.test.ts",
+	"src/lib/server/db/engineConversion/tableCheck.int.test.ts",
+	"src/lib/server/db/engineConversionBoot.int.test.ts",
+	"src/lib/server/db/engineConversion/boot.int.test.ts",
+	"src/lib/server/db/recoveryEngine.int.test.ts",
+	"src/lib/server/db/logTrim.int.test.ts",
+	"src/lib/server/attic/restorePath.int.test.ts",
+	"src/lib/server/attic/upgrade.engine.int.test.ts",
+	"scripts/check-db-lock.int.test.ts"
 ]
 
 /**

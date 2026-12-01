@@ -65,8 +65,11 @@
 
 import { annexWithoutPoints } from "$lib/server/sessions/annexChanges"
 import { and, asc, eq } from "drizzle-orm"
+import { effectiveRegistrations, onEvent } from "$lib/server/pipelines/registrations/resolve"
 import * as schema from "$lib/server/db/schema"
 import {
+	coreEvents,
+	eventIdOf,
 	isSettingDecision,
 	readComposerStates,
 	readTurnOrder,
@@ -76,10 +79,11 @@ import {
 } from "@serene-pub/sdk"
 import {
 	cascadeSessionFields,
-	genreFieldsFor,
 	getSessionGenre,
-	STANDARD_GENRE_ID
+	STANDARD_GENRE_ID,
+	type SessionGenre
 } from "$lib/server/pipelines/entities/sessionGenres"
+import { sessionProvisoValue } from "$lib/server/pipelines/entities/genreProvisos"
 import type { CoreHostServices } from "$lib/server/pipelines/runtime/host.types"
 import { channelsOf } from "$lib/server/messages/channels"
 import { sessionTimelineOf } from "$lib/server/lorebooks/timeline"
@@ -97,7 +101,11 @@ import {
 export async function resolveSessionSettings(
 	db: Db,
 	sessionId: number,
-	opts: { host?: CoreHostServices } = {}
+	opts: {
+		host?: CoreHostServices
+		/** The genre lookup to use in place of `getSessionGenre(db, genreId)`: the same answer, from a catalogue already read. */
+		genreOf?: (genreId: string) => Promise<SessionGenre | null>
+	} = {}
 ): Promise<SessionSettingsV1 | null> {
 	const [session] = await db
 		.select()
@@ -107,7 +115,7 @@ export async function resolveSessionSettings(
 	if (!session) return null
 
 	const genreId = session.genreId ?? STANDARD_GENRE_ID
-	const genre = await getSessionGenre(db, genreId)
+	const genre = await (opts.genreOf ?? ((id) => getSessionGenre(db, id)))(genreId)
 	const shape = genre?.shape
 
 	const [guests, tagRows, rebindRows, overrideRows, cast] = await Promise.all([
@@ -353,19 +361,19 @@ async function readCast(
 
 /**
  * 🚧 **Keep every turn** (owner rulings 2026-10-15, 2026-10-16; renamed from
- * Honour mode 2026-11-05, ★sl-4): the session's `keepEveryTurn` field
- * (`KEEP_EVERY_TURN_FIELD`), a key core reads as it reads `autoAdvance`.
- * `undefined` when the session's genre does not declare it — nothing it gates
- * applies there; otherwise `true` exactly when it is on. The one read of it:
- * the turn delete (`turnDeleteVerdict`, `turnDeleteRefusedThrough`). Sheets
- * are not its business — that is sheet latitude (`state/handEdits.ts`).
+ * Honour mode 2026-11-05, ★sl-4): the boolean field the session's genre names
+ * in `shape.provisos.turnKeeping`. `undefined` when the genre names none, or
+ * the field holds no value — nothing it gates applies there; otherwise `true`
+ * exactly when it is on. The one read of it: the turn delete
+ * (`turnDeleteVerdict`, `turnDeleteRefusedThrough`). Sheets are not its
+ * business — that is sheet latitude (`state/handEdits.ts`).
  */
 export async function sessionKeepsEveryTurn(
 	db: Db,
 	sessionId: number
 ): Promise<boolean | undefined> {
-	const keep = (await genreFieldsFor(db, sessionId)).keepEveryTurn
-	return keep === undefined ? undefined : keep === true
+	const p = await sessionProvisoValue(db, sessionId, "turnKeeping")
+	return !p || p.value === undefined ? undefined : p.value === true
 }
 
 /**
@@ -393,4 +401,41 @@ export function widgetSessionProjection(doc: SessionSettingsV1): {
 		channels: doc.channels,
 		cast: doc.cast
 	}
+}
+
+/**
+ * The session's turn order option: which registration on the Turn order
+ * asked event (`core:event/turn-order-asked@1`) runs for it. `null` is the
+ * default (the registration marked `default`).
+ *
+ * Owns the write of `sessions.turn_order_option` after create and branch (the
+ * only other writers, each a copy or a checked start). A key that is not one
+ * of the session's effective registrations on the event is refused with a
+ * sentence and nothing is written. The settings form (tc-1g) calls this; no
+ * socket event of its own.
+ */
+export async function setTurnOrderOption(
+	db: Db,
+	sessionId: number,
+	key: string | null
+): Promise<{ error?: string }> {
+	const [row] = await db
+		.select({ id: schema.sessions.id })
+		.from(schema.sessions)
+		.where(eq(schema.sessions.id, sessionId))
+		.limit(1)
+	if (!row) return { error: `Session ${sessionId} was not found.` }
+	if (key !== null) {
+		const resolved = await effectiveRegistrations(db, sessionId)
+		const options = resolved
+			? onEvent(resolved.effective, eventIdOf(coreEvents.turnOrderAsked))
+			: []
+		if (!options.some((r) => r.key === key))
+			return { error: "That turn order is not offered in this session." }
+	}
+	await db
+		.update(schema.sessions)
+		.set({ turnOrderOption: key })
+		.where(eq(schema.sessions.id, sessionId))
+	return {}
 }

@@ -48,11 +48,8 @@ const socketFor = (id: number) =>
 	}) as any
 
 const WEAK = [
-	["too short", "Ab!def"],
-	["too long", "Ab!" + "x".repeat(PASSPHRASE_MAX_LENGTH)],
-	["no uppercase", "correct!horse1"],
-	["no lowercase", "CORRECT!HORSE1"],
-	["no special character", "CorrectHorse12"]
+	["too short", "abcdefghijk"],
+	["too long", "x".repeat(PASSPHRASE_MAX_LENGTH + 1)]
 ] as const
 
 describe("users:create", () => {
@@ -80,7 +77,7 @@ describe("users:create", () => {
 		const { usersCreate } = await import("./users")
 		const res = await usersCreate.handler(
 			socketFor(admin.id),
-			{ username: "newcomer", passphrase: "Correct!Horse1" },
+			{ username: "newcomer", passphrase: "correct horse battery" },
 			noopEmit
 		)
 		expect(res.user.username).toBe("newcomer")

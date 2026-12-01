@@ -98,11 +98,12 @@ describe("pipeline store", () => {
 	})
 
 	it("round-trips a node's expose mark and swaps, so a reader finds them off the registry (R28)", async () => {
-		const { TURN_ORDER_BY_GENRE, STORY_TURN_ORDER_SPEC_ID } = await import("@serene-pub/core-catalog")
-		const doc = TURN_ORDER_BY_GENRE.find((t) => t.spec === STORY_TURN_ORDER_SPEC_ID)!.build()
+		// No core node offers swaps: a test-only pipeline whose `strategy` node does.
+		const { swapTargetSpec, SWAP_TARGET_NODE } = await import("$lib/server/pipelines/entities/swapTarget.fixture")
+		const doc = swapTargetSpec()
 		const saved = await saveDocument(db, { ...doc, id: "test:spec/expose-round-trip" }, { publish: true })
 		const back = await loadDocument(db, saved.specVersionId)
-		const strategy = back.nodes.find((n) => n.key === "decide.rules.strategy")!
+		const strategy = back.nodes.find((n) => n.key === SWAP_TARGET_NODE)!
 		expect(strategy.expose?.session).toBe(true)
 		expect(strategy.expose?.swaps).toContain("core:task/turn-manual@1")
 		expect(back.nodes.find((n) => n.key === "history")!.expose).toBeUndefined()

@@ -76,6 +76,13 @@ export interface CharacterRow {
 	readableMember: { castMemberId: number; lorebookId: number } | null
 	/** The card's tags; [] on a cast member's row. */
 	tags: { name: string; colorPreset: string | null }[]
+	/**
+	 * The same mark as `characters:get`'s `readOnly`: present exactly on a provided card's row — a card row
+	 * whose card is provided, or a cast member's row whose lorebook is a live provided lorebook (the two
+	 * targets of `providedCardProblem`). `reason` is that sentence. Absent on every other row. (A provided
+	 * card is a hidden carrier and never a card row, so today only the member row carries it.)
+	 */
+	readOnly?: { reason: string }
 }
 
 /** 🚧 What narrows a `characters:page` read. Absent keys narrow nothing. */

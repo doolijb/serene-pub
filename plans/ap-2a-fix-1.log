@@ -1,0 +1,94 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+(node:1574913) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ |dom| src/lib/client/lorebooks/providedBookReader.dom.test.ts (7 tests | 5 failed) 339ms
+     × opened, it keeps the header line, offers Duplicate, and draws no Clone or edit control 91ms
+     × its Book settings view shows the server's sentence, with no Clone and no field 24ms
+     × opened, it keeps the header line, offers Duplicate, and draws no Clone or edit control 47ms
+     × its Book settings view shows the server's sentence, with no Clone and no field 33ms
+     × its row offers Clone and no Duplicate; opened, its header has Clone 40ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/lorebooks/providedBookReader.dom.test.ts > a read-only provided lorebook of kind book, for an administrator > opened, it keeps the header line, offers Duplicate, and draws no Clone or edit control
+ FAIL  |dom| src/lib/client/lorebooks/providedBookReader.dom.test.ts > a read-only provided lorebook of kind book, for a member > opened, it keeps the header line, offers Duplicate, and draws no Clone or edit control
+AssertionError: expected [ 'Duplicate', 'main' ] to deeply equal [ 'Duplicate' ]
+
+- Expected
++ Received
+
+  [
+    "Duplicate",
++   "main",
+  ]
+
+ ❯ src/lib/client/lorebooks/providedBookReader.dom.test.ts:180:19
+    178|     document.querySelector('button[aria-label="Mundi World options"]')
+    179|    )
+    180|    expect(labels).toEqual(["Duplicate"])
+       |                   ^
+    181|   })
+    182|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |dom| src/lib/client/lorebooks/providedBookReader.dom.test.ts > a read-only provided lorebook of kind book, for an administrator > its Book settings view shows the server's sentence, with no Clone and no field
+ FAIL  |dom| src/lib/client/lorebooks/providedBookReader.dom.test.ts > a read-only provided lorebook of kind book, for a member > its Book settings view shows the server's sentence, with no Clone and no field
+AssertionError: expected <input …(6)></input> to be null
+
+- Expected:
+null
+
++ Received:
+<input
+  aria-invalid="false"
+  aria-required="true"
+  class="input w-full "
+  id="new-lorebook-name"
+  placeholder="Enter a name..."
+  type="text"
+/>
+
+ ❯ src/lib/client/lorebooks/providedBookReader.dom.test.ts:191:54
+    189|    )
+    190|    expect(text).not.toContain("Clone")
+    191|    expect(document.querySelector("input, textarea")).toBeNull()
+       |                                                      ^
+    192|   })
+    193|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |dom| src/lib/client/lorebooks/providedBookReader.dom.test.ts > a provided starter kit stays a primer row > its row offers Clone and no Duplicate; opened, its header has Clone
+AssertionError: expected null to be truthy
+
+- Expected:
+true
+
++ Received:
+null
+
+ ❯ openMenu src/lib/client/lorebooks/providedBookReader.dom.test.ts:139:18
+    137|
+    138| async function openMenu(trigger: Element | null) {
+    139|  expect(trigger).toBeTruthy()
+       |                  ^
+    140|  ;(trigger as HTMLButtonElement).click()
+    141|  await settle()
+ ❯ src/lib/client/lorebooks/providedBookReader.dom.test.ts:200:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 2 passed (7)
+   Start at  14:40:55
+   Duration  11.08s (transform 8.33s, setup 15ms, import 10.50s, tests 339ms, environment 116ms)
+

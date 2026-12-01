@@ -47,7 +47,7 @@ const carries = (reply: unknown, request: string) =>
 export function markHeldLine(heldBy: HeldBy, sessionId: number | null): string | null {
 	if (!heldBy) return null
 	const mark = heldBy.field === "enabled" ? "off" : "pinned"
-	const where = sessionId != null ? "in this session" : "on main"
+	const where = sessionId != null ? "in this session" : "on Main"
 	return (
 		`Saved to the entry, but an amendment dated ${heldBy.label} still decides ` +
 		`whether it is ${mark} ${where}. Edit or delete that amendment to change it from then on.`

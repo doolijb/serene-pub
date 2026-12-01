@@ -1,0 +1,47 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+(node:2012656) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2012649) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2012650) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ |dom| src/lib/client/lorebooks/entryWorkspace.versions.dom.test.svelte.ts (31 tests | 1 failed) 2390ms
+     × a railed entry's menu has no Pinned or Off 73ms
+6:59:03 PM [vite] (ssr) warning: invalid import "./${m}". A file extension must be included in the static part of the import. For example: import(`./foo/${bar}.js`).
+  Plugin: vite:dynamic-import-vars
+  File: /home/jody/github/serene-pub/src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/lorebooks/entryWorkspace.versions.dom.test.svelte.ts > the more-actions menu > a railed entry's menu has no Pinned or Off
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/lib/client/lorebooks/entryWorkspace.versions.dom.test.svelte.ts:764:5
+    762|     (m) => !m.closest("[data-lore-entry-zone]")
+    763|    ).length
+    764|   ).toBe(0)
+       |     ^
+    765|  })
+    766|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  1 failed | 128 passed (129)
+   Start at  18:58:50
+   Duration  23.78s (transform 26.38s, setup 93ms, import 34.59s, tests 33.76s, environment 613ms)
+

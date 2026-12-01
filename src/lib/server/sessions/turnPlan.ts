@@ -368,11 +368,11 @@ export async function skipWaitingTurn(
 		.where(eq(schema.sessionMessages.id, planRowId))
 	const { readTurnOrder } = await import("@serene-pub/sdk")
 	const [session] = await db
-		.select({ turnOrder: schema.sessions.turnOrder, turnTally: schema.sessions.turnTally })
+		.select({ turnOrder: schema.sessions.turnOrder, turnTally: schema.sessions.turnTally, genreId: schema.sessions.genreId })
 		.from(schema.sessions)
 		.where(eq(schema.sessions.id, sessionId))
 		.limit(1)
-	const core = session ?? { turnOrder: null, turnTally: null }
+	const core = session ?? { turnOrder: null, turnTally: null, genreId: null }
 	const stored = readTurnOrder(core)
 	const next = {
 		...stored,
@@ -387,10 +387,14 @@ export async function skipWaitingTurn(
 	 * never holds the round, and the routines that wait on it, open.
 	 */
 	{
-		const { readTurnTally, writeLaneTally, STORY_LANE } = await import("$lib/server/pipelines/routines/turnTally")
-		const lane = readTurnTally(core).lanes[STORY_LANE]
+		const { readTurnTally, writeLaneTally } = await import("$lib/server/pipelines/routines/turnTally")
+		const { MAIN_STORY_LANE, isStoryLane, laneOf, storyLanesOfGenre } = await import("$lib/server/channels/storyChannels")
+		const passed = stored.order.find((e) => e.ref === ref && e.via === "plan")
+		const passedLane = laneOf(passed?.channel)
+		const laneName = isStoryLane(storyLanesOfGenre(core.genreId), passedLane) ? passedLane : MAIN_STORY_LANE
+		const lane = readTurnTally(core).lanes[laneName]
 		if (lane && !(lane.turnsBy[ref] >= 1))
-			await writeLaneTally(db, sessionId, STORY_LANE, { ...lane, turnsBy: { ...lane.turnsBy, [ref]: 1 } })
+			await writeLaneTally(db, sessionId, laneName, { ...lane, turnsBy: { ...lane.turnsBy, [ref]: 1 } })
 	}
 	if (io) {
 		const { pushTurnOrder } = await import("$lib/server/sessions/turnOrderPush")

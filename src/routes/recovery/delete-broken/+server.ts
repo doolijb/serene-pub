@@ -34,10 +34,21 @@ export async function POST(event: RequestEvent) {
 			title: "Serene Pub — delete a set-aside database",
 			heading: "Delete this set-aside database?",
 			explain: [
+				...(dir.suspectTables && dir.suspectTables.length > 0
+					? [
+							`When this database was moved to the newer engine, the check found that ${
+								dir.suspectTables.length === 1
+									? dir.suspectTables[0]
+									: `${dir.suspectTables.slice(0, -1).join(", ")} and ${dir.suspectTables[dir.suspectTables.length - 1]}`
+							} may be missing rows: keep this original until that has been looked at.`
+						]
+					: []),
 				`${dir.name} (${formatBytes(dir.bytes)}) will be removed from ${paths.dataDir}, along with everything inside it.`,
 				dir.kind === "broken"
 					? "This is a database that was set aside by a restore or a start-fresh. It is the only copy of anything that was in it, and it may still be repairable with the PostgreSQL tools described in the troubleshooting guide."
-					: "This is what came out of a restore that did not open. It has never been the live database.",
+					: dir.kind === "restore-failed"
+						? "This is what came out of a restore that did not open. It has never been the live database."
+						: "This is your database as it was before Serene Pub moved it to a newer database engine. Without a backup file, it is the last way back to the older version of Serene Pub.",
 				"This cannot be undone. If you might want it later, download it first."
 			],
 			action: "/recovery/delete-broken",

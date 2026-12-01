@@ -62,6 +62,7 @@ import { splitExampleDialogues } from "$lib/server/lorebooks/retold"
 import type { EntryReading } from "$lib/server/state/entriesOnReading"
 import type { LineReading } from "$lib/server/state/reading"
 import { compareDates } from "$lib/shared/lorebooks/storyDate"
+import { castMemoryOf, type CastMemory } from "$lib/shared/lorebooks/castMemory"
 
 /** 🚧 A cast member as read: the character version in force on one reading, its followed fields read from its parent card version. */
 export interface MemberAsRead {
@@ -124,6 +125,12 @@ export interface MemberAsRead {
 	spriteSet: string | null
 	/** Card-only (the active card's tag names); [] when cardless. */
 	tags: string[]
+	/**
+	 * The in-force version's Memory (`castMemoryOf`); null when neither value
+	 * is set. Read only for the speaker's own lore reads
+	 * (`sessions/speakerMemory.ts`); the profile above never moves with it.
+	 */
+	memory: CastMemory | null
 }
 
 /** A reading, with the book it is of and whether that is the session's own notes, when the caller has them. */
@@ -138,6 +145,13 @@ export interface MemberAsReadOptions {
 	 * appearance later.
 	 */
 	appearance?: number | null
+	/**
+	 * The overlay chain and the ancestor lines already resolved for
+	 * `sessionId` (`readingAndChainOf`'s): used only together with `reading`,
+	 * and then no reading or chain statement runs.
+	 */
+	chain?: number[]
+	chainLines?: Map<number, Line>
 }
 
 /**
@@ -341,11 +355,18 @@ export function layerMemberAsRead(
 		spriteSets,
 		spriteSetsFrom,
 		spriteSet: member.spriteSet ?? null,
-		tags: card ? [...tags] : []
+		tags: card ? [...tags] : [],
+		memory: null
 	}
 }
 
 type VersionRow = typeof schema.characterVersions.$inferSelect
+
+/** The version's Memory, or null when neither value is set. */
+function memoryOfVersion(version: VersionRow): CastMemory | null {
+	const memory = castMemoryOf(version)
+	return memory.remembersAsOf || memory.nothingBefore ? memory : null
+}
 
 /** Each retold field's profile field: a retold field is followed when its profile field is in `follows`. */
 const PROFILE_FIELD_OF: Record<RetoldField, CharacterProfileField> = {
@@ -472,7 +493,8 @@ export function layerVersionAsRead(
 				? "card"
 				: null,
 		spriteSet: profile.spriteSet,
-		tags: parent ? [...tags] : []
+		tags: parent ? [...tags] : [],
+		memory: memoryOfVersion(version)
 	}
 }
 
@@ -486,38 +508,94 @@ const MEMBER_COLUMNS = {
 const loggedNoVersion = new Set<number>()
 const warnedOrphan = new Set<number>()
 
-/** The reading to read at and the overlay chain: `opts.reading`, else the session's, else Main at its head. */
-async function readingAndChainOf(
+/**
+ * The reading to read at and the overlay chain: `opts.reading`, else the
+ * session's, else Main at its head. With `reading`, `chain` and `chainLines`
+ * all given, they are returned as they are.
+ */
+export async function readingAndChainOf(
 	db: Db,
 	opts: MemberAsReadOptions
 ): Promise<{
 	reading: MemberReading
 	chain: number[]
 	chainLines: Map<number, Line>
+	/** The session's own reading as `sessionReadingOf` gives it; null when `reading` was given, or the session has no book. */
+	sessionReading: LineReading | null
 }> {
+	if (opts.reading && opts.chain && opts.chainLines)
+		return {
+			reading: opts.reading,
+			chain: opts.chain,
+			chainLines: opts.chainLines,
+			sessionReading: null
+		}
 	const { MAIN_HEAD } = await import("$lib/server/state/entriesOnReading")
-	const { sessionReadingOf, sessionCutsOf, overlayChainOf } = await import(
+	const { sessionReadingAndChainOf, sessionCutsOf, overlayChainOf } = await import(
 		"$lib/server/state/reading"
 	)
 	let reading: MemberReading | null = opts.reading ?? null
-	if (!reading && opts.sessionId != null) {
-		reading = await sessionReadingOf(db, opts.sessionId)
-		if (!reading) {
-			// No book to read (no own book either): Main at its head, with the session's own cuts.
-			const sessionCuts = await sessionCutsOf(db, opts.sessionId)
-			reading = sessionCuts.length
-				? { ...MAIN_HEAD, line: { ...MAIN_LINE, sessionCuts } }
-				: MAIN_HEAD
-		}
+	let chain: number[] = []
+	let sessionReading: LineReading | null = null
+	if (opts.sessionId != null) {
+		if (reading) chain = await overlayChainOf(db, opts.sessionId)
+		else
+			return readingAndChainHeldOf(
+				db,
+				opts.sessionId,
+				await sessionReadingAndChainOf(db, opts.sessionId)
+			)
 	}
 	reading ??= MAIN_HEAD
-	const chain =
-		opts.sessionId != null ? await overlayChainOf(db, opts.sessionId) : []
 	const chainLines =
 		opts.sessionId != null
 			? await ancestorLinesOf(db, opts.sessionId, chain, reading)
 			: new Map<number, Line>()
-	return { reading, chain, chainLines }
+	return { reading, chain, chainLines, sessionReading }
+}
+
+/**
+ * A session's reading and overlay chain, given the session's own reading
+ * (`held.reading`, null when it has no book) and chain: no book reads Main at
+ * its head with the session's cuts; each ancestor naming a line has that line
+ * resolved in `chainLines`. `branchAncestry` is the session's own when the
+ * caller holds it; absent, it is read.
+ */
+export async function readingAndChainHeldOf(
+	db: Db,
+	sessionId: number,
+	held: { reading: LineReading | null; chain: number[] },
+	branchAncestry?: typeof schema.sessions.$inferSelect.branchAncestry
+): Promise<{
+	reading: MemberReading
+	chain: number[]
+	chainLines: Map<number, Line>
+	sessionReading: LineReading | null
+}> {
+	const { MAIN_HEAD } = await import("$lib/server/state/entriesOnReading")
+	const { sessionCutsOf } = await import("$lib/server/state/reading")
+	let reading: MemberReading
+	if (held.reading) reading = held.reading
+	else {
+		// No book to read (no own book either): Main at its head, with the session's own cuts.
+		const sessionCuts = await sessionCutsOf(db, sessionId)
+		reading = sessionCuts.length
+			? { ...MAIN_HEAD, line: { ...MAIN_LINE, sessionCuts } }
+			: MAIN_HEAD
+	}
+	const chainLines = await ancestorLinesOf(
+		db,
+		sessionId,
+		held.chain,
+		reading,
+		branchAncestry
+	)
+	return {
+		reading,
+		chain: held.chain,
+		chainLines,
+		sessionReading: held.reading
+	}
 }
 
 /**
@@ -531,17 +609,23 @@ async function ancestorLinesOf(
 	db: Db,
 	sessionId: number,
 	chain: readonly number[],
-	reading: MemberReading
+	reading: MemberReading,
+	heldAncestry?: typeof schema.sessions.$inferSelect.branchAncestry
 ): Promise<Map<number, Line>> {
 	const out = new Map<number, Line>()
 	if (!chain.length) return out
 	const { lineOfBook, BranchRefusal } = await import("$lib/server/state/reading")
-	const [session] = await db
-		.select({ branchAncestry: schema.sessions.branchAncestry })
-		.from(schema.sessions)
-		.where(eq(schema.sessions.id, sessionId))
-		.limit(1)
-	const named = (session?.branchAncestry ?? []).filter(
+	const ancestry =
+		heldAncestry !== undefined
+			? heldAncestry
+			: (
+			await db
+				.select({ branchAncestry: schema.sessions.branchAncestry })
+				.from(schema.sessions)
+				.where(eq(schema.sessions.id, sessionId))
+				.limit(1)
+		)[0]?.branchAncestry
+	const named = (ancestry ?? []).filter(
 		(a): a is typeof a & { lineId: number } => a.lineId != null
 	)
 	if (!named.length) return out

@@ -1,0 +1,233 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-ImbiGh/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stdout | src/lib/server/pipelines/entities/publishedValues.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/pipelines/entities/publishedValues.int.test.ts (6 tests | 1 failed) 4795ms
+     × is the stored value of a declared key, else its default, and nothing else 20ms
+stdout | src/lib/server/sockets/sessions.editedLineRerun.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-edited-line-rerun-vwL125/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.editedLineRerun.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.editedLineRerun.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.editedLineRerun.int.test.ts (8 tests | 2 failed) 48273ms
+     × core-story-living · swipe while the replaced reply's sweep is running is refused; once it has finished the swipe goes through and nothing it filed outlives it 6300ms
+     × core-story-living · swipe after the owner stops the running sweep: it goes through and nothing the sweep filed outlives it 6238ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.editedLineRerun.int.test.ts > an edited line, with the sweep filing after each reply > core-story-living · swipe while the replaced reply's sweep is running is refused; once it has finished the swipe goes through and nothing it filed outlives it
+AssertionError: nothing filed from the replaced reply outlives the swipe: expected { …(2) } to deeply equal { goals: '', entries: [] }
+
+- Expected
++ Received
+
+  {
+-   "entries": [],
+-   "goals": "",
++   "entries": [
++     "The password",
++     "The Gate",
++   ],
++   "goals": "- [ ] Remember the password is apple",
+  }
+
+ ❯ swipeLeavesNothing src/lib/server/sockets/sessions.editedLineRerun.int.test.ts:359:102
+    357|   expect(swipePrompts.some((t) => t.includes("apple")), "the swipe's o…
+    358|   await settle()
+    359|   expect(await keptWords(ctx.sessionId), "nothing filed from the repla…
+       |                                                                                                      ^
+    360|   const before = compiled.length
+    361|   answer = `"Banana it is," Wren says.`
+ ❯ src/lib/server/sockets/sessions.editedLineRerun.int.test.ts:381:4
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.editedLineRerun.int.test.ts > an edited line, with the sweep filing after each reply > core-story-living · swipe after the owner stops the running sweep: it goes through and nothing the sweep filed outlives it
+AssertionError: nothing filed from the replaced reply outlives the swipe: expected { …(2) } to deeply equal { goals: '', entries: [] }
+
+- Expected
++ Received
+
+  {
+-   "entries": [],
+-   "goals": "",
++   "entries": [
++     "The password",
++     "The Gate",
++     "The password",
++     "The Gate",
++   ],
++   "goals": "- [ ] Remember the password is apple",
+  }
+
+ ❯ swipeLeavesNothing src/lib/server/sockets/sessions.editedLineRerun.int.test.ts:359:102
+    357|   expect(swipePrompts.some((t) => t.includes("apple")), "the swipe's o…
+    358|   await settle()
+    359|   expect(await keptWords(ctx.sessionId), "nothing filed from the repla…
+       |                                                                                                      ^
+    360|   const before = compiled.length
+    361|   answer = `"Banana it is," Wren says.`
+ ❯ src/lib/server/sockets/sessions.editedLineRerun.int.test.ts:395:4
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |int| src/lib/server/pipelines/entities/publishedValues.int.test.ts > session.fields > is the stored value of a declared key, else its default, and nothing else
+AssertionError: expected { autoAdvance: 'round', …(12) } to deeply equal { tone: 'grim', roundWorth: 5, …(7) }
+
+- Expected
++ Received
+
+@@ -7,10 +7,14 @@
+    },
+    "autoAdvance": "round",
+    "characterDetail": "full",
+    "difficulty": "normal",
+    "narratorInterjections": "off",
++   "ownerSheetLatitude": "all-any",
+    "roundWorth": 5,
++   "sessionLanguage": "",
+    "sideCast": false,
++   "speechNarratorVoice": "",
++   "speechReadAloud": "off",
+    "tone": "grim",
+    "turnMode": "rules",
+  }
+
+ ❯ src/lib/server/pipelines/entities/publishedValues.int.test.ts:182:30
+    180|   // Stored wins; unstored declared keys resolve to their defaults
+    181|   // (B16x); the undeclared key never arrives.
+    182|   expect(doc.session.fields).toEqual({
+       |                              ^
+    183|    tone: "grim",
+    184|    roundWorth: 5,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 25 passed (27)
+      Tests  3 failed | 300 passed (303)
+   Start at  04:25:42
+   Duration  180.83s (transform 7.53s, setup 160ms, import 29.39s, tests 481.26s, environment 6ms)
+

@@ -25,6 +25,8 @@ import {
 	toLoreEntry
 } from "./host.helpers"
 import type { HostReadArgs } from "./host.types"
+import { createRunReads, type RunReads } from "./runReads"
+import { castWriteEpoch } from "./sessionCastWrites"
 import {
 	loadEntryKnowledge,
 	noteKnowledgeDrop,
@@ -33,8 +35,6 @@ import {
 } from "$lib/server/lorebooks/entryKnowledge"
 
 import {
-	REPLACED_DAY_CAP,
-	fitSummaries,
 	historyDaysInCast,
 	loadSessionSceneCasts,
 	loadSpeakerOfRef,
@@ -44,6 +44,18 @@ import {
 	type SessionSceneCasts,
 	type SpeakerInCastRead
 } from "$lib/server/sessions/speakerInCast"
+import {
+	memoryCandidates,
+	memoryOfSpeaker,
+	noteSpeakerMemory,
+	speakerMemoryApplies,
+	speakerMemoryRows,
+	type MemoryMember,
+	type SpeakerMemoryNote
+} from "$lib/server/sessions/speakerMemory"
+import { speakerMemoryReadingOf, type LineReading } from "$lib/server/state/reading"
+import type { CastMemory } from "$lib/shared/lorebooks/castMemory"
+import type { StoryDate } from "$lib/shared/lorebooks/storyDate"
 
 /**
  * 🚧 The participant ref a turn's speaker is read as: `seated-member:<member>`
@@ -109,6 +121,92 @@ export async function speakerInCastOf(
 	return speakerInCastReadOf(casts, speaker)
 }
 
+/**
+ * 🚧 What the run holds of a speaker's Memory, kept on the host's
+ * `lorebookReads` map under one key per session and participant ref: the
+ * Memory, the reading the speaker reads lore at (the session's with the line
+ * and moment swapped), the speaker's name and the line's name for the receipt.
+ */
+export interface CarriedSpeakerMemory {
+	name: string
+	memory: CastMemory
+	reading: LineReading
+	line: string
+	/** The History entry ids behind this session's scenes, kept whatever *Remembers as of* cuts; empty when no *Remembers as of* is set. */
+	lived: number[]
+}
+
+const speakerMemoryKey = (sessionId: number, ref: string): string =>
+	`speaker-memory:${sessionId}:${ref}`
+
+/**
+ * The speaker's Memory, resolved once per run, ref and cast-write epoch,
+ * whichever read asks first; each caller decides with its own `speakerMemory`
+ * param whether to use it. The session's reading comes first (the caller's, or
+ * the run's): none, or the Timeline off, answers null before `members` is asked.
+ * Then no statement is spent unless a member at that reading carries a Memory:
+ * the member through the speaker-in-cast read's own memo, then the swapped
+ * reading and the line's name. While a host write or a `castWrite` is in
+ * flight the memo is neither read nor written; every answer is a
+ * `structuredClone`.
+ */
+export async function speakerMemoryOfRun(
+	db: HostReadArgs["db"],
+	sessionId: number,
+	ref: string,
+	reads: Map<string, Promise<any>>,
+	runReads: RunReads,
+	members: () => Promise<Iterable<MemoryMember>>,
+	sessionReadingGiven?: LineReading | null
+): Promise<CarriedSpeakerMemory | null> {
+	const load = async (): Promise<CarriedSpeakerMemory | null> => {
+		const sessionReading =
+			sessionReadingGiven !== undefined
+				? sessionReadingGiven
+				: (await runReads.sessionReadingAndChain(sessionId)).reading
+		if (!sessionReading || sessionReading.timelineOff === true) return null
+		const candidates = memoryCandidates(await members(), ref)
+		if (!candidates.length) return null
+		const who = await memoPerRun(
+			reads,
+			`speaker-in-cast:${sessionId}:${ref}`,
+			() => loadSpeakerOfRef(db, sessionId, ref)
+		)
+		const memory = memoryOfSpeaker(candidates, who?.memberId ?? null)
+		if (!who || !memory) return null
+		const reading = await speakerMemoryReadingOf(
+			db,
+			sessionReading,
+			memory.remembersAsOf
+		)
+		const branchId = memory.remembersAsOf?.branchId ?? null
+		const [branch] =
+			branchId !== null && reading.branchId === branchId
+				? await db
+						.select({ name: schema.lorebookBranches.name })
+						.from(schema.lorebookBranches)
+						.where(eq(schema.lorebookBranches.id, branchId))
+						.limit(1)
+				: []
+		const lived = memory.remembersAsOf
+			? (await sessionSceneCastsOf(db, sessionId, reads)).scenes
+					.filter((sc) => sc.historyEntryId !== null)
+					.map((sc) => sc.historyEntryId as number)
+			: []
+		return {
+			name: who.name,
+			memory,
+			reading,
+			line: branch?.name ?? "the main line",
+			lived
+		}
+	}
+	if (runReads.bypassed()) return load()
+	const key = `${speakerMemoryKey(sessionId, ref)}:${castWriteEpoch()}`
+	const found = await memoPerRun(reads, key, load)
+	return found === null ? null : structuredClone(found)
+}
+
 const HISTORY_LEFT_OUT = new WeakMap<object, number>()
 
 /** 🚧 Records how many history entries a timeline-off read left out, on the rows it returns. */
@@ -131,7 +229,8 @@ export function historyLeftOutReceipt(rows: unknown): string | undefined {
 
 export async function readLorebookEntries(
 	{ db, scope, node, q }: HostReadArgs,
-	lorebookReads: Map<string, Promise<any>>
+	lorebookReads: Map<string, Promise<any>>,
+	runReads: RunReads = createRunReads(db)
 ): Promise<unknown> {
 	// The session's lorebook, or nothing. A pipeline cannot name a
 	// lorebook it was not triggered against — lore is session-scoped
@@ -188,9 +287,6 @@ export async function readLorebookEntries(
 	 * and no amendment exists, so a book with no lines reads
 	 * exactly what it always did — the parity corpus pins it.
 	 */
-	const { sessionReadingOf } = await import(
-		"$lib/server/state/reading"
-	)
 	const {
 		MAIN_HEAD,
 		amendedFieldNames,
@@ -201,7 +297,7 @@ export async function readLorebookEntries(
 	// The session's reading: of the attached book, or of its own
 	// notes when it reads them alone (a fold can leave it on a line
 	// of them). Beside an attached book the notes read at their head.
-	const readingOrNone = await sessionReadingOf(db, sessionId)
+	const readingOrNone = (await runReads.sessionReadingAndChain(sessionId)).reading
 	const sessionReading = readingOrNone ?? MAIN_HEAD
 	// 🚧 `seated-member:<memberId>` is accepted (seat-cast S2) and
 	// answered in the card form the subject reads. A member nobody
@@ -233,7 +329,17 @@ export async function readLorebookEntries(
 			? (cardlessSeat.castMemberId ?? null)
 			: null
 	)
-	const readBook = async (bookId: number, reading: any) => {
+	/**
+	 * `reading` is where the book's ENTRIES and overlays are read; `castReading`
+	 * where its cast is (names, tags, cards). They are one reading except for a
+	 * speaker with a Memory, whose entries swap to the Memory's line and moment
+	 * while the cast stays the session's.
+	 */
+	const readBook = async (
+		bookId: number,
+		reading: any,
+		castReading?: any
+	) => {
 	/**
 	 * **The book is read once per run** (plan C4). A respond turn asks
 	 * this case up to six times — the three keyword lanes, the vector and
@@ -252,7 +358,11 @@ export async function readLorebookEntries(
 	 * sees the room. No content hash moves — the rows are the rows the
 	 * reads always produced.
 	 */
-	const bookKey = `${sessionId}:${bookId}:${JSON.stringify(reading)}`
+	const bookKey =
+		`${sessionId}:${bookId}:${JSON.stringify(reading)}` +
+		(castReading === undefined
+			? ""
+			: `:cast:${JSON.stringify(castReading)}`)
 	let bookPending = lorebookReads.get(bookKey)
 	if (!bookPending) {
 		bookPending = (async () => {
@@ -357,7 +467,7 @@ export async function readLorebookEntries(
 			const memberReads = await membersAsRead(
 				db,
 				bindings.map((b) => b.id),
-				{ reading }
+				{ reading: castReading ?? reading }
 			)
 			const atReading = bindings.map((b) => {
 				const read = memberReads.get(b.id)
@@ -573,6 +683,7 @@ export async function readLorebookEntries(
 				amended,
 				entryOf,
 				asSession,
+				memberReads,
 				boundCharacterOf,
 				castMemberOf,
 				entrySourceHash,
@@ -595,6 +706,7 @@ export async function readLorebookEntries(
 		castMemberOf,
 		entrySourceHash,
 		isCharacterLoreEntryVisible,
+		memberReads,
 		scans
 	} = await bookPending
 
@@ -868,6 +980,7 @@ export async function readLorebookEntries(
 		outTypes,
 		entryOf,
 		asSession,
+		memberReads,
 		isCharacterLoreEntryVisible
 	}
 	}
@@ -884,6 +997,90 @@ export async function readLorebookEntries(
 				bookId === readingOrNone?.lorebookId ? sessionReading : MAIN_HEAD
 			)
 		)
+	/**
+	 * 🚧 The speaker's Memory (`sessions/speakerMemory.ts`; on unless the query
+	 * says `speakerMemory: false`). The session-reading read above already holds
+	 * the book's members as the session reads them, so whether the speaker has a
+	 * Memory is known without a statement: no candidate carries one, nothing
+	 * more is read. Only then is the speaker's member resolved (the speaker-in-cast
+	 * read's own memoised load) and, with *Remembers as of*, the book is read
+	 * once more at the swapped line and moment (cast still at the session's
+	 * reading). *Nothing before* and the History days behind this session's
+	 * scenes are applied to those rows, once, here. The Timeline off ignores it.
+	 */
+	let memoryNote: SpeakerMemoryNote | undefined
+	let carriedMemory: CarriedSpeakerMemory | null = null
+	const memoryRef = lorebookSpeakerRef(speaker)
+	if (
+		readingOrNone &&
+		memoryRef !== null &&
+		speakerMemoryApplies({
+			param: q.speakerMemory,
+			ref: memoryRef,
+			timelineOff: readingOrNone.timelineOff === true
+		})
+	) {
+		const sessionRead = read.get(readingOrNone.lorebookId)
+		if (sessionRead) {
+			const carried = await speakerMemoryOfRun(
+				db,
+				sessionId,
+				memoryRef,
+				lorebookReads,
+				runReads,
+				async () => sessionRead.memberReads.values(),
+				readingOrNone
+			)
+			carriedMemory = carried
+			if (carried) {
+				const bookId = readingOrNone.lorebookId
+				const { memory } = carried
+				let own = sessionRead
+				let behindIds = new Set<number>()
+				if (memory.remembersAsOf) {
+					own = await readBook(bookId, carried.reading, sessionReading)
+					behindIds = new Set(
+						(await sessionSceneCastsOf(db, sessionId, lorebookReads)).scenes
+							.filter((sc) => sc.historyEntryId !== null)
+							.map((sc) => sc.historyEntryId as number)
+					)
+				}
+				const pairs = (r: typeof sessionRead) =>
+					r.out.map((e, i) => ({ e, t: r.outTypes[i] }))
+				const { rows, barLeftOut } = speakerMemoryRows({
+					own: pairs(own),
+					session: pairs(sessionRead),
+					behindIds,
+					nothingBefore: memory.nothingBefore
+				})
+				// A History day of the speaker's own read is marked as read at
+				// the Memory (a new object: the book reads are shared), so a
+				// prompt never dates the present from it. The days behind this
+				// session's scenes come from the session's reading, unmarked.
+				const ownRows = new Set<unknown>(own.out)
+				read.set(bookId, {
+					...own,
+					out: rows.map((r) =>
+						memory.remembersAsOf &&
+						r.e.source === "history" &&
+						ownRows.has(r.e)
+							? { ...r.e, asRemembered: true }
+							: r.e
+					),
+					outTypes: rows.map((r) => r.t)
+				})
+				memoryNote = {
+					name: carried.name,
+					asOf: memory.remembersAsOf
+						? { line: carried.line, date: memory.remembersAsOf.date }
+						: null,
+					bar: memory.nothingBefore
+						? { date: memory.nothingBefore, leftOut: barLeftOut }
+						: null
+				}
+			}
+		}
+	}
 	/**
 	 * The union, still world, then character, then history
 	 * (the order one book's listing has always had): the books
@@ -1017,7 +1214,6 @@ export async function readLorebookEntries(
 				if (judged.kind === "speaker") {
 					const days = historyDaysInCast(judged.view)
 					let shown = 0
-					let cut = 0
 					let dropped = 0
 					const kept: any[] = []
 					for (const e of out) {
@@ -1032,20 +1228,14 @@ export async function readLorebookEntries(
 							leftOut.add(e.id)
 							continue
 						}
-						const fit = fitSummaries(
-							day.summaries,
-							REPLACED_DAY_CAP * String(e.content ?? "").length
-						)
 						shown++
-						if (fit.cut) cut++
-						kept.push({ ...e, content: fit.text })
+						kept.push({ ...e, content: day.summaries.join("\n\n") })
 					}
 					out = kept
 					inCastHistory = {
 						kind: "judged",
 						name: judged.view.name,
 						shown,
-						cut,
 						leftOut: dropped
 					}
 				} else inCastHistory = { kind: "reads-all" }
@@ -1082,7 +1272,14 @@ export async function readLorebookEntries(
 		const { readGraphEntryLinks, loreLinkRowsOf } =
 			await import("$lib/server/utils/graphEntryLinks")
 		const standing =
-			(await readGraphEntryLinks(db, sessionId)) ?? []
+			(await readGraphEntryLinks(
+				db,
+				sessionId,
+				// A speaker with a Memory is told only of the links formed by then.
+				memoryNote && carriedMemory
+					? { edgeReadingOf: async () => carriedMemory!.reading }
+					: undefined
+			)) ?? []
 		const listed = new Set(out.map((e) => e.id))
 		const farIds = [
 			...new Set(
@@ -1147,5 +1344,6 @@ export async function readLorebookEntries(
 	if (knowledgeDrop) noteKnowledgeDrop(out, knowledgeDrop)
 	if (historyLeft > 0) noteHistoryLeftOut(out, historyLeft)
 	if (inCastHistory) noteInCastHistory(out, inCastHistory)
+	if (memoryNote) noteSpeakerMemory(out, memoryNote)
 	return out
 }

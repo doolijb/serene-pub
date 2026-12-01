@@ -25,7 +25,7 @@
  */
 import { and, eq } from "drizzle-orm"
 import { isDeepStrictEqual } from "node:util"
-import { isSettingDecision, type RegistrationValues } from "@serene-pub/sdk"
+import { CORE_EVENTS, eventIdOf, isSettingDecision, type RegistrationValues } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
 import type { Decl, VariableKey } from "$lib/server/pipelines/config/panel/types"
 import { effectiveRegistrations } from "$lib/server/pipelines/registrations/resolve"
@@ -82,6 +82,22 @@ export async function registrationValueLayers(
 			let session: RegistrationValues | null = null
 			for (const row of resolved.rows.session)
 				if (row.key === reg.key && !row.dropped) session = merge(session, valuesOf(row.values))
+			// ⏳ A layer's values written under the per-event turn-order keys are read for its option: the stored-data pass moves only administrator preset rows, so a plugin preset's rows and a left session's rows still sit on those keys.
+			if (reg.trigger.family === "event" && reg.trigger.event === eventIdOf(CORE_EVENTS.turnOrderAsked)) {
+				const { turnOrderChoicesOf, oldTurnOrderValues } = await import("$lib/server/sessions/turnControlsMapping")
+				const handle = await turnOrderChoicesOf(resolved.genreId)
+				const option = handle?.options.find((o) => o.spec === reg.pipeline)
+				if (handle && option) {
+					const from = { handle, ownKey: reg.key, advise: option.strategy.startsWith("core:oracle/turn-advise") }
+					const genreChanges = resolved.rows.genre.filter((r) => !registers(r)).map((r) => ({ ...r, key: baseKeyOf(r.key) }))
+					if (!genreChanges.some((r) => r.key === reg.key))
+						genre = merge(genre, valuesOf(oldTurnOrderValues(genreChanges, from)))
+					if (!resolved.rows.preset.some((r) => r.key === reg.key))
+						preset = valuesOf(oldTurnOrderValues(resolved.rows.preset, from))
+					if (!resolved.rows.session.some((r) => r.key === reg.key))
+						session = valuesOf(oldTurnOrderValues(resolved.rows.session, from))
+				}
+			}
 			return { key: reg.key, instance, genre, preset, session }
 		}
 	}

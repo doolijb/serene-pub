@@ -778,10 +778,12 @@ export function providerBindings(): Bindings {
 
 		/**
 		 * 🚧 **Speak** (speech build, seam S3) — the line's cues in, one audio file
-		 * out. The host does the work (`dispatchSpeech`): it groups the cues by
-		 * voice and inflection, renders each group through the line template,
-		 * resolves the voice, calls the Narration loadout's model once per group,
-		 * joins the audio and stores it (spoken, owned by the session's owner).
+		 * per voice group out. The host does the work (`dispatchSpeech`): it groups
+		 * the cues by voice and inflection, renders each group through the line
+		 * template, resolves the voice, calls the Narration loadout's model once per
+		 * group, and stores each group's audio as a file (spoken, owned by the
+		 * session's owner). `media` carries every file in play order; `audio` and
+		 * `main` carry the first.
 		 *
 		 * ⚠ **Any failure is "nothing spoken", never an error.** The step runs after
 		 * the reply is saved, and a voice that could not be made must not turn a
@@ -796,7 +798,7 @@ export function providerBindings(): Bindings {
 		"core:oracle/speak@1": reads<typeof C.speak>(
 			async (input: NodeInput<typeof C.speak>, ctx: OracleCtx) => {
 				const none = (cueMap: unknown = { source: "none", spans: [] }) =>
-					ok({ main: null, audio: null, cueMap, spokenAs: null, meta: null })
+					ok({ main: null, audio: null, media: null, cueMap, spokenAs: null, meta: null })
 				const cues = Array.isArray(input?.cues) ? input.cues : []
 				const text = typeof input?.text === "string" ? input.text : ""
 				if (!cues.length && !text.trim()) return none()
@@ -844,6 +846,7 @@ export function providerBindings(): Bindings {
 				return ok({
 					main: result.audio,
 					audio: result.audio,
+					media: Array.isArray(result.media) && result.media.length ? result.media : [result.audio],
 					cueMap: result.cueMap ?? { source: "none", spans: [] },
 					spokenAs: result.spokenAs ?? null,
 					meta: result.meta ?? null

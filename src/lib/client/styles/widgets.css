@@ -991,7 +991,8 @@ button[data-widget-part~="messages.turn-line-status"]:focus-visible {
    one muted sentence under the line, wrapped, never cut; and that Continue
    is the quieter, tonal button — moving past someone is not the usual
    press. */
-[data-widget-part~="messages.turn-line-skip"] {
+[data-widget-part~="messages.turn-line-skip"],
+[data-widget-part~="messages.turn-line-standstill"] {
 	color: light-dark(var(--color-surface-600), var(--color-surface-400));
 	font-size: calc(0.75rem * var(--text-scaling));
 	line-height: calc(calc(1.25 / 0.75) * var(--text-scaling));
@@ -1623,8 +1624,11 @@ button[data-widget-part~="messages.composer-persona"] {
    names whom one writes as, and a row per persona. */
 [data-widget-part~="messages.composer-persona-menu"] {
 	border-radius: var(--radius-container);
+	background-color: light-dark(var(--color-surface-100), var(--color-surface-900));
 	min-width: 200px;
 	padding: calc(var(--spacing) * 2);
+	--tw-shadow: 0 20px 25px -5px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 8px 10px -6px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+	box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
 }
 /* `space-y-1`, as weightless as the utility's `:where()`. */
 :where([data-widget-part~="messages.composer-persona-menu"] > :not(:last-child)) {
@@ -2094,6 +2098,42 @@ button[data-widget-part~="messages.composer-persona"] {
 	[data-widget-part~="messages.composer-icon-button"] {
 		width: calc(var(--spacing) * 11);
 		height: calc(var(--spacing) * 11);
+	}
+}
+/* The footer's controls on one row in a phone-width widget. The row is the
+   persona chip (~70px with its name) + Actions (~65) + Attach, Preview, More
+   (44 each) + Send (~84 with its word) + gaps, ~379px: a 400px phone leaves
+   ~334px, so it wraps. The persona as its face (44) and Send as its icon (44)
+   give 44 + ~65 + 44 x 4 + 5 gaps x 4px = ~305px, which fits. A 360px phone
+   (~294px) can still wrap: the footer keeps its flex-wrap for that. Nothing
+   is hidden that has no other way in: the persona keeps its aria-label and
+   title and the field's placeholder names it; Send and Stop keep their word
+   as the accessible name. Placed after the coarse block so its padding wins
+   at equal specificity; the minimal skin's own rules (higher specificity) win
+   for that skin. */
+@container sp-widget (width < 30rem) {
+	[data-widget-part~="messages.composer-persona"] {
+		min-inline-size: calc(var(--spacing) * 11);
+		justify-content: center;
+		padding: 0;
+	}
+	[data-widget-part~="messages.composer-persona-name"],
+	[data-widget-part~="messages.composer-persona"] > sp-icon[name="chevron-down"] {
+		display: none;
+	}
+	[data-widget-part~="messages.composer-send"],
+	[data-widget-part~="messages.composer-stop"] {
+		inline-size: calc(var(--spacing) * 11);
+		padding: 0;
+	}
+	[data-widget-part~="messages.composer-send"] > span,
+	[data-widget-part~="messages.composer-stop"] > span {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 }
 
@@ -3333,6 +3373,13 @@ button[data-widget-part~="messages.composer-persona"] {
 	inline-size: 100%;
 	min-block-size: 2.25rem;
 }
+/* *2 of 3* under the player: the file playing of a line spoken as several files. */
+[data-widget-part~="messages.message-speech-count"] {
+	display: block;
+	font-size: var(--sp-w-font-meta);
+	font-variant-numeric: tabular-nums;
+	opacity: var(--sp-w-muted-opacity);
+}
 
 /* Between core's verbs and the contributed ones (Skeleton's `hr`). */
 [data-widget-part~="messages.message-options-divider"] {
@@ -3641,8 +3688,11 @@ button[data-widget-part~="messages.composer-persona"] {
 	block-size: 2rem;
 }
 /* The browser's own player already shows the clock; this part stays in the
-   markup for a skin that draws its own player, and is hidden in the default sheet. */
-[data-widget-part~="messages.spoken-time"] {
+   markup for a skin that draws its own player, and is hidden in the default sheet.
+   So is *2 of 3*, the file playing of a line spoken as several files: it
+   belongs beside the strip's player, which the default sheet hides. */
+[data-widget-part~="messages.spoken-time"],
+[data-widget-part~="messages.spoken-count"] {
 	display: none;
 	flex: none;
 	font-variant-numeric: tabular-nums;
@@ -3726,6 +3776,12 @@ button[data-widget-part~="messages.composer-persona"] {
 	margin: 0;
 	opacity: var(--sp-w-muted-opacity);
 }
+/* A file of the line that could not be played, said once on its own row. */
+[data-widget-part~="messages.spoken-skipped"] {
+	flex-basis: 100%;
+	margin: 0;
+	opacity: var(--sp-w-muted-opacity);
+}
 /* The playing cue's words: one clamped line under the strip. */
 [data-widget-part~="messages.spoken-caption"] {
 	flex-basis: 100%;
@@ -3791,6 +3847,7 @@ button[data-widget-part~="messages.composer-persona"] {
 [data-widget-part~="messages.spoken-state"],
 [data-widget-part~="messages.spoken-audio"],
 [data-widget-part~="messages.spoken-time"],
+[data-widget-part~="messages.spoken-count"],
 [data-widget-part~="messages.spoken-menu"],
 [data-widget-part~="messages.spoken-stop"] {
 	display: none;
@@ -5543,6 +5600,14 @@ button[data-widget-part~="messages.composer-persona"] {
 	font-size: calc(var(--sp-w-font-head) * 3);
 }
 [data-widget-part~="stats.sheet-portrait"] [data-widget-part~="stats.face"] {
+	display: flex;
+	inline-size: 100%;
+}
+/* The picker's host and its trigger wrapper are inline, so the face's
+   `inline-size: 100%` would resolve against a box shrunk round the initial and
+   clip it; both fill the portrait column like the plain face does. */
+[data-widget-part~="stats.sheet-portrait"] > [data-widget-part~="stats.face-picker"],
+[data-widget-part~="stats.sheet-portrait"] > [data-widget-part~="stats.face-picker"] .sp-popover-trigger {
 	display: flex;
 	inline-size: 100%;
 }
@@ -8903,7 +8968,7 @@ button[data-widget-part~="stats.face"]:focus-visible [data-widget-part~="stats.f
  * carries no look. Parts: routine-log.root · .toolbar · .refresh · .alert ·
  * .empty · .group · .group-head · .list · .entry · .name · .outcome ·
  * .wrote · .run-now · .when · .inspect (STYLE-GUIDE §6.16). A line's outcome
- * rides on `data-kind` (`ran` · `skipped` · `paused` · `failed` · `stopped`),
+ * rides on `data-kind` (`ran` · `skipped` · `paused` · `remarked` · `failed` · `stopped`),
  * Run now on `data-run-now`; a group's on `data-group` (`away` · `earlier`).
  * The rows are a card's, as Who's here draws its people.
  */

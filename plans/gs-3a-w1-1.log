@@ -1,0 +1,117 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/server/sockets/sessions.guestSeats.int.test.ts > characterIds and personaIds > bring own off: a guest's add and own remove are refused; a missing owner card is skipped silently; the owner is never frozen
+Error updating session: Error: The session's owner has switched off bringing your own characters. Ask them to change your seats.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.update.ts:249:25
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at update (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.guestSeats.int.test.ts:174:3)
+    at refused (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.guestSeats.int.test.ts:188:20)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.guestSeats.int.test.ts:243:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/sessions.guestSeats.int.test.ts > characterIds and personaIds > bring own off: a guest's add and own remove are refused; a missing owner card is skipped silently; the owner is never frozen
+Error updating session: Error: The session's owner has switched off bringing your own characters. Ask them to change your seats.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.update.ts:249:25
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at update (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.guestSeats.int.test.ts:174:3)
+    at refused (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.guestSeats.int.test.ts:188:20)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.guestSeats.int.test.ts:244:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/sessions.guestSeats.int.test.ts > characterIds and personaIds > bring own off: a guest's add and own remove are refused; a missing owner card is skipped silently; the owner is never frozen
+Error updating session: Error: Access denied. You can only add characters you own.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.update.ts:823:13
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at update (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.guestSeats.int.test.ts:174:3)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.guestSeats.int.test.ts:257:11
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/sessions.guestSeats.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-guestseats-A2R3Jf/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.guestSeats.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.guestSeats.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.guestSeats.int.test.ts (18 tests | 3 failed) 12688ms
+     × bring own off: a guest's add and own remove are refused; a missing owner card is skipped silently; the owner is never frozen 195ms
+     × both on: a guest leaves the seat they took; the owner removes any 277ms
+     × bring own off: naming opens no seat, a retire is refused, a rename of a held seat is allowed 51ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.guestSeats.int.test.ts > characterIds and personaIds > bring own off: a guest's add and own remove are refused; a missing owner card is skipped silently; the owner is never frozen
+AssertionError: expected 'Access denied. You can only add chara…' to be null
+
+- Expected:
+null
+
++ Received:
+"Access denied. You can only add characters you own."
+
+ ❯ src/lib/server/sockets/sessions.guestSeats.int.test.ts:257:101
+    255|
+    256|   // The owner adds and removes freely.
+    257|   expect((await update(t.owner.id, t.sessionId, { characterIds: [owner…
+       |                                                                                                     ^
+    258|   const after = await testDb
+    259|    .select()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.guestSeats.int.test.ts > castMemberIds > both on: a guest leaves the seat they took; the owner removes any
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/server/sockets/sessions.guestSeats.int.test.ts:369:50
+    367|    .from(schema.sessionCharacters)
+    368|    .where(eq(schema.sessionCharacters.sessionId, t.sessionId))
+    369|   expect(rows.every((r) => r.removedAt != null)).toBe(true)
+       |                                                  ^
+    370|  })
+    371| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.guestSeats.int.test.ts > seat names and player seats > bring own off: naming opens no seat, a retire is refused, a rename of a held seat is allowed
+AssertionError: expected null to be 'The session\'s owner has switched off…' // Object.is equality
+
+- Expected:
+"The session's owner has switched off bringing your own characters. Ask them to change your seats."
+
++ Received:
+null
+
+ ❯ refused src/lib/server/sockets/sessions.guestSeats.int.test.ts:189:16
+    187|  const before = await snapshot(sessionId)
+    188|  const { error } = await update(userId, sessionId, body)
+    189|  expect(error).toBe(sentence)
+       |                ^
+    190|  expect(await snapshot(sessionId)).toBe(before)
+    191| }
+ ❯ src/lib/server/sockets/sessions.guestSeats.int.test.ts:379:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 18 passed (21)
+   Start at  00:05:48
+   Duration  13.85s (transform 6.45s, setup 27ms, import 2.07s, tests 22.80s, environment 0ms)
+

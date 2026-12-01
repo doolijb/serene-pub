@@ -1,0 +1,53 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/config/panel/sessionValues.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-session-values-6OtQN1/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/panel/sessionValues.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/panel/sessionValues.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/config/panel/sessionValues.int.test.ts (13 tests | 1 failed) 10970ms
+     × a registration sampling value is the pick, and wins over a leftover row 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/sessionValues.int.test.ts > task sampling keeps the session's pick > a registration sampling value is the pick, and wins over a leftover row
+Error: Something went wrong on the server. The server log has the details.
+ ❯ PglitePreparedQuery.queryWithCache node_modules/src/pg-core/session.ts:73:10
+ ❯ PglitePreparedQuery.execute node_modules/src/pglite/session.ts:95:17
+ ❯ make src/lib/server/pipelines/config/panel/sessionValues.int.test.ts:432:5
+    430|   const at = { nodeKey: oracle, slot: "sampling", path: "" }
+    431|   const make = async (name: string) =>
+    432|    (await db.insert(schema.samplingConfigs).values({ name, values: {} …
+       |     ^
+    433|   const registered = await make("Registered pick")
+    434|   const left = await make("Leftover pick")
+ ❯ src/lib/server/pipelines/config/panel/sessionValues.int.test.ts:434:16
+
+Caused by: error: duplicate key value violates unique constraint "sampling_configs_modality_name_unique"
+ ❯ ye.Ve node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540
+ ❯ ye.nt node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926
+ ❯ ye.parse node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678
+ ❯ pe.execProtocol node_modules/@electric-sql/pglite/dist/index.js:3:239489
+ ❯ pe.l node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911
+ ❯ node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 342, severity: 'ERROR', code: '23505', detail: 'Key (split_part(split_part(shape, \'/\'::text, 2), \'@\'::text, 1), lower(btrim(name)))=(text-gen, leftover pick) already exists.', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'sampling_configs', dataType: undefined, constraint: 'sampling_configs_modality_name_unique', file: 'nbtinsert.c', routine: '_bt_check_unique' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 58 passed (59)
+   Start at  14:54:41
+   Duration  12.84s (transform 4.50s, setup 35ms, import 11.89s, tests 23.02s, environment 1ms)
+

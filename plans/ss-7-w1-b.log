@@ -1,0 +1,44 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/sessions.runsInProgress.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-runs-in-progress-LbgXrx/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.runsInProgress.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.runsInProgress.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.runsInProgress.int.test.ts (32 tests | 1 failed) 67223ms
+     × delete is refused with the sentence while an action runs, and is not once it has finished 36ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.runsInProgress.int.test.ts > the held door: five presses wait while a run is going > delete is refused with the sentence while an action runs, and is not once it has finished
+AssertionError: expected 'wait for the reply to finish' to be 'Wait for Sweep to finish, or stop it …' // Object.is equality
+
+Expected: "Wait for Sweep to finish, or stop it first."
+Received: "wait for the reply to finish"
+
+ ❯ src/lib/server/sockets/sessions.runsInProgress.int.test.ts:413:28
+    411|     const run = await register(r.session.id, r.owner.id, kind, { name:…
+    412|     const refused: any = await press.go(r)
+    413|     expect(refused?.error).toBe(waitForRunSentence("Sweep"))
+       |                            ^
+    414|     // Nothing was taken back by the refusal.
+    415|     expect(run.handle.controller.signal.aborted).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 31 passed (32)
+   Start at  04:24:18
+   Duration  67.76s (transform 3.79s, setup 12ms, import 422ms, tests 67.22s, environment 0ms)
+

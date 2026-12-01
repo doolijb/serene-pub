@@ -61,7 +61,6 @@
 		nameError: `${uid}-name-error`,
 		nickname: `${uid}-nickname`,
 		description: `${uid}-description`,
-		descriptionError: `${uid}-description-error`,
 		personality: `${uid}-personality`,
 		firstMessage: `${uid}-first-message`
 	}
@@ -79,17 +78,6 @@
 			<div class="space-y-2">
 				<label class="flex gap-1 font-semibold" for={ids.name}>
 					Name*
-					<span
-						class="duration-fast flex items-center opacity-50 transition-opacity hover:opacity-100"
-						title="This field will be visible in prompts"
-						aria-label="This field will be visible in prompts"
-					>
-						<Icons.ScanEye
-							size={16}
-							class="relative top-[1px] inline"
-							aria-hidden="true"
-						/>
-					</span>
 				</label>
 				<input
 					id={ids.name}
@@ -120,18 +108,7 @@
 			<!-- Nickname Field -->
 			<div class="space-y-2">
 				<label class="flex gap-1 font-semibold" for={ids.nickname}>
-					Nickname (Optional)
-					<span
-						class="duration-fast flex items-center opacity-50 transition-opacity hover:opacity-100"
-						title="This field will be visible in prompts"
-						aria-label="This field will be visible in prompts"
-					>
-						<Icons.ScanEye
-							size={16}
-							class="relative top-[1px] inline"
-							aria-hidden="true"
-						/>
-					</span>
+					Nickname (optional)
 				</label>
 				<input
 					id={ids.nickname}
@@ -148,7 +125,7 @@
 		<div class="bg-primary-500/10 rounded-lg p-4">
 			<h4 class="mb-3 flex items-center gap-2 text-sm font-semibold">
 				<Icons.Sparkles size={16} class="text-primary-500" />
-				Example & Guidelines
+				Example and guidelines
 			</h4>
 			<div class="space-y-3">
 				<div class="space-y-1 text-sm opacity-75">
@@ -172,7 +149,7 @@
 					<p>
 						<strong>Nickname:</strong>
 						A shorter, informal name or title (e.g., "Lizzy", "Detective
-						Holmes"). If provided, the nickname will be used in conversations
+						Holmes"). If provided, the nickname will be used in sessions
 						and prompts instead of the full name.
 					</p>
 				</div>
@@ -242,8 +219,7 @@
 					</button>
 				{/if}
 				<p class="text-xs opacity-60">
-					Supported formats: JPG, PNG, GIF. The image will be resized
-					automatically to fit the interface.
+					It is resized automatically to fit.
 				</p>
 			</div>
 		</div>
@@ -256,7 +232,7 @@
 			</h4>
 			<p class="text-sm opacity-75">
 				A good avatar helps bring your character to life and makes
-				conversations more engaging. You can always change it later.
+				sessions more engaging. You can always change it later.
 			</p>
 		</div>
 	</div>
@@ -267,50 +243,22 @@
 			<h3 class="h3">Describe your character</h3>
 			<p class="text-sm opacity-75">
 				Write a description that captures your character's appearance,
-				background, and key traits. This is essential for the AI to
-				understand your character.
+				background and role. It is optional, but it is most of what the
+				AI knows about your character.
 			</p>
 		</div>
 
 		<div class="space-y-2">
 			<label class="flex gap-1 font-semibold" for={ids.description}>
-				Description*
-				<span
-					class="duration-fast flex items-center opacity-50 transition-opacity hover:opacity-100"
-					title="This field will be visible in prompts"
-					aria-label="This field will be visible in prompts"
-				>
-					<Icons.ScanEye
-						size={16}
-						class="relative top-[1px] inline"
-						aria-hidden="true"
-					/>
-				</span>
+				Description (optional)
 			</label>
 			<textarea
 				id={ids.description}
 				rows="8"
 				bind:value={characterData.description}
-				class="input {validationErrors.description
-					? 'border-error-500 focus:border-error-500'
-					: ''}"
+				class="input"
 				placeholder="Describe your character..."
-				aria-required="true"
-				aria-invalid={validationErrors.description ? "true" : "false"}
-				aria-describedby={validationErrors.description
-					? ids.descriptionError
-					: undefined}
-				oninput={() => clearValidationError("description")}
 			></textarea>
-			{#if validationErrors.description}
-				<p
-					class="text-error-600-400 mt-1 text-sm"
-					id={ids.descriptionError}
-					role="alert"
-				>
-					{validationErrors.description}
-				</p>
-			{/if}
 			<div class="space-y-2 text-xs opacity-60">
 				<p>
 					<strong>Include:</strong>
@@ -319,7 +267,7 @@
 				<p>
 					<strong>Avoid:</strong>
 					Personality traits (save for the next step), specific scenarios,
-					or conversations
+					or dialogue
 				</p>
 			</div>
 		</div>
@@ -332,10 +280,9 @@
 			</h4>
 			<p class="text-sm opacity-75">
 				"Dr. John Watson is a former army doctor in his late 30s with
-				short blonde hair and kind blue eyes. He's practical, loyal, and
-				brave, often serving as the moral compass to his brilliant but
-				eccentric flatmate. Having served in Afghanistan, he brings
-				medical expertise and military discipline to their adventures."
+				short blonde hair and kind blue eyes. He shares a flat on Baker
+				Street with a brilliant but eccentric detective. Having served
+				in Afghanistan, he brings medical expertise to their cases."
 			</p>
 		</div>
 	</div>
@@ -352,18 +299,7 @@
 
 		<div class="space-y-2">
 			<label class="flex gap-1 font-semibold" for={ids.personality}>
-				Personality (Optional)
-				<span
-					class="duration-fast flex items-center opacity-50 transition-opacity hover:opacity-100"
-					title="This field will be visible in prompts"
-					aria-label="This field will be visible in prompts"
-				>
-					<Icons.ScanEye
-						size={16}
-						class="relative top-[1px] inline"
-						aria-hidden="true"
-					/>
-				</span>
+				Personality (optional)
 			</label>
 			<textarea
 				id={ids.personality}
@@ -385,7 +321,7 @@
 				</p>
 				<p>
 					This helps the AI understand how your character should
-					behave and respond in conversations.
+					behave and respond in sessions.
 				</p>
 			</div>
 		</div>
@@ -491,8 +427,8 @@
 						</li>
 						<li>Demonstrates speaking patterns and vocabulary</li>
 						<li>
-							Ends with an engaging question to continue
-							conversation
+							Ends with an engaging question that keeps the scene
+							going
 						</li>
 					</ul>
 				</div>

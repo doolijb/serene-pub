@@ -573,11 +573,83 @@ describe("branches", () => {
 		).rejects.toThrow(/main is the line/)
 	})
 
+	describe("the date a new line starts at", () => {
+		const SENTENCE =
+			"This lorebook keeps a timeline, so a new line needs the date it starts. Choose a date and fork again."
+
+		test("a dateless fork on a book that keeps a timeline is refused in words, and inserts nothing", async () => {
+			const { amendmentsForkHandler } = await branchHandlers()
+			const user = await makeUser("branch-dateless")
+			const book = await makeLorebook(user.id, "Ashfall")
+			await expect(
+				amendmentsForkHandler.handler(
+					fakeSocket(user.id),
+					{ lorebookId: book.id, name: "marrow-stays" },
+					noopEmit
+				)
+			).rejects.toThrow(SENTENCE)
+			const { eq } = await import("drizzle-orm")
+			expect(
+				await testDb
+					.select()
+					.from(schema.lorebookBranches)
+					.where(eq(schema.lorebookBranches.lorebookId, book.id))
+			).toHaveLength(0)
+		})
+
+		test("the same fork with a date is accepted", async () => {
+			const { amendmentsForkHandler } = await branchHandlers()
+			const user = await makeUser("branch-dated")
+			const book = await makeLorebook(user.id, "Ashfall")
+			const after = await amendmentsForkHandler.handler(
+				fakeSocket(user.id),
+				{ lorebookId: book.id, name: "marrow-stays", forkYear: 5 },
+				noopEmit
+			)
+			expect(after.branches[0]).toMatchObject({ forkYear: 5, forkMonth: null, forkDay: null })
+		})
+
+		test("a date the calendar cannot place is refused as before", async () => {
+			const { amendmentsForkHandler } = await branchHandlers()
+			const user = await makeUser("branch-badday")
+			const [book] = await testDb
+				.insert(schema.lorebooks)
+				.values({
+					name: "Ashfall",
+					userId: user.id,
+					storyCalendar: { months: [{ name: "Only", days: 10 }], yearLabel: "Year" } as any
+				})
+				.returning()
+			await expect(
+				amendmentsForkHandler.handler(
+					fakeSocket(user.id),
+					{ lorebookId: book.id, name: "marrow-stays", forkYear: 5, forkMonth: 1, forkDay: 25 },
+					noopEmit
+				)
+			).rejects.toThrow(/fork date/i)
+		})
+
+		test("a book that keeps no timeline accepts a dateless fork, as before", async () => {
+			const { amendmentsForkHandler } = await branchHandlers()
+			const user = await makeUser("branch-undated")
+			const [book] = await testDb
+				.insert(schema.lorebooks)
+				.values({ name: "Ashfall", userId: user.id, timelineEnabled: false })
+				.returning()
+			const after = await amendmentsForkHandler.handler(
+				fakeSocket(user.id),
+				{ lorebookId: book.id, name: "marrow-stays" },
+				noopEmit
+			)
+			expect(after.branches[0]).toMatchObject({ forkYear: null, forkMonth: null, forkDay: null })
+		})
+	})
+
 	test("two lines of one book cannot share a name", async () => {
 		const { amendmentsForkHandler } = await branchHandlers()
 		const user = await makeUser("branch-dupe")
 		const book = await makeLorebook(user.id, "Ashfall")
-		const params = { lorebookId: book.id, name: "marrow-stays" }
+		const params = { lorebookId: book.id, name: "marrow-stays", forkYear: 3 }
 		await amendmentsForkHandler.handler(
 			fakeSocket(user.id),
 			params,
@@ -610,7 +682,7 @@ describe("branches", () => {
 		const entry = await makeEntry(book.id, { content: "base" })
 		const forked = await amendmentsForkHandler.handler(
 			fakeSocket(user.id),
-			{ lorebookId: book.id, name: "marrow-stays" },
+			{ lorebookId: book.id, name: "marrow-stays", forkYear: 3 },
 			noopEmit
 		)
 		const branchId = forked.branches[0].id
@@ -648,7 +720,7 @@ describe("branches", () => {
 		const shared = await makeEntry(book.id, { content: "shared" })
 		const forked = await amendmentsForkHandler.handler(
 			fakeSocket(user.id),
-			{ lorebookId: book.id, name: "marrow-stays" },
+			{ lorebookId: book.id, name: "marrow-stays", forkYear: 3 },
 			noopEmit
 		)
 		const branchId = forked.branches[0].id
@@ -695,7 +767,7 @@ describe("branches", () => {
 		const book = await makeLorebook(user.id, "Ashfall")
 		const forked = await amendmentsForkHandler.handler(
 			fakeSocket(user.id),
-			{ lorebookId: book.id, name: "marrow-stays" },
+			{ lorebookId: book.id, name: "marrow-stays", forkYear: 3 },
 			noopEmit
 		)
 		const branchId = forked.branches[0].id
@@ -731,12 +803,12 @@ describe("branches", () => {
 		const book = await makeLorebook(user.id, "Ashfall")
 		await amendmentsForkHandler.handler(
 			fakeSocket(user.id),
-			{ lorebookId: book.id, name: "one" },
+			{ lorebookId: book.id, name: "one", forkYear: 3 },
 			noopEmit
 		)
 		const two = await amendmentsForkHandler.handler(
 			fakeSocket(user.id),
-			{ lorebookId: book.id, name: "two" },
+			{ lorebookId: book.id, name: "two", forkYear: 3 },
 			noopEmit
 		)
 		const id = two.branches.find((b) => b.name === "two")!.id
@@ -765,7 +837,7 @@ describe("branches", () => {
 		const entry = await makeEntry(mine.id)
 		const forked = await amendmentsForkHandler.handler(
 			fakeSocket(user.id),
-			{ lorebookId: other.id, name: "elsewhere-line" },
+			{ lorebookId: other.id, name: "elsewhere-line", forkYear: 3 },
 			noopEmit
 		)
 		await expect(

@@ -10,6 +10,8 @@
  * (`usedBy`, its own filter).
  */
 import { capList, deletionFor, type AdminDeletion } from "$lib/client/components/admin/changelist"
+/** One option as `Select.svelte` takes it (its `SelectOption`, restated: a plain `.ts` module cannot import a type from a `.svelte` file under `tsc`). */
+type SelectOption = { value: string; label: string; hint?: string }
 
 type Prompt = Pick<
 	Sockets.Pipelines.Library.LibraryPrompt,
@@ -34,6 +36,37 @@ export function genresFitting(
 	for (const p of pipelinesFitting(prompt, pipelines))
 		for (const g of p.genres ?? []) out.set(g.id, g.name)
 	return [...out].map(([id, name]) => ({ id, name }))
+}
+
+/**
+ * The Pipeline picker on a prompt: No pipeline (administrators only), then
+ * each pipeline it fits with its genres as the reason. A pipeline the prompt
+ * is filed under that the list does not show stays, so the current value is
+ * never lost.
+ */
+export function pipelineChoices(
+	prompt: Prompt &
+		Partial<Pick<Sockets.Pipelines.Library.LibraryPrompt, "createdForSpecId" | "origin">>,
+	pipelines: readonly (Pipeline & Pick<Sockets.Pipelines.Library.LibraryPipeline, "specId" | "label">)[]
+): SelectOption[] {
+	const out: SelectOption[] = [
+		{ value: "", label: "No pipeline", hint: "Only administrators can use it." }
+	]
+	for (const p of pipelinesFitting(prompt, pipelines)) {
+		const hint = (p.genres ?? []).map((g) => g.name).join(", ")
+		out.push({
+			value: String(p.specId),
+			label: p.label,
+			...(hint ? { hint } : {})
+		})
+	}
+	const current = prompt.createdForSpecId
+	if (current != null && !out.some((o) => o.value === String(current)))
+		out.push({
+			value: String(current),
+			label: prompt.origin ?? "A pipeline not listed here"
+		})
+	return out
 }
 
 export const PROMPT_NOUN = { singular: "prompt", plural: "prompts" }

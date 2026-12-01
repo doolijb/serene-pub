@@ -1,0 +1,40 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/components/sessionForms/startSessionBookSources.dom.test.svelte.ts (8 tests | 2 failed) 336ms
+     × a plugin row is read directly, in the new mode 43ms
+     × a plugin row is read directly, in the new mode 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/startSessionBookSources.dom.test.svelte.ts > Start a session › books by source in the book pick (Lorebook and rules) > a plugin row is read directly, in the new mode
+ FAIL  |dom| src/lib/client/components/sessionForms/startSessionBookSources.dom.test.svelte.ts > Start a session › books by source in the plain Lorebook card > a plugin row is read directly, in the new mode
+AssertionError: expected null to be 3 // Object.is equality
+
+- Expected:
+3
+
++ Received:
+null
+
+ ❯ src/lib/client/components/sessionForms/startSessionBookSources.dom.test.svelte.ts:357:45
+    355|   const sent = startPayload()[0]
+    356|   expect(sent.mode ?? "new").toBe("new")
+    357|   expect((sent.session ?? sent).lorebookId).toBe(3)
+       |                                             ^
+    358|  })
+    359|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  2 failed | 167 passed (169)
+   Start at  18:26:56
+   Duration  15.88s (transform 17.76s, setup 79ms, import 37.56s, tests 5.65s, environment 1.34s)
+

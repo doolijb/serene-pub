@@ -1,0 +1,120 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/server/sockets/sessions.runsInProgress.int.test.ts > the held door: five presses wait while a run is going > swipe right is refused with the sentence while a routine runs, and is not once it has finished
+Error swiping right session message: PipelineUnavailableError: no published version of 'core:spec/builtin-swipe'. Core publishes its own at startup, so this usually means the definition registry refused to sync — check the server log for a pipeline bootstrap warning.
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:693:9)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:607:10)
+    at runActionSpec (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/builtins.ts:131:19)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.ts:10312:22
+
+stderr | src/lib/server/sockets/sessions.runsInProgress.int.test.ts > the held door: five presses wait while a run is going > swipe right is refused with the sentence while an action runs, and is not once it has finished
+Error swiping right session message: PipelineUnavailableError: no published version of 'core:spec/builtin-swipe'. Core publishes its own at startup, so this usually means the definition registry refused to sync — check the server log for a pipeline bootstrap warning.
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:693:9)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:607:10)
+    at runActionSpec (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/builtins.ts:131:19)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.ts:10312:22
+
+stderr | src/lib/server/sockets/sessions.runsInProgress.int.test.ts > the held door: five presses wait while a run is going > a run stopped but not yet finished holds nothing
+Error swiping right session message: PipelineUnavailableError: no published version of 'core:spec/builtin-swipe'. Core publishes its own at startup, so this usually means the definition registry refused to sync — check the server log for a pipeline bootstrap warning.
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:693:9)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:607:10)
+    at runActionSpec (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/builtins.ts:131:19)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.ts:10312:22
+
+stderr | src/lib/server/sockets/sessions.runsInProgress.int.test.ts > the held door: five presses wait while a run is going > a run parked at review, or bound to one line, holds nothing
+Error swiping right session message: PipelineUnavailableError: no published version of 'core:spec/builtin-swipe'. Core publishes its own at startup, so this usually means the definition registry refused to sync — check the server log for a pipeline bootstrap warning.
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:693:9)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:607:10)
+    at runActionSpec (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/builtins.ts:131:19)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.ts:10312:22
+
+stderr | src/lib/server/sockets/sessions.runsInProgress.int.test.ts > the held door: five presses wait while a run is going > a run in another session holds nothing here
+Error swiping right session message: PipelineUnavailableError: no published version of 'core:spec/builtin-swipe'. Core publishes its own at startup, so this usually means the definition registry refused to sync — check the server log for a pipeline bootstrap warning.
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:693:9)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:607:10)
+    at runActionSpec (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/builtins.ts:131:19)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.ts:10312:22
+
+stderr | src/lib/server/sockets/sessions.runsInProgress.int.test.ts > what a routine never holds > Edit, Forward, sending a line and Continue are not refused while a routine runs
+Error updating session message: PipelineUnavailableError: no published version of 'core:spec/builtin-edit'. Core publishes its own at startup, so this usually means the definition registry refused to sync — check the server log for a pipeline bootstrap warning.
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:693:9)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:607:10)
+    at runActionSpec (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/builtins.ts:131:19)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.ts:9255:20)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.runsInProgress.int.test.ts:485:23
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ❯ |int| src/lib/server/sockets/sessions.runsInProgress.int.test.ts (32 tests | 6 failed) 23425ms
+     × swipe right is refused with the sentence while a routine runs, and is not once it has finished 106ms
+     × swipe right is refused with the sentence while an action runs, and is not once it has finished 17ms
+     × a run stopped but not yet finished holds nothing 16ms
+     × a run parked at review, or bound to one line, holds nothing 16ms
+     × a run in another session holds nothing here 21ms
+     × Edit, Forward, sending a line and Continue are not refused while a routine runs 104ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.runsInProgress.int.test.ts > the held door: five presses wait while a run is going > swipe right is refused with the sentence while a routine runs, and is not once it has finished
+ FAIL  |int| src/lib/server/sockets/sessions.runsInProgress.int.test.ts > the held door: five presses wait while a run is going > swipe right is refused with the sentence while an action runs, and is not once it has finished
+Error: no published version of 'core:spec/builtin-swipe'. Core publishes its own at startup, so this usually means the definition registry refused to sync — check the server log for a pipeline bootstrap warning.
+ ❯ runSpecOnce src/lib/server/pipelines/runtime/runTurn.ts:693:9
+    691|  const loaded = await loadPublished(request.db, specId)
+    692|  if (!loaded)
+    693|   throw new PipelineUnavailableError(
+       |         ^
+    694|    `no published version of '${specId}'. Core publishes its own at sta…
+    695|     `this usually means the definition registry refused to sync — chec…
+ ❯ runSpecRooted src/lib/server/pipelines/runtime/runTurn.ts:607:10
+ ❯ runActionSpec src/lib/server/pipelines/runtime/builtins.ts:131:19
+ ❯ src/lib/server/sockets/sessions.ts:10312:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.runsInProgress.int.test.ts > the held door: five presses wait while a run is going > a run stopped but not yet finished holds nothing
+ FAIL  |int| src/lib/server/sockets/sessions.runsInProgress.int.test.ts > the held door: five presses wait while a run is going > a run parked at review, or bound to one line, holds nothing
+ FAIL  |int| src/lib/server/sockets/sessions.runsInProgress.int.test.ts > the held door: five presses wait while a run is going > a run in another session holds nothing here
+Error: no published version of 'core:spec/builtin-swipe'. Core publishes its own at startup, so this usually means the definition registry refused to sync — check the server log for a pipeline bootstrap warning.
+ ❯ runSpecOnce src/lib/server/pipelines/runtime/runTurn.ts:693:9
+    691|  const loaded = await loadPublished(request.db, specId)
+    692|  if (!loaded)
+    693|   throw new PipelineUnavailableError(
+       |         ^
+    694|    `no published version of '${specId}'. Core publishes its own at sta…
+    695|     `this usually means the definition registry refused to sync — chec…
+ ❯ runSpecRooted src/lib/server/pipelines/runtime/runTurn.ts:607:10
+ ❯ runActionSpec src/lib/server/pipelines/runtime/builtins.ts:131:19
+ ❯ src/lib/server/sockets/sessions.ts:10312:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.runsInProgress.int.test.ts > what a routine never holds > Edit, Forward, sending a line and Continue are not refused while a routine runs
+Error: no published version of 'core:spec/builtin-edit'. Core publishes its own at startup, so this usually means the definition registry refused to sync — check the server log for a pipeline bootstrap warning.
+ ❯ runSpecOnce src/lib/server/pipelines/runtime/runTurn.ts:693:9
+    691|  const loaded = await loadPublished(request.db, specId)
+    692|  if (!loaded)
+    693|   throw new PipelineUnavailableError(
+       |         ^
+    694|    `no published version of '${specId}'. Core publishes its own at sta…
+    695|     `this usually means the definition registry refused to sync — chec…
+ ❯ runSpecRooted src/lib/server/pipelines/runtime/runTurn.ts:607:10
+ ❯ runActionSpec src/lib/server/pipelines/runtime/builtins.ts:131:19
+ ❯ Object.handler src/lib/server/sockets/sessions.ts:9255:20
+ ❯ src/lib/server/sockets/sessions.runsInProgress.int.test.ts:485:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  6 failed | 42 passed (48)
+   Start at  04:23:46
+   Duration  23.97s (transform 5.82s, setup 33ms, import 1.77s, tests 29.31s, environment 1ms)
+

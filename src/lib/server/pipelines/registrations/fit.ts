@@ -24,7 +24,7 @@
  */
 import { STANDARD_GENRE_ID } from "$lib/shared/sessions/standardGenre"
 import { eq, inArray, or } from "drizzle-orm"
-import type { RegistrationDecl, SpecDocument } from "@serene-pub/sdk"
+import type { Finding, RegistrationDecl, RoutineGroupDecl, SpecDocument } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
 import { declOfRow, registers, type RegistrationRow } from "$lib/server/pipelines/registrations/rows"
 
@@ -75,6 +75,8 @@ export interface RefitReport {
 	broken: BrokenRegistration[]
 	/** Registrations that were broken and fit again. */
 	mended: string[]
+	/** What the routine groups of a genre say about its genre-scope registrations (never breaking one). */
+	groupFindings: Finding[]
 }
 
 /** The genre a row's registrations run in: its own for genre scope, its preset's or session's genre otherwise. */
@@ -120,9 +122,10 @@ async function genreOfRows(db: Db, rows: readonly RegistrationRow[]): Promise<Ma
 export async function refitRegistrations(
 	db: Db,
 	names?: readonly string[],
-	docs?: Map<string, SpecDocument | null>
+	docs?: Map<string, SpecDocument | null>,
+	genreGroups?: ReadonlyMap<string, readonly RoutineGroupDecl[]>
 ): Promise<RefitReport> {
-	const report: RefitReport = { checked: 0, broken: [], mended: [] }
+	const report: RefitReport = { checked: 0, broken: [], mended: [], groupFindings: [] }
 	try {
 		let slugs: string[] | null = null
 		let pkgs: string[] = []
@@ -198,6 +201,24 @@ export async function refitRegistrations(
 				list.map((x) => x.decl),
 				{ layer: `the registrations of '${genreId}'`, genreId, docs: published }
 			)
+			// Routine groups are judged against the genre's own registrations only; a preset's
+			// and a session's routine groups are judged where they are written.
+			const groups = genreGroups?.get(genreId)
+			if (groups?.length) {
+				const own = list.filter((x) => x.row.scopeKind === "genre").map((x) => x.decl)
+				const extra = await registrationDoor(db, own, {
+					layer: `the registrations of '${genreId}'`,
+					genreId,
+					docs: published,
+					groups
+				})
+				const known = new Set(verdict.findings.map((f) => `${f.law}\u0000${f.message}`))
+				for (const f of extra.findings) {
+					if (known.has(`${f.law}\u0000${f.message}`)) continue
+					console.warn(`[registrations] ${f.message} — ${f.fix}`)
+					report.groupFindings.push(f)
+				}
+			}
 			for (const [i, { row, decl }] of list.entries()) {
 				report.checked++
 				const id = idOf(row.scopeKind, row.scopeRef, decl.key)

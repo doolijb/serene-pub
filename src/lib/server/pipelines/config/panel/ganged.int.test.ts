@@ -40,6 +40,13 @@ const PARAMS = [
 			"Leaves out the earlier scenes the speaking character was not in, and those scenes' part of each history day, on every read of this pipeline.",
 		home: "gather.earlierScenes.read",
 		nodes: ["gather.earlierScenes.read", "gather.worldLore.read", "gather.characterLore.read", "gather.historyEntries.read"]
+	},
+	{
+		path: "speakerMemory",
+		label: "Read as the speaker remembers",
+		description: "A speaking character with a Memory reads lore as of its Memory, on every read of this pipeline.",
+		home: "gather.earlierScenes.read",
+		nodes: ["gather.earlierScenes.read", "gather.worldLore.read", "gather.characterLore.read", "gather.historyEntries.read", "gather.relationshipsPerspectives.read", "gather.relationshipsKnown.read"]
 	}
 ]
 

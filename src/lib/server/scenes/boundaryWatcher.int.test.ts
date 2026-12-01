@@ -165,7 +165,7 @@ describe("Suggested — the default (★1)", () => {
 		expect((await runRoutine(w.session.id)).boundaries).toEqual([])
 		await say(w.session.id, "Later.")
 		const run = await runRoutine(w.session.id)
-		expect(run.boundaries).toEqual([{ at: m2.id, trigger: "dayCrossed", reason: "the day changed" }])
+		expect(run.boundaries).toEqual([{ at: m2.id, trigger: "dayCrossed", reason: "the day changed", channel: "main" }])
 		expect(run.outcomes).toMatchObject([{ outcome: "suggested" }])
 		// Run again, and place the same boundary again: still one cue.
 		expect((await runRoutine(w.session.id)).boundaries).toEqual([])

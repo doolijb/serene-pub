@@ -10,7 +10,8 @@
  */
 
 import { isNewAttachOfDisabledBook, liveProvidedBookSql, markedBook, providedBooksReadableBy } from "$lib/server/plugins/providedMarks"
-import { readComposerStates } from "@serene-pub/sdk"
+import { parseChannel, readComposerStates, type StatusText } from "@serene-pub/sdk"
+import { HIDDEN_RUN_WORDS } from "$lib/shared/sessions/runsInProgress"
 import { withSessionArchiveClosure } from "$lib/server/sessions/archive"
 import { db } from "$lib/server/db"
 import * as schema from "$lib/server/db/schema"
@@ -411,7 +412,21 @@ async function buildSessionsListFor(
 	const { statusesBySession } = await import(
 		"$lib/server/pipelines/runtime/runRegistry"
 	)
-	const runStatuses = statusesBySession()
+	const runStatuses = new Map<number, StatusText>()
+	for (const [sessionId, run] of statusesBySession()) {
+		let shown: StatusText = run.status
+		// A run on a channel the listing user cannot read is shown as the neutral words (lanes are read only for such a session).
+		if (run.aboutChannel && parseChannel(run.aboutChannel).slug !== DEFAULT_CHANNEL) {
+			const { laneReadersOf } = await import("$lib/server/channels/lanes")
+			const readers = await laneReadersOf(db, sessionId, run.aboutChannel)
+			if (readers && !readers.has(userId)) {
+				// Told only of a run that holds the door (`neutralRunFrame`).
+				if (!run.holdsDoor) continue
+				shown = { i18n: { en: HIDDEN_RUN_WORDS } }
+			}
+		}
+		runStatuses.set(sessionId, shown)
+	}
 
 	const sessionsWithEditPermission = sessionsList.map((session) => {
 		const isOwner = session.userId === userId
@@ -667,6 +682,11 @@ async function getSessionFromDB(
 	const res = db.query.sessions.findFirst({
 		where: (c, { eq }) => eq(c.id, sessionId),
 		with: {
+			// The owner's name, and nothing else of their account: a guest
+			// names the owner's persona-less lines by it.
+			user: {
+				columns: { id: true, username: true, displayName: true }
+			},
 			sessionPersonas: {
 				// `avatarMedia` is joined wherever a participant reaches a
 				// render site: an avatar URL built from `avatarMediaId` alone
@@ -794,9 +814,16 @@ async function getSessionFromDB(
 			rewind: await (await import("$lib/server/sessions/rewind")).rewindStateOf(db, sessionId),
 			// 🚧 Speech polish: whether a speaking pair exists (a boolean + one
 			// sentence; `SessionDossierV1.speech`) — the speak icons' reason.
-			speech: await (await import("$lib/server/speech/voicebank")).speechAvailability(db),
+			// `readAloud` is the session's Read aloud as it applies (the cascade, and `off`
+			// where the read-aloud registration is absent) — the settle listener's own decision.
+			speech: {
+				...(await (await import("$lib/server/speech/voicebank")).speechAvailability(db)),
+				readAloud: await (
+					await import("$lib/server/pipelines/registrations/readAloudRegistration")
+				).sessionReadAloudMode(db, sessionId)
+			},
 			// 🚧 pr-6 (D R-B5): the settle line.
-			settledLine: await (await import("$lib/server/sessions/settle")).settledLineOf(db, sessionId),
+			...(await (await import("$lib/server/sessions/settle")).settledLinePayloadOf(db, sessionId)),
 			// 🚧 pr-6 (B §B-3): the session's own book, or null.
 			ownBookId:
 				(

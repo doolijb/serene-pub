@@ -40,6 +40,12 @@
 	 *
 	 * Compact is one pane at a time in both kinds: the list, or the detail
 	 * once `hasDetail`. The detail pane is padded (`p-4`) in every shape.
+	 *
+	 * The detail has ONE mount point in both modes: the outer element, the
+	 * detail pane and the `{#if hasDetail}` holding `detail` are the same
+	 * blocks at every width, and the modes differ by classes and style only.
+	 * Crossing the desk threshold with a detail open therefore keeps its
+	 * component instance, its DOM and every unsaved edit in it.
 	 */
 	import type { Snippet } from "svelte"
 	import type { ViewMode } from "$lib/client/shell/viewMode.svelte"
@@ -136,6 +142,7 @@
 		detailWidth
 	}: Props = $props()
 
+	const desk = $derived(mode === "desk")
 	const sections = $derived(kind === "sections")
 	const pinned = $derived(!!toolbar && !sections)
 	const fills = $derived(listFills && !sections && !hasDetail)
@@ -223,76 +230,70 @@
 	{/if}
 {/snippet}
 
-{#if mode === "desk"}
-	<!-- The list is `listWidth` up to ~1600px of view, then grows with it
-	     to a 560px ceiling, so a 4K Focus is not two card columns beside an
-	     ocean. `minmax(0, 1fr)` and not `1fr`: a grid track's automatic minimum is
-	     min-content, so one long unbreakable string in the detail (a model id,
-	     a pasted URL) would otherwise widen the column and push the list off
-	     the panel instead of scrolling inside itself. -->
-	<div
-		class="grid min-h-0 flex-1"
-		style="grid-template-columns: {fills ? 'minmax(0, 1fr)' : columns};"
-	>
-		<!-- Each pane is a named inline-size container (`list`, `detail`;
-		     STYLE-GUIDE §5.3), so what is inside it answers the room IT has —
-		     the `view` container is the whole view, list and detail together,
-		     and a detail asking it would grow columns into the list's width. -->
+<!-- One outer element in both modes; the modes differ by its classes and
+     style. Desk: the list is `listWidth` up to ~1600px of view, then grows
+     with it to a 560px ceiling, so a 4K Focus is not two card columns beside
+     an ocean. `minmax(0, 1fr)` and not `1fr`: a grid track's automatic minimum
+     is min-content, so one long unbreakable string in the detail (a model id,
+     a pasted URL) would otherwise widen the column and push the list off
+     the panel instead of scrolling inside itself. Compact: a flex column of
+     one pane. -->
+<div
+	class={desk ? "grid min-h-0 flex-1" : "flex min-h-0 flex-1 flex-col"}
+	style={desk
+		? `grid-template-columns: ${fills ? "minmax(0, 1fr)" : columns};`
+		: undefined}
+>
+	<!-- Each pane is a named inline-size container (`list`, `detail`;
+	     STYLE-GUIDE §5.3), so what is inside it answers the room IT has —
+	     the `view` container is the whole view, list and detail together,
+	     and a detail asking it would grow columns into the list's width. -->
+	{#if desk || !hasDetail}
 		{#if sections}
-			<div class={sectionPaneClass} data-panel-split-sections>
+			<!-- Compact: the section list fills the pane (it reads `fill` from
+			     the split) and brings its own inset and scroller, so no padding. -->
+			<div
+				class={desk
+					? sectionPaneClass
+					: "flex min-h-0 flex-1 flex-col overflow-y-auto"}
+				data-panel-split-sections
+			>
 				{@render list()}
 			</div>
 		{:else}
 			<div
-				class="{listPaneClass} @container/list {fills
-					? ''
-					: 'panel-edge border-r'}"
-				data-panel-split-fills={fills || undefined}
+				class="{listPaneClass} @container/list {desk
+					? fills
+						? ''
+						: 'panel-edge border-r'
+					: 'flex-1'}"
+				data-panel-split-fills={(desk && fills) || undefined}
 			>
-				{@render listBody(fills)}
+				{@render listBody(desk && fills)}
 			</div>
 		{/if}
-		{#if !fills}
-			<div class="{paneClass} @container/detail">
-				{#if hasDetail}
-					<!-- A reading width, centred in whatever room is left: at 4K
-					     the detail pane is ~3400px, and a description set across
-					     all of it is one unreadable line with its tabs a screen
-					     apart. The same 1120px the app's other reading columns use. -->
-					<div
-						class="mx-4 mt-4 flex min-h-0 w-[calc(100%-2rem)] max-w-[1120px] flex-1 flex-col self-center {detailEndSpace}"
-					>
-						{@render detail()}
-					</div>
-				{:else if empty}
-					{@render empty()}
-				{:else}
-					<p
-						class="text-surface-600-400 m-auto px-6 text-center text-sm"
-					>
-						{emptyMessage}
-					</p>
-				{/if}
-			</div>
-		{/if}
-	</div>
-{:else if hasDetail}
-	<div class="{paneClass} @container/detail flex-1">
-		<div class="mx-4 mt-4 flex min-h-0 flex-1 flex-col {detailEndSpace}">
-			{@render detail()}
+	{/if}
+	{#if desk ? !fills : hasDetail}
+		<div class="{paneClass} @container/detail {desk ? '' : 'flex-1'}">
+			{#if hasDetail}
+				<!-- Desk: a reading width, centred in whatever room is left: at 4K
+				     the detail pane is ~3400px, and a description set across
+				     all of it is one unreadable line with its tabs a screen
+				     apart. The same 1120px the app's other reading columns use. -->
+				<div
+					class="mx-4 mt-4 flex min-h-0 flex-1 flex-col {desk
+						? 'w-[calc(100%-2rem)] max-w-[1120px] self-center '
+						: ''}{detailEndSpace}"
+				>
+					{@render detail()}
+				</div>
+			{:else if empty}
+				{@render empty()}
+			{:else}
+				<p class="text-surface-600-400 m-auto px-6 text-center text-sm">
+					{emptyMessage}
+				</p>
+			{/if}
 		</div>
-	</div>
-{:else if sections}
-	<!-- The section list fills the pane (it reads `fill` from the split)
-	     and brings its own inset and scroller, so no padding here. -->
-	<div
-		class="flex min-h-0 flex-1 flex-col overflow-y-auto"
-		data-panel-split-sections
-	>
-		{@render list()}
-	</div>
-{:else}
-	<div class="{listPaneClass} @container/list flex-1">
-		{@render listBody(false)}
-	</div>
-{/if}
+	{/if}
+</div>

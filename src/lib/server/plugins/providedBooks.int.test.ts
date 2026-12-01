@@ -3,9 +3,9 @@
  * own importer once the plugin is on and `applet:lorebooks:write` is in force.
  *
  * Covers: nothing before the grant; one import at the grant; a second sync is a
- * no-op; a version bump under Full rewrites an untouched entry, keeps a
- * person-edited one, adds a new one and leaves a vanished one; under Review and
- * Off nothing is written and the newer version is held; uninstall keep/delete
+ * no-op; a version bump rewrites every entry the file ships (an edited one too,
+ * under any write mode), re-creates a deleted one, adds a new one and leaves a
+ * vanished one; a person's own copy is never touched; uninstall keep/delete
  * (a copy of a book is never a provided book); and a person's update cannot
  * mint or move the mark.
  */
@@ -491,7 +491,7 @@ describe("provided books", () => {
 		expect((await entriesOf(book.id)).size).toBe(3)
 	})
 
-	test("a version bump under Full: untouched rewritten, edited kept, new added, vanished left", async () => {
+	test("a version bump under Full: untouched and edited rewritten, deleted re-created, new added, vanished left", async () => {
 		const { syncProvidedBooks } = await import("./providedBooks")
 		const { pluginId, manifest } = await seedPlugin()
 		await grant(pluginId, manifest)
@@ -499,24 +499,25 @@ describe("provided books", () => {
 		const [book] = await provided(pluginId)
 		await testDb.update(schema.lorebooks).set({ loreWriteMode: "full" }).where(eq(schema.lorebooks.id, book.id))
 
-		// The person edits Elf.
+		// The person edits Elf and deletes Dragon.
 		const before = await entriesOf(book.id)
 		await testDb
 			.update(schema.lorebookEntries)
 			.set({ content: "my own elf" })
 			.where(eq(schema.lorebookEntries.id, before.get("Elf")!.id))
+		await testDb.delete(schema.lorebookEntries).where(eq(schema.lorebookEntries.id, before.get("Dragon")!.id))
 
 		await bump(pluginId, "0.2.0", V2(book.name))
 		const report = await syncProvidedBooks(testDb as any, pluginId)
 		expect(report.upgraded).toEqual(["world"])
-		expect(report.keptEdited).toBe(1)
-		expect(report.goneUpstream).toBe(1)
+		expect(report.keptEdited).toBe(0)
+		expect(report.removed).toEqual({ entries: 1, members: 0, kept: 0, playWritten: 0 }) // Orc: the file no longer ships it
 
 		const after = await entriesOf(book.id)
 		expect(after.get("Dragon")!.content).toBe("v2 dragon")
-		expect(after.get("Elf")!.content).toBe("my own elf")
+		expect(after.get("Elf")!.content).toBe("v2 elf")
 		expect(after.get("Troll")!.content).toBe("v2 troll")
-		expect(after.get("Orc")!.content).toBe("v1 orc")
+		expect(after.has("Orc")).toBe(false) // the file no longer ships it
 
 		const [marked] = await provided(pluginId)
 		expect((marked.extraJson as any).provided.version).toBe("0.2.0")
@@ -524,7 +525,7 @@ describe("provided books", () => {
 		expect((await syncProvidedBooks(testDb as any, pluginId)).upgraded).toEqual([])
 	})
 
-	test.each(["review", "off"] as const)("a version bump under %s writes nothing and is held", async (mode) => {
+	test.each(["review", "off"] as const)("a version bump under %s lands too: the write mode gates nothing and nothing is held", async (mode) => {
 		const { syncProvidedBooks, providedBooksOf } = await import("./providedBooks")
 		const { pluginId, manifest } = await seedPlugin()
 		await grant(pluginId, manifest)
@@ -534,15 +535,16 @@ describe("provided books", () => {
 
 		await bump(pluginId, "0.2.0", V2(book.name))
 		const report = await syncProvidedBooks(testDb as any, pluginId)
-		expect(report.held).toEqual(["world"])
+		expect(report.upgraded).toEqual(["world"])
+		expect(report).not.toHaveProperty("held")
 		const after = await entriesOf(book.id)
-		expect(after.get("Dragon")!.content).toBe("v1 dragon")
-		expect(after.has("Troll")).toBe(false)
+		expect(after.get("Dragon")!.content).toBe("v2 dragon")
+		expect(after.get("Troll")!.content).toBe("v2 troll")
+		expect(((await provided(pluginId))[0].extraJson as any).provided).not.toHaveProperty("held")
 
 		const [row] = await testDb.select().from(schema.plugins).where(eq(schema.plugins.pluginId, pluginId))
 		const listed = await providedBooksOf(testDb as any, row)
-		expect(listed[0]).toMatchObject({ state: "held", lorebookId: book.id })
-		expect(listed[0].why).toContain("0.2.0")
+		expect(listed[0]).toMatchObject({ state: "imported", lorebookId: book.id })
 	})
 
 	test("the page lists a book as waiting before approval", async () => {
@@ -756,7 +758,7 @@ describe("provided books: a changed file at the same version re-imports", () => 
 		return { ...seeded, book }
 	}
 
-	test("same version + changed content: new entry added, untouched rewritten, edited kept, reported and logged", async () => {
+	test("same version + changed content: new entry added, untouched and edited rewritten, deleted re-created, reported and logged", async () => {
 		const { syncProvidedBooks } = await import("./providedBooks")
 		const { pluginId, book } = await importedWith("full")
 		const markBefore = (book.extraJson as any).provided
@@ -766,6 +768,7 @@ describe("provided books: a changed file at the same version re-imports", () => 
 			.update(schema.lorebookEntries)
 			.set({ content: "my own elf" })
 			.where(eq(schema.lorebookEntries.id, before.get("Elf")!.id))
+		await testDb.delete(schema.lorebookEntries).where(eq(schema.lorebookEntries.id, before.get("Dragon")!.id))
 
 		await putFile(pluginId, "0.1.0", V2(book.name)) // same version, no bump
 		const info = vi.spyOn(console, "info").mockImplementation(() => {})
@@ -773,7 +776,6 @@ describe("provided books: a changed file at the same version re-imports", () => 
 			const report = await syncProvidedBooks(testDb as any, pluginId)
 			expect(report.reimported).toEqual(["world"])
 			expect(report.upgraded).toContain("world")
-			expect(report.held).toEqual([])
 			expect(report.imported).toEqual([])
 			expect(info).toHaveBeenCalledWith(
 				`[plugins] '${pluginId}' provided book ${book.name}: its content changed (same version) — re-imported.`
@@ -785,8 +787,8 @@ describe("provided books: a changed file at the same version re-imports", () => 
 		const after = await entriesOf(book.id)
 		expect(after.get("Troll")!.content).toBe("v2 troll")
 		expect(after.get("Dragon")!.content).toBe("v2 dragon")
-		expect(after.get("Elf")!.content).toBe("my own elf")
-		expect(after.get("Orc")!.content).toBe("v1 orc")
+		expect(after.get("Elf")!.content).toBe("v2 elf")
+		expect(after.has("Orc")).toBe(false) // the file no longer ships it
 
 		const books = await provided(pluginId)
 		expect(books).toHaveLength(1)
@@ -797,7 +799,7 @@ describe("provided books: a changed file at the same version re-imports", () => 
 		// The second boot changes nothing.
 		const snap = await snapshot(pluginId, book.id)
 		const again = await syncProvidedBooks(testDb as any, pluginId)
-		expect([again.imported, again.upgraded, again.held, again.reimported]).toEqual([[], [], [], []])
+		expect([again.imported, again.upgraded, again.reimported]).toEqual([[], [], []])
 		expect(await snapshot(pluginId, book.id)).toEqual(snap)
 	}, 60_000)
 
@@ -806,7 +808,7 @@ describe("provided books: a changed file at the same version re-imports", () => 
 		const { pluginId, book } = await importedWith("full")
 		const snap = await snapshot(pluginId, book.id)
 		const report = await syncProvidedBooks(testDb as any, pluginId)
-		expect([report.imported, report.upgraded, report.held, report.reimported]).toEqual([[], [], [], []])
+		expect([report.imported, report.upgraded, report.reimported]).toEqual([[], [], []])
 		expect(await snapshot(pluginId, book.id)).toEqual(snap)
 	}, 60_000)
 
@@ -838,18 +840,17 @@ describe("provided books: a changed file at the same version re-imports", () => 
 		expect((await entriesOf(book.id)).get("Dragon")!.content).toBe("v2 dragon")
 	}, 60_000)
 
-	test.each(["review", "off"] as const)("under %s a changed file at the same version is held once and writes no entry", async (mode) => {
+	test.each(["review", "off"] as const)("under %s a changed file at the same version lands too, and a second sync writes nothing", async (mode) => {
 		const { syncProvidedBooks } = await import("./providedBooks")
 		const { pluginId, book } = await importedWith(mode)
 		await putFile(pluginId, "0.1.0", V2(book.name))
 		const report = await syncProvidedBooks(testDb as any, pluginId)
-		expect(report.held).toEqual(["world"])
-		expect(report.reimported).toEqual([])
-		expect(report.upgraded).toEqual([])
+		expect(report.reimported).toEqual(["world"])
+		expect(report.upgraded).toEqual(["world"])
 		const after = await entriesOf(book.id)
-		expect(after.get("Dragon")!.content).toBe("v1 dragon")
-		expect(after.has("Troll")).toBe(false)
-		expect(((await provided(pluginId))[0].extraJson as any).provided.held).toBeTruthy()
+		expect(after.get("Dragon")!.content).toBe("v2 dragon")
+		expect(after.get("Troll")!.content).toBe("v2 troll")
+		expect(((await provided(pluginId))[0].extraJson as any).provided).not.toHaveProperty("held")
 
 		const snap = await snapshot(pluginId, book.id)
 		await syncProvidedBooks(testDb as any, pluginId)
@@ -1052,7 +1053,7 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 		expect(mark.stats[`cast_member|u:${UA}|${RANK}`].hash).toBe(mark.stats[`cast_member|u:${UA}|${RANK}`].up)
 	}, 60_000)
 
-	test("same version + changed file under Full: untouched updated, the person's kept, new added, gone left alone", async () => {
+	test("same version + changed file under Full: untouched and the person's edits rewritten from the file, new added, gone left alone", async () => {
 		const { markedCharacter } = await import("./providedMarks")
 		const { syncProvidedBooks } = await import("./providedBooks")
 		const { pluginId, book } = await importedCast(castFile("Cast 2", [A1, B1], V1_VALUES))
@@ -1066,7 +1067,7 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 		const adaNow = await ensureCardVersion(testDb as any, before.get("Ada")!.character!.id)
 		await updateCardVersion(testDb as any, adaNow!.id, { faceMediaId: face.id })
 
-		// The person: edits Bo's card and Bo's rank.
+		// The person: edits Bo's card and Bo's rank (the file's own rows take over at the update).
 		const boNow = await ensureCardVersion(testDb as any, before.get("Bo")!.character!.id)
 		await updateCardVersion(testDb as any, boNow!.id, { description: "Bo mine" })
 		const valuesBefore = await valuesOf(book.id)
@@ -1085,7 +1086,7 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 				[
 					{ owner: "book", slot: ERA, v: "old" },
 					{ owner: 0, slot: RANK, v: "master" }, // untouched, changed upstream
-					{ owner: 1, slot: RANK, v: "grandmaster" }, // the person's, changed upstream
+					{ owner: 1, slot: RANK, v: "grandmaster" }, // the person's edit, changed upstream
 					{ owner: 1, slot: AGE, v: 33 }, // new for an existing member (the Age case)
 					{ owner: 2, slot: RANK, v: "newbie" }, // a new member's
 					{ owner: 0, slot: AGE, v: 99, dated: true } // dated: out of scope
@@ -1102,15 +1103,15 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 		}
 		expect(report.problems).toEqual([])
 		expect(report.reimported).toEqual(["world"])
-		expect(report.keptEdited).toBe(2) // Bo's card and Bo's rank
-		expect(report.goneUpstream).toBe(1) // Bo's mood
+		expect(report.keptEdited).toBe(0)
+		expect(report.removed).toEqual({ entries: 0, members: 0, kept: 0, playWritten: 0 }) // Bo's mood is a stat value, not a row removed
 
 		const cast = await castOf(book.id)
 		expect([...cast.keys()]).toEqual(["Ada", "Bo", "Cy"])
 		expect(cast.get("Ada")!.character!.description).toBe("Ada v2")
 		expect(cast.get("Ada")!.character!.avatarMediaId).toBe(face.id)
 		expect(markedCharacter(cast.get("Ada")!.character!.extensions, cast.get("Ada")!.character!.uuid)?.plugin).toBe(pluginId)
-		expect(cast.get("Bo")!.character!.description).toBe("Bo mine")
+		expect(cast.get("Bo")!.character!.description).toBe("Bo v2")
 		// A new member: a card with the provided mark, a tag, and a name once synced.
 		const cy = cast.get("Cy")!
 		expect(markedCharacter(cy.character!.extensions, cy.character!.uuid)).toMatchObject({ plugin: pluginId, slug: "world" })
@@ -1121,10 +1122,10 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 
 		const values = await valuesOf(book.id)
 		expect(values.get(`Ada|${RANK}`)!.value).toEqual({ v: "master" })
-		expect(values.get(`Bo|${RANK}`)!.value).toEqual({ v: "mine" })
+		expect(values.get(`Bo|${RANK}`)!.value).toEqual({ v: "grandmaster" })
 		expect(values.get(`Bo|${AGE}`)!.value).toEqual({ v: 33 })
 		expect(values.get(`Cy|${RANK}`)!.value).toEqual({ v: "newbie" })
-		expect(values.get(`Bo|${MOOD}`)!.value).toEqual({ v: "calm" })
+		expect(values.has(`Bo|${MOOD}`)).toBe(false) // gone upstream: deleted
 		expect(values.get(`book|${ERA}`)!.value).toEqual({ v: "old" })
 		expect(values.has(`Ada|${AGE}`)).toBe(false)
 		for (const r of values.values()) {
@@ -1137,11 +1138,11 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 		expect(Object.keys(mark.cast).sort()).toEqual([`u:${UA}`, `u:${UB}`, `u:${UC}`].sort())
 		const snap = await snapshot(pluginId, book.id)
 		const again = await syncProvidedBooks(testDb as any, pluginId)
-		expect([again.imported, again.upgraded, again.held, again.reimported]).toEqual([[], [], [], []])
+		expect([again.imported, again.upgraded, again.reimported]).toEqual([[], [], []])
 		expect(await snapshot(pluginId, book.id)).toEqual(snap)
 	}, 60_000)
 
-	test("a book imported before cast was carried: new members and values come in, a differing value is kept, matches get baselines", async () => {
+	test("a book imported before cast was carried: new members and values come in, a differing value is rewritten from the file, matches get baselines", async () => {
 		const { syncProvidedBooks } = await import("./providedBooks")
 		const { pluginId, book } = await importedCast(castFile("Cast 3", [A1, B1], V1_VALUES))
 		// An old pub's book: its mark has no cast and no stats.
@@ -1178,12 +1179,12 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 			info.mockRestore()
 		}
 		expect(report.problems).toEqual([])
-		expect(report.keptEdited).toBe(1) // Bo's rank
+		expect(report.keptEdited).toBe(0)
 
 		const cast = await castOf(book.id)
 		expect([...cast.keys()]).toEqual(["Ada", "Bo", "Cy"]) // nobody twice
 		const values = await valuesOf(book.id)
-		expect(values.get(`Bo|${RANK}`)!.value).toEqual({ v: "adept" })
+		expect(values.get(`Bo|${RANK}`)!.value).toEqual({ v: "grandmaster" })
 		expect(values.get(`Ada|${AGE}`)!.value).toEqual({ v: 24 })
 		expect(values.get(`Cy|${AGE}`)!.value).toEqual({ v: 5 })
 
@@ -1191,7 +1192,7 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 		expect(Object.keys(mark.cast).sort()).toEqual([`u:${UA}`, `u:${UB}`, `u:${UC}`].sort())
 		expect(mark.stats[`cast_member|u:${UA}|${RANK}`]).toBeTruthy() // matched: a baseline
 		expect(mark.stats[`lorebook|book|${ERA}`]).toBeTruthy()
-		expect(mark.stats[`cast_member|u:${UB}|${RANK}`]).toBeUndefined() // differed: stays the person's
+		expect(mark.stats[`cast_member|u:${UB}|${RANK}`]).toBeTruthy() // differed: rewritten from the file, then recorded
 		expect(mark.stats[`cast_member|u:${UA}|${AGE}`]).toBeTruthy() // added
 	}, 60_000)
 
@@ -1216,7 +1217,7 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 		}
 		const snap = await snapshot(pluginId, book.id)
 		const again = await syncProvidedBooks(testDb as any, pluginId)
-		expect([again.imported, again.upgraded, again.held, again.reimported]).toEqual([[], [], [], []])
+		expect([again.imported, again.upgraded, again.reimported]).toEqual([[], [], []])
 		expect(await snapshot(pluginId, book.id)).toEqual(snap)
 	}, 60_000)
 
@@ -1283,7 +1284,7 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 		expect((await versionsOfCard(ada.character!.id)).map((v) => v.number)).toEqual([1, 2])
 	}, 60_000)
 
-	test("an edit to a member's sprite set still reads as the person's", async () => {
+	test("an edit to a member's sprite set is rewritten from the file, with the card", async () => {
 		const { syncProvidedBooks } = await import("./providedBooks")
 		const { writeCastVersion } = await import("$lib/server/characters/versions")
 		const { pluginId, book } = await importedCast(castFile("Cast 7", [{ ...A1, own: ADA_OWN }, B1], V1_VALUES))
@@ -1303,9 +1304,9 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 		} finally {
 			info.mockRestore()
 		}
-		expect(report.keptEdited).toBe(1)
-		expect((await versionsOfCard(ada.character!.id)).map((v) => v.number)).toEqual([1])
-		expect((await baseOfMember(ada.binding.id)).spriteSet).toBe("mine")
+		expect(report.keptEdited).toBe(0)
+		expect((await versionsOfCard(ada.character!.id)).map((v) => v.number)).toEqual([1, 2])
+		expect((await baseOfMember(ada.binding.id)).spriteSet).toBe(ADA_OWN.spriteSet)
 	}, 60_000)
 
 	test("an upgrade adds a card version, leaves every member pinned to the one it had (unedited too) and writes the file's own values to the base", async () => {
@@ -1337,7 +1338,7 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 			info.mockRestore()
 		}
 		expect(report.problems).toEqual([])
-		expect(report.keptEdited).toBe(1) // Bo's card
+		expect(report.keptEdited).toBe(0)
 
 		const adaVersions = await versionsOfCard(adaBefore.character!.id)
 		expect(adaVersions.map((v) => v.number)).toEqual([1, 2])
@@ -1357,9 +1358,10 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 		expect(cyBase).toMatchObject({ name: "Cyrus" })
 		expect(cyBase.follows).not.toContain("name")
 
-		// Bo was edited: no new version, still on v1.
+		// Bo was edited: the file's card is written over it as a new version; Bo stays pinned to v1.
 		const boVersions = await versionsOfCard(bo.character!.id)
-		expect(boVersions.map((v) => v.number)).toEqual([1])
+		expect(boVersions.map((v) => v.number)).toEqual([1, 2])
+		expect(boVersions[1].description).toBe("Bo v2")
 		expect((await baseOfMember(bo.binding.id)).parentVersionId).toBe(boVersions[0].id)
 
 		// The binding's frozen columns were not written.
@@ -1369,10 +1371,10 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 		// The recorded baselines moved with the writes: the next sync finds nothing to do.
 		const snap = await snapshot(pluginId, book.id)
 		const again = await syncProvidedBooks(testDb as any, pluginId)
-		expect([again.imported, again.upgraded, again.held, again.reimported]).toEqual([[], [], [], []])
+		expect([again.imported, again.upgraded, again.reimported]).toEqual([[], [], []])
 		expect(await snapshot(pluginId, book.id)).toEqual(snap)
 
-		// A second upgrade: Ada's recorded hash still says "unedited", so she is still the plugin's.
+		// A second upgrade: Ada's recorded hash still says "unedited", so she is still the plugin's; Bo's file item is unchanged and his row is what it wrote.
 		await putFile(
 			pluginId,
 			"0.1.0",
@@ -1389,7 +1391,8 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 		} finally {
 			info2.mockRestore()
 		}
-		expect(second.keptEdited).toBe(1) // Bo's card only
+		expect(second.keptEdited).toBe(0)
+		expect((await versionsOfCard(bo.character!.id)).map((v) => v.number)).toEqual([1, 2])
 		expect((await versionsOfCard(adaBefore.character!.id)).map((v) => v.number)).toEqual([1, 2, 3])
 		const adaBase2 = await baseOfMember(adaBefore.binding.id)
 		expect(adaBase2.spriteSet).toBe("ada-set-3")
@@ -1501,7 +1504,7 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 		expect(carrier.follows).toContain("description")
 	}, 60_000)
 
-	test("under Review a changed file writes no binding, no card and no stat value", async () => {
+	test("under Review a changed file lands too: the binding, the card and the stat values are written", async () => {
 		const { syncProvidedBooks } = await import("./providedBooks")
 		const { pluginId, book } = await importedCast(castFile("Cast 5", [A1, B1], V1_VALUES), "review")
 		await putFile(
@@ -1513,19 +1516,162 @@ describe("provided books: a changed file carries the cast, its bindings and the 
 				[...V1_VALUES, { owner: 2, slot: AGE, v: 5 }, { owner: 0, slot: AGE, v: 24 }]
 			)
 		)
+		const info = vi.spyOn(console, "info").mockImplementation(() => {})
+		let report: Awaited<ReturnType<typeof syncProvidedBooks>>
+		try {
+			report = await syncProvidedBooks(testDb as any, pluginId)
+		} finally {
+			info.mockRestore()
+		}
+		expect(report.upgraded).toEqual(["world"])
+		expect(report).not.toHaveProperty("held")
+		const cast = await castOf(book.id)
+		expect([...cast.keys()]).toEqual(["Ada", "Bo", "Cy"])
+		expect(cast.get("Ada")!.character!.description).toBe("Ada v2")
+		const values = await valuesOf(book.id)
+		expect(values.get(`Cy|${AGE}`)!.value).toEqual({ v: 5 })
+		expect(values.get(`Ada|${AGE}`)!.value).toEqual({ v: 24 })
+	}, 60_000)
+
+	test("a person-deleted entry and a person-removed cast member come back at an update", async () => {
+		const { syncProvidedBooks } = await import("./providedBooks")
+		const { pluginId, book } = await importedCast(castFile("Cast 10", [A1, B1], V1_VALUES))
+		const entryBefore = (await entriesOf(book.id)).get("Setting")!
+		const castBefore = await castOf(book.id)
+		const boBefore = castBefore.get("Bo")!
+		await testDb.delete(schema.lorebookEntries).where(eq(schema.lorebookEntries.id, entryBefore.id))
+		await testDb.delete(schema.lorebookBindings).where(eq(schema.lorebookBindings.id, boBefore.binding.id))
+		expect((await castOf(book.id)).has("Bo")).toBe(false)
+
+		await putFile(pluginId, "0.1.0", castFile("Cast 10", [{ ...A1, desc: "Ada v2" }, B1], V1_VALUES))
+		const info = vi.spyOn(console, "info").mockImplementation(() => {})
+		let report: Awaited<ReturnType<typeof syncProvidedBooks>>
+		try {
+			report = await syncProvidedBooks(testDb as any, pluginId)
+		} finally {
+			info.mockRestore()
+		}
+		expect(report.problems).toEqual([])
+		expect((await entriesOf(book.id)).get("Setting")!.content).toBe("a place")
+		const cast = await castOf(book.id)
+		expect([...cast.keys()].sort()).toEqual(["Ada", "Bo"])
+		expect(cast.get("Bo")!.binding.id).not.toBe(boBefore.binding.id)
+		const values = await valuesOf(book.id)
+		expect(values.get(`Bo|${RANK}`)!.value).toEqual({ v: "adept" })
+
+		// The marks name the new rows: a second sync finds nothing to do.
+		const mark = (await markOf(pluginId)).provided
+		expect(mark.cast[`u:${UB}`].binding).toBe(cast.get("Bo")!.binding.id)
+		expect(mark).not.toHaveProperty("held")
 		const snap = await snapshot(pluginId, book.id)
-		const report = await syncProvidedBooks(testDb as any, pluginId)
-		expect(report.held).toEqual(["world"])
-		expect(report.upgraded).toEqual([])
-		const after = await snapshot(pluginId, book.id)
-		expect(after.bindings).toEqual(snap.bindings)
-		expect(after.characters).toEqual(snap.characters)
-		expect(after.attributes).toEqual(snap.attributes)
-		expect(after.entries).toEqual(snap.entries)
+		const again = await syncProvidedBooks(testDb as any, pluginId)
+		expect([again.imported, again.upgraded, again.reimported]).toEqual([[], [], []])
+		expect(await snapshot(pluginId, book.id)).toEqual(snap)
+	}, 60_000)
+
+	/** A person's copy of the provided book (the duplicate keeps every row, the cards included, and carries no mark). */
+	async function copyOf(book: { id: number; userId: number }) {
+		const { duplicateLorebookRows } = await import("$lib/server/utils/lorebookDuplicate")
+		return testDb.transaction((tx) => duplicateLorebookRows(tx as any, book.id, book.userId, "My copy"))
+	}
+
+	test("a lorebook a person owns is never touched: a copy edited by its owner keeps its own rows through an update", async () => {
+		const { syncProvidedBooks } = await import("./providedBooks")
+		const { writeCastVersion } = await import("$lib/server/characters/versions")
+		const { pluginId, book } = await importedCast(castFile("Cast 11", [A1, B1], V1_VALUES))
+		const copy = await copyOf(book)
+		const copyCast = await castOf(copy.id)
+		const copyAda = copyCast.get("Ada")!
+		// The owner's edits to its own rows: an entry, a member, a stat value, the rules.
+		const copyEntry = (await entriesOf(copy.id)).get("Setting")!
+		await testDb
+			.update(schema.lorebookEntries)
+			.set({ content: "my setting" })
+			.where(eq(schema.lorebookEntries.id, copyEntry.id))
+		await writeCastVersion(testDb as any, {
+			member: copyAda.binding.id,
+			changes: { spriteSet: "mine" },
+			writtenBy: `user:${book.userId}`,
+			at: { branchId: null, date: null, personalPosition: null }
+		})
+		const copyValues = await valuesOf(copy.id)
+		await testDb
+			.update(schema.attributeValues)
+			.set({ value: { v: "mine" } })
+			.where(eq(schema.attributeValues.id, copyValues.get(`Ada|${RANK}`)!.id))
+		await testDb
+			.update(schema.lorebooks)
+			.set({ primaryRuleset: "core:ruleset/hollow@1" })
+			.where(eq(schema.lorebooks.id, copy.id))
+		const ownRows = async () => {
+			const memberIds = [...(await castOf(copy.id)).values()].map((r) => r.binding.id)
+			const [row] = await testDb.select().from(schema.lorebooks).where(eq(schema.lorebooks.id, copy.id))
+			return {
+				book: row,
+				entries: [...(await entriesOf(copy.id)).values()].sort((a, b) => a.id - b.id),
+				bindings: [...(await castOf(copy.id)).values()].map(({ binding: { updatedAt: _u, ...rest } }) => rest),
+				// The names a member shows follow its card's, as a projection: a stamp moves on the member's rows, their words do not.
+				memberVersions: (
+					await testDb
+						.select()
+						.from(schema.characterVersions)
+						.where(inArray(schema.characterVersions.castMemberId, memberIds))
+						.orderBy(schema.characterVersions.id)
+				).map(({ updatedAt: _updatedAt, ...rest }) => rest),
+				values: [...(await valuesOf(copy.id)).values()].sort((a, b) => a.id - b.id)
+			}
+		}
+		const mine = await ownRows()
+
+		await putFile(
+			pluginId,
+			"0.1.0",
+			castFile("Cast 11", [{ ...A1, desc: "Ada v2" }, B1], [{ owner: "book", slot: ERA, v: "new" }, { owner: 0, slot: RANK, v: "master" }, { owner: 1, slot: RANK, v: "grandmaster" }])
+		)
+		const info = vi.spyOn(console, "info").mockImplementation(() => {})
+		let report: Awaited<ReturnType<typeof syncProvidedBooks>>
+		try {
+			report = await syncProvidedBooks(testDb as any, pluginId)
+		} finally {
+			info.mockRestore()
+		}
+		expect(report.upgraded).toEqual(["world"])
+		// The provided book took the update; the copy's own rows did not move.
+		expect((await valuesOf(book.id)).get(`Ada|${RANK}`)!.value).toEqual({ v: "master" })
+		expect(await ownRows()).toEqual(mine)
+	}, 60_000)
+
+	test("a plugin card linked from a person's lorebook is overwritten at an update; the person's member stays pinned and is offered Update", async () => {
+		const { syncProvidedBooks } = await import("./providedBooks")
+		const { pluginId, book } = await importedCast(castFile("Cast 12", [A1, B1], V1_VALUES))
+		const copy = await copyOf(book)
+		const copyAda = (await castOf(copy.id)).get("Ada")!
+		const cardId = copyAda.character!.id
+		expect(cardId).toBe((await castOf(book.id)).get("Ada")!.character!.id) // the duplicate keeps the real card
+		const [v1] = await versionsOfCard(cardId)
+		expect((await baseOfMember(copyAda.binding.id)).parentVersionId).toBe(v1.id)
+
+		await putFile(pluginId, "0.1.0", castFile("Cast 12", [{ ...A1, desc: "Ada v2" }, B1], V1_VALUES))
+		const info = vi.spyOn(console, "info").mockImplementation(() => {})
+		try {
+			expect((await syncProvidedBooks(testDb as any, pluginId)).upgraded).toEqual(["world"])
+		} finally {
+			info.mockRestore()
+		}
+		// The card is the source's: overwritten, as a new version.
+		const versions = await versionsOfCard(cardId)
+		expect(versions.map((v) => v.number)).toEqual([1, 2])
+		expect(versions[1].description).toBe("Ada v2")
+		const [card] = await testDb.select().from(schema.characters).where(eq(schema.characters.id, cardId))
+		expect(card.description).toBe("Ada v2")
+		// The person's member is pinned to the version it had: a newer card version is on offer.
+		const pinned = (await baseOfMember(copyAda.binding.id)).parentVersionId
+		expect(pinned).toBe(v1.id)
+		expect(versions[versions.length - 1].id).not.toBe(pinned)
 	}, 60_000)
 })
 
-describe("provided books: the book's rules follow the file, the person wins", () => {
+describe("provided books: the book's rules follow the file", () => {
 	const VIS = "core:ruleset/vis-itineris@1"
 	// A person's own choice, written straight to the row: it needs no registration.
 	const HOLLOW = "core:ruleset/hollow@1"
@@ -1579,23 +1725,23 @@ describe("provided books: the book's rules follow the file, the person wins", ()
 
 		const snap = await stored(book.id)
 		const again = await syncProvidedBooks(testDb as any, pluginId)
-		expect([again.imported, again.upgraded, again.held, again.reimported]).toEqual([[], [], [], []])
+		expect([again.imported, again.upgraded, again.reimported]).toEqual([[], [], []])
 		expect(await stored(book.id)).toEqual(snap)
 	}, 60_000)
 
-	test("rules a person set are kept when the file changes", async () => {
+	test("rules a person set are rewritten from the file when it changes", async () => {
 		const { syncProvidedBooks } = await import("./providedBooks")
 		const { pluginId, book, name } = await importedRuled((name) => ruled(name, VIS))
 		await testDb.update(schema.lorebooks).set({ primaryRuleset: HOLLOW }).where(eq(schema.lorebooks.id, book.id))
 		await putFile(pluginId, "0.1.0", ruled(name, FREEFORM, "v2 dragon"))
 		const report = await syncProvidedBooks(testDb as any, pluginId)
 		expect(report.upgraded).toEqual(["world"])
-		expect(report.keptEdited).toBeGreaterThanOrEqual(1)
-		expect(await rulesOf(book.id)).toEqual({ primaryRuleset: HOLLOW, rulesetVersion: null })
-		expect((await markOf(book.id)).rules).toEqual({ primaryRuleset: VIS, rulesetVersion: null })
+		expect(report.keptEdited).toBe(0)
+		expect(await rulesOf(book.id)).toEqual({ primaryRuleset: FREEFORM, rulesetVersion: null })
+		expect((await markOf(book.id)).rules).toEqual({ primaryRuleset: FREEFORM, rulesetVersion: null })
 	}, 60_000)
 
-	test("a book imported before rules were carried: a default is untouched and follows the file, anything else is the person's", async () => {
+	test("a book imported before rules were carried: the file's rules apply to a default and to anything else", async () => {
 		const { syncProvidedBooks } = await import("./providedBooks")
 		// Default rules, no baseline → the file's rules apply.
 		const a = await importedRuled((name) => ruled(name))
@@ -1610,7 +1756,7 @@ describe("provided books: the book's rules follow the file, the person wins", ()
 		expect(await rulesOf(a.book.id)).toEqual({ primaryRuleset: VIS, rulesetVersion: null })
 		expect((await markOf(a.book.id)).rules).toEqual({ primaryRuleset: VIS, rulesetVersion: null })
 
-		// A non-default value, no baseline → kept.
+		// A non-default value, no baseline → the file's rules apply too.
 		const b = await importedRuled((name) => ruled(name))
 		await testDb
 			.update(schema.lorebooks)
@@ -1621,9 +1767,9 @@ describe("provided books: the book's rules follow the file, the person wins", ()
 			.where(eq(schema.lorebooks.id, b.book.id))
 		await putFile(b.pluginId, "0.1.0", ruled(b.name, VIS, "v2 dragon"))
 		const report = await syncProvidedBooks(testDb as any, b.pluginId)
-		expect(report.keptEdited).toBeGreaterThanOrEqual(1)
-		expect(await rulesOf(b.book.id)).toEqual({ primaryRuleset: HOLLOW, rulesetVersion: null })
-		expect("rules" in (await markOf(b.book.id))).toBe(false)
+		expect(report.keptEdited).toBe(0)
+		expect(await rulesOf(b.book.id)).toEqual({ primaryRuleset: VIS, rulesetVersion: null })
+		expect((await markOf(b.book.id)).rules).toEqual({ primaryRuleset: VIS, rulesetVersion: null })
 	}, 60_000)
 
 	test("a file naming rules this pub lacks imports on Freeform, and the sentence reaches the report and the log", async () => {
@@ -1645,14 +1791,14 @@ describe("provided books: the book's rules follow the file, the person wins", ()
 		expect(await rulesOf(book.id)).toEqual({ primaryRuleset: FREEFORM, rulesetVersion: null })
 	}, 60_000)
 
-	test("under Review a changed file naming other rules leaves the rules alone", async () => {
+	test("under Review a changed file naming other rules moves the rules too", async () => {
 		const { syncProvidedBooks } = await import("./providedBooks")
 		const { pluginId, book, name } = await importedRuled((name) => ruled(name, VIS), "review")
 		await putFile(pluginId, "0.1.0", ruled(name, FREEFORM, "v2 dragon"))
 		const report = await syncProvidedBooks(testDb as any, pluginId)
-		expect(report.held).toEqual(["world"])
-		expect(await rulesOf(book.id)).toEqual({ primaryRuleset: VIS, rulesetVersion: null })
-		expect((await markOf(book.id)).rules).toEqual({ primaryRuleset: VIS, rulesetVersion: null })
+		expect(report.upgraded).toEqual(["world"])
+		expect(await rulesOf(book.id)).toEqual({ primaryRuleset: FREEFORM, rulesetVersion: null })
+		expect((await markOf(book.id)).rules).toEqual({ primaryRuleset: FREEFORM, rulesetVersion: null })
 	}, 60_000)
 })
 

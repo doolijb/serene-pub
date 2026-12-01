@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { wavDurationMs } from "$lib/server/connectionAdapters/speech/openAiSpeechDialect"
-import { joinAudio, looksLikeWav, parseWav, silence, splitForLimit, writeWav, type WavFormat, speechBudgetMs, trimWav } from "./audio"
+import { joinAudio, looksLikeWav, parseWav, silence, splitForLimit, writeWav, type WavFormat, speechBudgetMs, trimWav, withTrailingSilence } from "./audio"
 
 const F16: WavFormat = { audioFormat: 1, channels: 1, sampleRate: 1000, bitsPerSample: 16, blockAlign: 2 }
 /** 1000 Hz mono 16-bit: 2 bytes per ms. */
@@ -166,6 +166,28 @@ describe("run-on guard (owner report 2026-10-29)", () => {
 		expect(cut.durationMs).toBe(5250)
 		expect(parseWav(cut.bytes)!.durationMs).toBe(5250)
 		expect(trimWav(writeWav(format, Buffer.alloc(24000 * 2)), 5250)).toBeNull()
+	})
+})
+
+describe("withTrailingSilence", () => {
+	it("adds sample-exact zeros after the last sample and reports the whole duration", () => {
+		const out = withTrailingSilence(wav(500), 200)!
+		const p = parseWav(out.bytes)!
+		expect(p.format).toEqual(F16)
+		expect(out.durationMs).toBe(700)
+		expect(p.durationMs).toBe(700)
+		expect(p.data.subarray(0, 1000).every((b) => b === 1)).toBe(true)
+		expect(p.data.subarray(1000).length).toBe(400)
+		expect(p.data.subarray(1000).every((b) => b === 0)).toBe(true)
+	})
+	it("8-bit PCM takes unsigned silence", () => {
+		const f8: WavFormat = { ...F16, bitsPerSample: 8, blockAlign: 1 }
+		const p = parseWav(withTrailingSilence(wav(10, f8, 5), 10)!.bytes)!
+		expect(p.data.subarray(10).every((b) => b === 0x80)).toBe(true)
+	})
+	it("zero ms keeps the duration; a non-WAV cannot take it", () => {
+		expect(withTrailingSilence(wav(100), 0)!.durationMs).toBe(100)
+		expect(withTrailingSilence(Buffer.from("ID3 not a wav at all"), 200)).toBeNull()
 	})
 })
 

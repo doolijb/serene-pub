@@ -1,11 +1,14 @@
 <script lang="ts">
 	import * as Icons from "@lucide/svelte"
+	import { untrack } from "svelte"
 	import { Switch } from "@skeletonlabs/skeleton-svelte"
 	import type { EntryEditorProps } from "./types"
 	import EntryAdvancedFields from "./EntryAdvancedFields.svelte"
 	import EntryCoreFields from "./EntryCoreFields.svelte"
+	import StoryDateField from "$lib/client/components/inputs/StoryDateField.svelte"
 	import { editBounds, formatDate } from "./historyDates"
-	import { dateProblem } from "$lib/shared/lorebooks/storyDate"
+	import type { StoryClock } from "$lib/shared/lorebooks/storyDate"
+	import { NEEDS_YEAR_SENTENCE } from "$lib/shared/lorebooks/storyDateField"
 	import { openBookTime } from "../time/bookTime.svelte"
 
 	/**
@@ -29,22 +32,62 @@
 		siblings
 	}: EntryEditorProps = $props()
 
-	/**
-	 * The date as the book's calendar reads it, and why it does not fit —
-	 * only when the book declares one. Free-form spells the parts as typed,
-	 * so a hint there would say nothing the inputs do not.
-	 */
-	let calendarHint = $derived.by(() => {
-		const cal = openBookTime.calendar
-		const year = draft?.year
-		if (!cal || typeof year !== "number" || !Number.isFinite(year)) return null
-		const date = {
+	const num = (n: unknown) =>
+		typeof n === "number" && Number.isFinite(n) ? n : null
+
+	/** The draft's date as the field holds it; null without a year. Hour and minute are never written. */
+	function clockOf(d: Record<string, any>): StoryClock | null {
+		const year = num(d.year)
+		if (year === null) return null
+		return {
 			year,
-			month: typeof draft.month === "number" ? draft.month : null,
-			day: typeof draft.day === "number" ? draft.day : null
+			month: num(d.month),
+			day: num(d.day),
+			hour: null,
+			minute: null
 		}
-		const problem = dateProblem(date, cal)
-		return problem ? { problem } : { reads: formatDate(date, cal) }
+	}
+
+	const sameDate = (a: StoryClock | null, b: StoryClock | null) =>
+		!!a &&
+		!!b &&
+		a.year === b.year &&
+		(a.month ?? null) === (b.month ?? null) &&
+		(a.day ?? null) === (b.day ?? null)
+
+	// The field leaves its value as it was when the year is emptied, so the
+	// draft follows it from here: `held` is what the field holds, the draft is
+	// what Save reads.
+	let held = $state<StoryClock | null>(untrack(() => clockOf(draft)))
+	let fieldProblem = $state<string | null>(null)
+
+	function hold(next: StoryClock | null) {
+		held = next
+		if (!next) return
+		draft.year = next.year
+		draft.month = next.month ?? null
+		draft.day = next.day ?? null
+	}
+
+	// A draft changed from outside (another reading of the entry) is what the field shows.
+	$effect(() => {
+		const next = clockOf(draft)
+		untrack(() => {
+			if (next) {
+				if (!sameDate(held, next)) held = next
+				return
+			}
+			if (held && fieldProblem === NEEDS_YEAR_SENTENCE) return
+			held = null
+		})
+	})
+
+	// An emptied Year is a draft with no year, which Save refuses.
+	$effect(() => {
+		if (fieldProblem !== NEEDS_YEAR_SENTENCE) return
+		untrack(() => {
+			if (held) draft.year = null
+		})
 	})
 
 	let bounds = $derived(
@@ -55,77 +98,24 @@
 </script>
 
 <div class="flex flex-col gap-1" data-lore-field="date">
-	<span class="text-sm font-semibold">When</span>
-	<div class="flex gap-2">
-		<div class="flex flex-col gap-1">
-			<label
-				class="flex items-center gap-1 text-sm font-semibold"
-				for="heeYear"
-			>
-				Year <span class="text-error-600-400">*</span>
-				<Icons.ScanEye
-					size={13}
-					class="text-surface-600-400 relative top-[1px]"
-				/>
-			</label>
-			<input
-				id="heeYear"
-				class="input preset-filled-surface-200-800 w-full rounded-lg"
-				type="number"
-				bind:value={draft.year}
-				required
-				placeholder="2055"
-			/>
-		</div>
-		<div class="flex flex-col gap-1">
-			<label
-				class="flex items-center gap-1 text-sm font-semibold"
-				for="heeMonth"
-			>
-				Month
-				<Icons.ScanEye
-					size={13}
-					class="text-surface-600-400 relative top-[1px]"
-				/>
-			</label>
-			<input
-				id="heeMonth"
-				class="input preset-filled-surface-200-800 w-full rounded-lg"
-				type="number"
-				bind:value={draft.month}
-				placeholder="3"
-			/>
-		</div>
-		<div class="flex flex-col gap-1">
-			<label
-				class="flex items-center gap-1 text-sm font-semibold"
-				for="heeDay"
-			>
-				Day
-				<Icons.ScanEye
-					size={13}
-					class="text-surface-600-400 relative top-[1px]"
-				/>
-			</label>
-			<input
-				id="heeDay"
-				class="input preset-filled-surface-200-800 w-full rounded-lg"
-				type="number"
-				bind:value={draft.day}
-				placeholder="1"
-			/>
-		</div>
-	</div>
-	{#if calendarHint}
-		<p class="text-xs" aria-live="polite" data-lore-date-reads>
-			{#if calendarHint.problem}
-				<span class="text-error-600-400">{calendarHint.problem}</span>
-			{:else}
-				<span class="text-surface-700-300">Reads as</span>
-				<span class="font-semibold">{calendarHint.reads}</span>
-			{/if}
-		</p>
-	{/if}
+	<span
+		class="flex items-center gap-1 text-sm font-semibold"
+		aria-hidden="true"
+	>
+		When
+		<Icons.ScanEye
+			size={13}
+			class="text-surface-600-400 relative top-[1px]"
+		/>
+	</span>
+	<StoryDateField
+		bind:value={() => held, hold}
+		bind:problem={fieldProblem}
+		calendar={openBookTime.calendar}
+		legend="When"
+		legendHidden
+		reads={!!openBookTime.calendar}
+	/>
 	{#if bounds.min || bounds.max}
 		<p class="text-surface-700-300 text-xs">
 			{#if bounds.min && bounds.max}

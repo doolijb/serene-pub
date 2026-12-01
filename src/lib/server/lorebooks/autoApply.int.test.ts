@@ -460,7 +460,11 @@ describe("applyHeldAutomatically does nothing where it must not", () => {
 		const branch = await sessionOn(w.user.id, w.book.id)
 		await db
 			.update(schema.sessions)
-			.set({ branchOfSessionId: w.session.id, lineOnFirstWrite: true })
+			.set({
+				branchOfSessionId: w.session.id,
+				lineOnFirstWrite: true,
+				storyClockYear: 3
+			})
 			.where(eq(schema.sessions.id, branch.id))
 		const m = await messageIn(branch.id)
 		const keep = await note(branch.id, "Ashfall Keep", m.id)
@@ -506,7 +510,11 @@ describe("applyHeldAutomatically does nothing where it must not", () => {
 		const branch = await sessionOn(w.user.id, w.book.id)
 		await db
 			.update(schema.sessions)
-			.set({ branchOfSessionId: w.session.id, lineOnFirstWrite: true })
+			.set({
+				branchOfSessionId: w.session.id,
+				lineOnFirstWrite: true,
+				storyClockYear: 3
+			})
 			.where(eq(schema.sessions.id, branch.id))
 		// A line the branch copied from its original, and a room copied with it;
 		// a room with no turn at all; and a room the branch wrote itself.

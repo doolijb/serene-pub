@@ -40,7 +40,7 @@ const readAloud = (value: string, editable = true) => field(SPEECH_FIELD_KEYS.re
 const render = (props: Record<string, unknown>) => {
 	app = mount(SpeechSettingsBlock, {
 		target: document.body,
-		props: { fields: {}, busy: () => false, refusal: () => null, onwrite: () => {}, ...props }
+		props: { fields: {}, refusal: () => null, onwrite: () => {}, ...props }
 	})
 	flushSync()
 }

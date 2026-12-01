@@ -80,6 +80,7 @@
 	import { createScenesFlow } from "$lib/client/components/sessionPage/scenesFlow.svelte"
 	import { createSessionLayoutData } from "$lib/client/components/sessionPage/sessionLayoutData.svelte"
 	import { createPageAsks } from "$lib/client/components/sessionPage/pageAsks"
+	import { sessionPageTitle } from "$lib/client/components/sessionPage/sessionPageTitle"
 	import { createSceneCuesFlow } from "$lib/client/components/sessionPage/sceneCuesFlow.svelte"
 	import SessionHostViews from "$lib/client/components/sessionPage/SessionHostViews.svelte"
 	import PromptDetailsModal from "$lib/client/components/sessionPage/PromptDetailsModal.svelte"
@@ -132,6 +133,8 @@
 
 	// Get session id from route params
 	let sessionId: number = $derived.by(() => Number(page.params.id))
+	// An address that is not a session number is a session that is not there.
+	const notFound = $derived(data.sessionNotFound || !Number.isFinite(sessionId))
 	// 🚧 M2d: the applet loading screen's flags for a session-mounted applet frame. They reset when the frame's
 	// document changes (a new `src` reloads it and it says `ready` again); a session switch on the same document
 	// keeps the booted frame, as before, so the screen does not come back over it.
@@ -309,7 +312,7 @@
 	 * (`data.generating`). Kept as a STRING, so the header moves only
 	 * when a press's state does, never per streamed chunk.
 	 */
-	const rewindPress = rewindPresses(socket, () => sessionId)
+	const rewindPress = rewindPresses(socket, () => sessionId, () => data.composerChannel)
 	const headerRewindKey: string = $derived.by(() => {
 		const strip = rewindStripState({
 			rewind: data.rewind,
@@ -448,6 +451,13 @@
 		sceneSummarizesCtx,
 		sessionSummarizesCtx
 	})
+	// A missing session asks for nothing whose refusal would toast: the
+	// scenes are read once the session has loaded, a switch included.
+	$effect(() => {
+		const id = loadedSessionId
+		if (id == null) return
+		untrack(() => scenes.refreshScenes())
+	})
 	const layout = createSessionLayoutData({
 		...base,
 		surfaceManager,
@@ -485,12 +495,17 @@
 	})
 	// 🚧 Live scenes, lane D: the session's scene cues and scene settings,
 	// and the asks Chronicle and the cue chip make about them.
-	const sceneCues = createSceneCuesFlow(base)
+	// The cues are read once the session has loaded (a non-finite id asks nothing).
+	const sceneCues = createSceneCuesFlow({
+		...base,
+		sessionId: () => loadedSessionId ?? NaN
+	})
 
 	// The session state's ledger, projected for core's conversation (C0b):
 	// the page holds the store, the widget draws what it is told.
 	const stateStore = sessionState()
-	$effect(() => openSessionState(sessionId ?? null))
+	// The state is opened once the session has loaded, never for a missing one.
+	$effect(() => openSessionState(loadedSessionId))
 	// ⏳ Scene image pins: this browser's old pins, given once to the Scene
 	// Portraits that drew them, then cleared (`sessionPage/scenePins.svelte.ts`, W6).
 	const scenePins = new ScenePins(() => sessionId, undefined, {
@@ -606,6 +621,8 @@
 		})
 	)
 	setContext(SESSION_DOSSIER_KEY, envelope.dossier)
+	/** The channels a placed Turn line draws next-up for, handed up by the layout. */
+	let turnLineChannels = $state<readonly string[]>([])
 	setContext(SESSION_STATE_KEY, envelope.state)
 	setContext(SESSION_CHARACTERS_KEY, envelope.characters)
 
@@ -747,6 +764,7 @@
 		channels: () => data.sessionChannels,
 		setChannel: (channel) => (data.composerChannel = channel),
 		switchPersona: (personaId) => data.switchPersona(personaId),
+		writeAs: (seatRef) => data.writeAs(seatRef),
 		send: (trayItemIds) => composer.handleSend(trayItemIds),
 		composerTray: () => composer.composerTray,
 		fireTurn: (channel) => turns.handleContinueWithNextCharacter(channel),
@@ -862,10 +880,10 @@
 			socket.emit("sessions:view", { sessionId })
 			socket.emit("sessions:panelLayout:get", { sessionId })
 			socket.emit("sessions:genreOf", { sessionId })
-			// Asked once per session open, a switch included: the scenes, and the
-			// action list (R-15) — the buttons are rows — whose shape gates what
-			// the view renders at all (19 §2).
-			scenes.refreshScenes()
+			// Asked once per session open, a switch included: the action list
+			// (R-15) — the buttons are rows — whose shape gates what the view
+			// renders at all (19 §2). The scenes are read once the session has
+			// loaded (the effect after `scenes`).
 			socket.emit("sessions:actions", { sessionId })
 		}
 	})
@@ -915,23 +933,20 @@
 </script>
 
 <svelte:head>
-	<title>
-		Serene Pub - {data.sessionNotFound
-			? "Not Found"
-			: (session?.name ?? "Loading...")}
-	</title>
+	<title>{sessionPageTitle(notFound, session)}</title>
 	<meta name="description" content="Serene Pub" />
 </svelte:head>
 
-{#if data.sessionNotFound}
+{#if notFound}
 	<div
-		class="flex h-full flex-col items-center justify-center gap-4 opacity-60"
+		class="flex h-full flex-col items-center justify-center gap-4"
 	>
-		<Icons.MessageSquareOff size={48} />
-		<p class="text-lg font-semibold">Session not found</p>
-		<p class="text-sm">
+		<Icons.MessageSquareOff size={48} class="opacity-60" />
+		<p class="text-lg font-semibold opacity-60">Session not found</p>
+		<p class="text-sm opacity-60">
 			This session may have been deleted or you don't have access to it.
 		</p>
+		<a href="/sessions" class="btn preset-tonal">Go to Sessions</a>
 	</div>
 {:else}
 	<div class="relative flex h-full flex-col">
@@ -1005,6 +1020,7 @@
 				onLayoutSettings={layout.persistLayoutSettings}
 				actions={actions.actionVenues}
 				actionDispatch={press.actionDispatch}
+				bind:turnLineChannels
 				onFrameAction={press.handleFrameAction}
 			/>
 		{/if}
@@ -1015,6 +1031,8 @@
 		{data}
 		{actions}
 		{turns}
+		{turnLineChannels}
+		waitingFor={envelope.dossier.current ? (envelope.dossier.current.turn.waitingFor ?? []) : null}
 		{composer}
 		{scenes}
 		{press}

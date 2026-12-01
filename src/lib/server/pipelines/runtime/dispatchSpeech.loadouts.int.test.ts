@@ -122,7 +122,7 @@ afterAll(async () => {
 })
 
 describe("dispatchSpeech: a target per group", () => {
-	it("speaks each group on its voice's loadout and joins the rates into one WAV", async () => {
+	it("speaks each group on its voice's loadout and keeps each group as its own file", async () => {
 		fake.calls.length = 0
 		fake.built.length = 0
 		const { dispatchSpeech } = await import("./dispatchSpeech")
@@ -141,13 +141,19 @@ describe("dispatchSpeech: a target per group", () => {
 		expect(res.plan!.groups.map((g) => g.connection!.model)).toEqual(["model-a", "model-b"])
 		expect(res.plan!.connection!.model).toBe("model-a")
 		expect(res.notes).toContain("spoken on two models: model-a, then model-b")
-		expect(res.notes).toContain("resampled 1 part to 24000 Hz")
-		expect(res.plan!.joined).toBe("concatenated")
+		// Each group is its own file (nothing to resample, no join across groups).
+		expect(res.notes.some((n) => n.startsWith("resampled"))).toBe(false)
+		expect(res.plan!.joined).toBe("single")
+		expect(res.plan!.files).toBe(2)
+		expect(res.media).toHaveLength(2)
 		expect(res.cueMap.source).toBe("concatenated")
 		const spans = res.cueMap.spans
+		expect(spans[0]!.startMs).toBe(0)
 		expect(spans[0]!.endMs).toBeLessThanOrEqual(1001)
-		expect(spans[1]!.startMs).toBe(1200)
-		expect(res.audio).toBeTruthy()
+		expect(spans[0]!.assetIndex).toBeUndefined()
+		expect(spans[1]!.startMs).toBe(0)
+		expect(spans[1]!.assetIndex).toBe(1)
+		expect(res.audio).toEqual(res.media[0])
 	})
 
 	it("one model for every group builds one target and says nothing about models", async () => {

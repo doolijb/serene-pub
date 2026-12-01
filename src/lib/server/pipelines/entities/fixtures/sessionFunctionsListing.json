@@ -1,0 +1,3806 @@
+{
+	"story.default": [
+		{
+			"key": "answer",
+			"venues": [
+				{
+					"kind": "form"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"participant"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "answer",
+			"icon": "message-circle-reply",
+			"name": "Answer",
+			"description": "Answer a question the narrator put to you.",
+			"specSlug": "core:spec/story-answer",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "retake-quietly",
+			"venues": [
+				{
+					"kind": "widget"
+				}
+			],
+			"audience": {
+				"see": [
+					"owner"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "retake-quietly",
+			"name": "Don't ask before regenerating a turn",
+			"description": "Regenerate the last turn without the confirmation, for this session only.",
+			"specSlug": "core:annex",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "story-goals",
+			"venues": [
+				{
+					"kind": "widget"
+				}
+			],
+			"audience": {
+				"see": [
+					"owner"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "story-goals",
+			"name": "Goals",
+			"description": "What the characters are after and how close they are, kept every few turns while Track goals is on. Yours to edit.",
+			"specSlug": "core:annex",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "generate-image",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "What should the image show?"
+				}
+			},
+			"slash": "generate-image",
+			"icon": "image",
+			"name": "Image",
+			"description": "Describe an image, make it and post it in the session.",
+			"specSlug": "core:spec/story-generate-image",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can draw pictures."
+		},
+		{
+			"key": "look",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"slash": "look",
+			"icon": "eye",
+			"name": "Look",
+			"description": "Have the narrator describe where you are and what you can see.",
+			"specSlug": "core:spec/story-look",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "narrate",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "optional",
+					"label": "What should happen next?",
+					"placeholder": "The storm breaks over the harbour.",
+					"ifEmpty": "The narrator decides."
+				}
+			},
+			"slash": "narrate",
+			"icon": "book-open-text",
+			"name": "Narrate",
+			"description": "Ask the narrator to describe what happens next.",
+			"specSlug": "core:spec/story-narrate",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "read-aloud",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "read-aloud",
+			"icon": "volume-2",
+			"name": "Read aloud",
+			"description": "Make this message into speech. Pressing it again replaces the earlier recording.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		},
+		{
+			"key": "rest",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"slash": "rest",
+			"icon": "bed",
+			"name": "Rest",
+			"description": "Stop to recover stamina and health while time moves on.",
+			"specSlug": "core:spec/story-rest",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "say-it-as",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "How should it sound?",
+					"placeholder": "angrily, with a sigh, whispered",
+					"suggestions": [
+						{
+							"value": "anger",
+							"label": "Anger",
+							"icon": "flame",
+							"common": true
+						},
+						{
+							"value": "fear",
+							"label": "Fear",
+							"icon": "ghost",
+							"common": true
+						},
+						{
+							"value": "joy",
+							"label": "Joy",
+							"icon": "smile",
+							"common": true
+						},
+						{
+							"value": "love",
+							"label": "Love",
+							"icon": "heart",
+							"common": true
+						},
+						{
+							"value": "sadness",
+							"label": "Sadness",
+							"icon": "frown",
+							"common": true
+						},
+						{
+							"value": "surprise",
+							"label": "Surprise",
+							"icon": "zap",
+							"common": true
+						},
+						{
+							"value": "admiration",
+							"label": "Admiration",
+							"icon": "star"
+						},
+						{
+							"value": "amusement",
+							"label": "Amusement",
+							"icon": "laugh"
+						},
+						{
+							"value": "annoyance",
+							"label": "Annoyance",
+							"icon": "meh"
+						},
+						{
+							"value": "approval",
+							"label": "Approval",
+							"icon": "thumbs-up"
+						},
+						{
+							"value": "caring",
+							"label": "Caring",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "confusion",
+							"label": "Confusion",
+							"icon": "circle-help"
+						},
+						{
+							"value": "curiosity",
+							"label": "Curiosity",
+							"icon": "search"
+						},
+						{
+							"value": "desire",
+							"label": "Desire",
+							"icon": "flower-2"
+						},
+						{
+							"value": "disappointment",
+							"label": "Disappointment",
+							"icon": "cloud-rain"
+						},
+						{
+							"value": "disapproval",
+							"label": "Disapproval",
+							"icon": "thumbs-down"
+						},
+						{
+							"value": "disgust",
+							"label": "Disgust",
+							"icon": "angry"
+						},
+						{
+							"value": "embarrassment",
+							"label": "Embarrassment",
+							"icon": "eye-off"
+						},
+						{
+							"value": "excitement",
+							"label": "Excitement",
+							"icon": "party-popper"
+						},
+						{
+							"value": "gratitude",
+							"label": "Gratitude",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "grief",
+							"label": "Grief",
+							"icon": "cloud-drizzle"
+						},
+						{
+							"value": "nervousness",
+							"label": "Nervousness",
+							"icon": "activity"
+						},
+						{
+							"value": "optimism",
+							"label": "Optimism",
+							"icon": "sun"
+						},
+						{
+							"value": "pride",
+							"label": "Pride",
+							"icon": "award"
+						},
+						{
+							"value": "realization",
+							"label": "Realization",
+							"icon": "lightbulb"
+						},
+						{
+							"value": "relief",
+							"label": "Relief",
+							"icon": "wind"
+						},
+						{
+							"value": "remorse",
+							"label": "Remorse",
+							"icon": "heart-crack"
+						}
+					],
+					"remember": "session",
+					"preview": "“{subject}” — said with {value}"
+				}
+			},
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "say-it-as",
+			"icon": "drama",
+			"name": "Say it as…",
+			"description": "Read this message aloud the way you describe. It replaces any earlier recording of the message.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		},
+		{
+			"key": "illustrate-scene",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"slash": "illustrate-scene",
+			"icon": "mountain",
+			"name": "Scene",
+			"description": "Draw the scene as it stands, from the last few lines, and set it as the backdrop.",
+			"specSlug": "core:spec/story-illustrate-scene",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can draw pictures and write replies."
+		},
+		{
+			"key": "narrate-character",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"slash": "narrate-character",
+			"icon": "user-round",
+			"name": "Side character",
+			"description": "Have someone you name speak a line, whether or not they are in the cast.",
+			"specSlug": "core:spec/story-side-character",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "advance-time",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"clockStep": {
+					"label": "How much time passes?",
+					"default": {
+						"by": 1,
+						"unit": "hours"
+					}
+				}
+			},
+			"slash": "advance-time",
+			"icon": "clock",
+			"name": "Time passes…",
+			"description": "Move the story clock on, or back, by an amount you choose. Nothing is posted in the conversation.",
+			"specSlug": "core:spec/story-advance-time",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		}
+	],
+	"story.without": [
+		{
+			"key": "answer",
+			"venues": [
+				{
+					"kind": "form"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"participant"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "answer",
+			"icon": "message-circle-reply",
+			"name": "Answer",
+			"description": "Answer a question the narrator put to you.",
+			"specSlug": "core:spec/story-answer",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "retake-quietly",
+			"venues": [
+				{
+					"kind": "widget"
+				}
+			],
+			"audience": {
+				"see": [
+					"owner"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "retake-quietly",
+			"name": "Don't ask before regenerating a turn",
+			"description": "Regenerate the last turn without the confirmation, for this session only.",
+			"specSlug": "core:annex",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "story-goals",
+			"venues": [
+				{
+					"kind": "widget"
+				}
+			],
+			"audience": {
+				"see": [
+					"owner"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "story-goals",
+			"name": "Goals",
+			"description": "What the characters are after and how close they are, kept every few turns while Track goals is on. Yours to edit.",
+			"specSlug": "core:annex",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "generate-image",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "What should the image show?"
+				}
+			},
+			"slash": "generate-image",
+			"icon": "image",
+			"name": "Image",
+			"description": "Describe an image, make it and post it in the session.",
+			"specSlug": "core:spec/story-generate-image",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can draw pictures."
+		},
+		{
+			"key": "look",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"slash": "look",
+			"icon": "eye",
+			"name": "Look",
+			"description": "Have the narrator describe where you are and what you can see.",
+			"specSlug": "core:spec/story-look",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "narrate",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "optional",
+					"label": "What should happen next?",
+					"placeholder": "The storm breaks over the harbour.",
+					"ifEmpty": "The narrator decides."
+				}
+			},
+			"slash": "narrate",
+			"icon": "book-open-text",
+			"name": "Narrate",
+			"description": "Ask the narrator to describe what happens next.",
+			"specSlug": "core:spec/story-narrate",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "read-aloud",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "read-aloud",
+			"icon": "volume-2",
+			"name": "Read aloud",
+			"description": "Make this message into speech. Pressing it again replaces the earlier recording.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		},
+		{
+			"key": "rest",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"slash": "rest",
+			"icon": "bed",
+			"name": "Rest",
+			"description": "Stop to recover stamina and health while time moves on.",
+			"specSlug": "core:spec/story-rest",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "say-it-as",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "How should it sound?",
+					"placeholder": "angrily, with a sigh, whispered",
+					"suggestions": [
+						{
+							"value": "anger",
+							"label": "Anger",
+							"icon": "flame",
+							"common": true
+						},
+						{
+							"value": "fear",
+							"label": "Fear",
+							"icon": "ghost",
+							"common": true
+						},
+						{
+							"value": "joy",
+							"label": "Joy",
+							"icon": "smile",
+							"common": true
+						},
+						{
+							"value": "love",
+							"label": "Love",
+							"icon": "heart",
+							"common": true
+						},
+						{
+							"value": "sadness",
+							"label": "Sadness",
+							"icon": "frown",
+							"common": true
+						},
+						{
+							"value": "surprise",
+							"label": "Surprise",
+							"icon": "zap",
+							"common": true
+						},
+						{
+							"value": "admiration",
+							"label": "Admiration",
+							"icon": "star"
+						},
+						{
+							"value": "amusement",
+							"label": "Amusement",
+							"icon": "laugh"
+						},
+						{
+							"value": "annoyance",
+							"label": "Annoyance",
+							"icon": "meh"
+						},
+						{
+							"value": "approval",
+							"label": "Approval",
+							"icon": "thumbs-up"
+						},
+						{
+							"value": "caring",
+							"label": "Caring",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "confusion",
+							"label": "Confusion",
+							"icon": "circle-help"
+						},
+						{
+							"value": "curiosity",
+							"label": "Curiosity",
+							"icon": "search"
+						},
+						{
+							"value": "desire",
+							"label": "Desire",
+							"icon": "flower-2"
+						},
+						{
+							"value": "disappointment",
+							"label": "Disappointment",
+							"icon": "cloud-rain"
+						},
+						{
+							"value": "disapproval",
+							"label": "Disapproval",
+							"icon": "thumbs-down"
+						},
+						{
+							"value": "disgust",
+							"label": "Disgust",
+							"icon": "angry"
+						},
+						{
+							"value": "embarrassment",
+							"label": "Embarrassment",
+							"icon": "eye-off"
+						},
+						{
+							"value": "excitement",
+							"label": "Excitement",
+							"icon": "party-popper"
+						},
+						{
+							"value": "gratitude",
+							"label": "Gratitude",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "grief",
+							"label": "Grief",
+							"icon": "cloud-drizzle"
+						},
+						{
+							"value": "nervousness",
+							"label": "Nervousness",
+							"icon": "activity"
+						},
+						{
+							"value": "optimism",
+							"label": "Optimism",
+							"icon": "sun"
+						},
+						{
+							"value": "pride",
+							"label": "Pride",
+							"icon": "award"
+						},
+						{
+							"value": "realization",
+							"label": "Realization",
+							"icon": "lightbulb"
+						},
+						{
+							"value": "relief",
+							"label": "Relief",
+							"icon": "wind"
+						},
+						{
+							"value": "remorse",
+							"label": "Remorse",
+							"icon": "heart-crack"
+						}
+					],
+					"remember": "session",
+					"preview": "“{subject}” — said with {value}"
+				}
+			},
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "say-it-as",
+			"icon": "drama",
+			"name": "Say it as…",
+			"description": "Read this message aloud the way you describe. It replaces any earlier recording of the message.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		},
+		{
+			"key": "illustrate-scene",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"slash": "illustrate-scene",
+			"icon": "mountain",
+			"name": "Scene",
+			"description": "Draw the scene as it stands, from the last few lines, and set it as the backdrop.",
+			"specSlug": "core:spec/story-illustrate-scene",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can draw pictures and write replies."
+		},
+		{
+			"key": "narrate-character",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"slash": "narrate-character",
+			"icon": "user-round",
+			"name": "Side character",
+			"description": "Have someone you name speak a line, whether or not they are in the cast.",
+			"specSlug": "core:spec/story-side-character",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "advance-time",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"clockStep": {
+					"label": "How much time passes?",
+					"default": {
+						"by": 1,
+						"unit": "hours"
+					}
+				}
+			},
+			"slash": "advance-time",
+			"icon": "clock",
+			"name": "Time passes…",
+			"description": "Move the story clock on, or back, by an amount you choose. Nothing is posted in the conversation.",
+			"specSlug": "core:spec/story-advance-time",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		}
+	],
+	"guide.default": [
+		{
+			"key": "retake-quietly",
+			"venues": [
+				{
+					"kind": "widget"
+				}
+			],
+			"audience": {
+				"see": [
+					"owner"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "retake-quietly",
+			"name": "Don't ask before regenerating a turn",
+			"description": "Regenerate the last turn without the confirmation, for this session only.",
+			"specSlug": "core:annex",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "read-aloud",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "read-aloud",
+			"icon": "volume-2",
+			"name": "Read aloud",
+			"description": "Make this message into speech. Pressing it again replaces the earlier recording.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		},
+		{
+			"key": "say-it-as",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "How should it sound?",
+					"placeholder": "angrily, with a sigh, whispered",
+					"suggestions": [
+						{
+							"value": "anger",
+							"label": "Anger",
+							"icon": "flame",
+							"common": true
+						},
+						{
+							"value": "fear",
+							"label": "Fear",
+							"icon": "ghost",
+							"common": true
+						},
+						{
+							"value": "joy",
+							"label": "Joy",
+							"icon": "smile",
+							"common": true
+						},
+						{
+							"value": "love",
+							"label": "Love",
+							"icon": "heart",
+							"common": true
+						},
+						{
+							"value": "sadness",
+							"label": "Sadness",
+							"icon": "frown",
+							"common": true
+						},
+						{
+							"value": "surprise",
+							"label": "Surprise",
+							"icon": "zap",
+							"common": true
+						},
+						{
+							"value": "admiration",
+							"label": "Admiration",
+							"icon": "star"
+						},
+						{
+							"value": "amusement",
+							"label": "Amusement",
+							"icon": "laugh"
+						},
+						{
+							"value": "annoyance",
+							"label": "Annoyance",
+							"icon": "meh"
+						},
+						{
+							"value": "approval",
+							"label": "Approval",
+							"icon": "thumbs-up"
+						},
+						{
+							"value": "caring",
+							"label": "Caring",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "confusion",
+							"label": "Confusion",
+							"icon": "circle-help"
+						},
+						{
+							"value": "curiosity",
+							"label": "Curiosity",
+							"icon": "search"
+						},
+						{
+							"value": "desire",
+							"label": "Desire",
+							"icon": "flower-2"
+						},
+						{
+							"value": "disappointment",
+							"label": "Disappointment",
+							"icon": "cloud-rain"
+						},
+						{
+							"value": "disapproval",
+							"label": "Disapproval",
+							"icon": "thumbs-down"
+						},
+						{
+							"value": "disgust",
+							"label": "Disgust",
+							"icon": "angry"
+						},
+						{
+							"value": "embarrassment",
+							"label": "Embarrassment",
+							"icon": "eye-off"
+						},
+						{
+							"value": "excitement",
+							"label": "Excitement",
+							"icon": "party-popper"
+						},
+						{
+							"value": "gratitude",
+							"label": "Gratitude",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "grief",
+							"label": "Grief",
+							"icon": "cloud-drizzle"
+						},
+						{
+							"value": "nervousness",
+							"label": "Nervousness",
+							"icon": "activity"
+						},
+						{
+							"value": "optimism",
+							"label": "Optimism",
+							"icon": "sun"
+						},
+						{
+							"value": "pride",
+							"label": "Pride",
+							"icon": "award"
+						},
+						{
+							"value": "realization",
+							"label": "Realization",
+							"icon": "lightbulb"
+						},
+						{
+							"value": "relief",
+							"label": "Relief",
+							"icon": "wind"
+						},
+						{
+							"value": "remorse",
+							"label": "Remorse",
+							"icon": "heart-crack"
+						}
+					],
+					"remember": "session",
+					"preview": "“{subject}” — said with {value}"
+				}
+			},
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "say-it-as",
+			"icon": "drama",
+			"name": "Say it as…",
+			"description": "Read this message aloud the way you describe. It replaces any earlier recording of the message.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		}
+	],
+	"guide.without": [
+		{
+			"key": "retake-quietly",
+			"venues": [
+				{
+					"kind": "widget"
+				}
+			],
+			"audience": {
+				"see": [
+					"owner"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "retake-quietly",
+			"name": "Don't ask before regenerating a turn",
+			"description": "Regenerate the last turn without the confirmation, for this session only.",
+			"specSlug": "core:annex",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "read-aloud",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "read-aloud",
+			"icon": "volume-2",
+			"name": "Read aloud",
+			"description": "Make this message into speech. Pressing it again replaces the earlier recording.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		},
+		{
+			"key": "say-it-as",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "How should it sound?",
+					"placeholder": "angrily, with a sigh, whispered",
+					"suggestions": [
+						{
+							"value": "anger",
+							"label": "Anger",
+							"icon": "flame",
+							"common": true
+						},
+						{
+							"value": "fear",
+							"label": "Fear",
+							"icon": "ghost",
+							"common": true
+						},
+						{
+							"value": "joy",
+							"label": "Joy",
+							"icon": "smile",
+							"common": true
+						},
+						{
+							"value": "love",
+							"label": "Love",
+							"icon": "heart",
+							"common": true
+						},
+						{
+							"value": "sadness",
+							"label": "Sadness",
+							"icon": "frown",
+							"common": true
+						},
+						{
+							"value": "surprise",
+							"label": "Surprise",
+							"icon": "zap",
+							"common": true
+						},
+						{
+							"value": "admiration",
+							"label": "Admiration",
+							"icon": "star"
+						},
+						{
+							"value": "amusement",
+							"label": "Amusement",
+							"icon": "laugh"
+						},
+						{
+							"value": "annoyance",
+							"label": "Annoyance",
+							"icon": "meh"
+						},
+						{
+							"value": "approval",
+							"label": "Approval",
+							"icon": "thumbs-up"
+						},
+						{
+							"value": "caring",
+							"label": "Caring",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "confusion",
+							"label": "Confusion",
+							"icon": "circle-help"
+						},
+						{
+							"value": "curiosity",
+							"label": "Curiosity",
+							"icon": "search"
+						},
+						{
+							"value": "desire",
+							"label": "Desire",
+							"icon": "flower-2"
+						},
+						{
+							"value": "disappointment",
+							"label": "Disappointment",
+							"icon": "cloud-rain"
+						},
+						{
+							"value": "disapproval",
+							"label": "Disapproval",
+							"icon": "thumbs-down"
+						},
+						{
+							"value": "disgust",
+							"label": "Disgust",
+							"icon": "angry"
+						},
+						{
+							"value": "embarrassment",
+							"label": "Embarrassment",
+							"icon": "eye-off"
+						},
+						{
+							"value": "excitement",
+							"label": "Excitement",
+							"icon": "party-popper"
+						},
+						{
+							"value": "gratitude",
+							"label": "Gratitude",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "grief",
+							"label": "Grief",
+							"icon": "cloud-drizzle"
+						},
+						{
+							"value": "nervousness",
+							"label": "Nervousness",
+							"icon": "activity"
+						},
+						{
+							"value": "optimism",
+							"label": "Optimism",
+							"icon": "sun"
+						},
+						{
+							"value": "pride",
+							"label": "Pride",
+							"icon": "award"
+						},
+						{
+							"value": "realization",
+							"label": "Realization",
+							"icon": "lightbulb"
+						},
+						{
+							"value": "relief",
+							"label": "Relief",
+							"icon": "wind"
+						},
+						{
+							"value": "remorse",
+							"label": "Remorse",
+							"icon": "heart-crack"
+						}
+					],
+					"remember": "session",
+					"preview": "“{subject}” — said with {value}"
+				}
+			},
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "say-it-as",
+			"icon": "drama",
+			"name": "Say it as…",
+			"description": "Read this message aloud the way you describe. It replaces any earlier recording of the message.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		}
+	],
+	"lair.default": [
+		{
+			"key": "room",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "world",
+			"quick": false,
+			"collects": {
+				"text": {
+					"need": "optional",
+					"label": "Describe the room",
+					"ifEmpty": "The Castellan drafts it for you to review."
+				}
+			},
+			"presentWhen": [
+				{
+					"on": "session.openForm.action",
+					"equals": "core:spec/lair-room-answer#room",
+					"reason": {
+						"en": "There is no door to answer — the party have not knocked."
+					}
+				}
+			],
+			"slash": "room",
+			"icon": "door-open",
+			"name": "Answer the door",
+			"description": "Describe the room the party just found. What you write is saved as the room; leave it empty and the Castellan drafts it for you to edit before it is saved.",
+			"specSlug": "core:spec/lair-room-answer",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "build-room",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "world",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "Room name"
+				}
+			},
+			"slash": "build-room",
+			"icon": "hammer",
+			"name": "Build room",
+			"description": "Write a room into the dungeon. Name it, and edit what the Castellan drafts before it's saved.",
+			"specSlug": "core:spec/lair-build-room",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "castellan-scratchpad",
+			"venues": [
+				{
+					"kind": "widget"
+				}
+			],
+			"audience": {
+				"see": [
+					"owner"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "castellan-scratchpad",
+			"name": "Castellan's scratchpad",
+			"description": "The Castellan's running notes from the Sanctum: rooms planned, intentions, corrections. It rewrites them after each reply there, and reads them when it plans a turn while Sanctum talk steers the story. The party never read them.",
+			"specSlug": "core:annex",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "retake-quietly",
+			"venues": [
+				{
+					"kind": "widget"
+				}
+			],
+			"audience": {
+				"see": [
+					"owner"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "retake-quietly",
+			"name": "Don't ask before regenerating a turn",
+			"description": "Regenerate the last turn without the confirmation, for this session only.",
+			"specSlug": "core:annex",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "file",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "world",
+			"quick": false,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "Room name",
+					"placeholder": "The Sunken Vault"
+				}
+			},
+			"enabledWhen": [
+				{
+					"on": "item.characterLine",
+					"equals": false,
+					"reason": {
+						"en": "a delver's line is theirs, not the dungeon's plan — file a room from your own lines or the Castellan's"
+					}
+				},
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first — a hidden message is left out of what the Castellan reads"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "file",
+			"icon": "map",
+			"name": "File as a room",
+			"description": "Save the room this message describes to the lorebook. Name it; the Castellan drafts the entry from the message, and you edit it before it is saved.",
+			"specSlug": "core:spec/lair-file-room",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "nudge",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "Direction the party should feel"
+				}
+			},
+			"slash": "nudge",
+			"icon": "compass",
+			"name": "Nudge",
+			"description": "Tell the Castellan what you want next. It writes no message — the next turn just follows it.",
+			"specSlug": "core:spec/lair-nudge",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "read-aloud",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "read-aloud",
+			"icon": "volume-2",
+			"name": "Read aloud",
+			"description": "Make this message into speech. Pressing it again replaces the earlier recording.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		},
+		{
+			"key": "reveal",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "optional",
+					"label": "What do they notice?",
+					"ifEmpty": "The room decides."
+				}
+			},
+			"slash": "reveal",
+			"icon": "eye",
+			"name": "Reveal",
+			"description": "Uncovers something hidden in the room the party are in — a detail that was there all along. Say what they notice, or leave it to the room.",
+			"specSlug": "core:spec/lair-reveal",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "roll",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"collects": {
+				"text": {
+					"need": "optional",
+					"label": "What do they attempt?",
+					"placeholder": "force the rusted gate",
+					"ifEmpty": "A roll, for whatever comes next."
+				},
+				"recipients": {
+					"label": "Who rolls",
+					"min": 1
+				}
+			},
+			"slash": "roll",
+			"icon": "dices",
+			"name": "Roll",
+			"description": "Ask for a roll. Pick who rolls and say what they attempt; the Oracle asks you which check and how hard, then rolls it by the session's rules.",
+			"specSlug": "core:spec/lair-roll",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "answer",
+			"venues": [
+				{
+					"kind": "form"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "answer",
+			"icon": "dices",
+			"name": "Roll",
+			"description": "Call the roll: which check, and how hard — or no check at all.",
+			"specSlug": "core:spec/lair-roll-answer",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "say-it-as",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "How should it sound?",
+					"placeholder": "angrily, with a sigh, whispered",
+					"suggestions": [
+						{
+							"value": "anger",
+							"label": "Anger",
+							"icon": "flame",
+							"common": true
+						},
+						{
+							"value": "fear",
+							"label": "Fear",
+							"icon": "ghost",
+							"common": true
+						},
+						{
+							"value": "joy",
+							"label": "Joy",
+							"icon": "smile",
+							"common": true
+						},
+						{
+							"value": "love",
+							"label": "Love",
+							"icon": "heart",
+							"common": true
+						},
+						{
+							"value": "sadness",
+							"label": "Sadness",
+							"icon": "frown",
+							"common": true
+						},
+						{
+							"value": "surprise",
+							"label": "Surprise",
+							"icon": "zap",
+							"common": true
+						},
+						{
+							"value": "admiration",
+							"label": "Admiration",
+							"icon": "star"
+						},
+						{
+							"value": "amusement",
+							"label": "Amusement",
+							"icon": "laugh"
+						},
+						{
+							"value": "annoyance",
+							"label": "Annoyance",
+							"icon": "meh"
+						},
+						{
+							"value": "approval",
+							"label": "Approval",
+							"icon": "thumbs-up"
+						},
+						{
+							"value": "caring",
+							"label": "Caring",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "confusion",
+							"label": "Confusion",
+							"icon": "circle-help"
+						},
+						{
+							"value": "curiosity",
+							"label": "Curiosity",
+							"icon": "search"
+						},
+						{
+							"value": "desire",
+							"label": "Desire",
+							"icon": "flower-2"
+						},
+						{
+							"value": "disappointment",
+							"label": "Disappointment",
+							"icon": "cloud-rain"
+						},
+						{
+							"value": "disapproval",
+							"label": "Disapproval",
+							"icon": "thumbs-down"
+						},
+						{
+							"value": "disgust",
+							"label": "Disgust",
+							"icon": "angry"
+						},
+						{
+							"value": "embarrassment",
+							"label": "Embarrassment",
+							"icon": "eye-off"
+						},
+						{
+							"value": "excitement",
+							"label": "Excitement",
+							"icon": "party-popper"
+						},
+						{
+							"value": "gratitude",
+							"label": "Gratitude",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "grief",
+							"label": "Grief",
+							"icon": "cloud-drizzle"
+						},
+						{
+							"value": "nervousness",
+							"label": "Nervousness",
+							"icon": "activity"
+						},
+						{
+							"value": "optimism",
+							"label": "Optimism",
+							"icon": "sun"
+						},
+						{
+							"value": "pride",
+							"label": "Pride",
+							"icon": "award"
+						},
+						{
+							"value": "realization",
+							"label": "Realization",
+							"icon": "lightbulb"
+						},
+						{
+							"value": "relief",
+							"label": "Relief",
+							"icon": "wind"
+						},
+						{
+							"value": "remorse",
+							"label": "Remorse",
+							"icon": "heart-crack"
+						}
+					],
+					"remember": "session",
+					"preview": "“{subject}” — said with {value}"
+				}
+			},
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "say-it-as",
+			"icon": "drama",
+			"name": "Say it as…",
+			"description": "Read this message aloud the way you describe. It replaces any earlier recording of the message.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		},
+		{
+			"key": "trap",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "optional",
+					"label": "What is the trap?",
+					"ifEmpty": "The room decides."
+				}
+			},
+			"slash": "trap",
+			"icon": "zap",
+			"name": "Trigger trap",
+			"description": "Springs a trap in the room the party are in, and the Castellan tells what it cost them. Say what the trap is, or leave it to the room.",
+			"specSlug": "core:spec/lair-trap",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "whisper",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "What do you whisper?"
+				},
+				"recipients": {
+					"label": "Who hears it",
+					"min": 1,
+					"overwrites": "core:slot/whisper@1"
+				}
+			},
+			"slash": "whisper",
+			"icon": "ear",
+			"name": "Whisper",
+			"description": "Tell the delvers you pick something only they hear. Nobody else does — not the rest of the party, and not the Castellan.",
+			"specSlug": "core:spec/lair-whisper",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		}
+	],
+	"lair.without": [
+		{
+			"key": "room",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "world",
+			"quick": false,
+			"collects": {
+				"text": {
+					"need": "optional",
+					"label": "Describe the room",
+					"ifEmpty": "The Castellan drafts it for you to review."
+				}
+			},
+			"presentWhen": [
+				{
+					"on": "session.openForm.action",
+					"equals": "core:spec/lair-room-answer#room",
+					"reason": {
+						"en": "There is no door to answer — the party have not knocked."
+					}
+				}
+			],
+			"slash": "room",
+			"icon": "door-open",
+			"name": "Answer the door",
+			"description": "Describe the room the party just found. What you write is saved as the room; leave it empty and the Castellan drafts it for you to edit before it is saved.",
+			"specSlug": "core:spec/lair-room-answer",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "build-room",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "world",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "Room name"
+				}
+			},
+			"slash": "build-room",
+			"icon": "hammer",
+			"name": "Build room",
+			"description": "Write a room into the dungeon. Name it, and edit what the Castellan drafts before it's saved.",
+			"specSlug": "core:spec/lair-build-room",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "castellan-scratchpad",
+			"venues": [
+				{
+					"kind": "widget"
+				}
+			],
+			"audience": {
+				"see": [
+					"owner"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "castellan-scratchpad",
+			"name": "Castellan's scratchpad",
+			"description": "The Castellan's running notes from the Sanctum: rooms planned, intentions, corrections. It rewrites them after each reply there, and reads them when it plans a turn while Sanctum talk steers the story. The party never read them.",
+			"specSlug": "core:annex",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "retake-quietly",
+			"venues": [
+				{
+					"kind": "widget"
+				}
+			],
+			"audience": {
+				"see": [
+					"owner"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "retake-quietly",
+			"name": "Don't ask before regenerating a turn",
+			"description": "Regenerate the last turn without the confirmation, for this session only.",
+			"specSlug": "core:annex",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "file",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "world",
+			"quick": false,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "Room name",
+					"placeholder": "The Sunken Vault"
+				}
+			},
+			"enabledWhen": [
+				{
+					"on": "item.characterLine",
+					"equals": false,
+					"reason": {
+						"en": "a delver's line is theirs, not the dungeon's plan — file a room from your own lines or the Castellan's"
+					}
+				},
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first — a hidden message is left out of what the Castellan reads"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "file",
+			"icon": "map",
+			"name": "File as a room",
+			"description": "Save the room this message describes to the lorebook. Name it; the Castellan drafts the entry from the message, and you edit it before it is saved.",
+			"specSlug": "core:spec/lair-file-room",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "nudge",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "Direction the party should feel"
+				}
+			},
+			"slash": "nudge",
+			"icon": "compass",
+			"name": "Nudge",
+			"description": "Tell the Castellan what you want next. It writes no message — the next turn just follows it.",
+			"specSlug": "core:spec/lair-nudge",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "read-aloud",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "read-aloud",
+			"icon": "volume-2",
+			"name": "Read aloud",
+			"description": "Make this message into speech. Pressing it again replaces the earlier recording.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		},
+		{
+			"key": "reveal",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "optional",
+					"label": "What do they notice?",
+					"ifEmpty": "The room decides."
+				}
+			},
+			"slash": "reveal",
+			"icon": "eye",
+			"name": "Reveal",
+			"description": "Uncovers something hidden in the room the party are in — a detail that was there all along. Say what they notice, or leave it to the room.",
+			"specSlug": "core:spec/lair-reveal",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "roll",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"collects": {
+				"text": {
+					"need": "optional",
+					"label": "What do they attempt?",
+					"placeholder": "force the rusted gate",
+					"ifEmpty": "A roll, for whatever comes next."
+				},
+				"recipients": {
+					"label": "Who rolls",
+					"min": 1
+				}
+			},
+			"slash": "roll",
+			"icon": "dices",
+			"name": "Roll",
+			"description": "Ask for a roll. Pick who rolls and say what they attempt; the Oracle asks you which check and how hard, then rolls it by the session's rules.",
+			"specSlug": "core:spec/lair-roll",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "answer",
+			"venues": [
+				{
+					"kind": "form"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "answer",
+			"icon": "dices",
+			"name": "Roll",
+			"description": "Call the roll: which check, and how hard — or no check at all.",
+			"specSlug": "core:spec/lair-roll-answer",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "say-it-as",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "How should it sound?",
+					"placeholder": "angrily, with a sigh, whispered",
+					"suggestions": [
+						{
+							"value": "anger",
+							"label": "Anger",
+							"icon": "flame",
+							"common": true
+						},
+						{
+							"value": "fear",
+							"label": "Fear",
+							"icon": "ghost",
+							"common": true
+						},
+						{
+							"value": "joy",
+							"label": "Joy",
+							"icon": "smile",
+							"common": true
+						},
+						{
+							"value": "love",
+							"label": "Love",
+							"icon": "heart",
+							"common": true
+						},
+						{
+							"value": "sadness",
+							"label": "Sadness",
+							"icon": "frown",
+							"common": true
+						},
+						{
+							"value": "surprise",
+							"label": "Surprise",
+							"icon": "zap",
+							"common": true
+						},
+						{
+							"value": "admiration",
+							"label": "Admiration",
+							"icon": "star"
+						},
+						{
+							"value": "amusement",
+							"label": "Amusement",
+							"icon": "laugh"
+						},
+						{
+							"value": "annoyance",
+							"label": "Annoyance",
+							"icon": "meh"
+						},
+						{
+							"value": "approval",
+							"label": "Approval",
+							"icon": "thumbs-up"
+						},
+						{
+							"value": "caring",
+							"label": "Caring",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "confusion",
+							"label": "Confusion",
+							"icon": "circle-help"
+						},
+						{
+							"value": "curiosity",
+							"label": "Curiosity",
+							"icon": "search"
+						},
+						{
+							"value": "desire",
+							"label": "Desire",
+							"icon": "flower-2"
+						},
+						{
+							"value": "disappointment",
+							"label": "Disappointment",
+							"icon": "cloud-rain"
+						},
+						{
+							"value": "disapproval",
+							"label": "Disapproval",
+							"icon": "thumbs-down"
+						},
+						{
+							"value": "disgust",
+							"label": "Disgust",
+							"icon": "angry"
+						},
+						{
+							"value": "embarrassment",
+							"label": "Embarrassment",
+							"icon": "eye-off"
+						},
+						{
+							"value": "excitement",
+							"label": "Excitement",
+							"icon": "party-popper"
+						},
+						{
+							"value": "gratitude",
+							"label": "Gratitude",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "grief",
+							"label": "Grief",
+							"icon": "cloud-drizzle"
+						},
+						{
+							"value": "nervousness",
+							"label": "Nervousness",
+							"icon": "activity"
+						},
+						{
+							"value": "optimism",
+							"label": "Optimism",
+							"icon": "sun"
+						},
+						{
+							"value": "pride",
+							"label": "Pride",
+							"icon": "award"
+						},
+						{
+							"value": "realization",
+							"label": "Realization",
+							"icon": "lightbulb"
+						},
+						{
+							"value": "relief",
+							"label": "Relief",
+							"icon": "wind"
+						},
+						{
+							"value": "remorse",
+							"label": "Remorse",
+							"icon": "heart-crack"
+						}
+					],
+					"remember": "session",
+					"preview": "“{subject}” — said with {value}"
+				}
+			},
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "say-it-as",
+			"icon": "drama",
+			"name": "Say it as…",
+			"description": "Read this message aloud the way you describe. It replaces any earlier recording of the message.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		},
+		{
+			"key": "trap",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "optional",
+					"label": "What is the trap?",
+					"ifEmpty": "The room decides."
+				}
+			},
+			"slash": "trap",
+			"icon": "zap",
+			"name": "Trigger trap",
+			"description": "Springs a trap in the room the party are in, and the Castellan tells what it cost them. Say what the trap is, or leave it to the room.",
+			"specSlug": "core:spec/lair-trap",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "whisper",
+			"venues": [
+				{
+					"kind": "composer"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "What do you whisper?"
+				},
+				"recipients": {
+					"label": "Who hears it",
+					"min": 1,
+					"overwrites": "core:slot/whisper@1"
+				}
+			},
+			"slash": "whisper",
+			"icon": "ear",
+			"name": "Whisper",
+			"description": "Tell the delvers you pick something only they hear. Nobody else does — not the rest of the party, and not the Castellan.",
+			"specSlug": "core:spec/lair-whisper",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		}
+	],
+	"plain.default": [
+		{
+			"key": "retake-quietly",
+			"venues": [
+				{
+					"kind": "widget"
+				}
+			],
+			"audience": {
+				"see": [
+					"owner"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "retake-quietly",
+			"name": "Don't ask before regenerating a turn",
+			"description": "Regenerate the last turn without the confirmation, for this session only.",
+			"specSlug": "core:annex",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "read-aloud",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "read-aloud",
+			"icon": "volume-2",
+			"name": "Read aloud",
+			"description": "Make this message into speech. Pressing it again replaces the earlier recording.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		},
+		{
+			"key": "say-it-as",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "How should it sound?",
+					"placeholder": "angrily, with a sigh, whispered",
+					"suggestions": [
+						{
+							"value": "anger",
+							"label": "Anger",
+							"icon": "flame",
+							"common": true
+						},
+						{
+							"value": "fear",
+							"label": "Fear",
+							"icon": "ghost",
+							"common": true
+						},
+						{
+							"value": "joy",
+							"label": "Joy",
+							"icon": "smile",
+							"common": true
+						},
+						{
+							"value": "love",
+							"label": "Love",
+							"icon": "heart",
+							"common": true
+						},
+						{
+							"value": "sadness",
+							"label": "Sadness",
+							"icon": "frown",
+							"common": true
+						},
+						{
+							"value": "surprise",
+							"label": "Surprise",
+							"icon": "zap",
+							"common": true
+						},
+						{
+							"value": "admiration",
+							"label": "Admiration",
+							"icon": "star"
+						},
+						{
+							"value": "amusement",
+							"label": "Amusement",
+							"icon": "laugh"
+						},
+						{
+							"value": "annoyance",
+							"label": "Annoyance",
+							"icon": "meh"
+						},
+						{
+							"value": "approval",
+							"label": "Approval",
+							"icon": "thumbs-up"
+						},
+						{
+							"value": "caring",
+							"label": "Caring",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "confusion",
+							"label": "Confusion",
+							"icon": "circle-help"
+						},
+						{
+							"value": "curiosity",
+							"label": "Curiosity",
+							"icon": "search"
+						},
+						{
+							"value": "desire",
+							"label": "Desire",
+							"icon": "flower-2"
+						},
+						{
+							"value": "disappointment",
+							"label": "Disappointment",
+							"icon": "cloud-rain"
+						},
+						{
+							"value": "disapproval",
+							"label": "Disapproval",
+							"icon": "thumbs-down"
+						},
+						{
+							"value": "disgust",
+							"label": "Disgust",
+							"icon": "angry"
+						},
+						{
+							"value": "embarrassment",
+							"label": "Embarrassment",
+							"icon": "eye-off"
+						},
+						{
+							"value": "excitement",
+							"label": "Excitement",
+							"icon": "party-popper"
+						},
+						{
+							"value": "gratitude",
+							"label": "Gratitude",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "grief",
+							"label": "Grief",
+							"icon": "cloud-drizzle"
+						},
+						{
+							"value": "nervousness",
+							"label": "Nervousness",
+							"icon": "activity"
+						},
+						{
+							"value": "optimism",
+							"label": "Optimism",
+							"icon": "sun"
+						},
+						{
+							"value": "pride",
+							"label": "Pride",
+							"icon": "award"
+						},
+						{
+							"value": "realization",
+							"label": "Realization",
+							"icon": "lightbulb"
+						},
+						{
+							"value": "relief",
+							"label": "Relief",
+							"icon": "wind"
+						},
+						{
+							"value": "remorse",
+							"label": "Remorse",
+							"icon": "heart-crack"
+						}
+					],
+					"remember": "session",
+					"preview": "“{subject}” — said with {value}"
+				}
+			},
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "say-it-as",
+			"icon": "drama",
+			"name": "Say it as…",
+			"description": "Read this message aloud the way you describe. It replaces any earlier recording of the message.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		}
+	],
+	"plain.without": [
+		{
+			"key": "retake-quietly",
+			"venues": [
+				{
+					"kind": "widget"
+				}
+			],
+			"audience": {
+				"see": [
+					"owner"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "retake-quietly",
+			"name": "Don't ask before regenerating a turn",
+			"description": "Regenerate the last turn without the confirmation, for this session only.",
+			"specSlug": "core:annex",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "read-aloud",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "read-aloud",
+			"icon": "volume-2",
+			"name": "Read aloud",
+			"description": "Make this message into speech. Pressing it again replaces the earlier recording.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		},
+		{
+			"key": "say-it-as",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "How should it sound?",
+					"placeholder": "angrily, with a sigh, whispered",
+					"suggestions": [
+						{
+							"value": "anger",
+							"label": "Anger",
+							"icon": "flame",
+							"common": true
+						},
+						{
+							"value": "fear",
+							"label": "Fear",
+							"icon": "ghost",
+							"common": true
+						},
+						{
+							"value": "joy",
+							"label": "Joy",
+							"icon": "smile",
+							"common": true
+						},
+						{
+							"value": "love",
+							"label": "Love",
+							"icon": "heart",
+							"common": true
+						},
+						{
+							"value": "sadness",
+							"label": "Sadness",
+							"icon": "frown",
+							"common": true
+						},
+						{
+							"value": "surprise",
+							"label": "Surprise",
+							"icon": "zap",
+							"common": true
+						},
+						{
+							"value": "admiration",
+							"label": "Admiration",
+							"icon": "star"
+						},
+						{
+							"value": "amusement",
+							"label": "Amusement",
+							"icon": "laugh"
+						},
+						{
+							"value": "annoyance",
+							"label": "Annoyance",
+							"icon": "meh"
+						},
+						{
+							"value": "approval",
+							"label": "Approval",
+							"icon": "thumbs-up"
+						},
+						{
+							"value": "caring",
+							"label": "Caring",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "confusion",
+							"label": "Confusion",
+							"icon": "circle-help"
+						},
+						{
+							"value": "curiosity",
+							"label": "Curiosity",
+							"icon": "search"
+						},
+						{
+							"value": "desire",
+							"label": "Desire",
+							"icon": "flower-2"
+						},
+						{
+							"value": "disappointment",
+							"label": "Disappointment",
+							"icon": "cloud-rain"
+						},
+						{
+							"value": "disapproval",
+							"label": "Disapproval",
+							"icon": "thumbs-down"
+						},
+						{
+							"value": "disgust",
+							"label": "Disgust",
+							"icon": "angry"
+						},
+						{
+							"value": "embarrassment",
+							"label": "Embarrassment",
+							"icon": "eye-off"
+						},
+						{
+							"value": "excitement",
+							"label": "Excitement",
+							"icon": "party-popper"
+						},
+						{
+							"value": "gratitude",
+							"label": "Gratitude",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "grief",
+							"label": "Grief",
+							"icon": "cloud-drizzle"
+						},
+						{
+							"value": "nervousness",
+							"label": "Nervousness",
+							"icon": "activity"
+						},
+						{
+							"value": "optimism",
+							"label": "Optimism",
+							"icon": "sun"
+						},
+						{
+							"value": "pride",
+							"label": "Pride",
+							"icon": "award"
+						},
+						{
+							"value": "realization",
+							"label": "Realization",
+							"icon": "lightbulb"
+						},
+						{
+							"value": "relief",
+							"label": "Relief",
+							"icon": "wind"
+						},
+						{
+							"value": "remorse",
+							"label": "Remorse",
+							"icon": "heart-crack"
+						}
+					],
+					"remember": "session",
+					"preview": "“{subject}” — said with {value}"
+				}
+			},
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "say-it-as",
+			"icon": "drama",
+			"name": "Say it as…",
+			"description": "Read this message aloud the way you describe. It replaces any earlier recording of the message.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		}
+	],
+	"plain.registered": [
+		{
+			"key": "retake-quietly",
+			"venues": [
+				{
+					"kind": "widget"
+				}
+			],
+			"audience": {
+				"see": [
+					"owner"
+				],
+				"act": [
+					"owner"
+				]
+			},
+			"effects": "fiction",
+			"quick": false,
+			"slash": "retake-quietly",
+			"name": "Don't ask before regenerating a turn",
+			"description": "Regenerate the last turn without the confirmation, for this session only.",
+			"specSlug": "core:annex",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": true
+		},
+		{
+			"key": "read-aloud",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "read-aloud",
+			"icon": "volume-2",
+			"name": "Read aloud",
+			"description": "Make this message into speech. Pressing it again replaces the earlier recording.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		},
+		{
+			"key": "say-it-as",
+			"venues": [
+				{
+					"kind": "message"
+				}
+			],
+			"audience": {
+				"see": [
+					"participant"
+				],
+				"act": [
+					"item"
+				]
+			},
+			"effects": "fiction",
+			"quick": true,
+			"collects": {
+				"text": {
+					"need": "required",
+					"label": "How should it sound?",
+					"placeholder": "angrily, with a sigh, whispered",
+					"suggestions": [
+						{
+							"value": "anger",
+							"label": "Anger",
+							"icon": "flame",
+							"common": true
+						},
+						{
+							"value": "fear",
+							"label": "Fear",
+							"icon": "ghost",
+							"common": true
+						},
+						{
+							"value": "joy",
+							"label": "Joy",
+							"icon": "smile",
+							"common": true
+						},
+						{
+							"value": "love",
+							"label": "Love",
+							"icon": "heart",
+							"common": true
+						},
+						{
+							"value": "sadness",
+							"label": "Sadness",
+							"icon": "frown",
+							"common": true
+						},
+						{
+							"value": "surprise",
+							"label": "Surprise",
+							"icon": "zap",
+							"common": true
+						},
+						{
+							"value": "admiration",
+							"label": "Admiration",
+							"icon": "star"
+						},
+						{
+							"value": "amusement",
+							"label": "Amusement",
+							"icon": "laugh"
+						},
+						{
+							"value": "annoyance",
+							"label": "Annoyance",
+							"icon": "meh"
+						},
+						{
+							"value": "approval",
+							"label": "Approval",
+							"icon": "thumbs-up"
+						},
+						{
+							"value": "caring",
+							"label": "Caring",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "confusion",
+							"label": "Confusion",
+							"icon": "circle-help"
+						},
+						{
+							"value": "curiosity",
+							"label": "Curiosity",
+							"icon": "search"
+						},
+						{
+							"value": "desire",
+							"label": "Desire",
+							"icon": "flower-2"
+						},
+						{
+							"value": "disappointment",
+							"label": "Disappointment",
+							"icon": "cloud-rain"
+						},
+						{
+							"value": "disapproval",
+							"label": "Disapproval",
+							"icon": "thumbs-down"
+						},
+						{
+							"value": "disgust",
+							"label": "Disgust",
+							"icon": "angry"
+						},
+						{
+							"value": "embarrassment",
+							"label": "Embarrassment",
+							"icon": "eye-off"
+						},
+						{
+							"value": "excitement",
+							"label": "Excitement",
+							"icon": "party-popper"
+						},
+						{
+							"value": "gratitude",
+							"label": "Gratitude",
+							"icon": "hand-heart"
+						},
+						{
+							"value": "grief",
+							"label": "Grief",
+							"icon": "cloud-drizzle"
+						},
+						{
+							"value": "nervousness",
+							"label": "Nervousness",
+							"icon": "activity"
+						},
+						{
+							"value": "optimism",
+							"label": "Optimism",
+							"icon": "sun"
+						},
+						{
+							"value": "pride",
+							"label": "Pride",
+							"icon": "award"
+						},
+						{
+							"value": "realization",
+							"label": "Realization",
+							"icon": "lightbulb"
+						},
+						{
+							"value": "relief",
+							"label": "Relief",
+							"icon": "wind"
+						},
+						{
+							"value": "remorse",
+							"label": "Remorse",
+							"icon": "heart-crack"
+						}
+					],
+					"remember": "session",
+					"preview": "“{subject}” — said with {value}"
+				}
+			},
+			"enabledWhen": [
+				{
+					"on": "item.hidden",
+					"equals": false,
+					"reason": {
+						"en": "unhide it first"
+					}
+				},
+				{
+					"on": "item.generating",
+					"equals": false,
+					"reason": {
+						"en": "wait for the message to finish"
+					}
+				}
+			],
+			"slash": "say-it-as",
+			"icon": "drama",
+			"name": "Say it as…",
+			"description": "Read this message aloud the way you describe. It replaces any earlier recording of the message.",
+			"specSlug": "core:spec/speak-message",
+			"origin": "companion",
+			"enabledByDefault": true,
+			"included": true,
+			"source": "default",
+			"explicit": false,
+			"enabled": false,
+			"unavailable": "Unavailable: needs a model that can speak."
+		}
+	]
+}

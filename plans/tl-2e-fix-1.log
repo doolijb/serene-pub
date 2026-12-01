@@ -1,0 +1,42 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/scenes/timelessPreamble.int.test.ts (2 tests | 1 failed) 608ms
+     × the preamble has no date and the transcript no day marks 84ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/scenes/timelessPreamble.int.test.ts > a lorebook that keeps no timeline > the preamble has no date and the transcript no day marks
+AssertionError: expected [ undefined, undefined ] to deeply equal [ null, null ]
+
+- Expected
++ Received
+
+  [
+-   null,
+-   null,
++   undefined,
++   undefined,
+  ]
+
+ ❯ src/lib/server/scenes/timelessPreamble.int.test.ts:93:40
+     91|   expect(header.date).toBeUndefined()
+     92|   const { messages } = await span(w)
+     93|   expect(messages.map((m) => m.clock)).toEqual([null, null])
+       |                                        ^
+     94|  }, 60_000)
+     95|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 118 passed (119)
+   Start at  20:33:36
+   Duration  30.13s (transform 6.71s, setup 76ms, import 19.99s, tests 58.31s, environment 2ms)
+

@@ -95,6 +95,30 @@ export function tuckThresholdPx(o: TuckThresholdInput): number {
 	return left + right + gaps + (o.stagePx ?? STAGE_MEASURE_PX)
 }
 
+/**
+ * How far past a width threshold the other way the box must move before a
+ * chosen mode flips. Common window sizes sit exactly on a threshold (a 1280px
+ * viewport leaves a 1216px body), so a 1px wobble must not flip it.
+ */
+export const MODE_HYSTERESIS_PX = 8
+
+/**
+ * Is the box below `thresholdPx`, given what it was? A box already below stays
+ * below until it reaches `thresholdPx + MODE_HYSTERESIS_PX`; one not below
+ * goes below only under `thresholdPx - MODE_HYSTERESIS_PX`. Pure: the caller
+ * keeps the previous answer. An unmeasured box (0) keeps the previous answer.
+ */
+export function belowThresholdKept(o: {
+	widthPx: number
+	thresholdPx: number
+	wasBelow: boolean
+}): boolean {
+	if (!(o.widthPx > 0)) return o.wasBelow
+	return o.wasBelow
+		? o.widthPx < o.thresholdPx + MODE_HYSTERESIS_PX
+		: o.widthPx < o.thresholdPx - MODE_HYSTERESIS_PX
+}
+
 export interface BalancedGuttersInput {
 	/** Width of the body row, px. */
 	bodyPx: number

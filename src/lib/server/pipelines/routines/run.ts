@@ -31,8 +31,11 @@
  * that parks at review keeps showing — as waiting for review (`parked`) — until
  * its end frame; the session list's row status is never touched.
  *
- * A system-clock routine checks the cron caps (R11) as it starts, and counts
- * as one run in a row. A run that parks at a review gate frees the queue: the
+ * A system-clock firing checks the run limit (R11, RG2) as it starts, once for
+ * the whole group, and counts as one run in a row, once however many members
+ * run. A group's members run one after another, or, in a group that runs
+ * them side by side, all at once, their writes landing in declared order
+ * (`writeAfter`). A run that parks at a review gate frees the queue: the
  * next routine does not wait on a person.
  */
 import { v4 as uuidv4 } from "uuid"
@@ -41,9 +44,12 @@ import {
 	cadenceClock,
 	inletPortsRead,
 	minAgeOf,
+	type CadenceRef,
 	type EffectiveRegistration,
+	type RoutineCaps,
 	type Receipt,
 	type RoutineFiring,
+	type RoutineLogEntryV1,
 	type StatusText
 } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
@@ -56,6 +62,7 @@ import {
 	sessionEventsPending
 } from "$lib/server/pipelines/runtime/sessionEvents"
 import { RoutineQueue, type RoutineFiringEntry } from "$lib/server/pipelines/routines/queue"
+import { labelNameOf, type RoutineRegistration } from "$lib/server/pipelines/routines/evaluate"
 import {
 	forgetRoutineRun,
 	noteRoutineRun,
@@ -74,9 +81,12 @@ import {
 	capsOf,
 	capsPause,
 	countSystemClockRun,
+	KEEP_RUNNING_OFF,
+	liftPause,
 	pause,
 	sessionCapsFacts
 } from "$lib/server/pipelines/routines/interaction"
+import { sessionHeldOpen, settleHeldOpen } from "$lib/server/sessions/heldOpen"
 
 /** The families a routine waits on (R13, worded by family — LS2). */
 const WAITS_ON: ReadonlySet<string> = new Set(["action", "event"])
@@ -251,17 +261,24 @@ async function ownerName(db: Db, userId: number): Promise<string> {
  * A routine that did not run, said where the inspector reads (R18, R19,
  * R11): one halted receipt on the routine's pipeline, no nodes — "Skipped:
  * already waiting", "Skipped: the clock jumped …", "Paused after 12 runs in
- * a row". Never throws.
+ * a row"; a `remarked` line is a sentence about a routine that is neither a
+ * skip nor a failure. Never throws.
  */
 export async function routineLine(
 	db: Db,
 	opts: {
 		firing: Pick<RoutineFiringEntry, "sessionId" | "registrationKey" | "pipeline">
 		reason: string
-		kind: "skipped" | "paused"
+		kind: Extract<RoutineLogEntryV1["kind"], "skipped" | "paused" | "remarked">
 		userId?: number | null
 		/** The line's words are a sentence for the people in the session: stamped as `meta.peopleSentence`, read as written by everyone. */
 		forPeople?: boolean
+		/** A sentence for the people in the session, distinct from `reason` (the run record's technical text): stamped as `meta.peopleSentence`. */
+		peopleSentence?: string
+		/** The routine group's label, for a line about its whole firing: the log reads it as the line's name. */
+		name?: string
+		/** A record kept with the line: stamped as `meta.<key>` for each key given, beside the line's own keys (never replacing them). */
+		meta?: Record<string, unknown>
 	}
 ): Promise<void> {
 	try {
@@ -294,8 +311,17 @@ export async function routineLine(
 				outcome: "halt",
 				haltReason: opts.reason,
 				meta: {
-					routine: { [opts.kind]: true, registrationKey: opts.firing.registrationKey },
-					...(opts.forPeople ? { peopleSentence: opts.reason } : {})
+					...(opts.meta ?? {}),
+					routine: {
+						[opts.kind]: true,
+						registrationKey: opts.firing.registrationKey,
+						...(opts.name ? { name: opts.name } : {})
+					},
+					...(opts.forPeople
+						? { peopleSentence: opts.reason }
+						: opts.peopleSentence
+							? { peopleSentence: opts.peopleSentence }
+							: {})
 				},
 				nodes: [],
 				emitted: [],
@@ -310,7 +336,9 @@ export async function routineLine(
 
 /**
  * The run of one firing (R9, R25, R37) — to its end, or until it parks at a
- * review gate for the owner. Never throws.
+ * review gate for the owner. A run that fails, is skipped or is stopped never
+ * throws; a failure before a member's run starts (the pub cannot read what it
+ * needs) does.
  */
 export async function runRoutineFiring(f: RoutineFiringEntry): Promise<void> {
 	const db = f.db as Db
@@ -325,36 +353,182 @@ export async function runRoutineFiring(f: RoutineFiringEntry): Promise<void> {
 	}
 	const { effectiveRegistrations } = await import("$lib/server/pipelines/registrations/resolve")
 	const resolved = await effectiveRegistrations(db, f.sessionId)
-	const reg = resolved?.effective.find((r) => r.key === f.registrationKey && r.trigger.family === "routine")
-	if (!resolved || !reg || reg.trigger.family !== "routine") {
-		if (resolved)
-			await routineLine(db, {
-				firing: f,
-				reason: "Skipped: the routine is no longer registered in this session",
-				kind: "skipped",
-				forPeople: true
-			})
-		return
+	const notRegistered = async (firing: Pick<RoutineFiringEntry, "sessionId" | "registrationKey" | "pipeline">) => {
+		await routineLine(db, {
+			firing,
+			reason: "Skipped: the routine is no longer registered in this session",
+			kind: "skipped",
+			forPeople: true
+		})
 	}
-	const mode = reg.mode ?? "full"
-	// Off skips (R37) — Run now is refused at its door for an Off routine.
-	if (mode === "off" && !f.runNow) return
+	/** The unit the firing counts and is capped as (RG2): the group's key, cadence, caps and label. */
+	let unit: { key: string; cadence: CadenceRef; caps?: RoutineCaps; name?: string; run?: "parallel" }
+	/** The routines it runs, in order; a member the session does not register has no `reg`. */
+	let members: Array<{ registrationKey: string; pipeline: string; reg?: RoutineRegistration }>
+	if (!f.group) {
+		const reg = resolved?.effective.find((r) => r.key === f.registrationKey && r.trigger.family === "routine") as
+			| RoutineRegistration
+			| undefined
+		if (!resolved || !reg) {
+			if (resolved) await notRegistered(f)
+			return
+		}
+		// Off skips (R37) — Run now is refused at its door for an Off routine.
+		if ((reg.mode ?? "full") === "off" && !f.runNow) return
+		// A routine of a declared group, run by hand, is told the cadence that governs it.
+		let cadence = reg.trigger.cadence
+		if (reg.group !== undefined) {
+			const { sessionRoutineGroups } = await import("$lib/server/pipelines/registrations/resolve")
+			const groups = await sessionRoutineGroups(db, f.sessionId, { genreId: resolved.genreId, presetId: resolved.presetId })
+			const g = groups?.groups.find((x) => x.key === reg.group)
+			if (g) cadence = g.cadence
+		}
+		unit = { key: reg.key, cadence, ...(reg.caps ? { caps: reg.caps } : {}) }
+		members = [{ registrationKey: f.registrationKey, pipeline: f.pipeline, reg }]
+	} else {
+		if (!resolved) return
+		const { sessionRoutineGroups, groupSettingsOf } = await import("$lib/server/pipelines/registrations/resolve")
+		const groups = await sessionRoutineGroups(db, f.sessionId, { genreId: resolved.genreId, presetId: resolved.presetId })
+		const g = groups?.groups.find((x) => x.key === f.group!.key)
+		if (!g) {
+			await notRegistered(f)
+			return
+		}
+		members = f.group.members.map((m) => ({
+			...m,
+			reg: resolved.effective.find((r) => r.key === m.registrationKey && r.trigger.family === "routine") as
+				| RoutineRegistration
+				| undefined
+		}))
+		// The group has one answer wherever it is asked: its full member list, not the entry's.
+		const caps = groupSettingsOf(
+			g,
+			resolved.effective.filter((r) => r.trigger.family === "routine" && r.group === g.key) as RoutineRegistration[]
+		).caps
+		const label = labelNameOf(g.label)
+		unit = {
+			key: g.key,
+			cadence: g.cadence,
+			...(caps ? { caps } : {}),
+			...(label ? { name: label } : {}),
+			...(g.run === "parallel" ? { run: "parallel" as const } : {})
+		}
+	}
 
-	const cadence = reg.trigger.cadence
-	const systemClock = cadenceClock(cadence) === "system"
 	const facts = await sessionCapsFacts(db, f.sessionId)
 	if (facts.ownerId == null) return
 	const owner = facts.ownerId
-	if (systemClock && !f.runNow) {
-		const why = capsPause(Date.now(), facts, capsOf(facts.system, facts.user, reg.caps))
-		if (why) {
-			if (pause(f.sessionId, reg.key, why))
-				await routineLine(db, { firing: f, reason: why, kind: "paused", userId: owner, forPeople: true })
+	const pausedAs = async (why: string) => {
+		if (pause(f.sessionId, unit.key, why))
+			await routineLine(db, {
+				firing: f,
+				reason: why,
+				kind: "paused",
+				userId: owner,
+				forPeople: true,
+				...(unit.name ? { name: unit.name } : {})
+			})
+	}
+	// Keep running while nobody is playing, off: a tick-started firing runs only while
+	// someone is playing it (the caps below still apply); with nobody here the
+	// group pauses once, its own pause, and is lifted when someone is back.
+	if (f.startedByTick && !f.runNow && facts.idleRunMinutes == null) {
+		await settleHeldOpen(f.sessionId)
+		if (sessionHeldOpen(f.sessionId)) liftPause(f.sessionId, unit.key, KEEP_RUNNING_OFF)
+		else {
+			await pausedAs(KEEP_RUNNING_OFF)
 			return
 		}
-		await countSystemClockRun(db, f.sessionId)
+	}
+	const keepRunning = { idleTimeoutMinutes: facts.idleRunMinutes }
+	// The run limit is checked once and counts once per firing, however many members run.
+	if (cadenceClock(unit.cadence) === "system" && !f.runNow) {
+		const why = capsPause(
+			Date.now(),
+			{ lastInteractionAt: facts.lastInteractionAt, runsSinceInteraction: facts.groupRuns?.[unit.key] ?? 0 },
+			capsOf(facts.system, facts.user, unit.caps, keepRunning)
+		)
+		if (why) {
+			await pausedAs(why)
+			return
+		}
+		// A firing in which no member runs does not count.
+		if (!members.some((m) => m.reg && (m.reg.mode ?? "full") !== "off")) return
+		await countSystemClockRun(db, f.sessionId, unit.key)
+	} else if (f.startedByTick && !f.runNow) {
+		// A child of a tick chain on another cadence: the idle check only, never counted.
+		const why = capsPause(
+			Date.now(),
+			{ lastInteractionAt: facts.lastInteractionAt, runsSinceInteraction: 0 },
+			{ idleTimeoutMinutes: capsOf(facts.system, facts.user, unit.caps, keepRunning).idleTimeoutMinutes, maxRunsInRow: null }
+		)
+		if (why) {
+			await pausedAs(why)
+			return
+		}
 	}
 
+	// Members run in declared order. One after another (the default): each to
+	// its end or its park at review before the next starts. Side by side (a
+	// group that declares `run: 'parallel'`): every member that is on starts at
+	// once and the firing ends when each has ended or parked; each member's
+	// write-class outlets wait until every member started before it has ended
+	// or parked (`writeAfter`), so writes land in declared order. A member's
+	// run fails or is stopped does not stop the others, in either kind of group.
+	// A failure before a member's run starts (the pub cannot read what it needs)
+	// ends a group that runs one after another there; side by side, the others
+	// still run.
+	const sideBySide = unit.run === "parallel"
+	const started: Promise<void>[] = []
+	const startedKeys: string[] = []
+	for (const m of members) {
+		if (!m.reg) {
+			await notRegistered({ sessionId: f.sessionId, registrationKey: m.registrationKey, pipeline: m.pipeline })
+			continue
+		}
+		if ((m.reg.mode ?? "full") === "off" && !f.runNow) continue
+		const one = runOneRoutine(
+			{ ...f, registrationKey: m.registrationKey, pipeline: m.pipeline },
+			m.reg,
+			unit.cadence,
+			owner,
+			resolved!.presetId,
+			sideBySide ? started.slice() : undefined
+		)
+		if (sideBySide) {
+			// Its rejection is read after the loop; a handler is attached at once.
+			one.catch(() => {})
+			started.push(one)
+			startedKeys.push(m.registrationKey)
+		} else await one
+	}
+	if (sideBySide) {
+		// The drain waits for every member, whatever any one of them did.
+		const settled = await Promise.allSettled(started)
+		let thrown: PromiseRejectedResult | undefined
+		settled.forEach((s, i) => {
+			if (s.status !== "rejected") return
+			console.warn(`[routines] ${startedKeys[i]} in session ${f.sessionId} failed:`, s.reason)
+			thrown ??= s
+		})
+		if (thrown) throw thrown.reason
+	}
+}
+
+/**
+ * One routine's run, to its end or its park at review. `cadence` is the one that governs it, told to its pipeline. Never throws.
+ * `writeAfter`: the promises its write-class outlets wait for (a member of a group run side by side); absent, no wait.
+ */
+async function runOneRoutine(
+	f: RoutineFiringEntry,
+	reg: RoutineRegistration,
+	cadence: CadenceRef,
+	owner: number,
+	presetId: number | null,
+	writeAfter?: readonly Promise<unknown>[]
+): Promise<void> {
+	const db = f.db as Db
+	const mode = reg.mode ?? "full"
 	const { loadPublished } = await import("$lib/server/pipelines/boot/bootstrap")
 	const doc = await loadPublished(db, reg.pipeline)
 	if (!doc) {
@@ -370,7 +544,7 @@ export async function runRoutineFiring(f: RoutineFiringEntry): Promise<void> {
 	const { sessionRulesetInput, runSpec } = await import("$lib/server/pipelines/runtime/runTurn")
 	const routine: RoutineFiring = {
 		registrationKey: reg.key,
-		presetId: resolved.presetId,
+		presetId,
 		cadence: { id: cadence.id, options: { ...cadence.options } },
 		mode,
 		firedAt: { ...f.firedAt }
@@ -413,7 +587,7 @@ export async function runRoutineFiring(f: RoutineFiringEntry): Promise<void> {
 		name,
 		...(cause.messageId != null ? { readsMessageId: cause.messageId } : {})
 	})
-	const fact: RoutineRunFact = { sessionId: f.sessionId, registrationKey: reg.key, depth: f.depth }
+	const fact: RoutineRunFact = { sessionId: f.sessionId, registrationKey: reg.key, depth: f.depth, ...(f.startedByTick ? { startedByTick: true as const } : {}) }
 	noteRoutineRun(runId, fact)
 	// So a park at review can announce this run (`announceRun`).
 	if (f.io) noteRunIo(runId, { io: f.io, sessionId: f.sessionId, db })
@@ -430,6 +604,7 @@ export async function runRoutineFiring(f: RoutineFiringEntry): Promise<void> {
 		...(f.io ? { io: f.io } : {}),
 		signal: handle.controller.signal,
 		cancelSignal: () => runRegistry.cancellation(handle),
+		...(writeAfter?.length ? { writeAfter } : {}),
 		registration: { family: "routine", key: reg.key, minAge: minAgeOf(reg) },
 		meta: {
 			routine: {
@@ -478,6 +653,10 @@ export async function runRoutineFiring(f: RoutineFiringEntry): Promise<void> {
  * running action or event, and Allow stacking still holds (a routine already
  * waiting is not queued twice). Across sessions its model calls wait with
  * actions' (R26). Answers whether it was queued, or why not, in a sentence.
+ *
+ * It runs that routine alone (RN4), keyed by its own registration key: its
+ * group's cadence counter is untouched, and it still counts as an
+ * interaction, so every run count starts again.
  */
 export async function runRoutineNow(
 	db: Db,
@@ -504,6 +683,18 @@ export async function runRoutineNow(
 		const missing = (await unservedPipelines(db, [reg.pipeline])).get(reg.pipeline)
 		if (missing) return { refused: missing.sentence }
 	}
+	// A routine of a declared group queues by that group's stacking setting; its entry is its own.
+	let allowStacking = reg.allowStacking === true
+	if (reg.group !== undefined) {
+		const { sessionRoutineGroups, groupSettingsOf } = await import("$lib/server/pipelines/registrations/resolve")
+		const groups = await sessionRoutineGroups(db, req.sessionId, { genreId: resolved!.genreId, presetId: resolved!.presetId })
+		const g = groups?.groups.find((x) => x.key === reg.group)
+		if (g)
+			allowStacking = groupSettingsOf(
+				g,
+				resolved!.effective.filter((r) => r.trigger.family === "routine" && r.group === g.key)
+			).allowStacking
+	}
 	const { noteInteraction } = await import("$lib/server/pipelines/routines/interaction")
 	await noteInteraction(db, req.sessionId, "run-now")
 	const now = Date.now()
@@ -521,7 +712,7 @@ export async function runRoutineNow(
 			runNow: { userId: req.userId },
 			queuedAt: now
 		},
-		{ allowStacking: reg.allowStacking === true }
+		{ allowStacking }
 	)
 	return outcome.queued ? { queued: true } : { refused: "It is already waiting to run." }
 }

@@ -408,6 +408,26 @@ async function startUpload(
 	}
 }
 
+/**
+ * A request with no `Content-Type` reaches the route with its body dropped; the
+ * unread Node request is on `platform.req`. Reads at most `pieceBytes()` + 1 bytes
+ * of it, so an oversize piece is seen as oversize without being held whole.
+ */
+async function readRawPiece(event: RequestEvent): Promise<Buffer | null> {
+	const req = (
+		event.platform as { req?: AsyncIterable<Uint8Array> } | undefined
+	)?.req
+	if (!req) return null
+	const chunks: Buffer[] = []
+	let length = 0
+	for await (const chunk of req) {
+		chunks.push(Buffer.from(chunk))
+		length += chunk.length
+		if (length > pieceBytes()) break
+	}
+	return Buffer.concat(chunks)
+}
+
 /** `PUT ?upload=<id>&offset=<n>`: append one piece. */
 export async function handlePackagePiece(
 	event: RequestEvent
@@ -432,12 +452,23 @@ export async function handlePackagePiece(
 			return refuse(OUT_OF_STEP_SENTENCE, 409)
 		}
 		const declared = Number(event.request.headers.get("content-length"))
-		if (Number.isFinite(declared) && declared > pieceBytes())
+		if (Number.isFinite(declared) && declared > pieceBytes()) {
+			await discard(id)
 			return refuse("A piece of the upload was too large.", 413)
-		const piece = Buffer.from(await event.request.arrayBuffer())
-		if (piece.length > pieceBytes())
+		}
+		let piece: Buffer = Buffer.from(await event.request.arrayBuffer())
+		if (piece.length === 0 && !event.request.headers.get("content-type")) {
+			const raw = await readRawPiece(event)
+			if (raw) piece = raw
+		}
+		if (piece.length > pieceBytes()) {
+			await discard(id)
 			return refuse("A piece of the upload was too large.", 413)
-		if (piece.length === 0) return refuse("That piece is empty.", 400)
+		}
+		if (piece.length === 0) {
+			await discard(id)
+			return refuse("That piece is empty.", 400)
+		}
 		const total = size + piece.length
 		if (total > PLUGIN_PACKAGE_MAX_MB * MIB) {
 			await discard(id)

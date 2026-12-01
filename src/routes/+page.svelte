@@ -13,6 +13,7 @@
 		type ServiceRoadAction
 	} from "$lib/client/wizard/serviceRoadChecklist"
 	import { wizardStart } from "$lib/client/wizard/wizardStart"
+	import DetectedModelPicker from "$lib/client/wizard/DetectedModelPicker.svelte"
 	import {
 		characterPickOptions,
 		characterStepOffers,
@@ -23,11 +24,6 @@
 		quickPersonaCharacter,
 		quickPersonaName
 	} from "$lib/client/wizard/quickPersona"
-	import {
-		STARTER_CHARACTER,
-		isStarterCharacterRow,
-		starterCharacterCreate
-	} from "$lib/shared/characters/starterCharacter"
 	import { wizardCharacterStep } from "$lib/client/wizard/wizardCharacterStep.svelte"
 	import { isAwaitingUser } from "$lib/client/sessions/sessionGroups"
 	import {
@@ -195,10 +191,6 @@
 	let startingSession = $state(false)
 	/** "Just call me …" was pressed; its create reply selects the row. */
 	let awaitingQuickPersona = false
-	/** The starter character was pressed; its create reply selects the row. */
-	let starterCharacterPending = $state(false)
-	/** Why the starter's create was refused, shown under its card (no toast: Layout leaves `characters:create:error` to whoever sent it). */
-	let starterCharacterRefusal: string | null = $state(null)
 
 	// Card import state
 	let wizardImportingCharacterCard = $state(false)
@@ -440,16 +432,6 @@
 	// standing key only answers the "Just call me …" persona, which is
 	// created straight from this page with no modal in between.
 	function handleCharacterCreated(res: Sockets.Characters.Create.Response) {
-		// The starter character's create selects it on the Character step.
-		if (
-			starterCharacterPending &&
-			res.character?.id != null &&
-			isStarterCharacterRow(res.character)
-		) {
-			starterCharacterPending = false
-			selectedCharacterId = res.character.id
-			return
-		}
 		if (!awaitingQuickPersona || !res.character?.id) return
 		awaitingQuickPersona = false
 		selectedPersonaId = res.character.id
@@ -1090,7 +1072,7 @@
 	let wizardCharacters = $derived(
 		characterPickOptions(sortedCharacters, selectedPersonaId)
 	)
-	/** What the Character step offers, starter first (`characterStepOffers`). */
+	/** What the Character step offers (`characterStepOffers`). */
 	let characterOffers = $derived(
 		characterStepOffers(sortedCharacters, selectedPersonaId)
 	)
@@ -1264,28 +1246,6 @@
 				model
 			} as Sockets.Connections.Create.Params["connection"]
 		})
-	}
-
-	/**
-	 * The starter character, created only now, for this person, by the
-	 * ordinary `characters:create`; the reply selects it
-	 * (`handleCharacterCreated`).
-	 */
-	function pickStarterCharacter() {
-		if (starterCharacterPending) return
-		starterCharacterRefusal = null
-		starterCharacterPending = true
-		socket.emit("characters:create", {
-			character: starterCharacterCreate()
-		})
-	}
-
-	/** The starter's create was refused: say so under its card. */
-	function handleStarterCharacterRefused(res: Sockets.ErrorResponse) {
-		if (!starterCharacterPending) return
-		starterCharacterPending = false
-		starterCharacterRefusal =
-			res?.error || t("Couldn't add this character. Try again.")
 	}
 
 	function createSamplePersona() {
@@ -1609,9 +1569,7 @@
 	 *
 	 * `characters:create` is a standing key: the creator modals send their
 	 * own creates, and this page's only one is the "Just call me …"
-	 * persona, whose reply selects it on the wizard's persona step. The
-	 * `:error` half answers the starter card's create, shown inline under
-	 * the card.
+	 * persona, whose reply selects it on the wizard's persona step.
 	 * `characters:importCard` IS a reply, to the dropzone emits in
 	 * `handleCharacterCardImport` / `handlePersonaCardImport` (one family: a
 	 * persona is a character), and its `:error` half is never gated (plan
@@ -1631,10 +1589,6 @@
 	interest.useInterest<"characters:create">(
 		"characters:create",
 		handleCharacterCreated
-	)
-	interest.useInterest<"characters:create:error">(
-		"characters:create:error",
-		handleStarterCharacterRefused
 	)
 	// The import events are the characters-import context's; this page takes
 	// the outcome for the wizard's selection.
@@ -1724,7 +1678,9 @@
 </script>
 
 <svelte:head>
-	<title>Serene Pub - Get started</title>
+	<title>
+		{dataReady && !setupComplete ? "Get started" : "Home"} — Serene Pub
+	</title>
 	<meta name="description" content="Serene Pub" />
 </svelte:head>
 
@@ -1758,7 +1714,8 @@
 	     `md:` grid would go two-up on a 1400px window whose content column
 	     is 700px wide. The variants below read this box. -->
 	{#if dataReady && setupComplete}
-		<div class="@container/home flex w-full flex-col gap-8">
+		<!-- The outer box holds the phone's 8px gutter; from `md` this one holds 16px, docked sidebar or not. -->
+		<div class="@container/home flex w-full flex-col gap-8 md:px-4">
 			<!-- ── the beta notice (★R4, 2026-10-24) ──────────────────
 			     One quiet line, on Home only: never on the wizard above its
 			     card, never warning-coloured, and the pre-release word folds
@@ -2935,47 +2892,11 @@
 									</p>
 								</div>
 								{#if provider.models.length > 0}
-									<fieldset
-										class="mx-auto flex w-full max-w-md flex-col gap-2"
+									<DetectedModelPicker
+										models={provider.models}
+										bind:selected={selectedDetectedModel}
 										disabled={connectingDetected}
-									>
-										<legend
-											class="mb-2 text-sm font-semibold"
-										>
-											{t(
-												"Choose the model that writes the replies"
-											)}
-										</legend>
-										<div
-											class="flex max-h-72 flex-col gap-2 overflow-y-auto p-0.5"
-										>
-											{#each provider.models as m (m.model)}
-												<label
-													class="{CHOICE_CARD} has-[:checked]:border-primary-500 has-[:checked]:ring-primary-500 cursor-pointer items-center has-[:checked]:ring-1"
-												>
-													<input
-														type="radio"
-														class="radio shrink-0"
-														name="wizard-detected-model"
-														value={m.model}
-														bind:group={
-															selectedDetectedModel
-														}
-													/>
-													<span
-														class="min-w-0 break-words"
-													>
-														{m.name}
-													</span>
-												</label>
-											{/each}
-										</div>
-										<p class="text-surface-600-400 text-xs">
-											{t(
-												"You can switch models later in Connections."
-											)}
-										</p>
-									</fieldset>
+									/>
 									{#if detectedSlow}
 										<p
 											class="text-surface-600-400 text-center text-sm"
@@ -3170,7 +3091,7 @@
 												class="text-surface-600-400 text-sm"
 											>
 												{t(
-													"Pick the kind of session: a plain chat with the model, a story with your characters, a game the AI runs, or one you run yourself."
+													"Pick the kind of session: a plain conversation with the model, a story with your characters, a game the AI runs, or one you run yourself."
 												)}
 											</span>
 										</span>
@@ -3195,69 +3116,6 @@
 									)}
 								</p>
 							</div>
-							{#if characterOffers.includes("starter")}
-								<!-- The starter character (B4): offered first,
-								     created only when pressed. -->
-								<button
-									type="button"
-									class="{CHOICE_CARD} items-center gap-3 p-3"
-									disabled={starterCharacterPending}
-									aria-busy={starterCharacterPending}
-									onclick={pickStarterCharacter}
-								>
-									<Avatar
-										char={{ name: STARTER_CHARACTER.name }}
-										size="md"
-										decorative
-									/>
-									<span
-										class="flex min-w-0 flex-1 flex-col gap-1"
-									>
-										<span class="font-semibold">
-											{STARTER_CHARACTER.name}
-										</span>
-										<span
-											class="text-surface-600-400 text-sm"
-										>
-											{STARTER_CHARACTER.summary}
-										</span>
-										<span class="flex flex-wrap gap-1.5">
-											<span
-												class="chip preset-tonal-surface rounded-full text-xs"
-											>
-												{t("Comes with Serene Pub")}
-											</span>
-										</span>
-									</span>
-									{#if starterCharacterPending}
-										<span
-											class="flex shrink-0 items-center gap-2 text-sm"
-											role="status"
-										>
-											<Icons.LoaderCircle
-												size={14}
-												class="animate-spin"
-												aria-hidden="true"
-											/>
-											{t("Adding…")}
-										</span>
-									{:else}
-										<span
-											class="preset-tonal-surface shrink-0 rounded-md px-3 py-1.5 text-sm font-medium"
-										>
-											{t("Pick")}
-										</span>
-									{/if}
-								</button>
-								{#if starterCharacterRefusal}
-									<p
-										class="text-error-600-400 text-sm"
-										role="alert"
-									>
-										{starterCharacterRefusal}
-									</p>
-								{/if}
-							{/if}
 							{#if wizardCharacters.length > 0}
 								<!-- One button, chosen or not, so the picker hands
 								     focus back to it after a pick. -->
@@ -3301,7 +3159,7 @@
 								</button>
 							{/if}
 							<div class="flex flex-col gap-2">
-								{#if characterOffers.includes("starter") || characterOffers.includes("choose")}
+								{#if characterOffers.includes("choose")}
 									<h3 class="text-surface-600-400 text-sm">
 										{t("Or add one")}
 									</h3>

@@ -188,6 +188,8 @@ describe("requiresOf — the runtime twin of SharedInput", () => {
 			"similarityFalloff",
 			// wt-1b-fix2 (2026-11-17): beside `knownToSpeaker` (was: absent).
 			"speakerInCast",
+			// cm-1-w4 (2026-11-19): beside it (was: absent).
+			"speakerMemory",
 			"topK"
 		])
 	})

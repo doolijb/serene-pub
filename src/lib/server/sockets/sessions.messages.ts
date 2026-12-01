@@ -56,6 +56,7 @@ import { broadcastToSessionUsers } from "./utils/broadcastHelpers"
 import { checkSessionAccess } from "$lib/server/utils/sessionAccess"
 import { readsPrompt, rowShownTo, withEmbeddingStateFor, withoutDebugMeta } from "$lib/server/messages/debugMeta"
 import { withSessionGenerationLock } from "$lib/server/utils/sessionGenerationLock"
+import { stampReplyWritten } from "$lib/server/pipelines/runtime/liveRow"
 import { MAX_CHAT_MESSAGE_LENGTH } from "$lib/shared/constants/MessageLimits"
 import {
 	relistWithRow,
@@ -324,8 +325,23 @@ export const sessionMessagesSendPersonaMessageHandler: Handler<
 				}
 			}
 
+			// 🚧 A line sent from a chosen seat (`seatRef`): the seat decides the
+			// speaker and `personaId` is not read. `maySpeakAsSeat` states who may.
+			const bySeat = typeof params.seatRef === "string"
+			let chosenSeat: { seatId: number; cardId: number | null } | null = null
+			if (bySeat) {
+				const { maySpeakAsSeat } = await import("$lib/server/sessions/seatName")
+				const checked = await maySpeakAsSeat(db as unknown as Db, {
+					sessionId,
+					seatRef: params.seatRef as string,
+					userId
+				})
+				if (!checked.ok) return refuse(checked.refusal)
+				chosenSeat = checked
+			}
+
 			// Check if user owns the persona they're trying to use
-			if (personaId) {
+			if (personaId && !bySeat) {
 				const canUsePersona = await maySpeakAsCard(db as unknown as Db, {
 					sessionId,
 					cardId: personaId,
@@ -404,7 +420,7 @@ export const sessionMessagesSendPersonaMessageHandler: Handler<
 			 * under its own name, whose line the round counts. A composer from
 			 * before the seat moved still sends the card.
 			 */
-			let speakingCard = personaId ?? null
+			let speakingCard = bySeat ? null : (personaId ?? null)
 			if (speakingCard) {
 				const held = await db
 					.select({
@@ -422,7 +438,14 @@ export const sessionMessagesSendPersonaMessageHandler: Handler<
 					if ((await cardlessPlayerSeatOf(db, sessionId, userId)) !== null) speakingCard = null
 				}
 			}
-			const seatId = speakingCard ? null : await cardlessPlayerSeatOf(db, sessionId, userId)
+			const seatId = bySeat
+				? chosenSeat!.cardId === null
+					? chosenSeat!.seatId
+					: null
+				: speakingCard
+					? null
+					: await cardlessPlayerSeatOf(db, sessionId, userId)
+			if (bySeat && chosenSeat!.cardId !== null) speakingCard = chosenSeat!.cardId
 
 			/**
 			 * Attachments (PLAN-composer-attachments §3.1): the sender's ready
@@ -735,7 +758,7 @@ async function heldRerunRefusal(
 		await settleBackgroundRuns(db, sessionId)
 	}
 	const { quietRefusal } = await import("$lib/server/pipelines/runtime/runsInProgress")
-	return quietRefusal(db, sessionId)
+	return quietRefusal(db, sessionId, userId)
 }
 
 export const sessionMessagesDeleteHandler: Handler<
@@ -1922,7 +1945,8 @@ export const sessionMessagesCancelHandler: Handler<
 						generationStatus: null,
 						generationOutcome: "stopped",
 						queueItemId: null,
-						error: null
+						error: null,
+						metadata: stampReplyWritten()
 					}
 				)
 				if (updated) {
@@ -2491,3 +2515,152 @@ async function playerSeatRefOfPersona(
 }
 
 export { heldRerunRefusal }
+
+/**
+ * 🚧 The session's **played dates** (the line picker's read): the order the
+ * session played its story dates in, collapsed to one entry per run of
+ * consecutive messages on one day (`playedOrder`). Reads only live messages on
+ * the genre's story channels (`main` and its lanes by default; a genre declares
+ * others with `lore: 'story'`), through the session detail's own gate: access,
+ * then the live history, then the asker's lane view. Messages are ordered by
+ * place in play (a branched session's copy sits where the message it copies
+ * sat). A scene's name is taken only from a scene on the message's own lane,
+ * and only scenes on lanes the asker may read are read. A book with its
+ * Timeline off answers empty. Writes nothing.
+ */
+export const sessionsPlayedDatesHandler: Handler<
+	Sockets.Sessions.PlayedDates.Params,
+	Sockets.Sessions.PlayedDates.Response
+> = {
+	event: "sessions:playedDates",
+	handler: async (socket, params, emitToUser) => {
+		const userId = socket.user!.id
+		const sessionId = Number(params?.sessionId)
+		const reply = (
+			rest: Omit<Sockets.Sessions.PlayedDates.Response, "sessionId">
+		): Sockets.Sessions.PlayedDates.Response => {
+			const res = { sessionId, ...rest }
+			emitToUser("sessions:playedDates", res)
+			return res
+		}
+		const refuse = (error: string) =>
+			reply({ dates: [], total: 0, undated: 0, error })
+		if (!Number.isInteger(sessionId)) return refuse("sessionId must be a session's id.")
+		const access = await checkSessionAccess(sessionId, userId)
+		if (!access.hasAccess) return refuse("This session is not yours to read.")
+		const { sessionTimelineOf } = await import("$lib/server/lorebooks/timeline")
+		if (!(await sessionTimelineOf(db, sessionId)))
+			return reply({ dates: [], total: 0, undated: 0 })
+
+		const { sql, or, asc } = await import("drizzle-orm")
+		const { channelLoreRole, channelDecls } = await import("@serene-pub/sdk")
+		const { playedOrder } = await import("$lib/shared/lorebooks/playedOrder")
+		const { laneViewFor, laneViewWhere } = await import("$lib/server/channels/lanes")
+		const { channelPrefixWhere } = await import("$lib/server/messages/channels")
+		const { getSessionGenre, STANDARD_GENRE_ID } = await import(
+			"$lib/server/pipelines/entities/sessionGenres"
+		)
+		const m = schema.sessionMessages
+		const laneView = await laneViewFor(db, sessionId, userId)
+		const [session] = await db
+			.select({ genreId: schema.sessions.genreId })
+			.from(schema.sessions)
+			.where(eq(schema.sessions.id, sessionId))
+			.limit(1)
+		const genre = await getSessionGenre(db, session?.genreId ?? STANDARD_GENRE_ID)
+		// The story channels (every lane of each): `main` and the genre's own
+		// declarations whose lore role is `story`.
+		const storySlugs = [
+			...new Set(
+				["main", ...channelDecls(genre?.shape).map((d) => parseChannel(d.slug).slug)].filter(
+					(slug) => channelLoreRole(genre?.shape, slug) === "story"
+				)
+			)
+		]
+		// A message's place in play: the message it copies when it is a branched
+		// session's copy, else its own id.
+		const place = sql<number>`case when ${m.metadata} ->> 'copyOf' ~ '^[0-9]{1,9}$' then (${m.metadata} ->> 'copyOf')::integer else ${m.id} end`
+		const rows = await db
+			.select({
+				id: m.id,
+				place,
+				channel: m.channel,
+				year: m.storyClockYear,
+				month: m.storyClockMonth,
+				day: m.storyClockDay
+			})
+			.from(m)
+			.where(
+				and(
+					eq(m.sessionId, sessionId),
+					liveMessageWhere(m.rewindOrdinal),
+					or(...storySlugs.map((slug) => channelPrefixWhere(m.channel, slug))),
+					laneViewWhere(m.channel, laneView)
+				)
+			)
+			.orderBy(asc(place), asc(m.id))
+
+		// A message's scene is the scene on its own lane: scenes are read only on
+		// the lanes the asker may read, grouped by canonical channel, each group
+		// ordered by where the scene opened.
+		const sceneRows = await db
+			.select({
+				id: schema.scenes.id,
+				name: schema.scenes.name,
+				channel: schema.scenes.channel,
+				opened: schema.scenes.openedAtMessageId,
+				closed: schema.scenes.closedAtMessageId
+			})
+			.from(schema.scenes)
+			.where(
+				and(eq(schema.scenes.sessionId, sessionId), laneViewWhere(schema.scenes.channel, laneView))
+			)
+		type SceneRow = { id: number; name: string; opened: number; closed: number | null }
+		type Lane = { scenes: SceneRow[]; coverUntil: number[] }
+		const laneScenes = new Map<string, Lane>()
+		for (const s of sceneRows) {
+			if (!s.name?.trim() || s.opened == null) continue
+			const key = canonicalChannel(s.channel ?? "main")
+			let lane = laneScenes.get(key)
+			if (!lane) laneScenes.set(key, (lane = { scenes: [], coverUntil: [] }))
+			lane.scenes.push({ id: s.id, name: s.name, opened: s.opened, closed: s.closed })
+		}
+		for (const lane of laneScenes.values()) {
+			lane.scenes.sort((a, b) => a.opened - b.opened || a.id - b.id)
+			// Greatest close among the scenes up to each index (open = infinite),
+			// so a message no earlier scene reaches stops the search at once.
+			let reach = -Infinity
+			for (const s of lane.scenes) {
+				reach = Math.max(reach, s.closed ?? Infinity)
+				lane.coverUntil.push(reach)
+			}
+		}
+		const sceneNameOf = (id: number, channel: string | null): string | undefined => {
+			const lane = laneScenes.get(canonicalChannel(channel ?? "main"))
+			if (!lane) return undefined
+			// Last scene opened at or before `id`, then the latest of those still open at it.
+			let lo = 0
+			let hi = lane.scenes.length
+			while (lo < hi) {
+				const mid = (lo + hi) >> 1
+				if (lane.scenes[mid]!.opened <= id) lo = mid + 1
+				else hi = mid
+			}
+			for (let i = lo - 1; i >= 0 && lane.coverUntil[i]! >= id; i--) {
+				const s = lane.scenes[i]!
+				if (s.closed == null || s.closed >= id) return s.name
+			}
+			return undefined
+		}
+
+		const result = playedOrder(
+			rows.map((r) => ({
+				id: r.id,
+				place: r.place,
+				date: r.year == null ? null : { year: r.year, month: r.month, day: r.day },
+				sceneName: sceneNameOf(r.id, r.channel)
+			}))
+		)
+		return reply(result)
+	}
+}

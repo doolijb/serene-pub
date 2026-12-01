@@ -372,7 +372,14 @@ export const completionTemplatesDelete: Handler<
 		const current = await db.query.completionTemplates.findFirst({
 			where: (t, { eq }) => eq(t.id, params.id)
 		})
-		if (current?.isImmutable)
+		// A delete that matched nothing never answers as a success.
+		if (!current)
+			refuse(
+				emitToUser,
+				"completionTemplates:delete",
+				"Completion template not found"
+			)
+		if (current.isImmutable)
 			refuse(
 				emitToUser,
 				"completionTemplates:delete",

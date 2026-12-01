@@ -24,6 +24,21 @@ describe("the genre's settings, resolved (A10)", () => {
 		expect(s.secret).toMatchObject({ value: "x", reach: "admin", ownerSees: false })
 	})
 
+	it("a template or other model-plumbing field is an administrator's whatever it declares; an ordinary field keeps owner", () => {
+		const s = byKey(
+			resolveGenreSettings(
+				{ ...FIELDS, template: { type: "string" } as FieldDecl, sampling: { type: "string", reach: "owner" } as FieldDecl },
+				{},
+				null,
+				{},
+				"session"
+			)
+		)
+		expect(s.template!.reach).toBe("admin")
+		expect(s.sampling!.reach).toBe("admin")
+		expect(s.tone!.reach).toBe("owner")
+	})
+
 	it("a lock stops every layer below it — the stored value is not read, the owner does not see it", () => {
 		const s = byKey(
 			resolveGenreSettings(FIELDS, {}, { tone: setting("gentle", { lock: true }) }, { tone: "grounded" }, "session")

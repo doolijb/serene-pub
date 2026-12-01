@@ -85,7 +85,7 @@
 	<div class="flex flex-wrap items-center gap-2">
 		<Icons.GitCompare size={16} class="shrink-0" aria-hidden="true" />
 		<h3 class="min-w-0 flex-1 text-sm font-semibold">
-			{lineName} beside main
+			{lineName} beside Main
 		</h3>
 		<button
 			class="btn btn-sm preset-tonal-surface shrink-0"
@@ -100,7 +100,7 @@
 	{#if !differences.length}
 		<p class="text-surface-700-300 text-sm leading-relaxed">
 			Nothing reads differently yet. <strong>{lineName}</strong>
-			and main are telling the same story at this moment — write something
+			and Main are telling the same story at this moment — write something
 			here, or amend a shared entry, and it will show up.
 		</p>
 	{:else}
@@ -185,7 +185,7 @@
 											<span
 												class="text-surface-600-400 text-meta"
 											>
-												main
+												Main
 											</span>
 											<p
 												class="text-surface-700-300 text-xs leading-relaxed"

@@ -1099,7 +1099,7 @@ async function createEntry(
 		// transaction and after every check before it, so a refused write forks nothing.
 		if (params.sessionId != null) {
 			const rode = data.branchId ?? null
-			await ensureSessionLine(tx, params.sessionId)
+			await ensureSessionLine(tx, params.sessionId, userId)
 			data.branchId = (await sessionReadingOf(tx, params.sessionId))?.branchId ?? null
 			// Forked just now: what was checked on the line it rode is checked
 			// on its own line (the fork is the book's, so the branch check holds),
@@ -1220,7 +1220,7 @@ async function createEntry(
 				"$lib/server/pipelines/runtime/loreSources"
 			)
 			const { settleThrough } = await import("$lib/server/sessions/settle")
-			const span = await recordLoreSources(tx, {
+			await recordLoreSources(tx, {
 				sessionId: params.sessionId!,
 				runId: sources.runId,
 				lorebookId: data.lorebookId,
@@ -1228,9 +1228,8 @@ async function createEntry(
 				subjectId: newEntry.id,
 				ids: sources.ids
 			})
-			settled = await settleThrough(tx, params.sessionId!, span.throughMessageId, {
-				userId
-			})
+			// A lore write has no channel of its own: each lane settles through its own newest source line.
+			settled = await settleThrough(tx, params.sessionId!, { sources: sources.ids }, { userId })
 		}
 		return { newEntry, member, settled }
 	})

@@ -123,7 +123,8 @@
 		saveOff?: string | null
 		/** The moment being read, spelled for the button. */
 		momentLabel?: string | null
-		onDelete: () => void
+		/** Given only when the viewer may delete the member; absent, no button. */
+		onDelete?: () => void
 		/**
 		 * Pick a card. `"amend"` files it from the moment being read; `"base"`
 		 * changes the member outright. At now it is always `"base"`.
@@ -140,6 +141,11 @@
 		 * offer to the card's current version is shown only then.
 		 */
 		canUpdateCard?: boolean
+		/**
+		 * The lorebook comes with the pub or a plugin: nobody writes it, so
+		 * the member's macro line is absent.
+		 */
+		provided?: boolean
 	}
 
 	type CardWrite = "amend" | "base"
@@ -165,7 +171,8 @@
 		onLinkCharacter,
 		onUnlink,
 		onEditCard,
-		canUpdateCard = false
+		canUpdateCard = false,
+		provided = false
 	}: Props = $props()
 
 	/** Chips rather than a comma-delimited field: one name, one thing to remove. */
@@ -922,9 +929,11 @@
 		</div>
 		<div class="min-w-0 flex-1">
 			<h4 class="truncate text-sm font-semibold">{member.name}</h4>
-			<p class="text-tertiary-600-400 truncate font-mono text-xs">
-				{member.tag}
-			</p>
+			{#if !provided}
+				<p class="text-tertiary-600-400 truncate font-mono text-xs">
+					{member.tag}
+				</p>
+			{/if}
 			<div class="mt-1 flex flex-wrap items-center gap-1">
 				<span class="badge preset-tonal-surface text-meta capitalize">
 					{member.kind}
@@ -947,15 +956,17 @@
 				{/if}
 			</div>
 		</div>
-		<button
-			class="btn btn-sm preset-tonal-error shrink-0 p-1.5"
-			type="button"
-			onclick={onDelete}
-			title="Delete cast member"
-			aria-label="Delete cast member"
-		>
-			<Icons.Trash2 size={14} aria-hidden="true" />
-		</button>
+		{#if onDelete}
+			<button
+				class="btn btn-sm preset-tonal-error shrink-0 p-1.5"
+				type="button"
+				onclick={onDelete}
+				title="Delete cast member"
+				aria-label="Delete cast member"
+			>
+				<Icons.Trash2 size={14} aria-hidden="true" />
+			</button>
+		{/if}
 	</div>
 
 	{#if !member.linked}

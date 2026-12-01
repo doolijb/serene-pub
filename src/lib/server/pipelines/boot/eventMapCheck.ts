@@ -10,7 +10,9 @@
  */
 
 import {
+	CORE_EVENTS,
 	eventById,
+	eventIdOf,
 	sessionEvents,
 	uncausedGenreEvents,
 	unterminatedCycles
@@ -32,7 +34,8 @@ import { MAX_AUTO_ADVANCE_PER_SEND } from "$lib/server/sessions/autoAdvance"
  * a row and parks the tree for the session owner. `turn-order-changed` is the exception: it is dispatched as
  * a fresh root, and the auto-advance listener that answers it stops the
  * loop by its own cause rule and cap. A spec has no policy of its own, and
- * plugin listeners cause nothing, so no loop passes through them.
+ * plugin listeners cause nothing, so no loop passes through them. The
+ * turn-order ask is raised by core on the lane of the event that asked.
  */
 export function terminationOf(
 	map: EventMap,
@@ -41,6 +44,8 @@ export function terminationOf(
 	if (id === AUTO_ADVANCE_LISTENER_ID)
 		return `fires only on a turn order it did not cause, at most ${MAX_AUTO_ADVANCE_PER_SEND} times since the last send`
 	if (id === sessionEvents.turnOrderChanged) return undefined
+	if (id === eventIdOf(CORE_EVENTS.turnOrderAsked))
+		return `raised by core after an event that can change whose turn it is, on that event's lane: at most ${MAX_RUN_DEPTH} writes in a row answering their own events, then the tree waits for the session owner`
 	const node = map.nodes.find((n) => n.id === id)
 	if (node?.kind === "event" && eventById(id)?.family === "data")
 		return `dispatched on its run's listener lane: at most ${MAX_RUN_DEPTH} writes in a row answering their own events, then the tree waits for the session owner`

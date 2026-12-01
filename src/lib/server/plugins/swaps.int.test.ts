@@ -5,6 +5,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest"
 import { createTestDb, type TestDb } from "$lib/server/utils/testDb"
+import { SWAP_TARGET_NODE, SWAP_TARGET_SPEC, swapTargetSpec } from "$lib/server/pipelines/entities/swapTarget.fixture"
 import { swapContributionProblems } from "./swaps"
 
 let db: TestDb
@@ -20,8 +21,8 @@ const decl = (id: string, extra: Record<string, unknown> = {}) => ({
 })
 const manifest = (
 	definition: string,
-	spec = "core:spec/story-turn-order",
-	node = "decide.rules.strategy",
+	spec = SWAP_TARGET_SPEC,
+	node = SWAP_TARGET_NODE,
 	defs: Array<{ id: string; declaration: Record<string, unknown> }> = [decl(definition)]
 ) => ({
 	slug: "acme",
@@ -33,10 +34,13 @@ beforeAll(async () => {
 	db = await createTestDb()
 	const { bootstrapPipelines } = await import("$lib/server/pipelines/boot/bootstrap")
 	await bootstrapPipelines(db)
+	// No core node offers swaps: the generic checks run against a test-only pipeline that does.
+	const { saveDocument } = await import("$lib/server/pipelines/boot/store")
+	await saveDocument(db, swapTargetSpec(), { publish: true })
 }, 120_000)
 
 describe("swapContributionProblems", () => {
-	it("a well-formed contribution onto chat's strategy installs", async () => {
+	it("a well-formed contribution onto a node that offers swaps installs", async () => {
 		expect(await swapContributionProblems(db, manifest("acme:task/turn-natural@1"))).toEqual([])
 	})
 
@@ -59,7 +63,7 @@ describe("swapContributionProblems", () => {
 
 	it("a definition that does not fit the pin is refused with the SDK's sentence", async () => {
 		// Deliberately missing the `messages` in-port — the misfit under test.
-		const misfit = manifest("acme:task/turn-odd@1", "core:spec/story-turn-order", "decide.rules.strategy", [
+		const misfit = manifest("acme:task/turn-odd@1", SWAP_TARGET_SPEC, SWAP_TARGET_NODE, [
 			{
 				id: "acme:task/turn-odd@1",
 				declaration: {
@@ -70,7 +74,7 @@ describe("swapContributionProblems", () => {
 			}
 		])
 		expect((await swapContributionProblems(db, misfit))[0]).toContain(
-			"'acme:task/turn-odd@1' cannot stand in for 'decide.rules.strategy'"
+			`'acme:task/turn-odd@1' cannot stand in for '${SWAP_TARGET_NODE}'`
 		)
 	})
 })
@@ -79,7 +83,7 @@ describe("R62 · a contribution must be public", () => {
 	it("a private contribution is refused at install, naming the fix", async () => {
 		const problems = await swapContributionProblems(
 			db,
-			manifest("acme:task/turn-natural@1", "core:spec/story-turn-order", "decide.rules.strategy", [
+			manifest("acme:task/turn-natural@1", SWAP_TARGET_SPEC, SWAP_TARGET_NODE, [
 				decl("acme:task/turn-natural@1", { public: undefined })
 			])
 		)

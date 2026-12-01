@@ -182,7 +182,7 @@ async function world(ruleset = RULESET) {
 		bindings.push((await insertCastMember(db as any, { lorebookId: book!.id, characterId: c.id, binding: `{{char:${i + 1}}}`, name: c.name })).member)
 	const [session] = await db
 		.insert(schema.sessions)
-		.values({ userId: user.id, isGroup: true, name: `Pier ${suffix}`, genreId: GENRE, primaryRuleset: ruleset, rigour: "mechanics", lorebookId: book!.id })
+		.values({ userId: user.id, isGroup: true, name: `Pier ${suffix}`, genreId: GENRE, primaryRuleset: ruleset, rigour: "mechanics", lorebookId: book!.id, storyClockYear: 3 })
 		.returning()
 	await db.insert(schema.sessionCharacters).values(chars.map((c) => ({ sessionId: session!.id, characterId: c.id })))
 	const [message] = await db.insert(schema.messages).values({ sessionId: session!.id, role: "character" }).returning()

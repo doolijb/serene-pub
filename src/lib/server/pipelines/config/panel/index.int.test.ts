@@ -1051,7 +1051,8 @@ describe("a shared slot renders once, on its owner", () => {
 	 * address; the panel shows ONE ganged switch for them (D36,
 	 * `config/panel/ganged.ts`), not one per lane.
 	 */
-	const LANE_OWN = ["knownToSpeaker", "maxEntries", "priority", "share", "speakerInCast"]
+	// (cm-1-w4, 2026-11-19: `speakerMemory` added after `speakerInCast`)
+	const LANE_OWN = ["knownToSpeaker", "maxEntries", "priority", "share", "speakerInCast", "speakerMemory"]
 	const LANES = [
 		"gather.worldLore.read",
 		"gather.characterLore.read",
@@ -1110,7 +1111,7 @@ describe("a shared slot renders once, on its owner", () => {
 			"gather.characterLore.read": "character lore",
 			"gather.historyEntries.read": "history"
 		}
-		for (const path of LANE_OWN.filter((p) => p !== "knownToSpeaker" && p !== "speakerInCast")) {
+		for (const path of LANE_OWN.filter((p) => p !== "knownToSpeaker" && p !== "speakerInCast" && p !== "speakerMemory")) {
 			const on = decls.filter(
 				(d) => d.slot === "params" && d.path === path && LANES.includes(d.nodeKey)
 			)

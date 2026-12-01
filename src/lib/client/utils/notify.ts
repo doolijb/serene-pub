@@ -8,7 +8,8 @@
  * the switch that had just shown it. `notify` is `toaster` with the rules:
  *
  * - **Durations** are the toaster's own (`TOAST_DURATION_MS`): 8s for an
- *   error or a warning, 4s for a success or an info.
+ *   error or a warning, 4s for a success or an info; an error on a phone
+ *   lasts as long as a success.
  * - **`source`** — repeats from one source REPLACE the toast on screen, never
  *   stack. Name the thing that speaks (`"socket:ollama:version:error"`,
  *   `"connections:sync"`), not the sentence.

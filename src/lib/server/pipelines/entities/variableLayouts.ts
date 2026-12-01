@@ -459,9 +459,14 @@ const anchoredEntries = (key: string): string =>
  * ```
  * Months: Thaw (30 days), Bloom (31 days)
  * Weekdays: Moonday, Tirsday
- * Leap day: every 4 years, in month 2
+ * Leap day: every 4 years, in month 2; not in years divisible by 100; again in years divisible by 400. The last of these that fits a year decides.
  * Eras: BR, counting down; AR from year 1
  * ```
+ *
+ * A one-level leap rule prints `Leap day: every 4 years, in month 2` alone.
+ * Each entry of `leap.furtherLevels` adds `; not in years divisible by N`
+ * (`addsLeapDay` false) or `; again in years divisible by N` (true); any
+ * further level brings the one closing sentence.
  *
  * Each optional line opens with the break that precedes it, inside its `{{#if}}`
  * (a tag alone on a line would take its break with it).
@@ -469,7 +474,7 @@ const anchoredEntries = (key: string): string =>
 const storyCalendarParts = [
 	"Months: {{#each storyCalendar.months}}{{{name}}} ({{{days}}} days){{#unless @last}}, {{/unless}}{{/each}}{{#if storyCalendar.weekdays.length}}",
 	"Weekdays: {{#each storyCalendar.weekdays}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}{{/if}}{{#if storyCalendar.leap}}",
-	"Leap day: every {{{storyCalendar.leap.every}}} years, in month {{{storyCalendar.leap.month}}}{{/if}}{{#if storyCalendar.eras.length}}",
+	"Leap day: every {{{storyCalendar.leap.every}}} years, in month {{{storyCalendar.leap.month}}}{{#if storyCalendar.leap.furtherLevels.length}}{{#each storyCalendar.leap.furtherLevels}}; {{#if addsLeapDay}}again{{else}}not{{/if}} in years divisible by {{{every}}}{{/each}}. The last of these that fits a year decides.{{/if}}{{/if}}{{#if storyCalendar.eras.length}}",
 	"Eras: {{#each storyCalendar.eras}}{{{name}}}{{#if (isSet start)}} from year {{{start}}}{{/if}}{{#if backwards}}, counting down{{/if}}{{#unless @last}}; {{/unless}}{{/each}}{{/if}}"
 ].join("\n")
 
@@ -479,7 +484,11 @@ const asStoryCalendarParts = (v: unknown): string => {
 	const c = v as {
 		months?: { name?: unknown; days?: unknown }[]
 		weekdays?: unknown[]
-		leap?: { every?: unknown; month?: unknown } | null
+		leap?: {
+			every?: unknown
+			month?: unknown
+			furtherLevels?: { every?: unknown; addsLeapDay?: unknown }[]
+		} | null
 		eras?: { name?: unknown; start?: unknown; backwards?: unknown }[]
 	}
 	const part = (x: unknown) => (x == null ? "" : String(x))
@@ -488,10 +497,19 @@ const asStoryCalendarParts = (v: unknown): string => {
 	]
 	if (Array.isArray(c.weekdays) && c.weekdays.length)
 		lines.push(`Weekdays: ${c.weekdays.map(part).join(", ")}`)
-	if (c.leap)
+	if (c.leap) {
+		const further = Array.isArray(c.leap.furtherLevels) ? c.leap.furtherLevels : []
 		lines.push(
-			`Leap day: every ${part(c.leap.every)} years, in month ${part(c.leap.month)}`
+			`Leap day: every ${part(c.leap.every)} years, in month ${part(c.leap.month)}` +
+				further
+					.map(
+						(l) =>
+							`; ${l?.addsLeapDay ? "again" : "not"} in years divisible by ${part(l?.every)}`
+					)
+					.join("") +
+				(further.length ? ". The last of these that fits a year decides." : "")
 		)
+	}
 	if (Array.isArray(c.eras) && c.eras.length)
 		lines.push(
 			`Eras: ${c.eras
@@ -1013,7 +1031,8 @@ const VARIABLES: VariableDefinition[] = [
 	},
 	/**
 	 * 🚧 The session's calendar, one line per part present: its months, its
-	 * weekdays, its leap rule, its eras. Absent for a free-form book.
+	 * weekdays, its leap rule (with its exceptions, from `leap.furtherLevels`),
+	 * its eras. Absent for a free-form book.
 	 */
 	{
 		variableId: "core:var/story-calendar@1",

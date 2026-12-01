@@ -1,0 +1,56 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/runtime/host.sessionCast.cardless.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-enMTDj/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/runtime/host.sessionCast.cardless.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/runtime/host.sessionCast.cardless.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/runtime/host.sessionCast.cardless.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/runtime/host.sessionCast.cardless.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/pipelines/runtime/host.sessionCast.cardless.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/pipelines/runtime/host.sessionCast.cardless.int.test.ts (5 tests | 1 failed) 762ms
+     × 🚧 storyTime.sessionStart: the day of the first live stamped message, none while nothing is stamped (tl-4) 36ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.sessionCast.cardless.int.test.ts > session_cast: a card-less seat > 🚧 storyTime.sessionStart: the day of the first live stamped message, none while nothing is stamped (tl-4)
+AssertionError: expected null to be undefined
+
+- Expected:
+undefined
+
++ Received:
+null
+
+ ❯ src/lib/server/pipelines/runtime/host.sessionCast.cardless.int.test.ts:118:63
+    116|
+    117|  it("🚧 storyTime.sessionStart: the day of the first live stamped mess…
+    118|   expect(((await readCast()).storyTime as any)?.sessionStart).toBeUnde…
+       |                                                               ^
+    119|   const stamp = (day: number) => ({ storyClockYear: 2026, storyClockMo…
+    120|   await db.insert(schema.sessionMessages).values([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 37 passed (38)
+   Start at  22:51:44
+   Duration  251.68s (transform 6.27s, setup 36ms, import 13.25s, tests 291.71s, environment 1ms)
+

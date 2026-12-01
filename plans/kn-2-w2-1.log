@@ -1,0 +1,224 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-KHEkZQ/data/serene-pub.db
+
+ ❯ |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts (19 tests | 12 failed) 2972ms
+     × present when the pipeline turns knownToSpeaker off 82ms
+     × present for a run that speaks as nobody, with the reads-all note 76ms
+     × absent for a card-less seat's turn, present once tied 162ms
+     × nothing marked says so 69ms
+     × present when the pipeline turns knownToSpeaker off 74ms
+     × present for a run that speaks as nobody, with the reads-all note 72ms
+     × absent for a card-less seat's turn, present once tied 150ms
+     × nothing marked says so 71ms
+     × present when the pipeline turns knownToSpeaker off 71ms
+     × present for a run that speaks as nobody, with the reads-all note 68ms
+     × absent for a card-less seat's turn, present once tied 127ms
+     × nothing marked says so 65ms
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-CDgWn3/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |unit| src/lib/server/pipelines/boot/declaredReads.test.ts (22 tests | 1 failed) 67ms
+     × no bound definition declares an in-port, slot or parameter its handler does not read 3ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/server/pipelines/boot/declaredReads.test.ts > every declared name is read, and every read is declared > no bound definition declares an in-port, slot or parameter its handler does not read
+AssertionError: a definition declares this, the panel renders it or a spec can wire it, and the handler never looks. Read it, cull it from the declaration, or — with a reason naming what closes it — add it to UNREAD_ALLOW_LIST.: expected [ …(7) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "core:query/entity-link@1 declares a parameter 'knownToSpeaker' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++   "core:query/entity-search@1 declares a parameter 'knownToSpeaker' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++   "core:query/entries-named@1 declares a parameter 'knownToSpeaker' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++   "core:query/lorebook-entries@1 declares a parameter 'knownToSpeaker' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++   "core:query/lorebook-triggers@1 declares a parameter 'knownToSpeaker' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++   "core:query/relationship-search@1 declares a parameter 'knownToSpeaker' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++   "core:query/vector-search@1 declares a parameter 'knownToSpeaker' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++ ]
+
+ ❯ src/lib/server/pipelines/boot/declaredReads.test.ts:101:5
+     99|     "declaration, or — with a reason naming what closes it — add it to…
+    100|     "UNREAD_ALLOW_LIST."
+    101|   ).toEqual([])
+       |     ^
+    102|  })
+    103|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/world-lore lane > present when the pipeline turns knownToSpeaker off
+AssertionError: expected [] to include 3
+ ❯ src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts:247:18
+    245|     knownToSpeaker: false
+    246|    })
+    247|    expect(r.ids).toContain(e)
+       |                  ^
+    248|    expect(notes(r.log).join("\n")).not.toMatch(/left out/)
+    249|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/world-lore lane > present for a run that speaks as nobody, with the reads-all note
+AssertionError: expected [] to include 4
+ ❯ src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts:256:18
+    254|    await w.mark(e)
+    255|    const r = await runner(w, scopes.nobody(w))(lane)
+    256|    expect(r.ids).toContain(e)
+       |                  ^
+    257|    expect(notes(r.log)).toContain(
+    258|     "Reads everything: not one cast member's turn"
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/world-lore lane > absent for a card-less seat's turn, present once tied
+AssertionError: expected [] to include 5
+ ❯ src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts:269:18
+    267|    await w.tie(w.cardless, e, "knows")
+    268|    const r = await runner(w, scopes.cardless(w))(lane)
+    269|    expect(r.ids).toContain(e)
+       |                  ^
+    270|    expect(notes(r.log)).toContain("No entries left out for Ola")
+    271|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/world-lore lane > nothing marked says so
+AssertionError: expected [] to include 7
+ ❯ src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts:286:18
+    284|    const e = await w.entry(typeId)
+    285|    const r = await runner(w, scopes.mira(w))(lane)
+    286|    expect(r.ids).toContain(e)
+       |                  ^
+    287|    expect(notes(r.log)).toContain(
+    288|     "No entries left out: nothing here is marked not common knowledge …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/character-lore lane > present when the pipeline turns knownToSpeaker off
+AssertionError: expected [] to include 9
+ ❯ src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts:247:18
+    245|     knownToSpeaker: false
+    246|    })
+    247|    expect(r.ids).toContain(e)
+       |                  ^
+    248|    expect(notes(r.log).join("\n")).not.toMatch(/left out/)
+    249|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/character-lore lane > present for a run that speaks as nobody, with the reads-all note
+AssertionError: expected [] to include 10
+ ❯ src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts:256:18
+    254|    await w.mark(e)
+    255|    const r = await runner(w, scopes.nobody(w))(lane)
+    256|    expect(r.ids).toContain(e)
+       |                  ^
+    257|    expect(notes(r.log)).toContain(
+    258|     "Reads everything: not one cast member's turn"
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/character-lore lane > absent for a card-less seat's turn, present once tied
+AssertionError: expected [] to include 11
+ ❯ src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts:269:18
+    267|    await w.tie(w.cardless, e, "knows")
+    268|    const r = await runner(w, scopes.cardless(w))(lane)
+    269|    expect(r.ids).toContain(e)
+       |                  ^
+    270|    expect(notes(r.log)).toContain("No entries left out for Ola")
+    271|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/character-lore lane > nothing marked says so
+AssertionError: expected [] to include 13
+ ❯ src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts:286:18
+    284|    const e = await w.entry(typeId)
+    285|    const r = await runner(w, scopes.mira(w))(lane)
+    286|    expect(r.ids).toContain(e)
+       |                  ^
+    287|    expect(notes(r.log)).toContain(
+    288|     "No entries left out: nothing here is marked not common knowledge …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/history lane > present when the pipeline turns knownToSpeaker off
+AssertionError: expected [] to include 15
+ ❯ src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts:247:18
+    245|     knownToSpeaker: false
+    246|    })
+    247|    expect(r.ids).toContain(e)
+       |                  ^
+    248|    expect(notes(r.log).join("\n")).not.toMatch(/left out/)
+    249|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/history lane > present for a run that speaks as nobody, with the reads-all note
+AssertionError: expected [] to include 16
+ ❯ src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts:256:18
+    254|    await w.mark(e)
+    255|    const r = await runner(w, scopes.nobody(w))(lane)
+    256|    expect(r.ids).toContain(e)
+       |                  ^
+    257|    expect(notes(r.log)).toContain(
+    258|     "Reads everything: not one cast member's turn"
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/history lane > absent for a card-less seat's turn, present once tied
+AssertionError: expected [] to include 17
+ ❯ src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts:269:18
+    267|    await w.tie(w.cardless, e, "knows")
+    268|    const r = await runner(w, scopes.cardless(w))(lane)
+    269|    expect(r.ids).toContain(e)
+       |                  ^
+    270|    expect(notes(r.log)).toContain("No entries left out for Ola")
+    271|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts > core:entry/history lane > nothing marked says so
+AssertionError: expected [] to include 19
+ ❯ src/lib/server/pipelines/runtime/bindings.entryKnowledge.int.test.ts:286:18
+    284|    const e = await w.entry(typeId)
+    285|    const r = await runner(w, scopes.mira(w))(lane)
+    286|    expect(r.ids).toContain(e)
+       |                  ^
+    287|    expect(notes(r.log)).toContain(
+    288|     "No entries left out: nothing here is marked not common knowledge …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  13 failed | 59 passed (72)
+   Start at  10:28:42
+   Duration  17.32s (transform 9.00s, setup 65ms, import 36.41s, tests 3.70s, environment 1ms)
+

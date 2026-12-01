@@ -13,7 +13,8 @@
  * 2026-09-25, before the native panel was deleted (R79 "native 100%
  * replaced").
  *
- * One difference is deliberate (R77): a refused mark was a global toast
+ * Two differences are deliberate. Over a book answered as empty the remote
+ * draws no filters and no Sort (owner 2026-11-29). And (R77): a refused mark was a global toast
  * natively; the remote says it in the widget, in the same words.
  */
 import { describe, expect, test } from "vitest"
@@ -62,7 +63,12 @@ describe("core's remote Lore entries draws what the native panel drew", () => {
 			else if (c.step) await view.click(buttonNamed(view.root, c.step.click))
 			await view.settle()
 			expect(view.refused).toEqual([])
-			expect(drawn(view.root)).toEqual(NATIVE[name]!.drawn)
+			// Deliberate (owner 2026-11-29, STYLE-GUIDE §6.7): over a book answered as
+			// empty the remote draws no filters and no Sort; the native panel drew both.
+			const native = NATIVE[name]!.drawn
+			const expected: Drawn =
+				name === "an empty book" ? { ...native, radiogroup: null, radios: [], sort: null } : native
+			expect(drawn(view.root)).toEqual(expected)
 			// What went wrong: the native's toast, word for word, is the remote's own line (R77).
 			const alerts = view.queryAll("[role='alert']").map((a) => text(a))
 			expect(alerts).toEqual(NATIVE[name]!.toasts.map((t) => `${t.title}: ${t.description}`))

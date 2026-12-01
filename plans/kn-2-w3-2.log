@@ -1,0 +1,42 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/runtime/lorebookEntries.withLinks.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-VTGt8K/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/runtime/lorebookEntries.withLinks.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/runtime/lorebookEntries.withLinks.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/runtime/lorebookEntries.withLinks.int.test.ts (15 tests | 1 failed) 528ms
+     × passes withLinks through, and asks for nothing when it is off 26ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/lorebookEntries.withLinks.int.test.ts > core:query/lorebook-entries@1's binding > passes withLinks through, and asks for nothing when it is off
+TypeError: ctx.log is not a function
+ ❯ Object.core:query/lorebook-entries@1.ports [as core:query/lorebook-entries@1] src/lib/server/pipelines/runtime/bindings.retrieval.ts:698:20
+    696|     if (knownToSpeaker) {
+    697|      const drop = knowledgeDropOf(entries)
+    698|      if (drop) ctx.log("info", knowledgeDropReceipt(drop))
+       |                    ^
+    699|     }
+    700|     // `main` and `entries` carry the same value, on
+ ❯ list src/lib/server/pipelines/runtime/lorebookEntries.withLinks.int.test.ts:408:6
+ ❯ src/lib/server/pipelines/runtime/lorebookEntries.withLinks.int.test.ts:421:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 12 passed (13)
+      Tests  1 failed | 182 passed (183)
+   Start at  10:42:22
+   Duration  32.41s (transform 10.61s, setup 106ms, import 63.92s, tests 30.19s, environment 3ms)
+

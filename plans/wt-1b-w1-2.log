@@ -1,0 +1,291 @@
+▶ the declaration
+  ✔ chronicle: the lore grant, the four sections it reads, a span of one (0.773206ms)
+  ✔ the declared defaults and bounds are the reader's (0.175899ms)
+  ✔ its requests: the read is the lore scope’s, the writes core’s; story:moved is scoped like lore:ranked (0.113419ms)
+✔ the declaration (1.726282ms)
+▶ the clock
+  ✔ Next steps as precisely as the date: a day, a month, else a year; nothing with no present (0.105879ms)
+  ✔ Move the clock… starts from the present and reads back its shape, never the calendar (0.236979ms)
+✔ the clock (0.439978ms)
+▶ the view
+  ✔ before an answer it waits; with no lorebook it says so in one line (0.328598ms)
+  ✔ the owner's clock head: following the line, with Next and Move, no Follow (0.224959ms)
+  ✔ an own clock before the line's present: the chip names where the line is, and Follow is offered (0.136049ms)
+  ✔ no present at all: no date, no step, still Move (0.09789ms)
+  ✔ Now, its scenes in colour order, Summarize and Extend graph — the owner’s (0.239919ms)
+  ✔ Earlier: newest first, cut at earlierCount, with how many more the lorebook holds (0.18806ms)
+  ✔ a guest seat reads, never writes: no step, no Move, no Start, no Summarize, no Extend (0.071329ms)
+  ✔ not the lorebook's owner: the clock alone, and one line where the history would be (0.10718ms)
+  ✔ clock off: no head, the rest as before (0.062629ms)
+✔ the view (1.663982ms)
+▶ 🚧 live scenes (PROPOSAL-live-scenes §7, lane D)
+  ✔ the Open scene card: name, since when, its lines, the proposed cast with evidence, Close and Close and summarize (0.331779ms)
+  ✔ each row: its dot, and Summarize only where the summary is not written, not running and the scene is closed (0.128399ms)
+  ✔ 🚧 a scene's applied summary says what it was written up to (sprint 2) (0.105489ms)
+  ✔ 🚧 a finished run waiting for review (§15 G8): its own dot and Ready to review, never Summarize (0.079ms)
+  ✔ On close: Close summarizes by itself, so no Close and summarize — and the card says so (0.06179ms)
+  ✔ Never: no Summarize anywhere — not on a row, not all, not with the close (0.065769ms)
+  ✔ a guest reads the card and the dots, and presses nothing (0.0633ms)
+  ✔ its two new requests are core’s alone (0.04855ms)
+✔ 🚧 live scenes (PROPOSAL-live-scenes §7, lane D) (1.005976ms)
+▶ 🚧 ★S2-1b: Not yet compiled
+  ✔ days in the answer’s order with their label, Undated for a null date, and the count words (0.19194ms)
+  ✔ each row is what the same scene gives under Scenes: its dot and Summarize (0.108219ms)
+  ✔ a day with no scenes is dropped; an older host’s answer gives none (0.09817ms)
+  ✔ drawn while loading, with no lorebook or owner-only: nothing (0.05654ms)
+  ✔ filled when no history entry is current (0.06338ms)
+✔ 🚧 ★S2-1b: Not yet compiled (0.609377ms)
+▶ 🚧 ★S6-1: Compile per day
+  ✔ the owner’s day carries its own date, the word Compile and the day’s title (0.136019ms)
+  ✔ a guest sees the days without a Compile; owner-only has no days (0.07817ms)
+  ✔ the request is core’s to ask and rides the session’s API (0.040229ms)
+✔ 🚧 ★S6-1: Compile per day (0.306158ms)
+✔ a Chronicle with no lorebook draws nothing (owner R10) (787.020002ms)
+▶ 🚧 a lorebook with no timeline
+  ✔ the owner reads the session’s scenes in the answer’s order, and nothing dated (0.360969ms)
+  ✔ no clock whether the clock setting is on or off (0.09376ms)
+  ✔ a guest gets no clock and the sentence without history entries (0.05807ms)
+  ✔ timeline true and absent read as a timeline: the same view as today (0.115399ms)
+  ✔ mounted: a note in the clock’s place, no Now, the scenes with Open in lorebook (411.598739ms)
+✔ 🚧 a lorebook with no timeline (412.412815ms)
+▶ the Lair genre declares the reverse crawl, rewritten (R1–R13)
+  ✔ the GM is never in the scene; guests join as participants; the dungeon is offered, never required (0.757666ms)
+  ✔ unopinionated (D8, RF fix 8): no slots, no sheet — the whisper and the direction are the host’s tool state, ⏳ what someone carries the host’s list (0.18944ms)
+  ✔ the ruleset decides (R2, D8): it needs nothing, plays better with dice, conditions and casting (0.16121ms)
+  ✔ two envoys (D4): the Castellan — default, fallback, greeting on the Sanctum — and the Oracle (15.815928ms)
+  ✔ the GM’s levers (D7): tone, the rooms layer, Sanctum steering and the three check settings (0.219429ms)
+  ✔ the Sanctum is the GM’s alone (D6): `audience: owner`, and main is everyone’s (0.260909ms)
+  ✔ two layouts: the GM’s (the Sanctum a tab of the story, the scratchpad beside it) and the party’s (neither) — the guests’ layout, with the Party panel (0.248889ms)
+  ✔ the event surface: forms included, a seat taken (0.091969ms)
+✔ the Lair genre declares the reverse crawl, rewritten (R1–R13) (18.455626ms)
+▶ what the models answer in is declared, and asked for through jsonSchemaOf (D1)
+  ✔ the plan: the shape, strict — beats, speakers, risks, the knock and where (4.39733ms)
+  ✔ a room draft: its body, its ways out, and the place entry type's own fields — never its priority (0.137239ms)
+  ✔ 🚧 Vis Itineris read off its sections: its way and checks in its order and words, its bands, its outcome words (0.636967ms)
+  ✔ 🚧 Freeform decides nothing: no checks, no bands, no ways — its outcome words still read (0.185019ms)
+  ✔ 🚧 Wherewithal (M3, 2026-10-22): a roll form offers only its contest — the one way that holds bands — in the way's own words (0.118799ms)
+  ✔ 🚧 a ruleset made on the pub, from scratch, with one comparison: first class — its check, its bands, its words (0.13789ms)
+  ✔ 🚧 an archetype read the same way (romance: its confession); a check whose way holds no bands is told in words (0.143349ms)
+  ✔ 🚧 no table is baked: a script handed only a ruleset id decides nothing, and one handed a row plays it (0.801126ms)
+✔ what the models answer in is declared, and asked for through jsonSchemaOf (D1) (6.745059ms)
+▶ the Lair pipelines
+  ✔ eighteen specs, and every one builds and validates clean (37.042231ms)
+  ✔ each document hashes to its recorded pin (25.689974ms)
+  ✔ one live row per execution path; the roll, dice and plan rows are complete rows (7.449507ms)
+  ✔ the mechanics are the Oracle’s, the plan the Castellan’s (D4) (7.221337ms)
+  ✔ every action spec but the drafting and rolling ones writes on the spine (01 §4) (1.893331ms)
+  ✔ every script a Lair spec names is seeded, once (7.766555ms)
+✔ the Lair pipelines (87.218844ms)
+▶ the Lair's defaults: registrations, routines, presets (D7)
+  ✔ the spine, the welcome, the turn order, the actions and three routines (49.695754ms)
+  ✔ three presets — Words only, Rules (the default, the old seed key), The rules decide (the old slug) (0.592958ms)
+  ✔ Words only: no rolls, no rooms, the keeper Off — words, locked (0.200139ms)
+  ✔ The rules decide: scripts, locked — no ruleset locked (★F, ruled 2026-10-23); Decide checks at once off on the form (0.151709ms)
+  ✔ one door: the defaults and every preset pass registrationFindings clean (33.826476ms)
+✔ the Lair's defaults: registrations, routines, presets (D7) (84.583506ms)
+▶ a Lair turn
+  ✔ a planned turn, nothing rolled: the plan row hands on the turns, nobody speaks, no books kept here (14.448204ms)
+  ✔ 🚧 a plan naming nobody (lair fix 2): the plan row hands a turn to every AI delver (7.501966ms)
+  ✔ the planner is handed the table: no checks at a table that rolls nothing, the players by name (5.118166ms)
+  ✔ Rules: one roll form per risky attempt, addressed to the GM, and the turns wait on the roll row (7.751035ms)
+  ✔ a roll form's answer is the fire the roll answer takes (formFireOf) (5.655514ms)
+  ✔ Ask me before each check off, Decide checks at once off: the risky moments are told in words (5.187697ms)
+  ✔ The rules decide with Decide checks at once: the handler rolls each at once, and the Oracle posts the dice (7.960263ms)
+  ✔ auto roll is the scripts table’s alone: at Rules it still asks (5.414896ms)
+  ✔ prose rigour rolls nothing, whatever the plan calls risky (5.691954ms)
+  ✔ the party knocks: the Oracle asks the GM to describe the room — nothing played, nothing rolled (6.61821ms)
+  ✔ an exit the dungeon already holds never knocks (B13) (6.503391ms)
+  ✔ the rooms layer off: no exit check, and a plan walking into the unknown is played (4.692688ms)
+  ✔ the exit check reads the rooms, the whole book and every channel’s recent prose (R7, R9) (8.277273ms)
+  ✔ a room described in prose never knocks, and the plan row carries its paragraph (R9) (4.722039ms)
+  ✔ a character turn: one delver, the standing plan, their own row, lore and face — and no books (7.199367ms)
+  ✔ 🚧 a character turn's prompt (RF fix 2): the voice's own row, its person said outright, its reminder from the first line — no narrator's "you" (5.314456ms)
+  ✔ Narrate from main: one streamed Castellan row on main (4.818448ms)
+  ✔ Narrate from sanctum: one streamed Castellan row on main (4.151911ms)
+  ✔ a Sanctum line is the Castellan talking: one streamed reply, its notes in front of it — no rewrite here (5.600345ms)
+  ✔ Sanctum talk steers the story (R13): on, the planner reads the talk and the notes; off, neither (9.132578ms)
+✔ a Lair turn (132.167619ms)
+▶ the Lair's scripts (the app runs them in QuickJS)
+  ✔ lair-table: the mode by rigour, dice and the GM’s settings (0.571337ms)
+  ✔ lair-turn: beats, who waits, and nothing to roll when the mode is none (0.160289ms)
+  ✔ lair-turn: a plan naming nobody in the party hands a turn to every AI delver, in cast order (0.663597ms)
+  ✔ lair-turn: an attempt by nobody seated is skipped; a check nobody knows is not auto-rolled (0.308429ms)
+  ✔ lair-turn: a check and a difficulty named as the table lists them — "Strength (key)", "Hard (20)" — are found (L5 walk) (1.054645ms)
+  ✔ lair-dice: outcomes as dice blocks, a line each; nothing rolled says so (0.298018ms)
+  ✔ 🚧 lair-dice: a check the handler left unworded reads in the ruleset's own outcome words (S4) (0.331379ms)
+  ✔ 🚧 lair-dice: the handler's outcome block, any check method — passed through, named as the table names the check, a line each (M2, 2026-10-22) (0.367468ms)
+  ✔ 🚧 lair-call-roll: rules that decide checks with no difficulty to pick refuse politely, saying why (M2) (0.421738ms)
+  ✔ lair-roll: a check is one use against the band, at mechanics or higher; No check is a line (0.820236ms)
+  ✔ lair-call-roll: one form per delver picked; a table that rolls nothing says so (0.372389ms)
+  ✔ lair-room: the body with its Exits line, the fields, a link per way to a room the book holds (0.334299ms)
+  ✔ lair-welcome: a person’s seat is told to the GM; a delver the GM added is nobody to announce (0.539467ms)
+✔ the Lair's scripts (the app runs them in QuickJS) (6.48445ms)
+▶ the Lair's routines: the keeper, the scratchpad, filing the current room
+  ✔ the keeper is Story's reckoning, on the Lair's prompt, reading the inlet's ruleset, filing no places, moving no clock (4.181571ms)
+  ✔ the scratchpad: the exchange just had, rewritten into the Castellan's notes — nothing written for an empty answer (2.1697ms)
+  ✔ filing the current room: a room only prose describes is drafted and filed — held for review on Review (3.181106ms)
+  ✔ filing the current room: a room the book holds, or nothing describes, files nothing (1.016596ms)
+  ✔ the welcome tells the GM in the Sanctum when a person’s seat joins, and nobody else (0.961265ms)
+✔ the Lair's routines: the keeper, the scratchpad, filing the current room (11.644677ms)
+▶ Roll and the roll answer: the dice are the ruleset’s, the call the GM’s, the voice the Oracle’s
+  ✔ the answer is a form-venue action the GM presses; Roll is the GM’s composer press, collecting who and what (0.750987ms)
+  ✔ a check: the ruleset handler rolls it, and the Oracle posts the dice on main (1.287885ms)
+  ✔ No check: one Oracle line, nothing rolled (0.754986ms)
+  ✔ the GM’s Roll: the Oracle puts a roll form per delver; at a table that rolls nothing, a word in the Sanctum (1.452553ms)
+✔ Roll and the roll answer: the dice are the ruleset’s, the call the GM’s, the voice the Oracle’s (4.35005ms)
+▶ a room is a place, drafted as one JSON answer, its ways to known rooms linked in its own commit
+  ✔ every room write declares the location entry type, and only the typed room skips the gate (2.30277ms)
+  ✔ every draft asks the room draft's schema, and its write takes the fields and links the script made (2.260189ms)
+  ✔ the knock answered with nothing typed: the draft, its fields, a link to a known room — the party’s room left to the link step (2.724538ms)
+  ✔ the knock answered in words: saved verbatim, unreviewed, then linked to the party’s room (1.763632ms)
+  ✔ a location naming no room saves the room unlinked, and the story still goes on (1.553292ms)
+  ✔ the room prompts ask for JSON in the draft's three members (0.202599ms)
+✔ a room is a place, drafted as one JSON answer, its ways to known rooms linked in its own commit (10.95417ms)
+▶ File as a room: a room described in a message reaches the lorebook through review (R11)
+  ✔ declared on a message's ⋮: world, the owner's, collecting the room's name (2.559008ms)
+  ✔ a name already in the book: nothing filed, and the Castellan says so on the Sanctum (0.503638ms)
+✔ File as a room: a room described in a message reaches the lorebook through review (R11) (3.134776ms)
+▶ Trigger trap and Reveal write the Castellan's row, streamed (B17; R8)
+  ✔ trap: a placeholder the write streams into, finished by one update (0.345738ms)
+  ✔ reveal: a placeholder the write streams into, finished by one update (0.226129ms)
+✔ Trigger trap and Reveal write the Castellan's row, streamed (B17; R8) (0.616477ms)
+▶ Whisper collects its recipients and writes each one, with no model call (R10)
+  ✔ it collects who hears it and what it says, and writes no message (0.187679ms)
+✔ Whisper collects its recipients and writes each one, with no model call (R10) (0.218389ms)
+▶ Nudge: the GM's standing direction, written with no model call
+  ✔ it collects the direction and applies it on the world's direction slot (0.360818ms)
+✔ Nudge: the GM's standing direction, written with no model call (0.391818ms)
+▶ Answer the door is present only while a knock is open (W-GATE D3)
+  ✔ presentWhen reads the open form's action — its own identity (0.483928ms)
+✔ Answer the door is present only while a knock is open (W-GATE D3) (0.516328ms)
+▶ the Lair's prompts (rewritten 2026-10-21)
+  ✔ the planner asks for risks against the table’s checks, waits on players, and knocks only with rooms (0.109289ms)
+  ✔ the voice and the narration honour the Oracle’s dice (0.04382ms)
+  ✔ the routines’ rows are named by seed key and default for no spec (0.08157ms)
+  ✔ the party call's row is gone with the party speech; every Lair row names the GM by {{playerLabel}} (0.222329ms)
+✔ the Lair's prompts (rewritten 2026-10-21) (0.542547ms)
+▶ the Sanctum and the Castellan (R6), kept
+  ✔ the Sanctum offers Continue and Narrate, never Pick or Regenerate the turn (0.186849ms)
+  ✔ the create spec writes the greeting on the Sanctum, under the Castellan, with no model call (0.17243ms)
+  ✔ the greeting introduces the game, the Oracle’s rolls and the Sanctum as the GM’s alone (0.047289ms)
+  ✔ the Lair turn order reads every channel, so a Sanctum line is answered there (0.04723ms)
+  ✔ ⏳ lorebook 'required' is retired (RF fix 2): accepted for one release, read as optional, warned on declare (0.173439ms)
+  ✔ a persona-less genre may declare a playerLabel; one whose personas.min ≥ 1 may not (0.333459ms)
+  ✔ an envoy greeting is refused on a channel the genre does not declare, and on an action's envoy (0.167519ms)
+  ✔ undescribed-name@1 declares `path`, empty by default (0.04298ms)
+✔ the Sanctum and the Castellan (R6), kept (1.273245ms)
+✔ it is a query, and it is registered (0.963566ms)
+✔ it publishes a bare list, never candidates (0.678167ms)
+✔ the session is the only thing it is told, and there is no text to match (0.120619ms)
+✔ it is not optional — an empty book and a failed read must not be one value (0.10537ms)
+✔ five parameters, and the ceiling is declared as well as enforced (0.15619ms)
+✔ withLinks asks for each row’s lore links, and is off unless asked (places plan B2) (0.102559ms)
+✔ a spec wiring $.entries.main into a task builds and validates (4.923837ms)
+✔ the rows reach the task, and the declared default arrives with them (3.962952ms)
+▶ suppliesOf — the runtime twin of InputOf
+  ✔ reads in-ports and slot names as one flat set, because input is flat (1.022326ms)
+  ✔ reads the params slot schema, with each field type (0.14955ms)
+  ✔ session-history supplies limit and channel as params, not as ports (0.164949ms)
+  ✔ a type with no parameters supplies none — not "all" (0.136579ms)
+  ✔ accepts the pinned form and a bare descriptor alike (0.118369ms)
+  ✔ anything that is not a contract answers emptily and says so (0.09196ms)
+✔ suppliesOf — the runtime twin of InputOf (2.422509ms)
+▶ declaresReads — the additive half of a binding
+  ✔ returns the same function object, so binding identity survives (0.11584ms)
+  ✔ a declared hook is still an ordinary Hook (0.113309ms)
+  ✔ readsOf finds a declaration and ignores everything else (0.15588ms)
+✔ declaresReads — the additive half of a binding (1.769343ms)
+▶ reads — the typed declaration
+  ✔ records exactly what was declared, in HandlerRequires shape (0.183739ms)
+  ✔ params is optional and records as an empty list (0.12569ms)
+  ✔ an identical redeclaration is a no-op (0.205339ms)
+  ✔ a DIFFERENT redeclaration on the same function object is refused (0.292449ms)
+✔ reads — the typed declaration (0.942526ms)
+▶ the two derivations agree
+  ✔ session-history (0.110799ms)
+  ✖ the three lore lanes are interchangeable, which is why one handler serves them (0.917606ms)
+✖ the two derivations agree (1.118125ms)
+▶ R-13 · kinds are inlet · query · task · oracle · outlet, and the id says so
+  ✔ every registered definition is one of the six kinds (0.505518ms)
+  ✔ the kind is the second segment of the id (01 §3a) — no input/provider/consumer survives (0.260629ms)
+  ✔ the shipped specs carry the new kinds in every node row (79.07723ms)
+  ✔ the culled inlet is gone: core:inlet/message-created@1 had no spec and no emitter (0.166989ms)
+✔ R-13 · kinds are inlet · query · task · oracle · outlet, and the id says so (80.628923ms)
+▶ R-14 · clauses are gather · each · loop · junction
+  ✔ every clause a shipped spec declares is one of the four, and the document says `clauses` (40.612565ms)
+  ✔ the tool loop is keyed `tools`, never `agent` (NOMENCLATURE §4 carry) (0.307168ms)
+  ✔ no shipped spec gives a node and a clause the same key — one address space (29.766015ms)
+  ✔ a junction declares `branches`, not `routes` (0.853106ms)
+✔ R-14 · clauses are gather · each · loop · junction (71.766053ms)
+▶ R-4 · one event registry; the inlet lock is the only subscription
+  ✔ the genre events are CORE_EVENTS, by id (0.160479ms)
+  ✔ the data events core outlets cause are registered, with their causes (0.241529ms)
+  ✔ no document carries `subscribes`; what a pipeline suits is on `suits` (25.326685ms)
+  ✔ an action says its venues; nothing says kind, pick, zone or triggers (25.957502ms)
+✔ R-4 · one event registry; the inlet lock is the only subscription (51.832854ms)
+▶ R-10 · the scope chain is session · config · defaults · author
+  ✔ the constant and the matrix agree (0.13953ms)
+✔ R-10 · the scope chain is session · config · defaults · author (0.189949ms)
+▶ R-7 P2 · one params owner per setting per spec
+  ✔ two own-node params slots declaring the same shared field is a diagnostic (2.129101ms)
+  ✔ a reference to the owner is not an owner (0.225959ms)
+  ✔ same-named fields nobody marked shared are several settings, not one (0.303059ms)
+  ✔ the shipped specs trip it nowhere (65.182214ms)
+  ✔ the lore lanes and the embed pair are one owner each in the shipped reply specs (2.849798ms)
+✔ R-7 P2 · one params owner per setting per spec (70.833108ms)
+▶ the lore reads take a speaker
+  ✔ both gated reads declare it, and neither ungated one does (0.511048ms)
+  ✔ it is additive — `scope` is still there and still the same shape (0.119759ms)
+  ✔ the side-character context publishes the reference the query takes (0.09155ms)
+  ✔ `character:<id>` is what a spec wires — the one reference vocabulary (0.232409ms)
+✔ the lore reads take a speaker (1.782232ms)
+▶ a per-speaker lore lane inside an `each`
+  ✔ it builds and validates clean (6.757549ms)
+  ✔ the lane is INSIDE the clause, and the edge is the context node’s speaker (0.505078ms)
+  ✔ the shared gather still runs once — the speaker is what differs (0.499787ms)
+✔ a per-speaker lore lane inside an `each` (7.913454ms)
+ℹ tests 178
+ℹ suites 34
+ℹ pass 177
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1649.942539
+
+✖ failing tests:
+
+test at nodeInput.test.ts:189:2
+✖ the three lore lanes are interchangeable, which is why one handler serves them (0.917606ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'admitThreshold',
+      'guaranteedMessages',
+      'knownToSpeaker',
+      'lexicalScoring',
+  ...
+      'share',
+  -   'speakerInCast',
+      'titleWeight',
+      'trigramFolding'
+    ]
+  
+      at TestContext.<anonymous> (/home/jody/github/serene-pub-sdk/sdk-tests/nodeInput.test.ts:198:10)
+      at Test.runInAsyncScope (node:async_hooks:213:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1518:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'admitThreshold', 'guaranteedMessages', 'knownToSpeaker', 'lexicalScoring', 'maxEntries', 'maxRecursionDepth', 'priority', 'scanDepth', 'share', 'titleWeight', 'trigramFolding' ],
+    expected: [ 'admitThreshold', 'guaranteedMessages', 'knownToSpeaker', 'lexicalScoring', 'maxEntries', 'maxRecursionDepth', 'priority', 'scanDepth', 'share', 'speakerInCast', 'titleWeight', 'trigramFolding' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

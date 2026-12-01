@@ -14,15 +14,14 @@
  *    the single exception, and it is the one function the recovery page does
  *    not offer: dumping a database requires opening it.
  *
- * **Why a child process.** A restore is verified by opening the extracted
- * directory with PGlite and running a query. PGlite's Postgres is WASM, and a
- * directory it cannot start on does not raise — it calls Emscripten's
- * `abort()`, which tears down that runtime instance for good. The trap does
- * surface as a catchable `RuntimeError` (measured), but what is left behind is a
- * dead WASM heap and a half-initialised filesystem inside the very process that
- * is currently serving the page explaining the failure. A throwaway `node`
- * process is allowed to end up in that state; this one is not. The parent reads
- * the child's exit status and nothing else.
+ * **Why a Worker.** A restore is verified by opening the extracted directory
+ * with PGlite and running a query. PGlite's Postgres is WASM, and a directory
+ * it cannot start on does not raise — it calls Emscripten's `abort()`, which
+ * tears down that runtime instance for good. The open therefore runs in a
+ * `worker_threads` Worker of its own: an abort ends that Worker with an error
+ * the parent reads, and the engine's heap and in-memory filesystem go with the
+ * Worker, never staying in the process that serves the page explaining the
+ * failure.
  *
  * **Why the archive is validated as well as opened.** Measured, not assumed:
  * `PGlite.create({ loadDataDir })` handed a blob that is not a gzip tar does
@@ -33,20 +32,39 @@
  * owner's only copy of everything since the last backup — for a blank one. So
  * the archive is walked as a tar first, and must contain a `PG_VERSION`.
  */
-import { spawn } from "node:child_process"
 import fs from "node:fs"
 import { createRequire } from "node:module"
 import path from "node:path"
 import { Readable } from "node:stream"
+import { Worker } from "node:worker_threads"
 import { pipeline } from "node:stream/promises"
 import { pathToFileURL } from "node:url"
 import zlib from "node:zlib"
 import * as dbConfig from "./drizzle.config"
 import { BACKUPS_DIR_NAME } from "./backup"
-import { readMetaFile, writeMetaFile } from "./lock.js"
+import { engine18OpenOptions } from "./engineConversion/engines"
+import { directoryBytes, preflightDisk } from "./engineConversion/preflight"
+import {
+	CONVERSION_FROM_MAJOR,
+	RUNNING_ENGINE_MAJOR
+} from "./engineConversion/record"
+import type { EngineConversionOptions } from "./engineConversion/run"
+import {
+	recordedSuspectTables,
+	unfinishedStage,
+	type EngineConversionRecord
+} from "./engineConversion/state"
+import {
+	readMetaFile,
+	setRunningLockLength,
+	writeMetaFile
+} from "./lock.js"
 
 /** The database directory's name inside the data directory. */
 export const DB_DIR_NAME = "serene-pub.db"
+
+/** Where the boot keeps the database as it was before the engine conversion. Deleted only by a person. */
+export const KEPT_ORIGINAL_PREFIX = `${DB_DIR_NAME}.pg${CONVERSION_FROM_MAJOR}-`
 
 /** Where a database that would not open is moved to. Never deleted from here. */
 export const BROKEN_DIR_PREFIX = `${DB_DIR_NAME}.broken-`
@@ -169,8 +187,16 @@ export interface BrokenDirEntry {
 	/** Total size on disk, best effort — an unreadable entry contributes 0. */
 	bytes: number
 	modifiedAt: string
-	/** `"broken"` (a database moved aside) or `"restore-failed"`. */
-	kind: "broken" | "restore-failed"
+	/**
+	 * `"broken"` (a database moved aside), `"restore-failed"`, or
+	 * `"kept-original"` (the database as it was before the engine conversion).
+	 */
+	kind: "broken" | "restore-failed" | "kept-original"
+	/**
+	 * 🚧 ★ On the `kept-original` entry of the move whose table check named
+	 * tables, those names as stored; absent otherwise.
+	 */
+	suspectTables?: string[]
 }
 
 export interface RecoveryLogEntry {
@@ -340,8 +366,9 @@ function usersTierOf(
 }
 
 /**
- * Databases moved aside, newest first — both the ones a recovery moved and the
- * ones a failed restore left behind.
+ * Databases set aside, newest first — the ones a recovery moved, the ones a
+ * failed restore left behind, and the original kept when the database moved to
+ * the newer engine.
  *
  * Listed in the healthy app as well as on the recovery page, because these are
  * the only things this app ever leaves lying around that an owner might
@@ -359,6 +386,14 @@ export function listBrokenDirs(
 	}
 
 	const out: BrokenDirEntry[] = []
+	const record = names.some((n) => n.startsWith(KEPT_ORIGINAL_PREFIX))
+		? readConversionRecord(paths)
+		: null
+	const suspectTables = recordedSuspectTables(record)
+	const keptName =
+		suspectTables.length > 0 && typeof record?.keptAs === "string"
+			? path.basename(record.keptAs)
+			: null
 	for (const name of names) {
 		const kind = brokenDirKind(name)
 		if (!kind) continue
@@ -370,7 +405,10 @@ export function listBrokenDirs(
 				name,
 				bytes: directorySize(full),
 				modifiedAt: new Date(stat.mtimeMs).toISOString(),
-				kind
+				kind,
+				...(kind === "kept-original" && name === keptName
+					? { suspectTables }
+					: {})
 			})
 		} catch {
 			// Same reasoning as above.
@@ -382,6 +420,7 @@ export function listBrokenDirs(
 function brokenDirKind(name: string): BrokenDirEntry["kind"] | null {
 	if (name.startsWith(BROKEN_DIR_PREFIX)) return "broken"
 	if (name.startsWith(RESTORE_FAILED_PREFIX)) return "restore-failed"
+	if (name.startsWith(KEPT_ORIGINAL_PREFIX)) return "kept-original"
 	return null
 }
 
@@ -415,6 +454,8 @@ interface TarEntryHeader {
 	name: string
 	size: number
 	typeflag: string
+	/** Where the entry's body starts in the walked buffer. */
+	dataOffset: number
 }
 
 /**
@@ -447,7 +488,12 @@ function* readTarHeaders(buffer: Buffer): Generator<TarEntryHeader> {
 		)
 		const typeflag = String.fromCharCode(block[156])
 
-		yield { name, size: Number.isFinite(size) ? size : 0, typeflag }
+		yield {
+			name,
+			size: Number.isFinite(size) ? size : 0,
+			typeflag,
+			dataOffset: offset + 512
+		}
 		offset +=
 			512 + Math.ceil((Number.isFinite(size) ? size : 0) / 512) * 512
 	}
@@ -548,6 +594,52 @@ export async function inspectArchive(file: string): Promise<ArchiveCheck> {
 				reason: `it could not be read (${error.message})`
 			})
 		)
+		source.pipe(gunzip)
+	})
+}
+
+/**
+ * The text of an archive's `PG_VERSION` entry (the Postgres major that wrote
+ * the folder), trimmed; null when the archive cannot be read, has no such
+ * entry, or the entry lies beyond the first megabyte.
+ */
+export async function readArchivePgVersion(
+	file: string
+): Promise<string | null> {
+	return await new Promise<string | null>((resolve) => {
+		const source = fs.createReadStream(file)
+		const gunzip = zlib.createGunzip()
+		const chunks: Buffer[] = []
+		let total = 0
+		let settled = false
+		const finish = (value: string | null) => {
+			if (settled) return
+			settled = true
+			source.destroy()
+			gunzip.destroy()
+			resolve(value)
+		}
+		gunzip.on("data", (chunk: Buffer) => {
+			chunks.push(chunk)
+			total += chunk.length
+			const head = chunks.length === 1 ? chunks[0] : Buffer.concat(chunks)
+			for (const entry of readTarHeaders(head)) {
+				if (entry.name.replace(/^\/+/, "") !== "PG_VERSION") continue
+				const end = entry.dataOffset + entry.size
+				if (end <= head.length) {
+					return finish(
+						head
+							.subarray(entry.dataOffset, end)
+							.toString("latin1")
+							.trim()
+					)
+				}
+			}
+			if (total >= ARCHIVE_PROBE_BYTES) finish(null)
+		})
+		gunzip.on("end", () => finish(null))
+		gunzip.on("error", () => finish(null))
+		source.on("error", () => finish(null))
 		source.pipe(gunzip)
 	})
 }
@@ -759,7 +851,7 @@ export function packBrokenDir(
 ): PackedBrokenDir {
 	if (!brokenDirKind(name)) {
 		throw new Error(
-			`"${name}" is not a set-aside database directory. Only ${BROKEN_DIR_PREFIX}* and ${RESTORE_FAILED_PREFIX}* can be downloaded.`
+			`"${name}" is not a set-aside database directory. Only ${BROKEN_DIR_PREFIX}*, ${RESTORE_FAILED_PREFIX}* and ${KEPT_ORIGINAL_PREFIX}* can be downloaded.`
 		)
 	}
 	const full = resolveInside(paths.dataDir, name, "directory")
@@ -1152,7 +1244,17 @@ export function deleteBrokenDir(
 ): void {
 	if (!brokenDirKind(name)) {
 		throw new Error(
-			`"${name}" is not a set-aside database directory. Only ${BROKEN_DIR_PREFIX}* and ${RESTORE_FAILED_PREFIX}* can be deleted here.`
+			`"${name}" is not a set-aside database directory. Only ${BROKEN_DIR_PREFIX}*, ${RESTORE_FAILED_PREFIX}* and ${KEPT_ORIGINAL_PREFIX}* can be deleted here.`
+		)
+	}
+	const record = readConversionRecord(paths)
+	if (
+		unfinishedStage(record) !== null &&
+		typeof record?.keptAs === "string" &&
+		path.basename(record.keptAs) === name
+	) {
+		throw new Error(
+			`"${name}" is the original database of a database engine conversion that has not finished, so it cannot be deleted yet. Start Serene Pub so it can finish the conversion or report what stopped it.`
 		)
 	}
 	const full = resolveInside(paths.dataDir, name, "directory")
@@ -1174,73 +1276,117 @@ export function deleteBrokenDir(
  * The tables a restore reads end to end before it trusts the archive: the
  * lorebooks, which no other file can rebuild.
  */
-const RESTORE_PROBE_TABLES = ["lorebooks", "lorebook_entries"] as const
+export const RESTORE_PROBE_TABLES = ["lorebooks", "lorebook_entries"] as const
 
 /**
- * Open a data directory with PGlite in a process of its own, and run one query
+ * Open a data directory with PGlite in a Worker of its own, and run one query
  * — then read every row of the lorebook tables (`RESTORE_PROBE_TABLES`).
  *
- * The verification step, and the extraction step, in one child: PGlite's
+ * The verification step, and the extraction step, in one Worker: PGlite's
  * `loadDataDir` untars into `dataDir` as part of opening it, so "did it extract"
  * and "does it open" are answered by the same call and cannot disagree.
  *
- * Its own process because the failure mode is a WASM abort — a trap that kills
- * the runtime rather than raising something catchable — and losing the server
- * that is currently explaining the problem would be a worse outcome than a
- * failed restore.
+ * Its own Worker because the failure mode is a WASM abort: the abort ends the
+ * Worker with an error the parent reads, and the engine's heap goes with the
+ * Worker rather than staying in the server that is explaining the problem.
  */
 async function extractAndVerify(
 	archive: string,
 	target: string
 ): Promise<void> {
 	const script = `
-const fs = await import("node:fs")
-const [entry, archive, target] = process.argv.slice(1)
-const { PGlite } = await import(entry)
-const pg = await PGlite.create({
-	dataDir: target,
-	loadDataDir: new Blob([fs.readFileSync(archive)])
-})
-await pg.waitReady
-const res = await pg.query("select current_setting('server_version') as v")
-if (!res?.rows?.length) throw new Error("the restored database answered nothing")
-// Opening proves the catalog; it reads none of the data. Every page of the
-// lorebook tables is read too, when the backup has them (an empty database,
-// or one from before they existed, does not), so a dump whose user data is
-// unreadable fails here rather than after it replaced the live database.
-for (const table of ${JSON.stringify(RESTORE_PROBE_TABLES)}) {
-	const has = await pg.query("select to_regclass($1) as t", ["public." + table])
-	if (!has.rows[0]?.t) continue
+const { parentPort, workerData } = require("node:worker_threads")
+const fs = require("node:fs")
+;(async () => {
+	const { entry, archive, target, openOptions } = workerData
 	try {
-		await pg.query("select count(*) from " + table)
+		const { PGlite } = await import(entry)
+		const pg = await PGlite.create({
+			...openOptions,
+			dataDir: target,
+			loadDataDir: new Blob([fs.readFileSync(archive)])
+		})
+		await pg.waitReady
+		const res = await pg.query("select current_setting('server_version') as v")
+		if (!res?.rows?.length) throw new Error("the restored database answered nothing")
+		// Opening proves the catalog; it reads none of the data. Every page of the
+		// lorebook tables is read too, when the backup has them (an empty database,
+		// or one from before they existed, does not), so a dump whose user data is
+		// unreadable fails here rather than after it replaced the live database.
+		for (const table of ${JSON.stringify(RESTORE_PROBE_TABLES)}) {
+			const has = await pg.query("select to_regclass($1) as t", ["public." + table])
+			if (!has.rows[0]?.t) continue
+			try {
+				await pg.query("select count(*) from " + table)
+			} catch (e) {
+				parentPort.postMessage({
+					unreadable: "its " + table + " table cannot be read: " + String(e?.message ?? e).split("\\n")[0]
+				})
+				return
+			}
+		}
+		await pg.close()
+		parentPort.postMessage({ ok: res.rows[0].v })
 	} catch (e) {
-		// One line on stderr, which is what the failure names (\`lastLine\`).
-		process.stderr.write("its " + table + " table cannot be read: " + String(e?.message ?? e).split("\\n")[0] + "\\n")
-		process.exit(2)
+		parentPort.postMessage({ failed: String(e?.message ?? e) })
 	}
-}
-await pg.close()
-process.stdout.write("ok " + res.rows[0].v)
+})()
 `
 	const entry = resolvePgliteEntry()
 	await new Promise<void>((resolve, reject) => {
-		const child = spawn(
-			process.execPath,
-			["--input-type=module", "-e", script, entry, archive, target],
-			{ stdio: ["ignore", "pipe", "pipe"], cwd: process.cwd() }
-		)
-		let out = ""
-		let err = ""
-		child.stdout.on("data", (d) => (out += String(d)))
-		child.stderr.on("data", (d) => (err += String(d)))
-		child.on("error", reject)
-		child.on("close", (code, signal) => {
-			if (code === 0 && out.startsWith("ok")) return resolve()
+		let worker: Worker
+		try {
+			worker = new Worker(script, {
+				eval: true,
+				workerData: {
+					entry,
+					archive,
+					target,
+					openOptions: engine18OpenOptions()
+				},
+				stdout: true,
+				stderr: true,
+				execArgv: []
+			})
+		} catch (e) {
+			return reject(e)
+		}
+		let message: {
+			ok?: string
+			unreadable?: string
+			failed?: string
+		} | null = null
+		let tail = ""
+		const keep = (d: unknown) => (tail = (tail + String(d)).slice(-4096))
+		worker.stdout.on("data", keep)
+		worker.stderr.on("data", keep)
+		worker.on("error", reject)
+		worker.on("message", (m) => {
+			if (message) return
+			message = m
+			void worker.terminate()
+		})
+		worker.on("exit", (code) => {
+			if (message?.ok !== undefined) return resolve()
+			if (message?.unreadable !== undefined) {
+				return reject(
+					new Error(
+						`the restored database did not open: ${message.unreadable}`
+					)
+				)
+			}
+			if (message?.failed !== undefined) {
+				return reject(
+					new Error(
+						`the restored database did not open: ${lastLine(message.failed)}`
+					)
+				)
+			}
 			reject(
 				new Error(
-					`the restored database did not open (${
-						signal ? `killed by ${signal}` : `exit ${code}`
-					})${err.trim() ? `: ${lastLine(err)}` : ""}`
+					`the restored database did not open (the check ended with code ${code})${
+						tail.trim() ? `: ${lastLine(tail)}` : ""
+					}`
 				)
 			)
 		})
@@ -1253,10 +1399,10 @@ function lastLine(text: string): string {
 }
 
 /**
- * Where the child should import PGlite from.
+ * Where the restore's Worker imports PGlite from.
  *
  * Resolved by the parent because the parent is inside the app's module graph
- * and the child is a `-e` string with no file of its own to resolve from. Falls
+ * and a Worker runs eval'd text with no file of its own to resolve from. Falls
  * back to the bare specifier, which works whenever the process's working
  * directory is the install root — the normal case for every way this app is
  * started.
@@ -1277,6 +1423,118 @@ function resolvePgliteEntry(): string {
 		}
 	}
 	return "@electric-sql/pglite"
+}
+
+/** `meta.json` `engineConversion` when it is an object; null for anything else, an unreadable file included. */
+function readConversionRecord(
+	paths: RecoveryPaths
+): EngineConversionRecord | null {
+	const read = readMetaFile(paths.metaPath)
+	if (!read.ok) return null
+	const record = read.meta.engineConversion
+	if (!record || typeof record !== "object" || Array.isArray(record)) {
+		return null
+	}
+	return record as EngineConversionRecord
+}
+
+/** Why no backup can be restored over this data folder right now, or null. Never throws. */
+export function restoreBlockedReason(
+	paths: RecoveryPaths = recoveryPaths()
+): string | null {
+	try {
+		return unfinishedStage(readConversionRecord(paths)) === null
+			? null
+			: "A database engine conversion in this data folder has not finished, so no backup can be restored over it yet. Start Serene Pub so it can finish the conversion or report what stopped it, then try again."
+	} catch {
+		return null
+	}
+}
+
+/** Whether the named backup holds a database from the older engine, which a restore converts first. Never throws. */
+export async function backupNeedsConversion(
+	name: string,
+	paths: RecoveryPaths = recoveryPaths()
+): Promise<boolean> {
+	try {
+		if (!name.endsWith(BACKUP_EXT) || name.endsWith(BACKUP_USERS_SUFFIX)) {
+			return false
+		}
+		const archive = resolveInside(paths.backupsDir, name, "backup")
+		if (!fs.existsSync(archive) || !fs.statSync(archive).isFile()) {
+			return false
+		}
+		return (
+			(await readArchivePgVersion(archive)) === String(CONVERSION_FROM_MAJOR)
+		)
+	} catch {
+		return false
+	}
+}
+
+const removeTree = (dir: string) =>
+	fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+
+const gigabytes = (bytes: number) => (bytes / 1e9).toFixed(1)
+
+/**
+ * Unpacks an older-engine archive into `staging/source` and converts it to
+ * `staging/target`. Throws the failure's detail; the caller deletes `staging`.
+ * The memory measurement is never a refusal; the disk one is.
+ */
+async function convertOldArchive(
+	archive: string,
+	staging: string,
+	paths: RecoveryPaths,
+	failAt: EngineConversionOptions["failAt"]
+): Promise<string[]> {
+	// Dynamic and only here: `run.ts` and `stages.ts` import this module.
+	const { convertWorkFolder } = await import("./engineConversion/run")
+	const { CONVERSION_LOCK_LENGTH } = await import("./engineConversion/boot")
+	const replaced = setRunningLockLength(paths.metaPath, CONVERSION_LOCK_LENGTH)
+	try {
+		const source = path.join(staging, "source")
+		try {
+			fs.mkdirSync(source)
+			await extractTarGz(archive, source)
+		} catch (error) {
+			throw new Error(
+				`the backup could not be unpacked (${String((error as Error)?.message ?? error)})`
+			)
+		}
+		const sourceBytes = directoryBytes(source)
+		// The extracted folder is the working copy, already on disk.
+		const disk = preflightDisk({
+			sourceBytes,
+			workDir: staging,
+			archiveTo: staging
+		})
+		const need = disk.needBytes - sourceBytes
+		if (disk.freeBytes < need) {
+			throw new Error(
+				`there is not enough free space on this drive: about ${gigabytes(need)} GB is needed and ${gigabytes(disk.freeBytes)} GB is free`
+			)
+		}
+		const converted = await convertWorkFolder({
+			workDir: staging,
+			target: path.join(staging, "target"),
+			sourceBytes,
+			failAt
+		})
+		if (!converted.ok) {
+			throw new Error(
+				`converting it to the newer database engine stopped at the ${converted.stage} step: ${converted.reason}`
+			)
+		}
+		removeTree(source)
+		return converted.tableCheck.suspectTables.filter(
+			(t) => typeof t === "string" && t !== ""
+		)
+	} finally {
+		if (typeof replaced === "number") {
+			setRunningLockLength(paths.metaPath, replaced)
+		}
+	}
 }
 
 export interface RestoreResult {
@@ -1309,6 +1567,19 @@ export interface RestoreResult {
  * removed: it is evidence about the archive, it is never automatically deleted
  * (ruling 4), and its absence would leave an owner with a failure message and
  * nothing to look at.
+ *
+ * **A backup made by the older database engine (Postgres 16) is converted as it
+ * is restored.** The staging folder is then the conversion's work folder
+ * (`source/`, `export/`, `target/`): the archive is unpacked into `source/`, the
+ * converter's export, schema, restore, verify and seal stages run on it, and
+ * `target/` is what the swap puts in place. The conversion holds the long lock
+ * length and gives it back afterwards. A failure there deletes the whole staging
+ * folder and keeps nothing (the archive itself is unchanged and is the
+ * evidence); a failure on the other path keeps the extraction.
+ *
+ * A restore is refused, before anything is written, while a conversion record
+ * in `meta.json` is unfinished (`restoreBlockedReason`). A restore never writes
+ * that record.
  */
 export async function restoreBackup(
 	name: string,
@@ -1324,6 +1595,8 @@ export async function restoreBackup(
 		 * decline; a backup with no tier is unaffected either way.
 		 */
 		restoreUsers?: boolean
+		/** Test seam: stops the conversion of an older-engine backup at this stage or child point. */
+		conversionFailAt?: EngineConversionOptions["failAt"]
 	} = {}
 ): Promise<RestoreResult> {
 	if (!name.endsWith(BACKUP_EXT) || name.endsWith(BACKUP_USERS_SUFFIX)) {
@@ -1334,12 +1607,17 @@ export async function restoreBackup(
 		throw new Error(`There is no backup named "${name}".`)
 	}
 
+	const blocked = restoreBlockedReason(paths)
+	if (blocked) throw new Error(blocked)
+
 	const stamp = timestampForName()
 	const staging = path.join(paths.dataDir, STAGING_DIR_PREFIX + stamp)
 	// `recursive: false` on purpose: a collision means another restore is in
 	// flight in this same second, and the correct response is to stop.
 	fs.mkdirSync(staging)
 
+	let converting = false
+	let suspectTables: string[] = []
 	try {
 		const check = await inspectArchive(archive)
 		if (!check.ok) {
@@ -1347,15 +1625,49 @@ export async function restoreBackup(
 				`"${name}" is not a usable backup — ${check.reason}`
 			)
 		}
-		await extractAndVerify(archive, staging)
+		const archiveVersion = await readArchivePgVersion(archive)
+		const archiveMajor = Number(archiveVersion)
+		if (archiveVersion === String(CONVERSION_FROM_MAJOR)) {
+			converting = true
+			suspectTables = await convertOldArchive(
+				archive,
+				staging,
+				paths,
+				options.conversionFailAt
+			)
+		} else {
+			if (
+				archiveVersion &&
+				Number.isInteger(archiveMajor) &&
+				archiveMajor !== RUNNING_ENGINE_MAJOR
+			) {
+				const which =
+					archiveMajor > RUNNING_ENGINE_MAJOR ? "a newer" : "an older"
+				throw new Error(
+					`"${name}" holds a database from ${which} database engine (Postgres ${archiveMajor}), which this version of Serene Pub cannot restore.`
+				)
+			}
+			await extractAndVerify(archive, staging)
+		}
 	} catch (error) {
+		const detail = String((error as Error)?.message ?? error)
+		if (converting) {
+			removeTree(staging)
+			appendRecoveryLog(paths.metaPath, {
+				at: new Date().toISOString(),
+				action: "restore",
+				from: name,
+				ok: false,
+				detail
+			})
+			throw new Error(`Restoring "${name}" failed: ${detail}`)
+		}
 		const failed = path.join(paths.dataDir, RESTORE_FAILED_PREFIX + stamp)
 		try {
 			fs.renameSync(staging, failed)
 		} catch {
 			// Nothing to keep. The live database was never touched either way.
 		}
-		const detail = String((error as Error)?.message ?? error)
 		appendRecoveryLog(paths.metaPath, {
 			at: new Date().toISOString(),
 			action: "restore",
@@ -1369,19 +1681,21 @@ export async function restoreBackup(
 
 	// Verified. Now the only two operations that touch the live database, and
 	// they are renames within one directory — atomic, and reversible.
+	const ready = converting ? path.join(staging, "target") : staging
 	let movedTo: string | null = null
 	if (fs.existsSync(paths.dbPath)) {
 		movedTo = BROKEN_DIR_PREFIX + stamp
 		fs.renameSync(paths.dbPath, path.join(paths.dataDir, movedTo))
 	}
 	try {
-		fs.renameSync(staging, paths.dbPath)
+		fs.renameSync(ready, paths.dbPath)
 	} catch (error) {
 		// Put it back. Failing here with the database missing would turn a
 		// recoverable situation into the one this module exists to prevent.
 		if (movedTo) {
 			fs.renameSync(path.join(paths.dataDir, movedTo), paths.dbPath)
 		}
+		if (converting) removeTree(staging)
 		const detail = String((error as Error)?.message ?? error)
 		appendRecoveryLog(paths.metaPath, {
 			at: new Date().toISOString(),
@@ -1392,6 +1706,7 @@ export async function restoreBackup(
 		})
 		throw new Error(`Restoring "${name}" failed: ${detail}`)
 	}
+	if (converting) removeTree(staging)
 
 	const meta = applyCompanionMeta(archive, paths, stamp)
 
@@ -1416,7 +1731,11 @@ export async function restoreBackup(
 				? `; user files restored${users.movedTo ? ` (yours kept as ${users.movedTo})` : ""}`
 				: users.detail
 					? `; the user-file tier did not unpack — ${users.detail}`
-					: "")
+					: "") +
+			(converting ? "; converted from the older database engine first" : "") +
+			(converting && suspectTables.length > 0
+				? `; the check found that ${suspectTables.length === 1 ? suspectTables[0] : `${suspectTables.slice(0, -1).join(", ")} and ${suspectTables[suspectTables.length - 1]}`} may be missing rows (the index lists rows the table's file no longer holds), as they already were in the backup: keep the backup file until that has been looked at`
+				: "")
 	})
 
 	return {
@@ -1471,7 +1790,8 @@ function applyCompanionMeta(
 		// No parseable meta.json to merge into. Writing the archived one whole
 		// is strictly better than leaving the instance with no key at all.
 		try {
-			writeMetaFile(paths.metaPath, archived)
+			const { engineConversion: _record, ...whole } = archived
+			writeMetaFile(paths.metaPath, whole)
 			return { restored: true, previousAt: null }
 		} catch {
 			return { restored: false, previousAt: null }

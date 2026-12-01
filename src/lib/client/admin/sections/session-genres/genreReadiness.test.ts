@@ -119,3 +119,44 @@ describe("genreReadiness", () => {
 		expect(line(r, "layout").detail).toBe("Sessions open in the app's default layout.")
 	})
 })
+
+describe("genreReadiness — effective bindings", () => {
+	const withEffective = (effectiveBindings: GenreDetail["effectiveBindings"]) => ({
+		...detail({ fields: { goal: { type: "string" as const, label: "Goal" } } }),
+		effectiveBindings
+	})
+
+	it("a reply on another genre's pipeline reads done and names it", () => {
+		const r = genreReadiness(
+			withEffective({
+				7: {
+					[RESPOND]: { slug: "core:spec/story-respond", name: "Story reply", sourceGenre: "Story" },
+					[OPENING]: { slug: "core:spec/story-opening", name: "Story opening", sourceGenre: "Story" }
+				}
+			})
+		)
+		expect(line(r, "reply").done).toBe(true)
+		expect(line(r, "reply").detail).toBe("Uses Story's Story reply.")
+		expect(line(r, "events").done).toBe(true)
+	})
+
+	it("a reply on the genre's own pipeline reads done without naming a source", () => {
+		const r = genreReadiness(
+			withEffective({
+				7: {
+					[RESPOND]: { slug: "acme.lab:spec/quest-respond", name: "Reply" },
+					[OPENING]: { slug: "acme.lab:spec/quest-opening", name: "Opening" }
+				}
+			})
+		)
+		expect(line(r, "reply").done).toBe(true)
+		expect(line(r, "reply").detail).toBe("The default preset answers each message.")
+	})
+
+	it("nothing effective on the event still reads unbound, with the bind action", () => {
+		const r = genreReadiness(withEffective({ 7: {} }))
+		expect(line(r, "reply").done).toBe(false)
+		expect(r.next).toBe("reply")
+		expect(line(r, "reply").action).toEqual({ kind: "section", section: "events", label: "Bind the reply" })
+	})
+})

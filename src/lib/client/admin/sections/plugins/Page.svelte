@@ -21,7 +21,7 @@
 	import { getContext, onDestroy, onMount } from "svelte"
 	import * as Icons from "@lucide/svelte"
 	import { docsHref } from "$lib/shared/utils/docsHref"
-	import { megabytes } from "$lib/shared/imports/fileCaps"
+	import { formatBytes } from "$lib/client/components/sessionPage/mediaLightbox"
 	import { readPackageManifest } from "$lib/shared/plugins/packageManifest"
 	import { declaredPermissions, type PluginManifest } from "$lib/shared/plugins/declaredPermissions"
 	import { i18nTextIn } from "$lib/shared/i18n/i18nText"
@@ -297,7 +297,7 @@
 				</button>
 				{#if pendingPackage}
 					<div class="flex flex-wrap items-center gap-2 text-sm" data-field="plugin-package-hold">
-						<span>{pendingPackage.name} · {megabytes(pendingPackage.size)}</span>
+						<span>{pendingPackage.name} · {formatBytes(pendingPackage.size)}</span>
 						<button
 							type="button"
 							class="btn btn-sm preset-filled-primary-500"

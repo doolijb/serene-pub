@@ -1,0 +1,29 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/lorebooks/sections/sceneEditor.editHistory.dom.test.svelte.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/lorebooks/sections/sceneEditor.editHistory.dom.test.svelte.ts [ src/lib/client/lorebooks/sections/sceneEditor.editHistory.dom.test.svelte.ts ]
+CompileError: src/lib/client/lorebooks/sections/sceneEditor.editHistory.dom.test.svelte.ts:84:10 `$state(...)` can only be used as a variable declaration initializer, a class field declaration, or the first assignment to a class field at the top level of the constructor.
+https://svelte.dev/e/state_invalid_placement
+ 82 |    const host = document.createElement("div");
+ 83 |    document.body.append(host);
+ 84 |    draft = $state(savedDraft());
+                                     ^
+ 85 |    app = mount(SceneEditor, {
+ 86 |      target: host,
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  107 passed (107)
+   Start at  20:08:43
+   Duration  16.86s (transform 20.12s, setup 166ms, import 35.71s, tests 7.41s, environment 862ms)
+

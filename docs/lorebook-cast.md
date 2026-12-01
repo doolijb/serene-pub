@@ -58,7 +58,7 @@ While they are locked, nothing a session or its routines do changes them, whatev
 
 - Their words and details: a run's change to them (a routine that moves them on over time, their state in the world set by a step or by a ruleset's landing) writes nothing, not even in the session's notes. The reply goes on, and the run's record says *‹Name› is locked, so this run left it as it is.*
 - Their own stats, the ones the lorebook keeps for them: a run's change is refused with the same sentence, and a step or the rules never ask for one to be reviewed. A change that was waiting for review before you locked them can still be accepted by a person.
-- Their sprites and gallery: pictures a run makes for them (**Fill empty sprites**, **Generate portrait**) aren't filed while they are locked, and the run says so.
+- Their face and default sprite set: a run never chooses a face, and never makes a sprite set the default. Pictures a run makes for them (**Fill empty sprites**, **Generate portrait**) are still added to their gallery and sprites; when a run had to make a sprite set and the member has no default one, the set is made without being the default and the run says so.
 
 What it doesn't stop: your own edits and uploads, a person accepting a change, import, a provided lorebook's own updates, and play itself. The values a session keeps as it plays (what dice and play change on a seat, such as health in a fight) still change, and seating, benching or handing over their seat isn't a change to the member. Knowledge ties and relationships drawn to them are their own rows and aren't stopped either. Locking and unlocking isn't an edit: it keeps no edit history and isn't dated. To lock an entry or a scene, see [Locking an entry or a scene](./lorebooks.md#locking-an-entry-or-a-scene).
 
@@ -183,6 +183,28 @@ A character someone shared with you is never linked to a member: it is read and 
 Each version's **Edit history** sits under it on the rail for the version selected, behind the **Edits** toggle; narrow, in a fold under the fields (*Edits to this version · ‹n›*). With the timeline off there is no rail and no dates: one plain form whose **Save** saves the member, with its Edit history fold. A reader of a shared lorebook can select versions to read them; nothing is saved.
 
 The member's lore isn't dated from their page. To file a dated change to a piece of their lore, open the entry from the list while reading as of the date.
+
+### Memory
+
+🚧 A cast version can give a character a **Memory**: two values that change what that character reads when it speaks. Both are empty by default, and then the character reads exactly as the session does.
+
+- **Remembers as of** is a line of the lorebook and a story date on it. When the character speaks, the lorebook is read on that line as of that date: its entries, and the relationships and links between entries it is told of. Who the cast are, their names and tags stay as the session reads them.
+- **Nothing before** is a story date. When the character speaks, history days, scene summaries and earlier scenes dated before it are left out of what the character reads.
+
+These two values tell stories like these:
+
+- **Time travel:** *Remembers as of* an earlier date on the main line; the character reads the world as it was then.
+- **A mind in a younger body:** *Remembers as of* a later date, while the version itself stays at the younger date; the character knows what has not happened yet.
+- **A time loop:** *Remembers as of* the loop's start, on the line the loop runs on; each time round, the character reads the world as it was at the start.
+- **Amnesia:** *Nothing before* the date it forgot everything.
+
+Memory is under the **Memory** fold of the **Member** tab's version, on the version shown on the rail, *From the beginning* included. It is there only with [advanced controls](./themes-and-settings.md#show-advanced-controls) on, in a lorebook that keeps a timeline; in a lorebook that is shared with you or comes with the pub or a plugin, its values are shown and nothing is saved. A value with nothing stored shows no date, never the present; each value has a **Clear**; **Save** saves only what you set. A refused value is said once in the fold, with no toast. A version that is not the one in force at the story's present says so: *This version is not the one in force at the story's present; its Memory applies when it is.* *Nothing before* can't be later than *Remembers as of* (*Nothing before can't be later than Remembers as of.*), and a Memory may be later than the story's now.
+
+🚧 **Show on the lines**, in the fold, opens the lines of this story with the drawing shown and the Memory drawn on it. A thick band along the lines is what the character remembers: from the start of what is drawn (or from *Nothing before*, marked by a short bar) up to *Remembers as of*, through each fork it passes. A ring marks where the body is: the present of the line you are reading. When the two differ, a dashed arrow joins them. Beside the drawing, under **Memory**, each character is one line of words, for example *Maren · remembers The road north as of Highsun 8 · here on Sowing 11*, so nothing depends on reading the drawing; every other character with a Memory is listed too, each with **Draw** to add their band. Dragging the end of the band sets *Remembers as of*, and dragging the bar sets *Nothing before*; each handle also moves with the arrow keys (to the next or previous dated point, or to the next line across), **Enter** saves and **Escape** puts it back. A save goes through the fold's own **Save**, and a refusal is said under the list, never as a toast. The handles are there only for the character whose fold you opened, and never in a lorebook that is shared with you or comes with the pub or a plugin. Where the window is too narrow for the drawing, the list is shown alone. **Extend** is not offered here.
+
+What Memory changes is only what the character reads as the speaker of a turn. What the character lived through in this session stays theirs, and the date the session tells the model it is stays the session's: the body is in the present. A pipeline can turn Memory off for itself with **Read as the speaker remembers** (on by default; see [Pipelines](./pipelines.md)). With the lorebook's timeline off, Memory plays no part; the values stay stored and count again when the timeline is switched back on.
+
+Deleting a line moves the Memories on it to the line it forked from (see [Comparing, renaming and deleting](./lorebook-time.md#comparing-renaming-and-deleting)). The **Timeline** tab shows the scenes a member was in, and the **Knows** tab who they know; Memory is neither.
 
 ## When a cast member is in the world
 

@@ -96,12 +96,16 @@ describe("version date dialog", () => {
 	test("the confirm is off until a whole year; a day needs a month", async () => {
 		const { onConfirm } = await draw()
 		expect(button("Add").disabled).toBe(true)
-		expect(input("Day").disabled).toBe(true)
-		expect(input("Day").title).toContain("A day needs a month")
+		expect(input("Day") === undefined).toBe(true)
+		expect(text()).not.toContain("A date needs a year.")
 		await type("Year", "7")
 		expect(button("Add").disabled).toBe(false)
 		await type("Month", "2")
-		expect(input("Day").disabled).toBe(false)
+		expect(input("Day") === undefined).toBe(false)
+		await type("Year", "")
+		expect(text()).toContain("A date needs a year.")
+		expect(button("Add").disabled).toBe(true)
+		await type("Year", "7")
 		input("Year").dispatchEvent(
 			new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
 		)
@@ -147,6 +151,64 @@ describe("version date dialog", () => {
 			TAKEN_REDATE_SENTENCE({ year: 3, month: null, day: null })
 		)
 		expect(button("Move").disabled).toBe(true)
+	})
+
+	test("bounds and a refused taken date show in the field's error slot", async () => {
+		await draw({
+			bounds: {
+				after: { year: 5, month: null, day: null },
+				before: null,
+				beginning: null
+			}
+		})
+		await type("Year", "2")
+		const alert = () =>
+			document.body.querySelector("[data-story-date-field] [role=alert]")
+				?.textContent ?? ""
+		expect(alert()).toContain("Pick a date after")
+		expect(button("Add").disabled).toBe(true)
+		unmount(app!)
+		document.body.innerHTML = ""
+		await draw({
+			taken: () => someVersion,
+			takenMode: "refuse",
+			confirmLabel: "Move"
+		})
+		await type("Year", "3")
+		expect(alert()).toContain(
+			TAKEN_REDATE_SENTENCE({ year: 3, month: null, day: null })
+		)
+		expect(button("Move").disabled).toBe(true)
+	})
+
+	test("a merge-mode taken date is the muted line, outside the error slot", async () => {
+		await draw({ taken: () => someVersion })
+		await type("Year", "3")
+		const line = document.body.querySelector("[data-version-date-taken]")
+		expect(line?.textContent?.trim()).toBe(
+			TAKEN_SAVE_SENTENCE({ year: 3, month: null, day: null })
+		)
+		expect(
+			document.body.querySelector("[data-story-date-field] [role=alert]") ===
+				null
+		).toBe(true)
+		expect(button("Add").disabled).toBe(false)
+	})
+
+	test("a re-open re-seeds from initial and starts untouched", async () => {
+		const { props } = await draw({
+			initial: { year: 12, month: 3, day: 4 }
+		})
+		await type("Year", "")
+		expect(text()).toContain("A date needs a year.")
+		props.open = false
+		await settle()
+		props.initial = { year: 20, month: null, day: null } as never
+		props.open = true
+		await settle()
+		expect(input("Year").value).toBe("20")
+		expect(text()).not.toContain("A date needs a year.")
+		expect(button("Add").disabled).toBe(false)
 	})
 
 	test("busy turns the confirm off; Cancel cancels", async () => {

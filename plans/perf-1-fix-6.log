@@ -1,0 +1,40 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/pipelines/runtime/host.sessionCastMemo.int.test.ts (9 tests | 1 failed) 3570ms
+     × a read is as the database holds it after every kind of write 310ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.sessionCastMemo.int.test.ts > session_cast per-run memo > a read is as the database holds it after every kind of write
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/lib/server/pipelines/runtime/host.sessionCastMemo.int.test.ts:403:30
+    401|     { read: stateHost.read } as never
+    402|    )
+    403|    expect(out.value.applied).toHaveLength(1)
+       |                              ^
+    404|   })
+    405|
+ ❯ check src/lib/server/pipelines/runtime/host.sessionCastMemo.int.test.ts:361:4
+ ❯ src/lib/server/pipelines/runtime/host.sessionCastMemo.int.test.ts:388:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 12 passed (13)
+   Start at  06:03:20
+   Duration  9.29s (transform 3.31s, setup 25ms, import 1.99s, tests 12.38s, environment 0ms)
+

@@ -251,3 +251,174 @@ describe("core:query/earlier-scenes@1", () => {
 		)
 	})
 })
+
+describe("core:query/earlier-scenes@1 with the speaker's Nothing before", () => {
+	/** Mira speaks every scene, opened in year 1000 and year 1450; a card-less scene clock is kept. */
+	async function memoryWorld(bar: { year: number } | null) {
+		const { insertCastMember } = await import("$lib/server/characters/versions")
+		const { insertLegacy } = await import("$lib/server/messages/store")
+		const { castMemoryColumns } = await import(
+			"$lib/shared/lorebooks/castMemory"
+		)
+		const s = await makeSession()
+		const [card] = await testDb
+			.insert(schema.characters)
+			.values({ userId: ownerId, name: "Mira", description: "…" } as never)
+			.returning()
+		const { member } = await insertCastMember(testDb as never, {
+			lorebookId: s.lorebookId,
+			binding: `{{char:Mira${s.id}}}`,
+			characterId: card!.id,
+			name: "Mira"
+		})
+		await testDb.insert(schema.sessionCharacters).values({
+			sessionId: s.id,
+			characterId: card!.id,
+			castMemberId: member.id,
+			position: 0,
+			seatedByUserId: ownerId
+		} as never)
+		const { eq } = await import("drizzle-orm")
+		await testDb
+			.update(schema.characterVersions)
+			.set(
+				castMemoryColumns({ remembersAsOf: null, nothingBefore: bar }) as never
+			)
+			.where(eq(schema.characterVersions.castMemberId, member.id))
+		const scene = async (year: number | null) => {
+			const line = (
+				await insertLegacy(testDb as unknown as Db, {
+					sessionId: s.id,
+					role: "assistant",
+					content: "…",
+					castMemberId: member.id
+				} as never)
+			).id
+			await addScene(s.id, s.lorebookId, line, {
+				closedAtMessageId: line,
+				openedStoryClockYear: year
+			})
+			return line
+		}
+		return {
+			s,
+			card: card!,
+			early: await scene(1000),
+			late: await scene(1450),
+			unclocked: await scene(null)
+		}
+	}
+
+	const ask = async (
+		w: Awaited<ReturnType<typeof memoryWorld>>,
+		extra: Record<string, unknown>,
+		lore: boolean
+	) => {
+		const { coreBindings } = await import(
+			"$lib/server/pipelines/runtime/bindings"
+		)
+		const { createHost } = await import("$lib/server/pipelines/runtime/host")
+		const host = createHost(testDb as unknown as Db, {
+			sessionId: w.s.id,
+			userId: ownerId
+		}) as any
+		const log: string[] = []
+		const tables: string[] = []
+		const scope = { sessionId: w.s.id, currentCharacterId: w.card.id }
+		// A lore read earlier in the run, as the lanes make, carries the Memory.
+		if (lore)
+			await host.read("lorebook_entries", scope, {
+				key: "lore",
+				definitionId: "core:query/lorebook-entries@1",
+				definitionVersion: 1,
+				kind: "query"
+			})
+		// The run's cast read, as every respond run makes it first.
+		await host.read("session_cast", { sessionId: w.s.id }, {
+			key: "c",
+			definitionId: "core:query/session-cast@1",
+			definitionVersion: 1,
+			kind: "query"
+		})
+		const { statements, result } = await countStatements(async () =>
+			(await coreBindings()["core:query/earlier-scenes@1"]!(
+				{ scope, budget: { total: 1000 }, params: {}, ...extra } as never,
+				{
+					log: (_l: string, line: string) => log.push(line),
+					read: (t: string, q?: unknown) => {
+						tables.push(t)
+						return host.read(t, q)
+					}
+				} as never
+			)) as any
+		)
+		const r = result as any
+		return {
+			starts: (r.value.main.scenes as { firstLineId: number }[]).map(
+				(x) => x.firstLineId
+			),
+			log,
+			tables,
+			statements
+		}
+	}
+
+	it("scenes before the bar are left out, scenes with no clock kept: no firsthandFor and no prior lore read needed", async () => {
+		const w = await memoryWorld({ year: 1100 })
+		const r = await ask(w, {}, false)
+		expect(r.starts).toEqual([w.late, w.unclocked])
+		expect(r.log).toContainEqual(
+			expect.stringMatching(
+				/^1 scene summary before .*1100.* left out: Mira remembers nothing before it$/
+			)
+		)
+	})
+
+	it("with the in-cast behaviour off the bar still applies and speaker_in_cast is not asked", async () => {
+		const w = await memoryWorld({ year: 1100 })
+		const r = await ask(w, { params: { speakerInCast: false } }, false)
+		expect(r.starts).toEqual([w.late, w.unclocked])
+		expect(r.tables).toContain("speaker_memory")
+		expect(r.tables).not.toContain("speaker_in_cast")
+	})
+
+	it("the param off: unchanged, whatever the Memory", async () => {
+		const w = await memoryWorld({ year: 1100 })
+		const r = await ask(w, { params: { speakerMemory: false } }, true)
+		expect(r.starts).toEqual([w.early, w.late, w.unclocked])
+		expect(r.log.some((l) => l.includes("remembers nothing"))).toBe(false)
+		expect(r.tables).not.toContain("speaker_memory")
+	})
+
+	it("no Memory set: every scene kept, and no statement beyond what the same read costs with the param off", async () => {
+		const none = await memoryWorld(null)
+		const off = await ask(
+			none,
+			{ params: { speakerInCast: false, speakerMemory: false } },
+			false
+		)
+		const on = await ask(none, { params: { speakerInCast: false } }, false)
+		expect(on.starts).toHaveLength(3)
+		expect(on.tables).not.toContain("speaker_in_cast")
+		expect(on.statements).toBe(off.statements)
+	})
+})
+
+async function countStatements<T>(
+	fn: () => Promise<T>
+): Promise<{ result: T; statements: number }> {
+	const client = (
+		testDb as unknown as { $client: { query: (...a: unknown[]) => unknown } }
+	).$client
+	const original = client.query.bind(client)
+	let statements = 0
+	client.query = (...args: unknown[]) => {
+		statements++
+		return original(...args)
+	}
+	try {
+		return { result: await fn(), statements }
+	} finally {
+		client.query = original
+	}
+}

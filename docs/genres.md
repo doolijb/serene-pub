@@ -34,6 +34,8 @@ Chat is the model as itself: a plain assistant with no characters, no persona an
 
 Start a Chat session with a lorebook and Chat reads it (**Read the lorebook**, in the reply's card under **Edit session › Settings**; off, nothing from it reaches the reply). **Remember things** is a routine, Off until you turn it on under **Edit session › Settings › Routines**: then every five turns Chat notes what you told it, and on Agentic it can keep and take back notes when you ask. The notes go into the session's lorebook when it is yours and its lorebook writes are **Full** (your living memory bank), otherwise into this session's own notes, made the first time. A note about something already kept updates that note instead of adding a second (see [When a session writes about something that already has an entry](./lorebooks.md#when-a-session-writes-about-something-that-already-has-an-entry)). **Full** files them at once; **Review** holds each note for you (a tool's note waits in the session's own notes for you to add to your lorebook). Chat is yours alone: it can't be shared with guests.
 
+Give a Chat session a **Scenario** (**Add a scenario** when you start it, or **Edit session › Settings › The story**) and Chat sends it with every reply, on Basic and on Agentic, after its instructions and before anything from the lorebook (on Agentic, before the tools' list too). Scenario appears when the session's genre has one (Chat, Story and the Lair do), or when the session already holds scenario text; Dungeon Crawler and the Guide have none.
+
 ## Story
 
 Story is the genre for playing with characters, and the one a new pub starts you in: see [Story](./genre-story.md). What used to be the **Chat** genre is Story's **Minimal** preset; sessions from earlier versions moved there by themselves.
@@ -56,13 +58,47 @@ What Serene is told is part of the Guide's pipeline settings: open **Admin › P
 
 ## Genres from plugins
 
-Every genre beyond the five above comes from a plugin. Once an administrator has installed the plugin and enabled its preset, its genre appears on the start screen beside the built-in ones. Serene Pub's showcase plugins, such as **Whodunit** (a case, a room of suspects and you as the detective) and **Writing Room** (co-writing a manuscript with a companion), each document themselves in their own README.
+Every genre beyond the five above comes from a plugin. Once an administrator has installed the plugin and enabled its preset, its genre appears on the start screen beside the built-in ones. A genre's setting that picks a context template or variable layouts is an administrator's whatever the genre says: **Edit session › Settings** shows it to administrators only, and the install names it in its warnings. Serene Pub's showcase plugins, such as **Whodunit** (a case, a room of suspects and you as the detective) and **Writing Room** (co-writing a manuscript with a companion), each document themselves in their own README.
+
+### How a genre plays its turns
+
+A genre says three things about turns.
+
+- **Its turn orders.** Each is a pipeline the genre registers on one built-in event, *Turn order asked*, which Serene Pub raises after anything that can change whose turn it is. Exactly one runs in a session: the owner's choice, else the one the genre marks as its default. With two or more, the owner sees **Turn order** in the session's settings; with one, there is nothing to choose and no control. Story offers five; the other built-in genres offer one. A genre's own turn orders are listed under no heading, a copy made on this pub included; **Made on this pub** heads only the turn orders an administrator's preset adds.
+- **Auto-advance.** A genre declares the on / off switch, **Auto-advance**, for the session's owner.
+- **How far "on" runs.** The genre either pins it (one turn) or offers it to the owner, as Story's **Auto-advance runs** (**Next turn** or **Whole round**).
+
+A genre that says less still plays; it just starts less by itself:
+
+- With no turn order, nothing is prepared and nothing starts by itself. **Pick who speaks** and **Continue** work, and the turn line tells the owner so.
+- With no **Auto-advance**, the genre reads as off: nothing starts until someone presses **Continue**, and the owner is told.
+- With **Auto-advance** on but no stated extent, nothing starts by itself either, and the owner is told.
+
+Building a package, and installing one, warns when the genre registers no turn order. It never refuses: a genre says what it expects, and Serene Pub plays what it can. The other two gaps are told to the session's owner, not to the installer. The sentences the owner sees are in [Sessions](./sessions.md#troubleshooting).
+
+### Settings Serene Pub enforces
+
+A few of a genre's settings are rules Serene Pub enforces itself, whatever the genre's pipelines do: **Keep every turn** (nobody deletes the latest turn), how far the session owner and the players **edit sheets** and **move items** by hand, and which **tools** a session may use. A genre says which of its settings carries each of these; a rule it names no setting for does not apply in its sessions (turns can be deleted where deleting is on, sheets are edited as the rules say, items follow sheet editing, no tools). Of the built-in genres, the Dungeon Crawler carries Keep every turn, the players' sheet editing and item moves; Story, the Lair and the Dungeon Crawler fix the session owner's sheet editing at *Everything on anyone's*; Chat carries its **Tools**. A preset's value for one of these rules counts only in a genre that names a setting for it.
+
+A plugin genre made before genres said this keeps its rules when its settings use the names the built-in genres use. Building and installing it warns about each such setting until the genre names it.
+
+A plugin's preset that pins one of these settings under the built-in name, for a genre that names settings of its own and not that one, is not read. Building and installing the plugin warns about it, naming the preset, the setting and the genre; the fix is to have the genre name the setting, or to take it out of the preset.
+
+### Settings a genre's pipelines read
+
+Other settings change what the AI is told, and a genre's own pipelines read them. **Show outcomes** is one: the Lair's pipelines read it in every place they read the story, and with it off the AI reads how each check went, never its numbers. A genre that offers the setting under any name gets the same, as long as its pipelines read it.
+
+A pipeline that reads the story without saying whether to keep the numbers out (a plugin genre's pipeline that never said, or an administrator's copy of a built-in pipeline made before the 0.6 pre-release that added this; copies stay as they were made) gets what it always got: Serene Pub reads the setting by the name the Lair gives it. This stops with release 0.7, and building a plugin warns about each of its pipelines that still relies on it.
+
+Three settings are Serene Pub's own and read by their names in every genre that offers them: **Character detail** (how much the AI is told about the characters who are not speaking), the **Author's note**, and the **Narrator's turn**, which also decides the reason Serene Pub writes on the narrator's own line. Story offers all three.
 
 ## Making a genre of your own
 
-**Admin › Genres › Add genre** makes a genre in the app. You pick an owner slug once (`acme.lab`): every id the genre and its pipelines get lives under it, and it never changes. Then a name, a label, and what to start from: a copy of Chat, Story, Guide or the Lair, either everything that genre runs or just its create pipeline. The copy publishes the pipelines under your slug with the genre rewritten, registers them in the new genre's defaults with a default preset, carries the genre's layout across, and the genre is playable at once.
+**Admin › Genres › Add genre** makes a genre in the app. The first time anything is copied or made on the pub, the form asks for an owner slug (`acme.lab`) and the pub stores it; after that the form shows it as a line, changed in **Admin › General** (see [Owner slug](./system-settings.md#owner-slug)). Every id the genre and its pipelines get lives under it, and a copy never sits under a plugin's owner slug. Then a name, a label, and what to start from: a copy of Chat, Story, Guide or the Lair, either everything that genre runs or just its create pipeline. The copy publishes the pipelines it copies under your slug with the genre rewritten, gives the new genre a default preset, carries the genre's layout across, and the genre is playable at once.
 
-The genre's page then shows a **readiness** list in the order that works: name, session fields, create pipeline, reply pipeline, default preset, state, layout, other events, export. Gold until set, green when done; only the next line carries a button. The same page edits the genre's name and family, its **session fields** (what a session asks for when it starts, with a live preview of the form), and **events**: which pipeline runs on each. What else its sessions run, and the presets people pick from, are edited in **Admin › Presets**. Pipelines themselves are edited on their own pages' Canvas tab.
+What a copy runs is decided when it is made, one pipeline for each job. With **Everything**, it runs its own copies of every pipeline the source genre runs: editing one of them changes your genre and nothing else. With **The create pipeline only**, it runs its own create pipeline and keeps using the source genre's pipelines for everything else (its reply, answer form, turn orders, routines and actions), so a change to one of those pipelines reaches both genres. Either way, what a plugin adds to the source genre, such as a plugin's turn order, is not part of the copy.
+
+The genre's page then shows a **readiness** list in the order that works: name, session fields, create pipeline, reply pipeline, default preset, state, layout, other events, export. Gold until set, green when done; only the next line carries a button. A line reads done when the pipeline that does the job runs for the genre, even when the genre uses another genre's pipeline (a copy made with the create pipeline only), and then it says whose. The same page edits the genre's name and family, its **session fields** (what a session asks for when it starts, with a live preview of the form), and **events**: which pipeline runs on each. What else its sessions run, and the presets people pick from, are edited in **Admin › Presets**. Pipelines themselves are edited on their own pages' Canvas tab.
 
 A genre Serene Pub or a plugin ships stays as written. Copy it to change it.
 

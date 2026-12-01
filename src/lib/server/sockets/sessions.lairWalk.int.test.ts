@@ -355,6 +355,14 @@ describe("the Lair, rewritten: a walk", () => {
 
 	test("a guest takes a seat: the GM is told in the Sanctum, and the Sanctum is the GM's alone", async () => {
 		const { sessionsAddGuestHandler, sessionsUpdateHandler, sessionsViewHandler } = await import("./sessions")
+		// A member adds guests only on a pub with accounts and Messages on.
+		await db
+			.insert(schema.systemSettings)
+			.values({ id: 1, isAccountsEnabled: true, messagingEnabled: true })
+			.onConflictDoUpdate({
+				target: schema.systemSettings.id,
+				set: { isAccountsEnabled: true, messagingEnabled: true }
+			})
 		const added: any = await sessionsAddGuestHandler.handler(fakeSocket(ownerId), { sessionId, guestUserId: guestId } as any, emit)
 		expect(added?.success, added?.error).toBe(true)
 		const seated: any = await sessionsUpdateHandler.handler(fakeSocket(guestId), { session: { id: sessionId }, seatName: "Rook" } as any, emit)

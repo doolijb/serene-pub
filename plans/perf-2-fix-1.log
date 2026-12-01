@@ -1,0 +1,47 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/config/variableResolution.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-variable-resolution-wUB6XI/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/variableResolution.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/variableResolution.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/config/variableResolution.int.test.ts (12 tests | 1 failed) 7067ms
+     × each in-memory lookup answers as the database helper itself 1116ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/variableResolution.int.test.ts > the variable block reads the layout rows once per build > each in-memory lookup answers as the database helper itself
+AssertionError: expected 2 to be null
+
+- Expected:
+null
+
++ Received:
+2
+
+ ❯ src/lib/server/pipelines/config/variableResolution.int.test.ts:478:38
+    476|    expect(look.byReference(PARITY_B, "o/deleted@1")).toBeNull()
+    477|    expect(look.pub(PARITY_C)).toBeNull()
+    478|    expect(look.defaultFor(PARITY_C)).toBeNull()
+       |                                      ^
+    479|    expect(look.defaultFor(shipped.variableId)).toBe(seedRow!.id)
+    480|   } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 92 passed (93)
+   Start at  06:40:55
+   Duration  40.60s (transform 6.35s, setup 62ms, import 20.29s, tests 84.17s, environment 2ms)
+

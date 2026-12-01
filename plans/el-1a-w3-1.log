@@ -1,0 +1,34 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/scenes/sceneLock.int.test.ts (9 tests | 1 failed) 5769ms
+     × an update carrying only sceneLock sets and clears it, even with lore writes Off, and changes nothing else 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/scenes/sceneLock.int.test.ts > a person's own edit and the door > an update carrying only sceneLock sets and clears it, even with lore writes Off, and changes nothing else
+Error: Lorebook writes from sessions are off for this lorebook, so nothing was saved to it. Its owner can change this in Settings › User › Lorebook writes from sessions, or in the lorebook's Book settings.
+ ❯ assertSessionMayWriteScenes src/lib/server/scenes/liveScenes.ts:193:17
+    191|  if (noScenes) throw new SceneBoundaryRefusal(noScenes)
+    192|  const off = await loreWritesOffRefusal(db, sessionId)
+    193|  if (off) throw new SceneBoundaryRefusal(off)
+       |                 ^
+    194| }
+    195|
+ ❯ openScene src/lib/server/scenes/liveScenes.ts:2024:2
+ ❯ open src/lib/server/scenes/sceneLock.int.test.ts:139:3
+ ❯ src/lib/server/scenes/sceneLock.int.test.ts:336:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  18:48:55
+   Duration  6.95s (transform 3.31s, setup 12ms, import 1.07s, tests 5.77s, environment 0ms)
+

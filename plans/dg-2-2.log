@@ -1,0 +1,90 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/sessions.promptTokenCount.haltWording.int.test.ts
+Using PGlite database at: /tmp/serene-pub-ptc-halt-mF0dfb/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.promptTokenCount.haltWording.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.promptTokenCount.haltWording.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.promptTokenCount.haltWording.int.test.ts (3 tests | 1 failed) 9318ms
+     × a non-administrator owner is answered with nothing 787ms
+stderr | src/lib/server/pipelines/runtime/liveRow.haltWording.int.test.ts > a halt with the row open > stores the plain sentence, not the receipt's reason
+[generationStatus] generation failed: ComposedError: The reply could not be generated. An administrator can see the details.
+    at Object.finish (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/liveRow.ts:514:19)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at /home/jody/github/serene-pub/src/lib/server/pipelines/runtime/liveRow.haltWording.int.test.ts:57:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  connection: undefined
+}
+
+stdout | src/lib/server/pipelines/runtime/liveRow.haltWording.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-OK7t61/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/runtime/liveRow.haltWording.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/runtime/liveRow.haltWording.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/runtime/liveRow.haltWording.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/runtime/liveRow.haltWording.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/pipelines/runtime/liveRow.haltWording.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/pipelines/runtime/liveRow.haltWording.int.test.ts (1 test | 1 failed) 515ms
+     × stores the plain sentence, not the receipt's reason 50ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.promptTokenCount.haltWording.int.test.ts > sessions:promptTokenCount — a preview that compiled nothing > a non-administrator owner is answered with nothing
+AssertionError: expected { Object (error) } to deeply equal {}
+
+- Expected
++ Received
+
+- {}
++ {
++   "error": "The prompt could not be compiled. An administrator can see the details.",
++ }
+
+ ❯ src/lib/server/sockets/sessions.promptTokenCount.haltWording.int.test.ts:145:52
+    143|  // there is no halt for them to read about and no error either.
+    144|  test("a non-administrator owner is answered with nothing", async () =…
+    145|   expect(await countAs(fakeSocket(userId, false))).toEqual({})
+       |                                                    ^
+    146|  }, 60_000)
+    147|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/liveRow.haltWording.int.test.ts > a halt with the row open > stores the plain sentence, not the receipt's reason
+TypeError: Cannot read properties of null (reading 'message')
+ ❯ src/lib/server/pipelines/runtime/liveRow.haltWording.int.test.ts:65:33
+     63|    .from(schema.sessionMessages)
+     64|    .where(eq(schema.sessionMessages.id, row.id))
+     65|   expect((stored!.error as any).message).toBe(plainReplyFailure())
+       |                                 ^
+     66|   expect(JSON.stringify(stored!.error)).not.toMatch(/respond\.guard|co…
+     67|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 3 passed (5)
+      Tests  2 failed | 46 passed (48)
+   Start at  14:16:12
+   Duration  22.15s (transform 6.82s, setup 46ms, import 14.55s, tests 37.60s, environment 1ms)
+

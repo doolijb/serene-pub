@@ -29,6 +29,50 @@ type Health struct {
 	// Clients is how many browser tabs/windows are connected; nil when the
 	// server does not say (socket server not attached yet, or an older server).
 	Clients *int `json:"clients,omitempty"`
+	// StartupStep is what start-up is doing now; nil when nothing runs or the
+	// server does not say (an older one).
+	StartupStep *StartupStep `json:"startupStep,omitempty"`
+	// Attention is a standing condition the person should know about while
+	// the server is ready; empty when none, or when the value is one this
+	// launcher does not know.
+	Attention Attention `json:"attention,omitempty"`
+}
+
+// StartupStep is the body's startupStep. Decoding never fails the whole
+// health body: a malformed step decodes to the zero value, which has no Label
+// and is taken as no step.
+type StartupStep struct {
+	Key       string `json:"key"`
+	Label     string `json:"label"`
+	Index     int    `json:"index"`
+	Count     int    `json:"count"`
+	StartedAt string `json:"startedAt"`
+	Detail    string `json:"detail"`
+}
+
+// UnmarshalJSON is lenient (see StartupStep).
+func (s *StartupStep) UnmarshalJSON(b []byte) error {
+	type plain StartupStep
+	var p plain
+	if json.Unmarshal(b, &p) == nil {
+		*s = StartupStep(p)
+	}
+	return nil
+}
+
+// Attention is the body's attention field.
+type Attention string
+
+// AttentionEngineStopped: the database engine move stopped; the app runs on.
+const AttentionEngineStopped Attention = "engine-stopped"
+
+// UnmarshalJSON keeps only a value this launcher knows.
+func (a *Attention) UnmarshalJSON(b []byte) error {
+	var v string
+	if json.Unmarshal(b, &v) == nil && Attention(v) == AttentionEngineStopped {
+		*a = AttentionEngineStopped
+	}
+	return nil
 }
 
 // Health states.

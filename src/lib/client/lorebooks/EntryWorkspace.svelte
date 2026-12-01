@@ -495,7 +495,7 @@
 	let libraryRows = $derived(
 		libraryRowsFor(library, libraryKinds, heldLibraryPieces(resolvedByKind))
 	)
-	/** The chip's word ("Vis Itineris library"), or null where nothing is offered. */
+	/** The library's name ("Vis Itineris library"), passed to the pool chip, which words it "Include the ‹name›"; null where nothing is offered. */
 	let libraryName = $derived(
 		libraryOffered(library, libraryKinds) ? library!.name : null
 	)
@@ -3117,7 +3117,7 @@
 							earmarkNotice !== null ||
 							!activeDoor.validate(draft, siblings)}
 						title={saveOff && draftVersion
-							? `This is ${openBookTime.lineName(draftVersion.branchId)}'s version: open it there to change it, or save it as a new version.`
+							? `This is the version of ${openBookTime.lineName(draftVersion.branchId)}: open it there to change it, or save it as a new version.`
 							: undefined}
 					>
 						<Icons.Save size={16} aria-hidden="true" />

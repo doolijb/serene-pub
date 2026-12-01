@@ -15,6 +15,7 @@
  * outside the app.
  */
 import fs from "node:fs"
+import { register } from "node:module"
 import path from "node:path"
 import readline from "node:readline"
 import { PGlite } from "@electric-sql/pglite"
@@ -26,18 +27,45 @@ import {
 	deleteBackup,
 	deleteBrokenDir,
 	listBackups,
+	backupNeedsConversion,
 	listBrokenDirs,
 	readRecoveryLog,
 	recoveryPaths,
 	restoreBackup,
+	restoreBlockedReason,
 	startFresh
 } from "../src/lib/server/db/recovery"
+import { engine18OpenOptions } from "../src/lib/server/db/engineConversion/engines"
+import { clearEngineConversionFailure } from "../src/lib/server/db/engineConversion/record"
+
+// The converter's stage scripts are `?raw` imports, which tsx cannot load. This
+// hook serves them; it is registered before `restoreBackup` loads the converter,
+// which it does only by `await import(...)` on meeting an older-engine archive.
+const RAW_IMPORT_HOOK = `import fs from "node:fs"
+import { fileURLToPath } from "node:url"
+export async function load(url, context, next) {
+	if (url.includes("?raw")) {
+		const file = fileURLToPath(url.split("?")[0])
+		return {
+			format: "module",
+			shortCircuit: true,
+			source: "export default " + JSON.stringify(fs.readFileSync(file, "utf8"))
+		}
+	}
+	return next(url, context)
+}
+`
+register(
+	"data:text/javascript," + encodeURIComponent(RAW_IMPORT_HOOK),
+	import.meta.url
+)
 
 const USAGE = `
 Serene Pub — database recovery
 
   npm run db:recover -- --list                 what is here, and what can be restored
   npm run db:recover -- --backup [label]       take a backup now (needs a database that opens)
+  npm run db:recover -- --retry-conversion     clear a failed database conversion so the next start tries again
   npm run db:recover -- --restore <file>       put a backup in place of the current database
   npm run db:recover -- --fresh                set the current database aside, start empty
   npm run db:recover -- --delete-backup <file> delete one backup file
@@ -135,7 +163,9 @@ function printList(): void {
 				`  ${dir.name}\n      ${formatBytes(dir.bytes)}   ${dir.modifiedAt}   ${
 					dir.kind === "broken"
 						? "set aside by a recovery"
-						: "an attempted restore that did not open"
+						: dir.kind === "kept-original"
+							? "the original database, kept when it moved to a newer database engine"
+							: "an attempted restore that did not open"
 				}`
 			)
 		}
@@ -190,7 +220,7 @@ async function main(): Promise<number> {
 			// to come out of a database that opens; if this throws with
 			// `Aborted()`, the database is the one that will not open and
 			// --restore or --fresh is the answer.
-			const client = new PGlite(paths.dbPath)
+			const client = new PGlite(paths.dbPath, engine18OpenOptions())
 			try {
 				await client.waitReady
 			} catch (error) {
@@ -222,6 +252,20 @@ async function main(): Promise<number> {
 			return 0
 		}
 
+		case "--retry-conversion": {
+			// Converts nothing and opens no engine: it only clears what the
+			// recorded failure holds back, so the next start does the work.
+			const outcome = clearEngineConversionFailure(paths.metaPath)
+			console.log(
+				!outcome.cleared
+					? "There is no failed database conversion to clear."
+					: outcome.resumesSwap
+						? "Cleared. The next start finishes putting the converted database in place."
+						: "Cleared. The next start converts the database again."
+			)
+			return 0
+		}
+
 		case "--restore": {
 			if (!value) {
 				console.error("Name a backup: --restore <file>. Try --list.")
@@ -234,10 +278,21 @@ async function main(): Promise<number> {
 				)
 				return 1
 			}
+			const blocked = restoreBlockedReason(paths)
+			if (blocked) {
+				console.error(blocked)
+				return 1
+			}
+			const converts = await backupNeedsConversion(backup.name, paths)
 			const withUsers = backup.hasUsers && !declineUsers
 			const ok = await confirm(
 				[
 					`\nRestore ${backup.name} (${formatBytes(backup.bytes)}, taken ${backup.modifiedAt}).`,
+					...(converts
+						? [
+								`  This backup was made by the older database engine, so it is converted first, which can take several minutes.`
+							]
+						: []),
 					`  ${paths.dbPath}`,
 					`    is MOVED to serene-pub.db.broken-<date> in the same folder. Nothing is deleted.`,
 					backup.hasMeta
@@ -341,10 +396,15 @@ async function main(): Promise<number> {
 				console.error("Name a directory: --delete-aside <dir>.")
 				return 1
 			}
+			const keptOriginal = listBrokenDirs(paths).some(
+				(dir) => dir.name === value && dir.kind === "kept-original"
+			)
 			const ok = await confirm(
 				[
 					`\nDelete ${path.join(paths.dataDir, value)} and everything in it.`,
-					`  This is the only copy of whatever was in that database. It cannot be undone.`
+					keptOriginal
+						? `  This is your database as it was before Serene Pub moved it to a newer database engine. Without a backup file, it is the last way back to the older version of Serene Pub. It cannot be undone.`
+						: `  This is the only copy of whatever was in that database. It cannot be undone.`
 				],
 				assumeYes
 			)

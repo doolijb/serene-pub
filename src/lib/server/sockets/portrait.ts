@@ -30,6 +30,7 @@ import { and, eq } from "drizzle-orm"
 import { db } from "$lib/server/db"
 import * as schema from "$lib/server/db/schema"
 import type { Handler } from "$lib/shared/events"
+import { providedCardProblem } from "$lib/server/plugins/providedMarks"
 import { listCharacterGallery } from "$lib/server/utils"
 import {
 	ensureCardVersion,
@@ -150,6 +151,8 @@ export const charactersGeneratePortrait: Handler<
 			const userId = socket.user!.id
 			const owner = ownerKeyOf(params)
 			await requireGenerating(socket.user!, owner)
+			const providedProblem = await providedCardProblem(db, owner)
+			if (providedProblem) throw new Error(providedProblem)
 			const { v4: uuidv4 } = await import("uuid")
 			const runId =
 				typeof params.runId === "string" && params.runId ? params.runId : uuidv4()
@@ -215,6 +218,10 @@ export const charactersSetLikenessImage: Handler<
 				columns: { id: true }
 			})
 			if (!character) throw new Error("Character not found or access denied")
+			const providedProblem = await providedCardProblem(db, {
+				characterId: character.id
+			})
+			if (providedProblem) throw new Error(providedProblem)
 			const file = await db.query.files.findFirst({
 				where: and(
 					eq(schema.files.id, params.mediaId),

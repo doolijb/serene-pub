@@ -114,19 +114,34 @@ describe("bootstrapping the pipeline tables", () => {
 		)
 	})
 
-	it("binds every core genre to its own turn-order spec (R27, M2)", async () => {
-		const { resolveSessionEventSpec } = await import(
-			"$lib/server/pipelines/runtime/sessionEvents"
+	// Moved 2026-11-18 (tc-1d): a genre registers one pipeline per turn order option on Turn order asked, not one per event. (was "binds every core genre to its own turn-order spec (R27, M2)", which iterated `message-completed`)
+	it("registers each core genre's turn order options on Turn order asked (R27, M2)", async () => {
+		const { effectiveRegistrations } = await import(
+			"$lib/server/pipelines/registrations/resolve"
 		)
 		const { TURN_ORDER_BY_GENRE } = await import("@serene-pub/core-catalog")
+		const { coreEvents, eventIdOf } = await import("@serene-pub/sdk")
+		const { createTestUser } = await import("$lib/server/utils/testDb")
+		const owner = (await createTestUser(db, "bootstrap-turn-order")).id
+		const asked = eventIdOf(coreEvents.turnOrderAsked)
 		// Chat, Adventure, Guide, the Lair and 🚧 Dungeon Crawler.
 		expect(TURN_ORDER_BY_GENRE.length).toBe(5)
-		for (const { genre, spec, events } of TURN_ORDER_BY_GENRE)
-			for (const event of events)
-				expect(
-					await resolveSessionEventSpec(db, genre.id, event),
-					`${genre.id} on ${event}`
-				).toBe(spec)
+		for (const { genre, options } of TURN_ORDER_BY_GENRE) {
+			const [session] = await db
+				.insert(schema.sessions)
+				.values({ userId: owner, isGroup: false, genreId: genre.id })
+				.returning()
+			const onAsk = (await effectiveRegistrations(db, session!.id))!.effective.filter(
+				(r) => r.trigger.family === "event" && r.trigger.event === asked
+			)
+			expect(
+				onAsk.map((r) => r.pipeline).sort(),
+				`${genre.id} on ${asked}`
+			).toEqual(options.map((o) => o.spec).sort())
+			expect(onAsk.filter((r) => r.default).map((r) => r.pipeline)).toEqual(
+				options.filter((o) => o.default).map((o) => o.spec)
+			)
+		}
 	})
 
 	it("heals a present version whose nodes lost their expose mark (0155 arrived after the mark)", async () => {
@@ -137,7 +152,7 @@ describe("bootstrapping the pipeline tables", () => {
 		const { and: andOp } = await import("drizzle-orm")
 		const strategy = andOp(
 			eq(schema.pipelineNodes.specVersionId, spec!.activeVersionId!),
-			eq(schema.pipelineNodes.nodeKey, "decide.rules.strategy")
+			eq(schema.pipelineNodes.nodeKey, "pool")
 		)
 		await db.update(schema.pipelineNodes).set({ expose: null }).where(strategy)
 		await bootstrapPipelines(db)
@@ -145,7 +160,7 @@ describe("bootstrapping the pipeline tables", () => {
 			.select({ expose: schema.pipelineNodes.expose })
 			.from(schema.pipelineNodes)
 			.where(strategy)
-		expect(node!.expose?.swaps?.length).toBe(5)
+		expect(node!.expose?.session).toBe(true)
 	})
 
 	it("finds nothing for a spec nobody published", async () => {

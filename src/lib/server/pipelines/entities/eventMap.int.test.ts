@@ -11,7 +11,7 @@
  */
 
 import { describe, it, expect, beforeAll } from "vitest"
-import { sessionEvents } from "@serene-pub/sdk"
+import { coreEvents, eventIdOf, sessionEvents } from "@serene-pub/sdk"
 import { STORY_RESPOND_SPEC_ID, STORY_TURN_ORDER_SPEC_ID as TURN_ORDER_SPEC_ID } from "@serene-pub/core-catalog"
 import { createTestDb, type TestDb } from "$lib/server/utils/testDb"
 import { bootstrapPipelines } from "$lib/server/pipelines/boot/bootstrap"
@@ -25,6 +25,8 @@ import {
 } from "$lib/server/pipelines/entities/eventMap"
 
 let db: TestDb
+
+const ASKED = eventIdOf(coreEvents.turnOrderAsked)
 
 beforeAll(async () => {
 	db = await createTestDb()
@@ -44,10 +46,10 @@ describe("the Story event map", () => {
 		map = await eventMap(db, { genreId: STANDARD_GENRE_ID })
 	})
 
+	// Moved 2026-11-18 (tc-1d): the cycle runs through Turn order asked — message-completed causes the ask, the ask binds each turn order option. (was `message-completed → turn-order spec` binds)
 	it("draws the turn cycle B1 names", () => {
-		expect(
-			hasEdge(map, sessionEvents.messageCompleted, TURN_ORDER_SPEC_ID, "binds")
-		).toBe(true)
+		expect(hasEdge(map, sessionEvents.messageCompleted, ASKED, "causes")).toBe(true)
+		expect(hasEdge(map, ASKED, TURN_ORDER_SPEC_ID, "binds")).toBe(true)
 		expect(
 			hasEdge(map, TURN_ORDER_SPEC_ID, sessionEvents.turnOrderChanged, "causes")
 		).toBe(true)
@@ -100,10 +102,11 @@ describe("a preset's event map (B2 review)", () => {
 		const schema = await import("$lib/server/db/schema")
 		const { eq } = await import("drizzle-orm")
 		const all = await eventMap(db, { genreId: STANDARD_GENRE_ID })
+		// Moved 2026-11-18 (tc-1d): the event with several specs bound is Turn order asked, one per option. (was `message-completed`)
 		const completedSpecs = all.edges.filter(
-			(e) => e.from === sessionEvents.messageCompleted && e.kind === "binds"
+			(e) => e.from === ASKED && e.kind === "binds"
 		)
-		// A preset that binds message-completed to one spec of several
+		// A preset that binds the ask to one spec of several
 		// candidates is what narrowing is for; with one candidate, bind that.
 		const target = completedSpecs[0].to
 		const [preset] = await db
@@ -111,13 +114,13 @@ describe("a preset's event map (B2 review)", () => {
 			.values({
 				name: "Narrowing test",
 				genreId: STANDARD_GENRE_ID,
-				bindings: { [sessionEvents.messageCompleted]: { spec: target } }
+				bindings: { [ASKED]: { spec: target } }
 			})
 			.returning({ id: schema.sessionPresets.id })
 		try {
 			const narrowed = await eventMap(db, { presetId: preset.id })
 			const bound = narrowed.edges.filter(
-				(e) => e.from === sessionEvents.messageCompleted && e.kind === "binds"
+				(e) => e.from === ASKED && e.kind === "binds"
 			)
 			expect(bound.map((e) => e.to)).toEqual([target])
 			// An event the preset leaves unbound keeps every candidate.
@@ -132,6 +135,27 @@ describe("a preset's event map (B2 review)", () => {
 			await db
 				.delete(schema.sessionPresets)
 				.where(eq(schema.sessionPresets.id, preset.id))
+		}
+	})
+})
+
+describe("a session's event map", () => {
+	it("shows the turn order option the session runs on Turn order asked", async () => {
+		const schema = await import("$lib/server/db/schema")
+		const { eq } = await import("drizzle-orm")
+		const { createTestUser } = await import("$lib/server/utils/testDb")
+		const owner = await createTestUser(db, "event-map-session")
+		const [session] = await db
+			.insert(schema.sessions)
+			.values({ userId: owner.id, isGroup: false, genreId: STANDARD_GENRE_ID })
+			.returning({ id: schema.sessions.id })
+		try {
+			const map = await eventMap(db, { sessionId: session.id })
+			const bound = map.edges.filter((e) => e.from === ASKED && e.kind === "binds")
+			// One option runs, and it is the genre's default: round robin.
+			expect(bound.map((e) => e.to)).toEqual([TURN_ORDER_SPEC_ID])
+		} finally {
+			await db.delete(schema.sessions).where(eq(schema.sessions.id, session.id))
 		}
 	})
 })

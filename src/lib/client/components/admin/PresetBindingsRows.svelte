@@ -20,18 +20,22 @@
 	import * as Icons from "@lucide/svelte"
 	import Select from "$lib/client/components/inputs/Select.svelte"
 	import { eventDisplayName } from "$lib/client/utils/eventName"
+	import { usesSentence } from "./usesSentence"
 
 	interface Props {
 		slots: readonly Sockets.SessionAdmin.GenreDetail.Slot[]
 		bindings: PresetBindings
 		/** The saved bindings that do not resolve here, keyed by event. */
 		stale?: readonly { event: string; bound: string; reason: string }[]
+		/** The resolver's answer per event where the preset stores no binding. */
+		effective?: Record<string, Sockets.SessionAdmin.GenreDetail.EffectiveBinding>
 		readonly?: boolean
 	}
 	let {
 		slots,
 		bindings = $bindable(),
 		stale = [],
+		effective = {},
 		readonly = false
 	}: Props = $props()
 
@@ -57,6 +61,7 @@
 {#each bindableSlots as slot (slot.event)}
 	{@const bound = bindings[slot.event]}
 	{@const gone = staleByEvent.get(slot.event)}
+	{@const answered = bound?.spec ? undefined : effective[slot.event]}
 	<div class="bg-surface-50-950 flex flex-col gap-2 rounded-base p-3" data-event={slot.event}>
 		<div class="flex flex-wrap items-center gap-2">
 			<span class="text-sm font-semibold" title={slot.event}>{eventDisplayName(slot.event)}</span>
@@ -67,7 +72,9 @@
 			>
 				{slot.required ? "required" : "optional"}
 			</span>
-			{#if slot.required && !bound?.spec}
+			{#if answered}
+				<span class="text-surface-600-400 text-xs" data-effective>{usesSentence(answered)}</span>
+			{:else if slot.required && !bound?.spec}
 				<span class="text-warning-600-400 text-xs">
 					<Icons.TriangleAlert size={12} class="mr-0.5 inline" aria-hidden="true" />unbound
 				</span>

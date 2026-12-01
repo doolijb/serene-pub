@@ -354,6 +354,6 @@ export const LIQUID_LAYOUTS: Record<string, string> = {
 	"storyCalendar/content":
 		"Months: {% for m in storyCalendar.months %}{{ m.name }} ({{ m.days }} days){% unless forloop.last %}, {% endunless %}{% endfor %}" +
 		"{% if storyCalendar.weekdays.size %}\nWeekdays: {% for d in storyCalendar.weekdays %}{{ d }}{% unless forloop.last %}, {% endunless %}{% endfor %}{% endif %}" +
-		"{% if storyCalendar.leap %}\nLeap day: every {{ storyCalendar.leap.every }} years, in month {{ storyCalendar.leap.month }}{% endif %}" +
+		"{% if storyCalendar.leap %}\nLeap day: every {{ storyCalendar.leap.every }} years, in month {{ storyCalendar.leap.month }}{% if storyCalendar.leap.furtherLevels.size %}{% for l in storyCalendar.leap.furtherLevels %}; {% if l.addsLeapDay %}again{% else %}not{% endif %} in years divisible by {{ l.every }}{% endfor %}. The last of these that fits a year decides.{% endif %}{% endif %}" +
 		"{% if storyCalendar.eras.size %}\nEras: {% for e in storyCalendar.eras %}{{ e.name }}{% if e.start != nil %} from year {{ e.start }}{% endif %}{% if e.backwards %}, counting down{% endif %}{% unless forloop.last %}; {% endunless %}{% endfor %}{% endif %}"
 }

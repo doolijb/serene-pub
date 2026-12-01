@@ -126,3 +126,14 @@ export function openExternalLinksInNewWindow(root: ParentNode, origin: string) {
 		link.setAttribute("rel", "noopener noreferrer")
 	}
 }
+
+/**
+ * Whether the Help index draws a nav group folded: it has pages, and every
+ * page slug is under `release-notes/`. Those pages are history, read rarely,
+ * so the group stays closed until asked for or until one of its pages is open.
+ */
+export function isFoldedDocsGroup(pages: readonly string[]): boolean {
+	return (
+		pages.length > 0 && pages.every((p) => p.startsWith("release-notes/"))
+	)
+}

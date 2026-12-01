@@ -5,6 +5,10 @@
  *   npm run db:recover -- --backup [label]
  *   npm run db:recover -- --restore <file>
  *   npm run db:recover -- --fresh
+ *   npm run db:recover -- --retry-conversion   (clear a stopped engine conversion so the next start runs it again)
+ *
+ * `--restore` converts a backup made by the older database engine first; the
+ * entry registers a `?raw` load hook so that conversion runs under tsx.
  *
  * The same `src/lib/server/db/recovery.ts` the recovery page uses, so the two
  * cannot drift apart — this is the headless route for Docker, a NAS, or any

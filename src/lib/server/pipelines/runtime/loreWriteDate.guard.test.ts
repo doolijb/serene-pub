@@ -44,10 +44,6 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
 		count: 1,
 		why: "the `countNotes` branch only (the default history day counts the notes' days too, via `ownBookDaysCounted`); the non-`countNotes` branch asks `loreWriteDateOf`"
 	},
-	"pipelines/runtime/host.loreWrites.ts#historyDayInNotes": {
-		count: 1,
-		why: "a fork date, not a write's date: the line's fork moment decides whether the day is taken in the notes"
-	},
 	"characters/versions.ts#bookPresentOf": {
 		count: 3,
 		why: "the book's present for reading which cast version is in force and for a card reparent (no session, an author's write); a session's story write asks `loreWriteDateOf` in `storyWrite`"

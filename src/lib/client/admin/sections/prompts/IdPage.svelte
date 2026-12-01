@@ -7,7 +7,9 @@
 	 * a pipeline; built-in rows are read-only here — Duplicate makes an
 	 * editable variant (`/admin/prompts/new?from=<id>`). Fieldsets:
 	 *
-	 * - **Identity** — name; step, origin and where it was written, readonly.
+	 * - **Identity** — name; step and origin, readonly; **Pipeline**, the one
+	 *   it is filed under (`createdForSpecId`) — a picker on the pub's own
+	 *   prompt, words on a shipped one (its source files it).
 	 * - **Text** — the step's declared fields.
 	 * - **Pipelines** (inline) — every pipeline with a step that can pick it,
 	 *   and whether it picks it now; each opens that pipeline's workspace.
@@ -39,12 +41,22 @@
 	import AdminField, {
 		describedBy
 	} from "$lib/client/components/admin/AdminField.svelte"
+	import Select from "$lib/client/components/inputs/Select.svelte"
 	import AdminInline from "$lib/client/components/admin/AdminInline.svelte"
-	import { pipelinesFitting, promptDeletion } from "./promptsAdmin"
+	import {
+		pipelineChoices,
+		pipelinesFitting,
+		promptDeletion
+	} from "./promptsAdmin"
 
 	type Prompt = Sockets.Pipelines.Library.LibraryPrompt
 	type Pipeline = Sockets.Pipelines.Library.LibraryPipeline
-	type Draft = { name: string; fields: Record<string, string> }
+	/** `pipeline` is the Pipeline picker's value: a spec id, or "" for none. */
+	type Draft = {
+		name: string
+		pipeline: string
+		fields: Record<string, string>
+	}
 
 	const socket = useTypedSocket()
 	const id = $derived(Number(adminPage.params.id))
@@ -62,6 +74,7 @@
 	adminUnsavedEdits(() => edits.dirty)
 	const toDraft = (r: Prompt): Draft => ({
 		name: r.name,
+		pipeline: r.createdForSpecId == null ? "" : String(r.createdForSpecId),
 		fields: { ...r.fields }
 	})
 
@@ -93,12 +106,14 @@
 	let pendingIntent: AdminSaveIntent | null = null
 	let formErrors = $state<string[]>([])
 	let nameError = $state<string | null>(null)
+	let pipelineError = $state<string | null>(null)
 
 	function save(intent: AdminSaveIntent) {
 		if (!draft || !row || readOnly) return
 		const name = draft.name.trim()
 		nameError = name ? null : "A prompt needs a name."
 		formErrors = []
+		pipelineError = null
 		if (nameError) return
 		draft.name = name
 		if (!edits.dirty) return land(intent)
@@ -108,6 +123,7 @@
 		socket.emit("pipelines:libraryUpdatePrompt", {
 			id,
 			name: snap.name,
+			createdForSpecId: snap.pipeline ? Number(snap.pipeline) : null,
 			fields: snap.fields
 		})
 	}
@@ -142,7 +158,14 @@
 			pendingIntent = null
 			saving = false
 			const error = res.error ?? "The prompt was not saved."
-			if (/name/i.test(error)) nameError = error
+			// The server's pipeline refusals (`assertPipelineUsesPool`, `updatePrompt`), never a sentence that merely mentions pipelines.
+			if (
+				/no step that uses this prompt|pipeline is not installed|Pick a pipeline/.test(
+					error
+				)
+			)
+				pipelineError = error
+			else if (/name/i.test(error)) nameError = error
 			else formErrors = [error]
 		}
 	)
@@ -226,7 +249,10 @@
 		{saving}
 		canSave={readOnly ? false : undefined}
 		errors={formErrors}
-		fieldErrors={{ "prompt-admin-name": nameError }}
+		fieldErrors={{
+			"prompt-admin-name": nameError,
+			"prompt-admin-pipeline": pipelineError
+		}}
 		deletion={readOnly ? undefined : () => promptDeletion([row!])}
 		onDelete={readOnly ? undefined : remove}
 		onSave={save}
@@ -258,7 +284,7 @@
 		{/snippet}
 
 		<AdminFieldset title="Identity">
-			<div class="grid gap-4 @min-[36rem]/content:grid-cols-3">
+			<div class="grid gap-4 @min-[36rem]/content:grid-cols-2">
 				{#if readOnly}
 					<AdminField
 						id="prompt-admin-name"
@@ -294,9 +320,38 @@
 				<AdminField
 					id="prompt-admin-origin"
 					label="Origin"
-					value={(readOnly ? "Built-in" : "Custom") +
-						(row.origin ? ` · written in ${row.origin}` : "")}
+					value={readOnly ? "Built-in" : "Custom"}
 				/>
+				{#if readOnly}
+					<AdminField
+						id="prompt-admin-pipeline"
+						label="Pipeline"
+						value={row.origin ?? "No pipeline"}
+						help="Filed by where it came from. Duplicate it to file a copy under another pipeline."
+					/>
+				{:else}
+					<AdminField
+						id="prompt-admin-pipeline"
+						label="Pipeline"
+						error={pipelineError}
+						help="Offered to session owners on this pipeline's steps; other pipelines stop offering it."
+					>
+						<Select
+							label="Pipeline"
+							labelHidden
+							options={pipelineChoices(
+								row,
+								(view.pipelines ?? []) as Pipeline[]
+							)}
+							bind:value={draft.pipeline}
+							invalid={!!pipelineError}
+							describedBy={describedBy(
+								"prompt-admin-pipeline",
+								!!pipelineError
+							)}
+						/>
+					</AdminField>
+				{/if}
 			</div>
 		</AdminFieldset>
 

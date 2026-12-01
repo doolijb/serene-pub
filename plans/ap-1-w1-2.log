@@ -1,0 +1,47 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/lorebooks/applyOwnBookLinksDays.int.test.ts (21 tests | 1 failed) 5621ms
+     × is the lorebook owner's alone 27ms
+ ❯ |int| src/lib/server/lorebooks/applyKnowledgeTies.int.test.ts (15 tests | 1 failed) 2254ms
+     × 12 · the lorebook's owner alone applies; on someone else's lorebook the session's owner is refused 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/lorebooks/applyKnowledgeTies.int.test.ts > Apply > 12 · the lorebook's owner alone applies; on someone else's lorebook the session's owner is refused
+Error: Only the session's owner can apply its changes or take them back.
+ ❯ Module.applyOverlayItems src/lib/server/lorebooks/ownBook.ts:2086:45
+    2084|  if (!book || !canWriteLorebook(input.userId, book))
+    2085|   throw new OwnBookRefusal(APPLY_OVERLAY_REFUSALS.notOwner)
+    2086|  if (session.userId !== input.userId) throw new OwnBookRefusal(APPLY_O…
+       |                                             ^
+    2087|  const who: ApplyWho = input.automatic
+    2088|   ? {
+ ❯ src/lib/server/lorebooks/applyKnowledgeTies.int.test.ts:450:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/lorebooks/applyOwnBookLinksDays.int.test.ts > Apply: a merged day > is the lorebook owner's alone
+Error: Only the session's owner can apply its changes or take them back.
+ ❯ Module.applyOverlayItems src/lib/server/lorebooks/ownBook.ts:2086:45
+    2084|  if (!book || !canWriteLorebook(input.userId, book))
+    2085|   throw new OwnBookRefusal(APPLY_OVERLAY_REFUSALS.notOwner)
+    2086|  if (session.userId !== input.userId) throw new OwnBookRefusal(APPLY_O…
+       |                                             ^
+    2087|  const who: ApplyWho = input.automatic
+    2088|   ? {
+ ❯ src/lib/server/lorebooks/applyOwnBookLinksDays.int.test.ts:485:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 7 passed (9)
+      Tests  2 failed | 102 passed (104)
+   Start at  13:08:12
+   Duration  11.80s (transform 6.81s, setup 76ms, import 2.64s, tests 30.48s, environment 2ms)
+

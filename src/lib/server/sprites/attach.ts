@@ -19,6 +19,7 @@ import { forPeople } from "$lib/server/pipelines/runtime/host.types"
 import { and, eq, isNull } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import { fileForOwner, getMediaByUuid } from "$lib/server/media"
+import { castMemberLockedAgainstRuns } from "$lib/shared/lorebooks/runLocks"
 import { canEditCastMember } from "$lib/server/cast/memberAccess"
 import {
 	ensureDefaultSpriteSet,
@@ -56,6 +57,8 @@ export interface AttachSpritesResult {
 	attached: Array<{ label: string; spriteId: number; fileId: number }>
 	/** Labels the series asked for that came back with no picture. */
 	missing: string[]
+	/** What the run left as it was, in words (a locked member's default set). */
+	notes: string[]
 }
 
 /** May this person fill this card's sprites: its owner, or an admin. */
@@ -119,10 +122,33 @@ export async function attachGeneratedSprites(
 		? { castMemberId: member.id }
 		: { characterId: input.characterId! }
 
+	// A lock passes added art, but a run never changes which set is the
+	// default on a locked member.
+	let locked = false
+	let memberName: string | null = null
+	if (member) {
+		const [row] = await db
+			.select({
+				name: schema.lorebookBindings.name,
+				castMemberLock: schema.lorebookBindings.castMemberLock
+			})
+			.from(schema.lorebookBindings)
+			.where(eq(schema.lorebookBindings.id, member.id))
+			.limit(1)
+		locked = !!row && castMemberLockedAgainstRuns(row)
+		memberName = row?.name ?? null
+	}
 	const set =
 		(input.setName
 			? await findSpriteSetByName(db, owner, input.setName)
-			: null) ?? (await ensureDefaultSpriteSet(db, owner))
+			: null) ??
+		(await ensureDefaultSpriteSet(db, owner, { flagDefault: !locked }))
+	const notes =
+		locked && !set.isDefault
+			? [
+					`'${memberName ?? `cast member ${member!.id}`}' is locked, so this run added its sprites without making a default set.`
+				]
+			: []
 
 	const byKey = labelsByKey(input.series)
 	const items = Array.isArray(input.media)
@@ -198,5 +224,5 @@ export async function attachGeneratedSprites(
 		.filter(([key]) => !got.has(key))
 		.map(([, label]) => label)
 
-	return { setId: set.id, setName: set.name, attached, missing }
+	return { setId: set.id, setName: set.name, attached, missing, notes }
 }

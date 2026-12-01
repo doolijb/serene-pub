@@ -69,6 +69,10 @@ type GateOptions struct {
 	// OnStarting is called once when the server reports "starting" after it
 	// accepted TCP (migrating — the tray says "Finishing update…").
 	OnStarting func()
+	// OnHealth is called with every successful health answer (rt is the
+	// server's runtime file), before the gate decides on it. It only
+	// observes: the gate's decisions never read what it does.
+	OnHealth func(rt *runtimefile.Runtime, h control.Health)
 	// Cancel, when it delivers, ends the gate with Cancelled (Roll back now).
 	Cancel <-chan struct{}
 }
@@ -150,6 +154,9 @@ func Gate(srv Server, p Proc, o GateOptions) GateResult {
 			case err == nil:
 				refusedSince = time.Time{}
 				last.Health = h
+				if o.OnHealth != nil {
+					o.OnHealth(rt, h)
+				}
 				switch h.State {
 				case "ready":
 					last.Outcome = Healthy

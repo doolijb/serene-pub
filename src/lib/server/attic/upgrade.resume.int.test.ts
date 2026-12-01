@@ -22,7 +22,7 @@ const one = async (text: string) => ((await (db as any).$client.query(text)).row
 const count = async (from: string) => Number((await one(`SELECT count(*)::int AS n FROM ${from}`)).n)
 
 beforeAll(async () => {
-	placeFixture("tiny")
+	await placeFixture("tiny")
 	db = await bootFixture()
 	;({ restoreFromAttic } = await import("./restore"))
 	expect(await atticExists(db)).toBe(true)

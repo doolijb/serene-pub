@@ -1,0 +1,40 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |unit| src/lib/server/pipelines/boot/readsPairing.test.ts (2 tests | 1 failed) 7ms
+     × every site is paired with the same contract 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/server/pipelines/boot/readsPairing.test.ts > every reads<typeof C.X> pairs with a handler typed against C.X > every site is paired with the same contract
+AssertionError: a reads<> declaration must sit on a handler whose `input` is NodeInput<> of the same contract — the declaration cannot check this itself (see the SDK `reads` docblock): expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "src/lib/server/pipelines/runtime/bindings.outlets.ts:123 declares reads<typeof C.setSeatName> but its handler types input as C.setSeatBench",
++ ]
+
+ ❯ src/lib/server/pipelines/boot/readsPairing.test.ts:115:5
+    113|     "NodeInput<> of the same contract — the declaration cannot check "…
+    114|     "this itself (see the SDK `reads` docblock)"
+    115|   ).toEqual([])
+       |     ^
+    116|  })
+    117| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  03:38:13
+   Duration  146ms (transform 10ms, setup 12ms, import 23ms, tests 7ms, environment 0ms)
+

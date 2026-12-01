@@ -25,6 +25,7 @@ import { eq, inArray } from "drizzle-orm"
 import { getVariable, i18nText } from "@serene-pub/sdk"
 import { variableLayoutCalls } from "@serene-pub/sdk/template-check"
 import * as schema from "$lib/server/db/schema"
+import { readOwnerSlug } from "$lib/server/admin/ownerSlug"
 import { stepKeyFor, type Viewer } from "$lib/server/pipelines/config/panel"
 import {
 	CORE_LIQUID_ENGINE,
@@ -765,7 +766,7 @@ export async function moveLeftoversIntoTemplate(
 		for (const p of movable) {
 			let reference = p.row.reference
 			if (!reference) {
-				if (!opts.ownerSlug?.trim())
+				if (!opts.ownerSlug?.trim() && !(await readOwnerSlug(tx)))
 					throw new LeftoverPickRefusal(
 						`'${p.layoutName}' has no reference yet, and a template names a layout by its reference. ` +
 							`Say whose name to file it under (your owner slug, for example 'acme') and it will be given one.`,
@@ -774,7 +775,7 @@ export async function moveLeftoversIntoTemplate(
 				const done = await stampReference(
 					tx,
 					p.templateId,
-					opts.ownerSlug.trim()
+					opts.ownerSlug?.trim() ?? ""
 				)
 				reference = done.reference!
 				stamped.push({ templateId: p.templateId, reference })

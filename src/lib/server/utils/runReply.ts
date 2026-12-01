@@ -472,10 +472,19 @@ export async function runReply(request: ReplyRequest): Promise<ReplyOutcome> {
 			: {})
 	}
 
-	const { loadPublished } = await import(
+	const { publishedVersionOf } = await import(
 		"$lib/server/pipelines/boot/bootstrap"
 	)
-	const doc = await loadPublished(db, specId).catch(() => null)
+	const { loadDocument } = await import("$lib/server/pipelines/boot/store")
+	// Loaded once here; the run is handed this document instead of loading it again.
+	const published = await publishedVersionOf(db, specId)
+		.then(async (version) =>
+			version
+				? { specVersionId: version.id, document: await loadDocument(db, version.id) }
+				: null
+		)
+		.catch(() => null)
+	const doc = published?.document ?? null
 
 	const runRegistry = await import(
 		"$lib/server/pipelines/runtime/runRegistry"
@@ -490,7 +499,8 @@ export async function runReply(request: ReplyRequest): Promise<ReplyOutcome> {
 		sessionId,
 		specId,
 		kind: "reply",
-		liveRow: messageId
+		liveRow: messageId,
+		aboutChannel: channel || "main"
 	})
 	const label = route.label
 	// `session.generating` just rose: every member's action list follows
@@ -578,6 +588,7 @@ export async function runReply(request: ReplyRequest): Promise<ReplyOutcome> {
 			db,
 			sessionId,
 			userId,
+			...(published ? { publishedDocument: published } : {}),
 			currentCharacterId: route.currentCharacterId,
 			// The side-character fact, for the inlet's `sideCharacter` port;
 			// the participant reference rides beside it (see `sideCharacterSeat`).

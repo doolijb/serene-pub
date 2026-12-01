@@ -58,6 +58,7 @@ import { markShownElsewhere } from "$lib/server/pipelines/ranking/shownElsewhere
 // The relationship mechanism (ruling 2026-09-10, Q1), in its own module — see
 // the header there for why it is not written inline.
 import { relationshipSearchBindings } from "./bindings.relationships"
+import { speakerMemoryReceiptsOf } from "$lib/server/sessions/speakerMemory"
 import { pluginStorageBindings } from "./bindings.pluginStorage"
 // Stats and states, in their own module for the same reason — see its header
 // for why the write does not go through a host seam.
@@ -109,11 +110,13 @@ import {
 	STATUS,
 	bandIntentFrom,
 	readsOfDescriptor,
+	speakerMemoryQuery,
 	stepSlots
 } from "./bindings.shared"
 import { promptBindings } from "./bindings.prompt"
 import { retrievalBindings, LORE_LANES } from "./bindings.retrieval"
 import { turnOrderBindings, TURN_STRATEGIES } from "./bindings.turnOrder"
+import { castWrite } from "./sessionCastWrites"
 import { providerBindings } from "./bindings.providers"
 import { outletBindings } from "./bindings.outlets"
 import { summarizeBindings } from "./bindings.summarize"
@@ -373,8 +376,10 @@ async function readGraph(
 		// The speaker travels inside the `scope` port; a flat
 		// `input.currentCharacterId` is a name neither definition declares and
 		// nothing supplies (R-12).
-		currentCharacterId: input?.scope?.currentCharacterId ?? null
+		currentCharacterId: input?.scope?.currentCharacterId ?? null,
+		...speakerMemoryQuery(input?.params)
 	})
+	for (const line of speakerMemoryReceiptsOf(summary)) ctx.log("info", line)
 	// Passed through as the structure it is. It used to be coerced to a string
 	// here, which was harmless only because the host had already stringified it
 	// — and which would now discard the shape the layout renders.
@@ -672,6 +677,18 @@ export function coreBindings(run: RenderRun = {}): Bindings {
 					 */
 					...(typeof input?.messageId === "number"
 						? { messageId: input.messageId }
+						: {}),
+					/**
+					 * 🚧 Outcome numbers: wired (the key is present, even when
+					 * the value is null), the genre's own Show outcomes field
+					 * decides — `false` reads each outcome row as its words,
+					 * anything else as written. Unwired, nothing is passed and
+					 * the host reads its ⏳ fallback.
+					 */
+					...(input !== undefined &&
+					input !== null &&
+					"outcomeNumbers" in input
+						? { outcomeNumbers: input.outcomeNumbers !== false }
 						: {})
 				})
 				/**
@@ -744,7 +761,7 @@ export function coreBindings(run: RenderRun = {}): Bindings {
 				})
 			},
 			{
-				ports: ["scope", "messageId", "budget", "channelLane", "firsthandFor", "firsthandBy"],
+				ports: ["scope", "messageId", "budget", "channelLane", "firsthandFor", "firsthandBy", "outcomeNumbers"],
 				params: [
 					"limit",
 					"channel",
@@ -850,7 +867,7 @@ export function coreBindings(run: RenderRun = {}): Bindings {
 				)
 				return ok({ main: mine, relationshipsPerspectives: mine })
 			},
-			{ ports: ["scope"], params: ["maxEntries"] }
+			{ ports: ["scope"], params: ["maxEntries", "speakerMemory"] }
 		),
 
 		"core:query/relationships-known@1": reads<typeof C.relationshipsKnown>(
@@ -874,7 +891,7 @@ export function coreBindings(run: RenderRun = {}): Bindings {
 				const value = Object.keys(out).length ? out : null
 				return ok({ main: value, relationshipsKnown: value })
 			},
-			{ ports: ["scope"], params: ["maxEntries"] }
+			{ ports: ["scope"], params: ["maxEntries", "speakerMemory"] }
 		),
 
 		// The same graph, ranked and budgeted rather than dumped.
@@ -1372,7 +1389,7 @@ export function coreBindings(run: RenderRun = {}): Bindings {
 			async (input: NodeInput<typeof C.rulesetResolve>, ctx: TaskCtx) => {
 				const { resolveRulesetTurn } = await import("$lib/server/rulesets/resolve")
 				const { db } = await import("$lib/server/db")
-				const result = await resolveRulesetTurn(
+				const result = await castWrite(async () => resolveRulesetTurn(
 					db,
 					{
 						scope: input?.scope,
@@ -1414,7 +1431,7 @@ export function coreBindings(run: RenderRun = {}): Bindings {
 							await import("$lib/server/pipelines/runtime/runTurnMessage")
 						).turnMessageOf(run.runId)
 					}
-				)
+				))
 				if ("halt" in result) return halt(result.halt)
 				// 🚧 D7: the schema a reply that carries changes answers against, on its own port.
 				return ok({ ...result.ok, replySchema: result.ok.facts?.replySchema ?? null })

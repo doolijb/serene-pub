@@ -41,6 +41,8 @@ const (
 type Status struct {
 	State State
 	Text  string // the status line
+	// Detail is one more sentence for the tooltip (the engine step's stage).
+	Detail string
 	// CanRollBack: "Roll back now" is offered (finishing an update).
 	CanRollBack bool
 	// Notice is a one-off message (update applied/discarded/rolled back…).
@@ -69,11 +71,14 @@ type Options struct {
 // Supervisor owns one server at a time.
 type Supervisor struct {
 	o       Options
-	srv     *realServer
+	srv     update.Server
 	machine *update.Machine
 	win     *window.Manager
 
-	mu       sync.Mutex
+	mu sync.Mutex
+	// emitMu orders status changes with their OnStatus calls, so the tray
+	// never sees an older status after a newer one.
+	emitMu   sync.Mutex
 	status   Status
 	proc     update.Proc
 	rt       *runtimefile.Runtime
@@ -86,6 +91,45 @@ type Supervisor struct {
 	cmds        chan func()
 	rollbackNow chan struct{}
 	gateCancel  chan struct{}
+
+	// lastClients is how many clients the owned server last said are connected
+	// (nil: unknown, or no answer yet). It outlives the process, so an update
+	// reads what the old server last knew.
+	lastClients *int
+	// upd is what the current update attempt did to the person's windows.
+	upd updateRun
+
+	// Test seams; zero in production.
+	gateBase                  update.GateOptions
+	watchStarting, watchReady time.Duration
+	openGrace                 time.Duration // 0 → ClientGrace
+}
+
+// updateRun is one update attempt's effect on the client the person has open.
+type updateRun struct {
+	// oldClients is the old server's last known client count at the start.
+	oldClients *int
+	// closedByApply / closedByRollback count the launcher windows the machine
+	// closed before the swap and before a roll back's moves.
+	closedByApply, closedByRollback int
+	// answered: the gate has seen its first health answer.
+	answered bool
+	// gateOpened: the client was opened at that first answer.
+	gateOpened bool
+}
+
+// openAtUpdateStart decides whether the update start opens the default client
+// at the new server's first health answer. Only when the person has none open:
+// the launcher closed a window of theirs, or the old server last said nobody
+// was connected. A browser tab that was open is not counted (clients is unknown
+// until the server is ready): it reconnects by itself and openAfter checks it.
+// Never when the launcher is about to replace itself: a window opened now
+// would belong to no launcher.
+func openAtUpdateStart(u updateRun, handOver bool) bool {
+	if handOver {
+		return false
+	}
+	return u.closedByApply > 0 || (u.oldClients != nil && *u.oldClients == 0)
 }
 
 // New wires a supervisor to the real world.
@@ -128,11 +172,14 @@ func (s *Supervisor) newMachine() *update.Machine {
 	s.mu.Lock()
 	s.rollbackNow = cancel
 	s.mu.Unlock()
+	gate := s.gateBase
+	gate.Cancel = cancel
+	gate.OnHealth = s.onUpdateHealth
 	return update.New(update.Config{
 		Layout: s.o.Layout, Version: s.o.Version, Channel: s.o.Channel, Target: s.o.Target,
 		Server: s.srv, Codesign: s.o.Codesign, SpawnLauncher: s.o.SpawnLauncher, LauncherArgs: carry,
-		CloseWindows: s.win.CloseAll, Log: s.o.Log, Notify: s.onNotice,
-		Gate: update.GateOptions{Cancel: cancel},
+		CloseWindows: s.closeWindows, WindowCount: s.win.Count, Log: s.o.Log, Notify: s.onNotice,
+		Gate: gate,
 	})
 }
 
@@ -146,6 +193,7 @@ func (s *Supervisor) runMachine() update.Result {
 		used = true
 	default:
 	}
+	s.upd = updateRun{oldClients: s.lastClients}
 	s.mu.Unlock()
 	if used {
 		s.machine = s.newMachine()
@@ -153,9 +201,99 @@ func (s *Supervisor) runMachine() update.Result {
 	return s.machine.Run()
 }
 
+// closeWindows is the machine's window close: it counts what it closes (the
+// count is read just before), to the apply or, once the gate opened a client,
+// to the roll back.
+func (s *Supervisor) closeWindows() {
+	n := s.win.Count()
+	s.mu.Lock()
+	if s.upd.gateOpened {
+		s.upd.closedByRollback += n
+	} else {
+		s.upd.closedByApply += n
+	}
+	s.mu.Unlock()
+	s.win.CloseAll()
+}
+
+// onUpdateHealth is the machine's gate seeing a health answer. The first one
+// opens the client when openAtUpdateStart says so; every answer names the
+// start-up step on the status line while Roll back now is offered.
+func (s *Supervisor) onUpdateHealth(_ *runtimefile.Runtime, h control.Health) {
+	s.mu.Lock()
+	first := !s.upd.answered
+	s.upd.answered = true
+	u := s.upd
+	s.mu.Unlock()
+	if first && openAtUpdateStart(u, s.machine.WillHandOver()) && s.openAtStart() {
+		s.mu.Lock()
+		s.upd.gateOpened = true
+		s.mu.Unlock()
+	}
+	s.updateStep(h)
+}
+
+// TextFinishingStep starts the status line that names the step of an update's
+// first start; MsgFinishing is the line without one.
+const TextFinishingStep = "Finishing update: "
+
+// updateStep names the start-up step on the status line while an update is
+// being gated (Roll back now offered). Any other line — "Updating to …", "Will
+// quit when the update finishes", a roll back's — is left alone.
+func (s *Supervisor) updateStep(h control.Health) {
+	if h.State != control.StateStarting {
+		return
+	}
+	next := Status{Text: update.MsgFinishing}
+	if h.StartupStep != nil && h.StartupStep.Label != "" {
+		next.Text = TextFinishingStep + lowerFirst(h.StartupStep.Label)
+		next.Detail = h.StartupStep.Detail
+	}
+	s.emitMu.Lock()
+	defer s.emitMu.Unlock()
+	s.mu.Lock()
+	cur := s.status
+	if s.quitting || cur.State != StateUpdating || !cur.CanRollBack {
+		s.mu.Unlock()
+		return
+	}
+	cur.Text, cur.Detail = next.Text, next.Detail
+	if cur == s.status {
+		s.mu.Unlock()
+		return
+	}
+	s.status = cur
+	f := s.o.OnStatus
+	s.mu.Unlock()
+	if f != nil {
+		f(cur)
+	}
+}
+
+// modeAfterUpdateAttempt is how the old app's start opens a client after an
+// update attempt that did not end applied: at its first answer when the
+// person lost a window or had no client; by openAfter otherwise. A client the
+// gate opened already stays, unless the roll back closed it.
+func (s *Supervisor) modeAfterUpdateAttempt() openMode {
+	s.mu.Lock()
+	u := s.upd
+	s.mu.Unlock()
+	if u.gateOpened {
+		if u.closedByRollback > 0 {
+			return openAtFirstAnswer
+		}
+		return openAfterUpdate
+	}
+	if openAtUpdateStart(u, false) {
+		return openAtFirstAnswer
+	}
+	return openAfterUpdate
+}
+
 func (s *Supervisor) logf(format string, args ...any) { s.o.Log.Printf(format, args...) }
 
 func (s *Supervisor) setStatus(st Status) {
+	s.emitMu.Lock()
 	s.mu.Lock()
 	s.status = st
 	f := s.o.OnStatus
@@ -164,6 +302,7 @@ func (s *Supervisor) setStatus(st Status) {
 	if f != nil {
 		f(st)
 	}
+	s.emitMu.Unlock()
 	if idle && s.trayless.Load() {
 		// No tray to offer Start / Restart / View Logs: staying would leave
 		// a launcher nothing can drive (a second launch only opens a client).
@@ -210,9 +349,9 @@ func (s *Supervisor) onNotice(n update.Notice) {
 	st := s.status
 	s.mu.Unlock()
 	switch n.Kind {
-	case update.Progress:
-		st.State, st.Text, st.Notice = StateUpdating, n.Text, ""
-		st.CanRollBack = n.Text == update.MsgFinishing
+	case update.Progress, update.Gating:
+		st.State, st.Text, st.Detail, st.Notice = StateUpdating, n.Text, "", ""
+		st.CanRollBack = n.Kind == update.Gating
 	default:
 		st.Notice = n.Text
 	}
@@ -243,26 +382,47 @@ func (s *Supervisor) Run() {
 	rt := s.srv.Runtime()
 	switch {
 	case Decide(rt, proc.Alive, s.healthRetry) == Attach:
-		s.logf("attach: server pid %d (%s)", rt.Pid, rt.Version)
-		p := attach(rt.Pid, proc.Alive, time.Second)
-		s.own(p, rt)
-		if res, ok := s.machine.ResumeAttached(p); ok {
-			s.handleResult(res)
-		} else {
-			s.setStatus(Status{State: StateRunning, Text: runningText(rt)})
-		}
-		// --attach alone is a launcher handing over to itself mid-update
-		// without one: nothing to open. Otherwise the open-after rules.
-		if !s.o.Attach || s.o.AfterUpdate != "" {
-			go s.openAfter(rt, "attach")
-		}
+		s.attachTo(rt)
 	case s.o.Attach:
 		s.logf("attach: no live server; --attach never spawns")
 		s.setStatus(Status{State: StateStopped, Text: "Stopped"})
 	default:
-		s.startFlow(true)
+		s.startFlow()
 	}
 	s.loop()
+}
+
+// attachTo watches the live server rt names. Its status line comes from one
+// health answer (a server still starting says so); the watch then keeps it
+// true. Opening a client follows the open-after rules, never the first-answer
+// open of a start this launcher began.
+func (s *Supervisor) attachTo(rt *runtimefile.Runtime) {
+	s.logf("attach: server pid %d (%s)", rt.Pid, rt.Version)
+	p := attach(rt.Pid, proc.Alive, time.Second)
+	s.own(p, rt)
+	if res, ok := s.machine.ResumeAttached(p); ok {
+		s.handleResult(res)
+		if res.Action == update.ActRollbackPending {
+			// The running version is the one being rolled back: no client is
+			// opened onto it, and the status line offers Restart.
+			return
+		}
+	} else {
+		st := Status{State: StateRunning, Text: runningText(rt)}
+		if h, err := s.srv.Health(ctxTimeout(5*time.Second), rt); err == nil {
+			s.noteClients(p, h)
+			if next, ok := statusFromHealth(h, rt, st); ok {
+				st = next
+			}
+		}
+		s.setStatus(st)
+		s.watchHealth(p)
+	}
+	// --attach alone is a launcher handing over to itself mid-update
+	// without one: nothing to open. Otherwise the open-after rules.
+	if !s.o.Attach || s.o.AfterUpdate != "" {
+		go s.openAfter(rt, "attach")
+	}
 }
 
 func (s *Supervisor) healthRetry(rt *runtimefile.Runtime) (control.Health, error) {
@@ -298,24 +458,26 @@ func (s *Supervisor) loop() {
 
 func (s *Supervisor) own(p update.Proc, rt *runtimefile.Runtime) {
 	s.mu.Lock()
+	if s.proc != p {
+		s.lastClients = nil
+	}
 	s.proc, s.rt = p, rt
 	s.mu.Unlock()
 }
 
 // startFlow: markers first (§C8 at-start case), then a plain spawn.
-func (s *Supervisor) startFlow(initial bool) {
+func (s *Supervisor) startFlow() {
 	res := s.runMachine()
 	if s.handleResult(res) {
 		return
 	}
-	mode := openNever
-	if initial {
-		mode = openIfAuto
-	}
+	// A plain start, Start / Restart and the exit-76 restart all open the
+	// client at the first health answer (ST1: on every start).
+	mode := openAtFirstAnswer
 	if res.Action != update.ActNone {
 		// An update attempt closed the launcher's windows: reopen by the
 		// open-after rules (setting on, nobody connected).
-		mode = openAfterUpdate
+		mode = s.modeAfterUpdateAttempt()
 	}
 	s.spawnPlain(mode)
 }
@@ -323,9 +485,9 @@ func (s *Supervisor) startFlow(initial bool) {
 type openMode int
 
 const (
-	openNever openMode = iota
-	// openIfAuto: AUTO_OPEN_CLIENT decides (a plain start).
-	openIfAuto
+	// openAtFirstAnswer: AUTO_OPEN_CLIENT decides, and the client opens once,
+	// at the server's first health answer (a start with no update behind it).
+	openAtFirstAnswer openMode = iota
 	// openAfterUpdate: AUTO_OPEN_CLIENT decides, and not while a client is
 	// connected (shouldOpenAfter).
 	openAfterUpdate
@@ -347,9 +509,21 @@ func (s *Supervisor) handleResult(res update.Result) bool {
 			s.own(res.Proc, res.Runtime)
 			s.setStatus(Status{State: StateRunning, Text: runningText(res.Runtime),
 				Notice: fmt.Sprintf("Updated to %s", res.Tag)})
-			go s.openAfter(res.Runtime, "update applied")
+			s.watchHealth(res.Proc)
+			s.mu.Lock()
+			opened := s.upd.gateOpened
+			s.mu.Unlock()
+			if opened {
+				s.logf("update applied: the client opened at the first answer; not opening another")
+			} else {
+				go s.openAfter(res.Runtime, "update applied")
+			}
 			return true
 		}
+	case update.ActRollbackPending:
+		// Nothing is started: the next start finishes the roll back.
+		s.setStatus(Status{State: StateError, Text: res.Text})
+		return true
 	case update.ActBroken:
 		s.setStatus(Status{State: StateError, Text: update.MsgAppMissing})
 		return true
@@ -373,7 +547,11 @@ func (s *Supervisor) spawnPlain(mode openMode) {
 		s.o.Exit(0)
 		return
 	}
-	s.setStatus(Status{State: StateStarting, Text: "Starting…"})
+	// What the server being replaced last said, read before own() forgets it.
+	s.mu.Lock()
+	prior := s.lastClients
+	s.mu.Unlock()
+	s.setStatus(Status{State: StateStarting, Text: TextStarting})
 	p, err := s.srv.Spawn()
 	if err != nil {
 		s.logf("spawn: %v", err)
@@ -385,28 +563,45 @@ func (s *Supervisor) spawnPlain(mode openMode) {
 	s.gateCancel = make(chan struct{})
 	cancel := s.gateCancel
 	s.mu.Unlock()
-	g := update.Gate(s.srv, p, update.GateOptions{
-		Cancel:     cancel,
-		OnStarting: func() { s.setStatus(Status{State: StateStarting, Text: "Starting… (preparing your data)"}) },
-	})
+	// The client opens once, at the first health answer: the server then
+	// serves its start-up status page, which refreshes itself into the app.
+	opened, firstAnswer := false, true
+	gateOpts := s.gateBase
+	gateOpts.Cancel = cancel
+	gateOpts.OnHealth = func(rt *runtimefile.Runtime, h control.Health) {
+		if rt != nil {
+			s.mu.Lock()
+			s.rt = rt
+			s.mu.Unlock()
+		}
+		if firstAnswer && mode == openAtFirstAnswer {
+			opened = s.openAtPlainStart(prior)
+		}
+		firstAnswer = false
+		s.applyHealth(p, h)
+	}
+	g := update.Gate(s.srv, p, gateOpts)
 	s.logf("start gate: %s %s", g.Outcome, g.Reason)
 	s.mu.Lock()
 	s.rt, s.gateCancel = g.Runtime, nil
 	s.mu.Unlock()
 	switch g.Outcome {
 	case update.Healthy:
-		s.setStatus(Status{State: StateRunning, Text: runningText(g.Runtime)})
+		s.setStatus(liveStatus(g.Health, g.Runtime))
+		s.watchHealth(p)
 		switch mode {
-		case openIfAuto:
-			if !s.o.NoOpen && s.prefs().AutoOpen {
-				s.OpenDefault("")
+		case openAtFirstAnswer:
+			if firstAnswer { // no answer was ever read (controls refused): open now
+				s.openAtPlainStart(prior)
 			}
 		case openAfterUpdate:
 			go s.openAfter(g.Runtime, "after update")
 		}
 	case update.Recovery:
 		s.setStatus(Status{State: StateRunning, Text: "Running in recovery mode"})
-		if !s.o.NoOpen {
+		// The client opened at the first answer is on the start-up page,
+		// which refreshes into the recovery page; a second one is not wanted.
+		if !opened && !s.o.NoOpen {
 			s.OpenDefault("/recovery")
 		}
 	case update.Cancelled:
@@ -428,6 +623,45 @@ func (s *Supervisor) spawnPlain(mode openMode) {
 	}
 }
 
+// openAtStart opens the default client at the server's root when "Open on
+// start" and --no-open allow it; it reports whether it did.
+func (s *Supervisor) openAtStart() bool {
+	if s.o.NoOpen || !s.prefs().AutoOpen {
+		return false
+	}
+	s.OpenDefault("")
+	return true
+}
+
+// openAtPlainStart is the first-answer open of a start the launcher began
+// (plain start, Start / Restart, exit-76 restart): ST1, one client showing the
+// start-up, never two. A client the server last said is connected is left to
+// reconnect (the count the replaced server last gave, as openAtUpdateStart reads it). A launcher window that is
+// open is replaced, not added to: the helper navigates once and never reloads,
+// and the page it shows belongs to a server that is gone (or to the start-up
+// page of an earlier attempt), so it is closed and one opens on this server.
+// Reports whether a client was opened.
+func (s *Supervisor) openAtPlainStart(prior *int) bool {
+	s.mu.Lock()
+	// A window the update closed is the person's loss, whatever else is
+	// connected (openAtUpdateStart's order).
+	connected := prior != nil && *prior > 0 && s.upd.closedByApply == 0 && s.upd.closedByRollback == 0
+	s.mu.Unlock()
+	if connected {
+		s.logf("start: a client is connected; not opening another")
+		return false
+	}
+	if s.o.NoOpen || !s.prefs().AutoOpen {
+		return false
+	}
+	if n := s.win.Count(); n > 0 {
+		s.logf("start: replacing %d open window(s) with one on the new server", n)
+		s.win.CloseAll()
+	}
+	s.OpenDefault("")
+	return true
+}
+
 // onExit is §C4: markers decide first; then the exit code.
 func (s *Supervisor) onExit(code int) {
 	s.mu.Lock()
@@ -445,7 +679,7 @@ func (s *Supervisor) onExit(code int) {
 	res := s.runMachine()
 	if res.Action != update.ActNone {
 		if !s.handleResult(res) {
-			s.spawnPlain(openAfterUpdate)
+			s.spawnPlain(s.modeAfterUpdateAttempt())
 		}
 		return
 	}
@@ -453,7 +687,7 @@ func (s *Supervisor) onExit(code int) {
 	case 0, -1:
 		s.setStatus(Status{State: StateStopped, Text: "Stopped"})
 	case 76:
-		s.spawnPlain(openNever)
+		s.spawnPlain(openAtFirstAnswer)
 	case 75:
 		s.setStatus(Status{State: StateStopped, Text: "Stopped"})
 	default:
@@ -526,7 +760,7 @@ func (s *Supervisor) openWindow(path string, wait bool) {
 	if wait {
 		s.win.Window(u)
 	} else {
-		go s.win.Window(u)
+		s.win.WindowAsync(u)
 	}
 }
 
@@ -582,7 +816,7 @@ func (s *Supervisor) Start() {
 			}
 			s.own(nil, nil)
 		}
-		s.startFlow(false)
+		s.startFlow()
 	}
 }
 

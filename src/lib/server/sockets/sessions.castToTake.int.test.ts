@@ -218,8 +218,45 @@ describe("sessions:castToTake", () => {
 		expect(res).toEqual({
 			sessionId: session!.id,
 			members: [],
+			copiedCardIds: [],
 			error: "no access to this session"
 		})
 		expect(emitted[0]!.data.sessionId).toBe(session!.id)
+	})
+
+	test("a guest who copied a shared card gets its id; the owner and another guest get none", async () => {
+		const owner = await user("ct-owner")
+		const guest = await user("ct-guest")
+		const other = await user("ct-other")
+		const { insertCard } = await import("$lib/server/characters/versions")
+		const { card } = await insertCard(testDb as any, {
+			userId: owner.id,
+			name: "Shared Sal",
+			description: "A person."
+		})
+		await testDb
+			.insert(schema.characterShares)
+			.values({ characterId: card.id, userId: guest.id })
+		const [session] = await testDb
+			.insert(schema.sessions)
+			.values({ userId: owner.id, isGroup: true } as any)
+			.returning()
+		for (const u of [guest, other])
+			await testDb.insert(schema.sessionGuests).values({
+				sessionId: session!.id,
+				userId: u.id,
+				isPlayer: true
+			})
+		const { copySharedCard } = await import("$lib/server/cast/sharedCardCopy")
+		await copySharedCard(testDb as any, {
+			sessionId: session!.id,
+			cardId: card.id,
+			userId: guest.id
+		})
+		expect((await ask(guest.id, session!.id)).res.copiedCardIds).toEqual([
+			card.id
+		])
+		expect((await ask(other.id, session!.id)).res.copiedCardIds).toEqual([])
+		expect((await ask(owner.id, session!.id)).res.copiedCardIds).toEqual([])
 	})
 })

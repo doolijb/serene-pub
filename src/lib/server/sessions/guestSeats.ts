@@ -702,7 +702,7 @@ export async function resolveSeatMoves(
 			const id = m.playerSeatId
 			if (seenPlayer.has(id)) continue
 			seenPlayer.add(id)
-			const checked = await seatMoveCheck(db, sessionId, id)
+			const checked = await seatMoveCheck(db, sessionId, id, args.callerId)
 			if (!checked.ok) return refuse(checked.refusal)
 			writes.push({
 				to: "character",
@@ -721,7 +721,8 @@ export async function resolveSeatMoves(
 				db,
 				sessionId,
 				id,
-				m.toUserId
+				m.toUserId,
+				args.callerId
 			)
 			if (!checked.ok) return refuse(checked.refusal)
 			writes.push({

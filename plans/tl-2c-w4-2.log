@@ -1,0 +1,44 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/sessions.lairWalk.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-lair-walk-bz95F9/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.lairWalk.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.lairWalk.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.lairWalk.int.test.ts (19 tests | 1 failed) 94300ms
+     × update-lore-entry@1: a change lands; a misfit and a name nothing answers to are refused 52ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.lairWalk.int.test.ts > the Lair, rewritten: a walk > update-lore-entry@1: a change lands; a misfit and a name nothing answers to are refused
+AssertionError: expected 'A treasury, dated.' to be 'A treasury, its seal broken.' // Object.is equality
+
+Expected: "A treasury, its seal broken."
+Received: "A treasury, dated."
+
+ ❯ src/lib/server/sockets/sessions.lairWalk.int.test.ts:701:24
+    699|   }
+    700|   const read = await readVault()
+    701|   expect(read.content).toBe("A treasury, its seal broken.")
+       |                        ^
+    702|   expect(read.category).toBe("Vaults")
+    703|   await expect(host.commit!({ entry: rooms["The Vault"], fields: { ter…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+   Start at  19:55:27
+   Duration  95.55s (transform 4.09s, setup 12ms, import 1.13s, tests 94.30s, environment 0ms)
+

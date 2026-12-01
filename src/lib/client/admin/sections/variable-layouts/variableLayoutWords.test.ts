@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest"
 import {
 	differenceLine,
-	lastOwnerSlug,
 	leftoverLineWords,
 	layoutFormHref,
 	layoutSlugOf,
-	ownerSlugProblem,
 	parseStepParam,
 	presetsDifferingWords,
 	referenceOf,
@@ -79,35 +77,10 @@ describe("references", () => {
 			"mypub/prose@1"
 		)
 	})
-	it("refuses a bad owner or slug in words", () => {
-		expect(ownerSlugProblem("")).toMatch(/needed/)
-		expect(ownerSlugProblem("core")).toMatch(/Serene Pub's own/)
-		expect(ownerSlugProblem("My Pub")).toMatch(/lowercase/)
-		expect(ownerSlugProblem("my.pub")).toBeNull()
+	it("refuses a bad slug in words", () => {
 		expect(slugProblem("")).toMatch(/needed/)
 		expect(slugProblem("Prose")).toMatch(/lowercase/)
 		expect(slugProblem("titled-json")).toBeNull()
-	})
-	it("prefills the owner this pub last used", () => {
-		const row = (
-			id: number,
-			reference: string | null,
-			isImmutable = false
-		) =>
-			({
-				id,
-				reference,
-				isImmutable
-			}) as Sockets.Pipelines.Library.LibraryTemplate
-		expect(
-			lastOwnerSlug([
-				row(1, "old/prose@1"),
-				row(9, "core/json@1", true),
-				row(4, "mypub/lines@1"),
-				row(5, null)
-			])
-		).toBe("mypub")
-		expect(lastOwnerSlug([])).toBe("")
 	})
 })
 

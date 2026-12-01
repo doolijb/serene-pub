@@ -1,0 +1,68 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+T0 1794961440016
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+T1 1794961440020
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+T2 1794961440022
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+T3 1794961440024
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+T4 1794961440033
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+T5 1794961440034
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+T6 1794961440035
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+T7 1794961440037
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+T8 1794961440038
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+Using PGlite database at: /tmp/serene-pub-vitest-CXs2D6/data/serene-pub.db
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+Migrations applied.
+
+ ❯ |unit| src/lib/server/utils/summarizer/availableSceneCast.test.ts (25 tests | 1 failed | 24 skipped) 10373ms
+     × a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's 7619ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/server/utils/summarizer/availableSceneCast.test.ts:266:2
+    264|  // ★pT-1 (owner, 2026-11-05): "Everything in session is cast -> active
+    265|  // card" -- a player seat is a priority entry under its member's own …
+    266|  test("a player seat is merged in like a character seat: its member's …
+       |  ^
+    267|   console.log("T0",Date.now())
+    268|   const user = await createTestUser(testDb, "cast-player-seat-user")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 24 skipped (25)
+   Start at  16:23:56
+   Duration  12.31s (transform 1.60s, setup 12ms, import 1.81s, tests 10.37s, environment 0ms)
+

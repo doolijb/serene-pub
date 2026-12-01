@@ -9,6 +9,7 @@ import {
 } from "$lib/shared/lorebooks/tieVersions"
 import { and, desc, eq, inArray, isNull } from "drizzle-orm"
 import type { RelationshipVisibility } from "$lib/server/db/schema"
+import type { LineReading } from "$lib/server/state/reading"
 
 // Round-12 audit fix (MEDIUM): these are the only structural markers
 // separating one section/entry from another in the context string below,
@@ -297,6 +298,13 @@ interface GraphLayers {
 	tieShare: Map<number, TieShare>
 }
 
+/** Resolves the reading the edges are read at, given the session's own reading. */
+export type EdgeReadingOf = (
+	sessionReading: LineReading | null
+) => Promise<
+	{ reading: LineReading; lived: readonly number[] } | undefined
+>
+
 /**
  * The session's line (findings #0/#143): an edge drawn on another line is that
  * line's story, and one dated (by its history entry) after the session's clock
@@ -319,8 +327,19 @@ interface GraphLayers {
  * legendary), a name, aliases, a state or a summary set from a date. With no
  * reading of this book, main at its head. One batched call per use; a member
  * with no version in force is absent from the map.
+ *
+ * `edgeReadingOf`: asked once, after the session's reading is read and given it,
+ * for the reading the EDGES are read at in place of the session's (a speaker's
+ * Memory: told only of the ties formed by then). The members stay at the
+ * session's reading. A tie dated by a History day this session lived (`lived`)
+ * is kept, read at the session's reading, whatever the Memory's reading cuts.
  */
-async function sessionLine(db: Db, sessionId: number, lorebookId: number) {
+async function sessionLine(
+	db: Db,
+	sessionId: number,
+	lorebookId: number,
+	edgeReadingOf?: EdgeReadingOf
+) {
 	const { sessionReadingOf, rowsOnReading } = await import(
 		"$lib/server/state/reading"
 	)
@@ -328,15 +347,27 @@ async function sessionLine(db: Db, sessionId: number, lorebookId: number) {
 		"$lib/server/state/entriesOnReading"
 	)
 	const found = await sessionReadingOf(db, sessionId)
-	const reading = found && found.lorebookId === lorebookId ? found : null
-	const castReading = reading ?? MAIN_HEAD
-	const onLine = async <T extends TieVersionLike>(rows: T[]): Promise<T[]> =>
-		reading
-			? nearestTieVersions(
-					await rowsOnReading(db, rows, reading),
-					reading.line
-				)
-			: rows.filter((r) => r.branchId == null)
+	const edge = await edgeReadingOf?.(found)
+	const edgeReading =
+		edge && edge.reading.lorebookId === lorebookId ? edge.reading : undefined
+	const sessionOnBook = found && found.lorebookId === lorebookId ? found : null
+	const castReading = sessionOnBook ?? MAIN_HEAD
+	const reading = edgeReading ?? sessionOnBook
+	const lived = edgeReading && sessionOnBook ? (edge?.lived ?? []) : []
+	const onReading = async <T extends TieVersionLike>(
+		rows: T[],
+		at: LineReading
+	): Promise<T[]> => nearestTieVersions(await rowsOnReading(db, rows, at), at.line)
+	const onLine = async <T extends TieVersionLike>(rows: T[]): Promise<T[]> => {
+		if (!reading) return rows.filter((r) => r.branchId == null)
+		const own = await onReading(rows, reading)
+		if (!lived.length || !sessionOnBook) return own
+		const kept = new Set<T>(own)
+		for (const r of await onReading(rows, sessionOnBook))
+			if (r.historyEntryId != null && lived.includes(r.historyEntryId))
+				kept.add(r)
+		return rows.filter((r) => kept.has(r))
+	}
 	// 🚧 ★5 (ties T3): a member's state the rules fed while the session may not write this book — its notes' rule-fed overlay.
 	const fed = (await (await import("$lib/server/rulesets/ties")).ruleFedOverlayOf(db, sessionId))?.castStates ?? null
 	const membersAt: MembersAt = async (ids) => {
@@ -389,6 +420,12 @@ async function collectGraphLayers(params: {
 	 * node timed out at 2s on every run.
 	 */
 	db?: Db
+	/**
+	 * The reading the EDGES are read at in place of the session's — a speaker's
+	 * Memory — asked after the session's reading. The members (`membersAt`) stay
+	 * at the session's reading.
+	 */
+	edgeReadingOf?: EdgeReadingOf
 }): Promise<GraphLayers | null> {
 	const { sessionId, lorebookId, speakerCharacterId, speakerPersonaId } =
 		params
@@ -396,7 +433,8 @@ async function collectGraphLayers(params: {
 	const { onLine, membersAt } = await sessionLine(
 		db,
 		sessionId,
-		lorebookId
+		lorebookId,
+		params.edgeReadingOf
 	)
 
 	// Find the speaker's binding and node. One column: the speaker is a

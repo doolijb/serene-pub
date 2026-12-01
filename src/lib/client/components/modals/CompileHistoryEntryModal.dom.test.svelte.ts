@@ -228,6 +228,7 @@ describe("CompileHistoryEntryModal — where the review saves", () => {
 				?.value
 		).toBe(`compiled on ${NORTH}`)
 	})
+
 })
 
 describe("CompileHistoryEntryModal — compile by date", () => {

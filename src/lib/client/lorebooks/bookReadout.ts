@@ -147,8 +147,8 @@ export function bookReadout(input: BookReadoutInput): ReadoutLine[] {
  */
 function branchesDetail(branches: readonly string[]): string {
 	const named = branches.filter((b) => b !== "main")
-	if (named.length === 0) return "main only"
-	return ["main", ...named].join(", ")
+	if (named.length === 0) return "Main only"
+	return ["Main", ...named].join(", ")
 }
 
 /**

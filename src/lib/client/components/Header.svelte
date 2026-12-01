@@ -231,9 +231,10 @@
 
 				{#if cast.length}
 					<ul class="sp-head-cast" aria-label="Cast">
-						{#each cast as member (member.key)}
+						{#each cast as member, i (member.key)}
 							<li
 								class="sp-head-face"
+								style="z-index: {CAST_SHOWN - i}"
 								data-persona={member.isPersona ? "" : undefined}
 							>
 								<!-- The app's one avatar (STYLE-GUIDE §6.4): xs, round —
@@ -587,10 +588,13 @@
 		display: flex;
 		flex: none;
 	}
-	/* Each face after the first overlaps by 40% of its width, as
-	   `AvatarStack` does. */
+	/* Each face after the first overlaps by a quarter of its 24px width, and
+	   earlier faces stand on top (the inline z-index), as `AvatarStack` does.
+	   The initial is 11px (`text-meta`), about 7px wide and centred, so it
+	   starts ~8.5px into the face; 6px of overlap plus the 2px ring covers 8px,
+	   so the next face's initial is clear and the face on top is whole. */
 	.sp-head-face + .sp-head-face {
-		margin-inline-start: -10px;
+		margin-inline-start: -6px;
 	}
 
 	/* Who the rotation has queued up. */

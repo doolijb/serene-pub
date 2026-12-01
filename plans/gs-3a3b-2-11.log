@@ -1,0 +1,66 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sessions/seatKeys.seatMove.int.test.ts (10 tests | 3 failed) 3118ms
+     × moves seat X to member M in thirteen stores, leaves stamp and blocks 13ms
+     × a row of the moved seat wins over a departed seat's row on one unique key 6ms
+     × moves member M to seat P in thirteen stores, leaves stamp and blocks, a second call changes nothing 69ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sessions/seatKeys.seatMove.int.test.ts > rekeySessionRefs with a seat move > moves seat X to member M in thirteen stores, leaves stamp and blocks
+ReferenceError: Cannot access 'refX' before initialization
+ ❯ seed src/lib/server/sessions/seatKeys.seatMove.int.test.ts:144:35
+    142|  const sessionId = s!.id
+    143|  const ownX = xIsMember ? mown(X) : pown(X)
+    144|  const refX = xIsMember ? sm(X) : refX
+       |                                   ^
+    145|  const owners = [ownX, pown(Y)]
+    146|
+ ❯ src/lib/server/sessions/seatKeys.seatMove.int.test.ts:369:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |int| src/lib/server/sessions/seatKeys.seatMove.int.test.ts > rekeySessionRefs with a seat move > a row of the moved seat wins over a departed seat's row on one unique key
+ReferenceError: Cannot access 'refX' before initialization
+ ❯ seed src/lib/server/sessions/seatKeys.seatMove.int.test.ts:144:35
+    142|  const sessionId = s!.id
+    143|  const ownX = xIsMember ? mown(X) : pown(X)
+    144|  const refX = xIsMember ? sm(X) : refX
+       |                                   ^
+    145|  const owners = [ownX, pown(Y)]
+    146|
+ ❯ src/lib/server/sessions/seatKeys.seatMove.int.test.ts:468:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |int| src/lib/server/sessions/seatKeys.seatMove.int.test.ts > rekeySessionRefs with a move to a player seat > moves member M to seat P in thirteen stores, leaves stamp and blocks, a second call changes nothing
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/lib/server/sessions/seatKeys.seatMove.int.test.ts:579:53
+    577|    SEAT_KEY_STORES.filter((st) => tally.rekeyed[st] === 0)
+    578|   ).toEqual(["message_speakers", "message_blocks"])
+    579|   expect(tally.left + tally.copied + tally.dropped).toBe(0)
+       |                                                     ^
+    580|
+    581|   const after = await dump(s)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 29 passed (32)
+   Start at  20:01:39
+   Duration  16.44s (transform 4.71s, setup 24ms, import 2.33s, tests 18.27s, environment 0ms)
+

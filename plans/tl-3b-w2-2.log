@@ -1,0 +1,32 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/components/sessionForms/startSessionNotesTimeline.dom.test.svelte.ts (19 tests | 1 failed) 586ms
+     × on when the preset's default is a pinned timeline, and it follows a preset change 32ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/startSessionNotesTimeline.dom.test.svelte.ts > Start a session › notes timeline: initial value > on when the preset's default is a pinned timeline, and it follows a preset change
+TypeError: Cannot read properties of null (reading 'click')
+ ❯ pickPreset src/lib/client/components/sessionForms/startSessionNotesTimeline.dom.test.svelte.ts:189:64
+    187| }
+    188| const pickPreset = async (id: number) => {
+    189|  host.querySelector<HTMLButtonElement>(`[data-preset-card="${id}"] [ro…
+       |                                                                ^
+    190|  await settle()
+    191| }
+ ❯ src/lib/client/components/sessionForms/startSessionNotesTimeline.dom.test.svelte.ts:260:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 153 passed (154)
+   Start at  19:52:38
+   Duration  15.34s (transform 17.28s, setup 81ms, import 35.12s, tests 4.95s, environment 1.21s)
+

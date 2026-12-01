@@ -470,7 +470,7 @@ describe("a change to an attached lorebook's entry is held under Review changes 
 		const w = await world()
 		await db
 			.update(schema.sessions)
-			.set({ lineOnFirstWrite: true })
+			.set({ lineOnFirstWrite: true, storyClockYear: 9 })
 			.where(eq(schema.sessions.id, w.session.id))
 		const vault = await place(w.book.id, "The Vault")
 		await messageIn(w.session.id)

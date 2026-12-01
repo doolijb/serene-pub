@@ -16,6 +16,7 @@
 	import {
 		COMPARISONS_BY_TYPE,
 		conditionOf,
+		conditionWords,
 		pickedOf,
 		propWords,
 		type Comparison,
@@ -62,7 +63,7 @@
 <div class="flex flex-col gap-1.5" data-testid="condition-picker">
 	{#if unreadable}
 		<p class="text-xs">
-			Runs when: <code class="font-mono text-meta">{JSON.stringify(when)}</code>
+			Runs when: {conditionWords(when, props)}
 		</p>
 		{#if !readonly}
 			<button type="button" class="anchor self-start text-xs" onclick={() => onchange(undefined)}>Remove the condition</button>

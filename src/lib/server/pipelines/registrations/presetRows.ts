@@ -8,17 +8,30 @@
 import { inArray } from "drizzle-orm"
 import {
 	effectiveRegistrations as mergeRegistrations,
-	presetChangesOf,
+	effectiveRoutineGroups,
+	eventById,
 	registrationKeyOf,
+	routineGroupFindings,
+	type CadenceRef,
 	type PresetRegistrationChanges,
 	type RegistrationChange,
 	type RegistrationDecl,
+	type RoutineGroupChange,
+	type RoutineGroupDecl,
 	type Trigger
 } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
+import {
+	genreRoutineGroupsOf,
+	groupRowsAt,
+	presetGroupChangesOfRows,
+	presetGroupRowsOf,
+	replaceGroupRows
+} from "$lib/server/pipelines/registrations/groupRows"
 import { genreRegistrations } from "$lib/server/pipelines/registrations/resolve"
 import {
 	declOfRow,
+	includeListChangesOf,
 	presetChangesOfRows,
 	rowOfChange,
 	rowsOfPresetChanges,
@@ -33,7 +46,11 @@ export const ADMIN_PRESET_ORIGINS = ["admin", "upgrade"] as const
 
 /** A preset's changes as stored — what the wire carries (`PresetRow.registrations`). */
 export async function presetChangesOfPreset(db: Db, presetId: number): Promise<PresetRegistrationChanges> {
-	return presetChangesOfRows(await rowsAt(db, { kind: "preset", presetId }))
+	const scope = { kind: "preset" as const, presetId }
+	return {
+		...presetChangesOfRows(await rowsAt(db, scope)),
+		...presetGroupChangesOfRows(await groupRowsAt(db, { kind: "preset", presetId }))
+	}
 }
 
 const isTrigger = (t: unknown): t is Trigger => {
@@ -45,17 +62,38 @@ const isTrigger = (t: unknown): t is Trigger => {
 	return false
 }
 
-const CHANGE_FIELDS = ["values", "mode", "when", "allowStacking", "minAge", "caps", "order", "label"] as const
+const CHANGE_FIELDS = ["values", "mode", "when", "allowStacking", "minAge", "caps", "order", "label", "default", "group"] as const
+
+const GROUP_FIELDS = ["label", "when", "allowStacking", "caps", "run"] as const
+
+/** A cadence as the wire states it — `{ id, options? }` — or null when it is not shaped so. */
+function cadenceOfWire(raw: unknown): CadenceRef | null {
+	const x = raw as { id?: unknown; options?: unknown } | null
+	if (!x || typeof x !== "object" || typeof x.id !== "string" || !x.id) return null
+	if (x.options !== undefined && (!x.options || typeof x.options !== "object" || Array.isArray(x.options))) return null
+	return { id: x.id, options: { ...((x.options as Record<string, unknown> | undefined) ?? {}) } } as CadenceRef
+}
 
 /**
  * The wire's changes, checked and keyed: a registration's key is re-derived
  * from its trigger and pipeline (A8 — never trusted from the client); a
- * malformed entry is refused by name.
+ * malformed entry is refused by name. `statesGroups` is whether the wire
+ * speaks routine groups at all (`groups` or `changeGroups`): a save that does
+ * not leaves the stored ones alone.
  */
 export function normalizePresetChanges(
-	raw: { register?: unknown[]; drop?: unknown[]; change?: unknown[] } | null | undefined
-): { ok: true; changes: PresetRegistrationChanges } | { ok: false; error: string } {
-	if (!raw || typeof raw !== "object") return { ok: true, changes: {} }
+	raw:
+		| {
+				register?: unknown[]
+				drop?: unknown[]
+				change?: unknown[]
+				groups?: unknown[]
+				changeGroups?: unknown[]
+		  }
+		| null
+		| undefined
+): { ok: true; changes: PresetRegistrationChanges; statesGroups: boolean } | { ok: false; error: string } {
+	if (!raw || typeof raw !== "object") return { ok: true, changes: {}, statesGroups: false }
 	const register: RegistrationDecl[] = []
 	for (const [i, r] of (raw.register ?? []).entries()) {
 		const x = r as Record<string, unknown> | null
@@ -82,28 +120,63 @@ export function normalizePresetChanges(
 		const fields = Object.fromEntries(CHANGE_FIELDS.filter((k) => x[k] !== undefined).map((k) => [k, x[k]]))
 		change.push({ key: x.key, ...fields } as RegistrationChange)
 	}
+	const groups: RoutineGroupDecl[] = []
+	for (const [i, g] of (raw.groups ?? []).entries()) {
+		const x = g as Record<string, unknown> | null
+		const cadence = cadenceOfWire(x?.cadence)
+		if (!x || typeof x.key !== "string" || !x.key || !cadence)
+			return { ok: false, error: `routine group ${i + 1} needs a key and a cadence.` }
+		const fields = Object.fromEntries(GROUP_FIELDS.filter((k) => x[k] !== undefined).map((k) => [k, x[k]]))
+		groups.push({ key: x.key, cadence, ...fields } as RoutineGroupDecl)
+	}
+	const changeGroups: RoutineGroupChange[] = []
+	for (const [i, g] of (raw.changeGroups ?? []).entries()) {
+		const x = g as Record<string, unknown> | null
+		if (!x || typeof x.key !== "string" || !x.key)
+			return { ok: false, error: `routine group change ${i + 1} names no routine group key.` }
+		const cadence = x.cadence === undefined ? undefined : cadenceOfWire(x.cadence)
+		if (cadence === null) return { ok: false, error: `routine group change ${i + 1} needs a cadence as { id, options }.` }
+		const fields = Object.fromEntries(GROUP_FIELDS.filter((k) => x[k] !== undefined).map((k) => [k, x[k]]))
+		changeGroups.push({ key: x.key, ...(cadence ? { cadence } : {}), ...fields } as RoutineGroupChange)
+	}
 	return {
 		ok: true,
+		statesGroups: "groups" in raw || "changeGroups" in raw,
 		changes: {
 			...(register.length ? { register } : {}),
 			...(drop.length ? { drop } : {}),
-			...(change.length ? { change } : {})
+			...(change.length ? { change } : {}),
+			...(groups.length ? { groups } : {}),
+			...(changeGroups.length ? { changeGroups } : {})
 		}
 	}
 }
 
-/** Save a preset's changes whole — the administrator's rows replaced; a projection's left alone. */
+/**
+ * Save a preset's changes whole — the administrator's rows replaced; a
+ * projection's left alone. Its routine groups ride along unless `opts.groups`
+ * is false (a save that states none leaves the stored ones alone).
+ */
 export async function writePresetChanges(
 	db: Db,
 	presetId: number,
 	changes: PresetRegistrationChanges,
-	origin: string = "admin"
+	origin: string = "admin",
+	opts?: { groups?: boolean }
 ): Promise<void> {
 	const scope = { kind: "preset" as const, presetId }
 	await replaceRows(db, scope, rowsOfPresetChanges(changes, scope, origin), [...ADMIN_PRESET_ORIGINS])
+	if (opts?.groups === false) return
+	await replaceGroupRows(
+		db,
+		scope,
+		presetGroupRowsOf(changes, scope, origin),
+		[...ADMIN_PRESET_ORIGINS],
+		await groupRowsAt(db, scope)
+	)
 }
 
-/** Clone (R2): the source preset's changes copied, as the administrator's own. */
+/** Clone (R2): the source preset's changes, routine groups included, copied as the administrator's own. */
 export async function copyPresetChanges(db: Db, fromPresetId: number, toPresetId: number): Promise<void> {
 	await writePresetChanges(db, toPresetId, await presetChangesOfPreset(db, fromPresetId), "admin")
 }
@@ -129,7 +202,7 @@ export async function presetChangesFromLegacy(
 	const bindings: Record<string, { spec: string; config?: string }> = {}
 	for (const [event, b] of Object.entries(legacy.bindings ?? {}))
 		if (b?.spec) bindings[event] = { spec: b.spec, ...(b.config != null ? { config: String(b.config) } : {}) }
-	const changes = presetChangesOf(
+	const changes = includeListChangesOf(
 		{
 			bindings: bindings as never,
 			...(Array.isArray(legacy.includedActions)
@@ -218,13 +291,45 @@ export async function presetChangesRefusal(
 	changes: PresetRegistrationChanges
 ): Promise<string | null> {
 	const touched = new Set([...(changes.register ?? []).map((r) => r.key), ...(changes.change ?? []).map((c) => c.key)])
-	if (!touched.size) return null
+	// A routine group is touched by its declaration, its change, and any routine a save places in it.
+	const touchedGroups = new Set([
+		...(changes.groups ?? []).map((g) => g.key),
+		...(changes.changeGroups ?? []).map((g) => g.key),
+		...(changes.register ?? []).map((r) => r.group),
+		...(changes.change ?? []).map((c) => c.group)
+	].filter((k): k is string => typeof k === "string" && !!k))
+	if (!touched.size && !touchedGroups.size) return null
 	const defaults = (await genreRegistrations(db, preset.genreId)) as RegistrationDecl[]
-	const standing = mergeRegistrations(defaults, changes)
-		.filter((r) => touched.has(r.key))
+	const merged = mergeRegistrations(defaults, changes)
+	const groups = touchedGroups.size
+		? effectiveRoutineGroups(await genreRoutineGroupsOf(db, preset.genreId), changes).map(
+				({ origin: _o, changedBy: _c, ...g }) => g as RoutineGroupDecl
+			)
+		: undefined
+	const eventOfTrigger = (r: { trigger: Trigger }) => (r.trigger.family === "event" ? r.trigger.event : null)
+	// An event where one registration runs is judged whole: the door's
+	// "none is marked default" finding needs every registration on it.
+	const touchedEvents = new Set(
+		merged.filter((r) => touched.has(r.key)).map(eventOfTrigger).filter((e): e is string => e != null)
+	)
+	const standing = merged
+		.filter((r) => {
+			if (touched.has(r.key)) return true
+			if (r.group !== undefined && touchedGroups.has(r.group)) return true
+			const event = eventOfTrigger(r)
+			return event != null && touchedEvents.has(event) && eventById(event)?.runsOne === true
+		})
 		.map(({ origin: _o, changedBy: _c, ...d }) => d as RegistrationDecl)
-	if (!standing.length) return null
+	if (!standing.length && !groups) return null
 	const { registrationDoor, doorSentence } = await import("$lib/server/pipelines/registrations/door")
-	const verdict = await registrationDoor(db, standing, { layer: `preset '${preset.name}'`, genreId: preset.genreId })
-	return verdict.errors.length ? doorSentence(verdict.errors) : null
+	const verdict = await registrationDoor(db, standing, {
+		layer: `preset '${preset.name}'`,
+		genreId: preset.genreId,
+		...(groups ? { groups } : {})
+	})
+	// The door judges no routine groups when none stands; a routine naming one is still refused.
+	const unplaced =
+		groups && !groups.length ? routineGroupFindings(standing, groups, { layer: `preset '${preset.name}'` }).filter((f) => f.severity === "error") : []
+	const errors = [...verdict.errors, ...unplaced]
+	return errors.length ? doorSentence(errors) : null
 }

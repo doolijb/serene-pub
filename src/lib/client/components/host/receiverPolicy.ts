@@ -42,6 +42,7 @@ import {
 	type ReceiverRefusal,
 	type RemoteEventDetail
 } from "@serene-pub/sdk"
+import { playlistDetail, syncPlaylist } from "./audioPlaylist"
 import { ensureOneSoundAtATime } from "./oneSoundAtATime"
 
 export interface PolicyOptions {
@@ -113,6 +114,9 @@ export function createGuardedReceiver(box: Element, o: PolicyOptions) {
 	const controls = new MutationObserver((records) => {
 		// Every `playing` removal before any addition: the previous line flips off
 		// before the new one flips on, whatever order the batch carries them.
+		// A changed `playlist` takes its first file before anything plays.
+		for (const r of records)
+			if (r.type === "attributes" && r.attributeName === "playlist") syncPlaylist(r.target as Element)
 		const playing = records.filter(
 			(r) => r.type === "attributes" && r.attributeName === "playing" && r.target instanceof HTMLAudioElement
 		)
@@ -120,11 +124,13 @@ export function createGuardedReceiver(box: Element, o: PolicyOptions) {
 		for (const r of playing) if ((r.target as Element).hasAttribute("playing")) syncPlaying(r.target as Element, true)
 		for (const r of records) {
 			if (r.type === "attributes") {
-				if (r.attributeName !== "playing") syncControl(r.target as Element, r.attributeName)
+				if (r.attributeName !== "playing" && r.attributeName !== "playlist") syncControl(r.target as Element, r.attributeName)
 			} else
 				for (const n of r.addedNodes)
 					if (n instanceof Element) {
 						syncControl(n, null)
+						// A playlist takes its first file before `playing` is judged.
+						for (const a of [n, ...n.querySelectorAll("audio[playlist]")]) syncPlaylist(a)
 						// An audio landing with `playing` plays; one without is left alone.
 						for (const a of [n, ...n.querySelectorAll("audio[playing]")])
 							if (a instanceof HTMLAudioElement && a.hasAttribute("playing")) syncPlaying(a, true)
@@ -143,7 +149,7 @@ export function createGuardedReceiver(box: Element, o: PolicyOptions) {
 					}
 		}
 	})
-	controls.observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ["value", "checked", "playing"] })
+	controls.observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ["value", "checked", "playing", "playlist"] })
 	return {
 		receiver,
 		connection: guardedConnection(receiver.connection, nodeOf, {
@@ -184,10 +190,22 @@ export function summarize(event: Event | undefined, type: string, detail: unknow
 		return out
 	}
 	const media = event?.target
+	if (media instanceof HTMLAudioElement && type === "error") {
+		// A playlist element's `error` names the file that failed (host elements 1.10).
+		const failed = playlistDetail(media)
+		if (failed) out.detail = failed
+		return out
+	}
 	if (media instanceof HTMLAudioElement && AUDIO_EVENTS.has(type)) {
-		// `audio`'s declared detail (host elements 1.7): seconds, 0 until known.
+		// `audio`'s declared detail (host elements 1.7): seconds, 0 until known;
+		// a playlist element adds its file's place in the line (1.10).
 		const known = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0)
-		out.detail = { currentTime: known(media.currentTime), duration: known(media.duration), paused: media.paused }
+		out.detail = {
+			currentTime: known(media.currentTime),
+			duration: known(media.duration),
+			paused: media.paused,
+			...playlistDetail(media)
+		}
 		return out
 	}
 	const t = event?.target as HTMLInputElement | null

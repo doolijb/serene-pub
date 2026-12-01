@@ -37,7 +37,7 @@ const count = async (from: string) =>
 	Number((await rows<{ n: number }>(sql.raw(`SELECT count(*)::int AS n FROM ${from}`)))[0].n)
 
 beforeAll(async () => {
-	placeFixture("tiny")
+	await placeFixture("tiny")
 	db = await bootFixture()
 	expect(await atticExists(db)).toBe(true)
 

@@ -13,6 +13,7 @@ import * as schema from "$lib/server/db/schema"
 import { defineAttributeSlot, _clearAttributeSlots } from "@serene-pub/sdk"
 import "@serene-pub/core-catalog"
 import type { TestDb } from "$lib/server/utils/testDb"
+import { WORLD_LORE_TYPE_ID } from "$lib/shared/entries/types"
 import { genreKeeping } from "$lib/server/utils/testGenre"
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
@@ -72,6 +73,7 @@ async function world(
 		attached?: boolean
 		bookOwnedBySession?: boolean
 		clock?: { year: number; month?: number; day?: number } | null
+		timeline?: boolean
 	} = {}
 ) {
 	declareSlots()
@@ -83,7 +85,8 @@ async function world(
 		.insert(schema.lorebooks)
 		.values({
 			userId: opts.bookOwnedBySession === false ? other.id : user.id,
-			name: `World ${suffix}`
+			name: `World ${suffix}`,
+			...(opts.timeline === undefined ? {} : { timelineEnabled: opts.timeline })
 		})
 		.returning()
 	const [fork] = await testDb
@@ -165,8 +168,15 @@ describe("ensureSessionLine", () => {
 		expect(after.lineOnFirstWrite).toBe(false)
 	})
 
-	test("a fork at now (no clock, no present) stores no date", async () => {
-		const w = await world({ clock: null })
+	test("a lorebook that keeps no timeline stores no date, whatever the session's day", async () => {
+		const w = await world({ timeline: false })
+		const line = await ensure(w.session.id)
+		const [made] = (await linesOf(w.book.id)).filter((b) => b.id === line)
+		expect(made).toMatchObject({ forkYear: null, forkMonth: null, forkDay: null })
+	})
+
+	test("a lorebook that keeps no timeline and a session with no clock stores no date", async () => {
+		const w = await world({ clock: null, timeline: false })
 		const line = await ensure(w.session.id)
 		const [made] = (await linesOf(w.book.id)).filter((b) => b.id === line)
 		expect(made).toMatchObject({
@@ -175,6 +185,34 @@ describe("ensureSessionLine", () => {
 			forkMonth: null,
 			forkDay: null
 		})
+	})
+
+	test("no session clock: the line's present is the date (the line's stored clock)", async () => {
+		const w = await world({ clock: null })
+		await testDb
+			.update(schema.lorebookBranches)
+			.set({ storyClockYear: 9, storyClockMonth: 5, storyClockDay: 1, storyClockHour: 14, storyClockMinute: 2 })
+			.where(eq(schema.lorebookBranches.id, w.fork.id))
+		const line = await ensure(w.session.id)
+		const [made] = (await linesOf(w.book.id)).filter((b) => b.id === line)
+		expect(made).toMatchObject({ forkYear: 9, forkMonth: 5, forkDay: 1 })
+	})
+
+	test("no clock anywhere: the latest dated row the line reads", async () => {
+		const w = await world({ clock: null })
+		await testDb.insert(schema.lorebookEntries).values({
+			lorebookId: w.book.id,
+			typeId: WORLD_LORE_TYPE_ID,
+			typeVersion: 1,
+			position: 1,
+			title: null,
+			content: "…",
+			fields: { year: 3, month: 4 },
+			branchId: w.fork.id
+		})
+		const line = await ensure(w.session.id)
+		const [made] = (await linesOf(w.book.id)).filter((b) => b.id === line)
+		expect(made).toMatchObject({ forkedFromBranchId: w.fork.id, forkYear: 3, forkMonth: 4, forkDay: null })
 	})
 
 	test("a second call forks nothing and answers the new line", async () => {
@@ -202,7 +240,8 @@ describe("ensureSessionLine", () => {
 				genreId: GENRE,
 				lorebookId: a.book.id,
 				lorebookBranchId: line,
-				lineOnFirstWrite: true
+				lineOnFirstWrite: true,
+				storyClockYear: 7
 			})
 			.returning()
 		await ensure(again!.id)
@@ -244,6 +283,102 @@ describe("ensureSessionLine", () => {
 		expect(await ensure(w.session.id)).toBeNull()
 		expect(await linesOf(w.book.id)).toHaveLength(1)
 		expect((await sessionOf(w.session.id)).lineOnFirstWrite).toBe(true)
+	})
+})
+
+describe("a lorebook that keeps a timeline and has nothing dated", () => {
+	async function refusal(w: World, saidTo?: number | null) {
+		const { ensureSessionLine, sessionLineRefusal } = await import("./sessionLine")
+		const { StateRefusal } = await import("$lib/server/state/write")
+		const { peopleSentenceOf } = await import("$lib/server/pipelines/runtime/host.types")
+		const pre = await sessionLineRefusal(testDb as unknown as Db, w.session.id, saidTo)
+		let thrown: unknown
+		try {
+			await ensureSessionLine(testDb as unknown as Db, w.session.id, saidTo)
+		} catch (err) {
+			thrown = err
+		}
+		expect(thrown).toBeInstanceOf(StateRefusal)
+		expect(pre).toBe((thrown as Error).message)
+		expect(peopleSentenceOf(thrown)).toBe(pre)
+		return { sentence: pre! }
+	}
+
+	async function expectUnchanged(w: World) {
+		expect(await linesOf(w.book.id)).toHaveLength(1)
+		const after = await sessionOf(w.session.id)
+		expect(after.lineOnFirstWrite).toBe(true)
+		expect(after.lorebookBranchId).toBe(w.fork.id)
+	}
+
+	test("the owner is told to set the Story clock; with advanced controls off, to turn them on first", async () => {
+		const w = await world({ clock: null, name: " The long night " })
+		const off = await refusal(w, w.user.id)
+		expect(off.sentence).toBe(
+			"\u201cThe long night\u201d can't start its own line: this lorebook keeps a timeline and the story has no date yet. Turn on Show advanced controls, set the Story clock in the session's settings, then try again."
+		)
+		await expectUnchanged(w)
+		await testDb
+			.insert(schema.userSettings)
+			.values({ userId: w.user.id, showAdvancedControls: true })
+			.onConflictDoUpdate({ target: schema.userSettings.userId, set: { showAdvancedControls: true } })
+		const on = await refusal(w, w.user.id)
+		expect(on.sentence).toBe(
+			"\u201cThe long night\u201d can't start its own line: this lorebook keeps a timeline and the story has no date yet. Set the Story clock in the session's settings, then try again."
+		)
+		await expectUnchanged(w)
+	})
+
+	test("anyone else, or no one, is told to ask the owner by name", async () => {
+		const w = await world({ clock: null, name: null })
+		await testDb
+			.update(schema.users)
+			.set({ displayName: "Ada" })
+			.where(eq(schema.users.id, w.user.id))
+		const expected = "This session can't start its own line: the story has no date yet. Ask Ada to set its Story clock."
+		expect((await refusal(w, w.user.id + 1000)).sentence).toBe(expected)
+		expect((await refusal(w, null)).sentence).toBe(expected)
+		expect((await refusal(w)).sentence).toBe(expected)
+		await expectUnchanged(w)
+	})
+
+	const OWNER_WORDS =
+		"can't start its own line: this lorebook keeps a timeline and the story has no date yet. Turn on Show advanced controls, set the Story clock in the session's settings, then try again."
+
+	test("a durable value write by the owner reads the owner's sentence", async () => {
+		const w = await world({ clock: null, name: "The long night" })
+		const { setValue, StateRefusal } = await import("$lib/server/state/write")
+		const thrown = await setValue(
+			testDb as unknown as Db,
+			{ sessionId: w.session.id, updatedBy: `user:${w.user.id}`, userId: w.user.id },
+			{ owner: { kind: "lorebook" as const, id: w.book.id }, slotId: WEATHER, value: "storm" }
+		).catch((e: unknown) => e)
+		expect(thrown).toBeInstanceOf(StateRefusal)
+		expect((thrown as Error).message).toBe(`“The long night” ${OWNER_WORDS}`)
+		await expectUnchanged(w)
+	})
+
+	test("a cast-member write path by the owner reads the owner's sentence", async () => {
+		const w = await world({ clock: null, name: "The long night" })
+		const { loreWriteTargetFor } = await import("$lib/server/lorebooks/ownBook")
+		const thrown = await loreWriteTargetFor(testDb as unknown as Db, w.session.id, {
+			saidTo: w.user.id
+		}).catch((e: unknown) => e)
+		expect((thrown as Error).message).toBe(`“The long night” ${OWNER_WORDS}`)
+		await expectUnchanged(w)
+	})
+
+	test("no refusal unless the flag is set, a book is attached and nothing is dated", async () => {
+		const { sessionLineRefusal } = await import("./sessionLine")
+		const cleared = await world({ clock: null, flag: false })
+		expect(await sessionLineRefusal(testDb as unknown as Db, cleared.session.id)).toBeNull()
+		const detached = await world({ clock: null, attached: false })
+		expect(await sessionLineRefusal(testDb as unknown as Db, detached.session.id)).toBeNull()
+		const dated = await world({ clock: { year: 3 } })
+		expect(await sessionLineRefusal(testDb as unknown as Db, dated.session.id)).toBeNull()
+		const undated = await world({ clock: null, timeline: false })
+		expect(await sessionLineRefusal(testDb as unknown as Db, undated.session.id)).toBeNull()
+		expect(await sessionLineRefusal(testDb as unknown as Db, 987654321)).toBeNull()
 	})
 })
 

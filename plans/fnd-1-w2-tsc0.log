@@ -1,0 +1,50 @@
+Files:                        10881
+Lines of Library:             53142
+Lines of Definitions:        482066
+Lines of TypeScript:        1296658
+Lines of JavaScript:          11134
+Lines of JSON:                 1211
+Lines of Other:                   0
+Identifiers:                2578365
+Symbols:                    5106508
+Types:                      1472609
+Instantiations:             6044043
+Memory used:               4371162K
+Assignability cache size:    557640
+Identity cache size:          51396
+Subtype cache size:          111144
+Strict subtype cache size:    56210
+I/O Read time:                0.24s
+Parse time:                   2.95s
+ResolveTypeReference time:    0.01s
+ResolveModule time:           0.38s
+ResolveLibrary time:          0.01s
+Program time:                 4.11s
+Bind time:                    2.08s
+Check time:                  37.72s
+printTime time:               0.00s
+Emit time:                    0.00s
+Total time:                  43.92s
+	Command being timed: "npx tsc --noEmit -p . --extendedDiagnostics"
+	User time (seconds): 63.28
+	System time (seconds): 2.84
+	Percent of CPU this job got: 147%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:44.71
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 4708892
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1201052
+	Voluntary context switches: 24900
+	Involuntary context switches: 4737
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 24
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

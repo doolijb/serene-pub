@@ -17,7 +17,10 @@
  * and pipeline (`registrationKeyOf`, A8); a change or a drop names the key of
  * the registration it is about.
  */
+import { SPEAK_MESSAGE_ACTION_KEYS } from "@serene-pub/core-catalog"
 import {
+	parseActionIdentity,
+	presetChangesOf,
 	registrationKeyOf,
 	type CadenceRef,
 	type ConditionDecl,
@@ -34,6 +37,23 @@ import * as schema from "$lib/server/db/schema"
 
 export type RegistrationRow = typeof schema.registrations.$inferSelect
 export type RegistrationInsert = typeof schema.registrations.$inferInsert
+
+/**
+ * 🚧 **An include list never judges the automatic read-aloud registration.** It is not an action a person switches
+ * on in a list, so no list can name it; only a preset or genre that leaves it out on purpose drops it.
+ */
+export function isAutomaticReadAloud(r: RegistrationDecl): boolean {
+	if (r.trigger.family !== "action") return false
+	return parseActionIdentity(r.trigger.action)?.key === SPEAK_MESSAGE_ACTION_KEYS.readAloudOnSettle
+}
+
+/** `presetChangesOf` for a bindings-and-include-list preset: the genre's defaults it judges leave out the automatic read-aloud registration, so it is neither dropped nor registered by the list. */
+export function includeListChangesOf(
+	preset: Parameters<typeof presetChangesOf>[0],
+	genreDefaults: readonly RegistrationDecl[]
+): ReturnType<typeof presetChangesOf> {
+	return presetChangesOf(preset, genreDefaults.filter((d) => !isAutomaticReadAloud(d)))
+}
 
 /** Where a row lives: the genre's defaults, a preset's changes, or a session's own rows. */
 export type RegistrationScope =
@@ -102,7 +122,9 @@ function changeFields(row: RegistrationRow): Omit<RegistrationChange, "key"> {
 		...(row.minAge != null ? { minAge: row.minAge } : {}),
 		...(row.caps ? { caps: row.caps as RoutineCaps } : {}),
 		...(row.order != null ? { order: row.order } : {}),
-		...(row.label != null ? { label: row.label as RegistrationChange["label"] } : {})
+		...(row.label != null ? { label: row.label as RegistrationChange["label"] } : {}),
+		...(row.isDefault ? { default: true as const } : {}),
+		...(row.groupKey ? { group: row.groupKey } : {})
 	}
 }
 
@@ -160,7 +182,7 @@ export function sessionRowsOf(rows: readonly RegistrationRow[]): SessionRegistra
 /** The columns a declaration's own fields fill. */
 function fieldColumns(
 	d: Partial<Omit<RegistrationChange, "key">>
-): Pick<RegistrationInsert, "values" | "mode" | "when" | "allowStacking" | "minAge" | "caps" | "order" | "label"> {
+): Pick<RegistrationInsert, "values" | "mode" | "when" | "allowStacking" | "minAge" | "caps" | "order" | "label" | "isDefault" | "groupKey"> {
 	return {
 		values: (d.values as RegistrationInsert["values"]) ?? null,
 		mode: d.mode ?? null,
@@ -169,7 +191,9 @@ function fieldColumns(
 		minAge: d.minAge ?? null,
 		caps: (d.caps as RegistrationInsert["caps"]) ?? null,
 		order: d.order ?? null,
-		label: d.label ?? null
+		label: d.label ?? null,
+		isDefault: d.default === true,
+		groupKey: d.group ?? null
 	}
 }
 
@@ -197,6 +221,8 @@ export function rowOfDecl(decl: RegistrationDecl, scope: RegistrationScope, orig
 		...triggerColumns(decl.trigger),
 		specSlug: decl.pipeline,
 		...fieldColumns(decl),
+		// A session's choice is `sessions.turn_order_option`, never a mark.
+		...(scope.kind === "session" ? { isDefault: false } : {}),
 		dropped: false,
 		origin
 	}
@@ -212,6 +238,7 @@ export function rowOfChange(change: RegistrationChange, scope: RegistrationScope
 		cadenceOptions: null,
 		specSlug: null,
 		...fieldColumns(change),
+		...(scope.kind === "session" ? { isDefault: false } : {}),
 		dropped: false,
 		origin
 	}

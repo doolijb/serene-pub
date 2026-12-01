@@ -22,6 +22,7 @@ import { db } from "$lib/server/db"
 import { and, eq, sql } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import type { Handler } from "$lib/shared/events"
+import { providedCardProblem } from "$lib/server/plugins/providedMarks"
 import {
 	canEditCastMember,
 	canReadCastMember
@@ -170,10 +171,16 @@ async function requireWritable(
 ): Promise<{ bookOwnerId: number }> {
 	if ("characterId" in owner) {
 		await requireOwned(user.id, owner.characterId)
+		const providedProblem = await providedCardProblem(db, owner)
+		if (providedProblem) throw new Error(providedProblem)
 		return { bookOwnerId: user.id }
 	}
 	const member = await canEditCastMember(db, owner.castMemberId, user.id)
-	if (member) return { bookOwnerId: member.bookOwnerId }
+	if (member) {
+		const providedProblem = await providedCardProblem(db, owner)
+		if (providedProblem) throw new Error(providedProblem)
+		return { bookOwnerId: member.bookOwnerId }
+	}
 	await requireReadable(user, owner)
 	throw new Error(MEMBER_SPRITES_READ_ONLY)
 }
@@ -193,6 +200,8 @@ async function requireGenerating(
 	const { mayFillSprites } = await import("$lib/server/sprites/attach")
 	if (!(await mayFillSprites(db, user.id, owner.characterId)))
 		throw new Error("Only the card's owner or an admin can fill its sprites.")
+	const providedProblem = await providedCardProblem(db, owner)
+	if (providedProblem) throw new Error(providedProblem)
 }
 
 /** What a write's `change` is handed: who asked, whose sprites, whose files. */
@@ -732,6 +741,7 @@ export const charactersExpressSprite: Handler<
 			const owner = ownerKeyOf(params)
 			// A member's refusal says read-only or not-found; a card's is the rule's own.
 			if ("castMemberId" in owner) await requireWritable(socket.user!, owner)
+			else await requireGenerating(socket.user!, owner)
 			const { reexpressSprite } = await import("$lib/server/sprites/reexpress")
 			const result = await reexpressSprite(db, {
 				...owner,

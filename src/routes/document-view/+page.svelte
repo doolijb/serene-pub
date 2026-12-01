@@ -7,7 +7,7 @@
 	 * gating/admin rules, same completion signals) with links out to the
 	 * relevant dedicated Document View page for each — consistent with
 	 * "everything gets its own page" rather than duplicating a second wizard
-	 * UI. Once every step is complete, shows a plain dashboard instead.
+	 * UI. Once every required step is complete (an optional one never blocks), shows a plain dashboard instead.
 	 */
 	import { getContext } from "svelte"
 	import { useTypedSocket } from "$lib/client/sockets/loadSockets.client"
@@ -74,7 +74,7 @@
 			id: "persona",
 			label: "Create a persona",
 			description:
-				"A persona represents you in conversations. It is a character with Persona switched on.",
+				"A persona represents you in sessions. It is a character with Persona switched on.",
 			done: hasPersona,
 			href: "/document-view/characters/new",
 			doneHref: "/document-view/characters"
@@ -91,7 +91,7 @@
 		list.push({
 			id: "session",
 			label: "Start your first session",
-			description: "Pick a character and begin a conversation.",
+			description: "Pick a character and start playing.",
 			done: hasSession,
 			href: "/document-view/sessions/new",
 			doneHref: "/document-view/sessions"
@@ -113,7 +113,8 @@
 		}
 		return list
 	})
-	let allStepsComplete = $derived(loaded && steps.every((s) => s.done))
+	// An optional step never keeps the setup list open: a step that is done or skippable counts as finished.
+	let allStepsComplete = $derived(loaded && steps.every((s) => s.done || s.skippable))
 
 	function skipStep(step: "rag") {
 		socket.emit("setup:markComplete", { step })

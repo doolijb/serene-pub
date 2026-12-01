@@ -87,10 +87,17 @@ const PUBLISHED: Record<string, string> = {
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was 'a4799f0c90c18')
 	// Moved 2026-11-08 (image-gen playtest Q2, owner ruling): `emptyCast` — after the write, a `seats` junction on the pool's candidates closes the main composer with "No one is here to reply yet…" when nobody can take a turn and lifts its own closure once somebody can. Story only; the other genres' turn orders are unchanged. (was 'c9fcf581d1791')
 	// Moved again 2026-11-08 (same build): the gate's empty `otherwise` branches removed — a branch with no node is not stored and the published document drifted. (was '506243c58ce77')
-	"core:spec/story-turn-order@1.0.0": "1bd787847c4d77",
+	// Moved 2026-11-18 (tc-1d): a turn order is one option among a genre's options on Turn order asked — the inlet suits `core:event/turn-order-asked@1`, the causes are the registration's `when`, the strategy node is `strategy`, `pool`/`mentioned` own their settings. Edited in place. (was '1bd787847c4d77')
+	"core:spec/story-turn-order@1.0.0": "a1ec79214e9cb",
+	// New 2026-11-18 (tc-1d): Story's other turn order options — by user, random, narrator, a model that decides.
+	"core:spec/story-turn-order-by-user@1.0.0": "10f4e892f4fb5c",
+	"core:spec/story-turn-order-random@1.0.0": "111636ae21ec27",
+	"core:spec/story-turn-order-narrator@1.0.0": "b61212b11578b",
+	"core:spec/story-turn-order-model@1.0.0": "2f4c39a64e6dd",
 	// Moved 2026-10-05 (role, PLAN-catalogue-and-pipeline-names N3): role `maintenance`, a background lane. (was "1e155929f443a5")
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was '127cf804a74c6d')
-	"core:spec/guide-turn-order@1.0.0": "6e430e962cd0b",
+	// Moved 2026-11-18 (tc-1d): one option on Turn order asked (see story-turn-order). (was '6e430e962cd0b')
+	"core:spec/guide-turn-order@1.0.0": "149b79d8fe568e",
 	// Moved 2026-09-27 (lair pass B9): the `TURN_ORDER_NARRATOR_EVENTS` list gains `message-deleted` and
 	// `message-hidden`, so Continue re-decides after a delete or a hide.
 	// Proven: with those two event ids removed, the document hashes back to
@@ -110,7 +117,9 @@ const PUBLISHED: Record<string, string> = {
 	// every old Lair pin. (was "1bee84716ce1fa")
 	// Moved 2026-10-05 (role, PLAN-catalogue-and-pipeline-names N3): role `maintenance`, a background lane. (was "c0edd4e6d3d23")
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was '1a6264ad2eae4f')
-	"core:spec/lair-turn-order@1.0.0": "f6801bd2a7aac",
+	// Moved 2026-11-18 (tc-1d): one option on Turn order asked (see story-turn-order). (was 'f6801bd2a7aac')
+	// Moved 2026-11-21 (cpl-H2): the Lair's history reads wire outcomeNumbers from its Show outcomes field. (was "48f8a4190b06e")
+	"core:spec/lair-turn-order@1.0.0": "1ea54fd2c241a6",
 	/**
 	 * ⚠ Every respond spec bumped a semver at A6 (§4.4, §7): the `speaker`
 	 * node moved to the turn-order spec and `placeholder` returned to
@@ -266,8 +275,9 @@ const PUBLISHED: Record<string, string> = {
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was '3fd5d0832ce80')
 	"core:spec/assistant-answer-form@1.0.0": "1a5af4b489d165",
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was '63c78ba748cb9')
+	// Moved 2026-11-20 (scn-1, owner SC1/SC2): Chat's shape declares `scenario: true`. Proven: with that one value back to `false` the document hashes to the old pin. (was "1d49264157214f")
 	"core:spec/assistant-create@1.0.0":
-		"14096089e55f27" /* (was "1180def0f20ddf") — M2e 2026-11-04: group/reach added to the create specs' field declarations (★E-2); no prompt or default changed */,
+		"1bf6f5b305955f" /* (was "18cf48ecf967b" before ux2-D, owner go 2026-11-29: Chat's purpose sentences say what a setting costs as waiting, not as model calls; no prompt changed) (was "15ca081743fe5e" before cpl-H1, owner G3D 2026-11-18: the genre carry names its provisos; no prompt changed) (was "14096089e55f27" before tc-1e, owner TC1/TN4 2026-11-18: Auto-advance is a boolean switch, `turnMode` is gone; no prompt changed) (was "1180def0f20ddf") — M2e 2026-11-04: group/reach added to the create specs' field declarations (★E-2); no prompt or default changed */,
 	// Moved 2026-10-19 (PLAN-genre-restructure lane 2): `tasks` at the head,
 	// the `retrieval` junction, and *Remember things* (★K) after the answer.
 	// Edited in place under the freeze. (was "16a65b471d2187")
@@ -277,9 +287,12 @@ const PUBLISHED: Record<string, string> = {
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was '1f4d71c32add75')
 	// Moved 2026-10-21 (PLAN-layering lane 8, omni O5/O7/O9): the `heard` transcribe-audio step before placement, `generate`'s speech sampling, `save`'s parts; every `generate-text` node names its speech sampling. Edited in place. (was 'd5e414d4ae2f')
 	// Moved 2026-10-21 (PLAN-layering repair 1): the `heard` step declares no status — a declared one shows on every run; the step says *listening* only when it hears. (was "1c104e3f27d708")
-	"core:spec/assistant-respond@1.0.0": "1b6b90c7f64460",
+	// Moved 2026-11-20 (scn-1, owner SC4): Basic's assembly template prints the scenario when there is one (`{{#if scenario}}` after the instructions, before the lorebook excerpts); a session with none renders byte for byte as before. Proven: with that block removed the document hashes to the old pin. (was "1b6b90c7f64460")
+	// Moved 2026-11-20 (scn-1, owner SC4): Agentic's assembly template prints the scenario when there is one (`{{#if scenario}}` after `{{{system}}}`, before the tools' advertisement and the lorebook excerpts); a session with none renders byte for byte as before. Proven: with that block removed the document hashes to the previous pin. (was "c9dc3b9e756f7")
+	"core:spec/assistant-respond@1.0.0": "18c8f8bb6ea6b",
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was '12e06b4f3ee833')
-	"core:spec/assistant-turn-order@1.0.0": "7e2fbf0f4dfd1",
+	// Moved 2026-11-18 (tc-1d): one option on Turn order asked (see story-turn-order). (was '7e2fbf0f4dfd1')
+	"core:spec/assistant-turn-order@1.0.0": "26d842af05c9d",
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was '1244f17da8e07b')
 	// Moved 2026-10-21 (lane F1): Story's declaration lost `applyActionChanges` (R55). (was "ae777ed4f3b4e")
 	// Moved 2026-10-23 (core genres on the seams, merge GM): Story's `about` and its difficulty words corrected, in the genre shape it carries (lane G0, S7). Edited in place. (was "1b30b1e4ad7357")
@@ -288,7 +301,7 @@ const PUBLISHED: Record<string, string> = {
 	// Moved 2026-11-04 (playtest build 3, ★T-2): the narrator field's label *Narrator's turn*. (was "184ecbc0022b8e")
 		// Moved 2026-11-08 (image-gen playtest Q2, owner ruling): a `seats` junction after `seed` closes the main composer at create when no character or persona seat exists; the turn order lifts it on the first seat. (was 'e5c4687fcf3f9')
 		// Moved again 2026-11-08 (same build): the create gate's empty `otherwise` branches removed — not stored on publish. (was '1c1d6ac033a3c4')
-		"1ceb1bd52f96e9" /* (was "2ccd9cc23d00f") — lead, 2026-11-13: Story's `history` (Back one message per press) moved out of `shape`, where `genre()` never read it, to the genre itself. */,
+		"4a666af3248a6" /* (was "1b8cb5b51714ca" before ux2-D, owner go 2026-11-29: Story's purpose sentences say what a setting costs as waiting, not as model calls; no prompt changed) (was "1c8a93e0615b44" before cpl-H1, owner G3D 2026-11-18: the genre carry names its provisos; no prompt changed) (was "1ceb1bd52f96e9" before tc-1e, owner TC1/TN4 2026-11-18: Auto-advance is a boolean switch, Story gains `autoAdvanceRuns`, `turnMode` is gone; no prompt changed) (was "2ccd9cc23d00f") — lead, 2026-11-13: Story's `history` (Back one message per press) moved out of `shape`, where `genre()` never read it, to the genre itself. */,
 	/**
 	 * The guide genre (plans/29 R-18; U5g, 2026-09-16) — two new slugs, and
 	 * nothing above them moves. `create-guide` carries the genre's
@@ -329,7 +342,7 @@ const PUBLISHED: Record<string, string> = {
 	// Moved 2026-10-28 (speech build, lane D + follow-up; pinned by lane V): the genre declaration carries the four speech fields `speechReadAloud`, `speechTemplate` (no default), `speechNarratorVoice`, `sessionLanguage`. Proven speech-only: the document with those four fields — Guide's whole `fields` map — removed hashes back to the old pin. (was 'c06cc623f9142')
 	// Moved 2026-10-31 (M2c path B; re-pinned by E): the Guide genre declares `writes.library { characters, lorebooks }`. Edited in place. (was "135f054ab8ea7f")
 	"core:spec/guide-create@1.1.0":
-		"6ee7b4f737222" /* (was "950a043b9ff9") — M2e 2026-11-04: group/reach added to the create specs' field declarations (★E-2); no prompt or default changed */,
+		"1cbb47915a7dc3" /* (was "3bd0f1dccbccb" before cpl-H1, owner G3D 2026-11-18: the Guide declares provisos: {}, naming no rule core enforces; no prompt changed) (was "6ee7b4f737222" before tc-1e, owner TC1/TN4 2026-11-18: Auto-advance is a boolean switch, `turnMode` is gone; no prompt changed) (was "950a043b9ff9") — M2e 2026-11-04: group/reach added to the create specs' field declarations (★E-2); no prompt or default changed */,
 	// (was "1d39898d4c7a0c") — W9 shape pins, see the note above adventure-ask.
 	"core:spec/guide-respond@1.0.0": "b7997d7b1d904",
 	/**
@@ -1505,7 +1518,7 @@ const PUBLISHED: Record<string, string> = {
 	// Moved 2026-10-25 (pr-6 lane C3, supervisor C): the genre it carries declares the Sanctum `lore: 'aside'` (pass 9 S1); the document is otherwise byte-identical. (was "1a7932ed813f14")
 	// Moved 2026-10-28 (speech build, lane D + follow-up; pinned by lane V): the genre declaration carries the four speech fields `speechReadAloud`, `speechTemplate` (no default), `speechNarratorVoice`, `sessionLanguage`. Proven speech-only: the document with those four fields removed hashes back to the old pin. (was 'd927ed6661005')
 	"core:spec/lair-create@1.0.0":
-		"13ccac77f5b4ce" /* (was "af2c76053c8c5") — lead, sense-scn 2026-11-12: the genre declares `scenes.mode: automatic`. Earlier: (was "9a6cb730d1ad5") — lead, sense-clk2 2026-11-11: `meta.genre.fields` gains `roundWorth` (group Lair). Earlier: (was "a5f9511302c15") — lead, ed B1 2026-11-05: `meta.genre.settings` (the Lair pins ownerSheetLatitude all-any). Earlier: (was "94639a590b82b") — m2e-F-D 2026-11-04: field-group headings Reply → Writing, the Lair's Story → Lair (★M2e-D-2); only the group strings */,
+		"a1606b524f3da" /* (was "15c36254114526" before cpl-H1, owner G3D 2026-11-18: the genre carry names its provisos; no prompt changed) (was "13ccac77f5b4ce" before tc-1e, owner TC1/TN4 2026-11-18: Auto-advance is a boolean switch, `turnMode` is gone; no prompt changed) (was "af2c76053c8c5") — lead, sense-scn 2026-11-12: the genre declares `scenes.mode: automatic`. Earlier: (was "9a6cb730d1ad5") — lead, sense-clk2 2026-11-11: `meta.genre.fields` gains `roundWorth` (group Lair). Earlier: (was "a5f9511302c15") — lead, ed B1 2026-11-05: `meta.genre.settings` (the Lair pins ownerSheetLatitude all-any). Earlier: (was "94639a590b82b") — m2e-F-D 2026-11-04: field-group headings Reply → Writing, the Lair's Story → Lair (★M2e-D-2); only the group strings */,
 	// Moved twice on 2026-09-17. First (L3, contracts batch 2): `params:
 	// slot.params()` on the `create-lore-entry` node. That outlet now declares
 	// an `entryType` parameters slot, and a slot the spec never NAMES is not a
@@ -1543,7 +1556,8 @@ const PUBLISHED: Record<string, string> = {
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was '12bcd383afd725')
 	// Moved 2026-10-21 (PLAN-layering lane 8, omni O7): every `generate-text` node names its speech sampling (`speechSampling: slot.speechSampling()`). Edited in place. (was '1a26f0c2c8ea06')
 	// Moved 2026-10-21 (Lair rewrite L3, D2/D10): the draft is one JSON answer (`LAIR_ROOM_DRAFT_SCHEMA`: body, ways out, the place entry type's fields) made into the write by `core:script/lair-room`; ways to known rooms linked in the entry's own commit. (was "108d95a7e9f0d")
-	"core:spec/lair-build-room@1.0.0": "7d6ab54d3173c",
+	// Moved 2026-11-21 (cpl-H2): the Lair's history reads wire outcomeNumbers from its Show outcomes field. (was "7d6ab54d3173c")
+	"core:spec/lair-build-room@1.0.0": "10fe009957e508",
 	// New 2026-09-28 (lair re-plan R11): File as a room, on a message's ⋮.
 	// Proven (SDK and app pins alike): a copy of the SDK sources (sdk,
 	// contracts, core-catalog) with only R11's edits reverted has no such
@@ -1572,7 +1586,8 @@ const PUBLISHED: Record<string, string> = {
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was '15e4a1a9fb7c47')
 	// Moved 2026-10-21 (PLAN-layering lane 8, omni O7): every `generate-text` node names its speech sampling (`speechSampling: slot.speechSampling()`). Edited in place. (was '5fd05e1c777d3')
 	// Moved 2026-10-21 (Lair rewrite L3, D2/D10): drafts as JSON with typed fields, as build-room. (was "1995d8e27f5306")
-	"core:spec/lair-file-room@1.0.0": "638ab8005cf0e",
+	// Moved 2026-11-21 (cpl-H2): the Lair's history reads wire outcomeNumbers from its Show outcomes field. (was "638ab8005cf0e")
+	"core:spec/lair-file-room@1.0.0": "e6e0ef016e58",
 	// Moved (L1, 2026-09-17): the knock's options write the room. The one
 	// write-class outlet is `core:outlet/create-lore-entry` (was
 	// `create-message`), the `build` branch drafts the dungeon's room layout
@@ -1629,7 +1644,8 @@ const PUBLISHED: Record<string, string> = {
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was 'aeba7feeb1b33')
 	// Moved 2026-10-21 (PLAN-layering lane 8, omni O7): every `generate-text` node names its speech sampling (`speechSampling: slot.speechSampling()`). Edited in place. (was '1bda2c525885a6')
 	// Moved 2026-10-21 (Lair rewrite L3, D2/D10): drafts as JSON with typed fields, the both-ways link kept. (was "1156167a5aff2f")
-	"core:spec/lair-room-answer@1.0.0": "3d7d4cce10e94",
+	// Moved 2026-11-21 (cpl-H2): the Lair's history reads wire outcomeNumbers from its Show outcomes field. (was "3d7d4cce10e94")
+	"core:spec/lair-room-answer@1.0.0": "1e667f9235afb4",
 	// Moved 2026-09-27 (lair pass B3/B18): the streaming stage and the stage
 	// statuses are declared on `expose` (`stream`, `status`). Proven: with those
 	// two keys stripped, the document hashes back to the old pin. (was '1c2a2e148f7f4e')
@@ -1673,7 +1689,7 @@ const PUBLISHED: Record<string, string> = {
 	// Moved 2026-11-10 (hist-D1, ★C1): create sets the session story clock to 08:00 (`advance-story-clock@1` `to: {hour: 8, day: 'today'}`, cause `action`, skip on refusal) instead of writing `crawl-time`. Edited in place. (was "18eac45db7d0a1")
 	// Moved 2026-11-11 (bench-L3, benched seats ★4): the genre the create inlet carries declares `writes.seats: true`; nothing else moved. Edited in place. (was "1f9a5c1fa4770c")
 	"core:spec/dungeon-crawler-create@1.0.0":
-		"26a9094a144b7" /* (was "9e4ed3ed98acc") — lead, sense-scn 2026-11-12: the genre declares `scenes.mode: automatic`. Earlier: (was "1f9a5c1fa4770c" before bench-L3) — (was "18eac45db7d0a1" before hist-D1) — (was "9f18693b91c78") — lead, ★ed-2 2026-11-05: the Crawler pins the owner `all-any`. Earlier: (was "97d4fff3d70ce") — lead, ed B1 2026-11-05: `meta.genre.settings` (the Crawler pins ownerSheetLatitude as-ruled). Earlier: (was "58a64edcadb97") — lane ed 2026-11-05 (plan §25): the genre the create inlet carries declares `playerSheetLatitude` / `playerItemMoves` / `keepEveryTurn` instead of `honorMode`, and pins `ownerSheetLatitude`; no prompt changed. (before that, was "4d5dc06bd6b9e": M2e 2026-11-04, group/reach added to the create specs' field declarations (★E-2)) */,
+		"1f059f3d9c88e" /* (was "b941687d8567e" before cpl-G, owner CG1 2026-11-21: the genre carry's table channel declares the SDK's `table: true` marker; no prompt changed) (was "12f8194fa7c8d9" before cpl-H1, owner G3D 2026-11-18: the genre carry names its provisos; no prompt changed) (was "26a9094a144b7" before tc-1e, owner TC1/TN4 2026-11-18: Auto-advance is a boolean switch, `turnMode` is gone; no prompt changed) (was "9e4ed3ed98acc") — lead, sense-scn 2026-11-12: the genre declares `scenes.mode: automatic`. Earlier: (was "1f9a5c1fa4770c" before bench-L3) — (was "18eac45db7d0a1" before hist-D1) — (was "9f18693b91c78") — lead, ★ed-2 2026-11-05: the Crawler pins the owner `all-any`. Earlier: (was "97d4fff3d70ce") — lead, ed B1 2026-11-05: `meta.genre.settings` (the Crawler pins ownerSheetLatitude as-ruled). Earlier: (was "58a64edcadb97") — lane ed 2026-11-05 (plan §25): the genre the create inlet carries declares `playerSheetLatitude` / `playerItemMoves` / `keepEveryTurn` instead of `honorMode`, and pins `ownerSheetLatitude`; no prompt changed. (before that, was "4d5dc06bd6b9e": M2e 2026-11-04, group/reach added to the create specs' field declarations (★E-2)) */,
 	// Moved 2026-10-18: lanes by person (channel-lane), one exit model, asks, journal kinds, solo standing order, A11 placeholder-first (was "10e007b633e3a9").
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was '169cfff3d40856')
 	"core:spec/dungeon-crawler-welcome@1.0.0": "19ed24cbe42e4",
@@ -1789,7 +1805,8 @@ const PUBLISHED: Record<string, string> = {
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was '1524465e47d46c')
 	"core:spec/dungeon-crawler-answer-form@1.0.0": "1e7803cf9f381",
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was 'b315665323b9a')
-	"core:spec/dungeon-crawler-turn-order@1.0.0": "6199658f630c5",
+	// Moved 2026-11-18 (tc-1d): one option on Turn order asked (see story-turn-order). (was '6199658f630c5')
+	"core:spec/dungeon-crawler-turn-order@1.0.0": "16a33d2c5c4030",
 	// Moved 2026-09-28 (lair re-plan R3, `collects`): `composerText` became `collects.text`
 	// ('Direction the party should feel'). Proven: the built document with `collects` deleted and
 	// `composerText` restored hashes back to the old pin. (was "16413e137630d4")
@@ -1833,7 +1850,8 @@ const PUBLISHED: Record<string, string> = {
 	// `attachments/promptPath.int.test.ts`). (was "2cd46fc610e39")
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was '15e6228b78c851')
 	// Moved 2026-10-21 (PLAN-layering lane 8, omni O7): every `generate-text` node names its speech sampling (`speechSampling: slot.speechSampling()`). Edited in place. (was '10aa3bf67ebd2d')
-	"core:spec/lair-trap@1.0.0": "1b7dac15d70c7f",
+	// Moved 2026-11-21 (cpl-H2): the Lair's history reads wire outcomeNumbers from its Show outcomes field. (was "1b7dac15d70c7f")
+	"core:spec/lair-trap@1.0.0": "f5c4143abbb0d",
 	// Moved 2026-09-27 (lair pass B3/B18): the streaming stage and the stage
 	// statuses are declared on `expose` (`stream`, `status`). Proven: with those
 	// two keys stripped, the document hashes back to the old pin. (was '194ea02b271eb3')
@@ -1865,7 +1883,8 @@ const PUBLISHED: Record<string, string> = {
 	// `attachments/promptPath.int.test.ts`). (was "177a82bd12699e")
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was '130237fa29fa50')
 	// Moved 2026-10-21 (PLAN-layering lane 8, omni O7): every `generate-text` node names its speech sampling (`speechSampling: slot.speechSampling()`). Edited in place. (was '819bb19781bcf')
-	"core:spec/lair-reveal@1.0.0": "1e25c31a42adad",
+	// Moved 2026-11-21 (cpl-H2): the Lair's history reads wire outcomeNumbers from its Show outcomes field. (was "1e25c31a42adad")
+	"core:spec/lair-reveal@1.0.0": "cfbc718b1415d",
 	/** The genre's answer pipeline — one graph, published once per shipped genre. */
 	// Moved 2026-09-27 (lair pass B3/B18): the streaming stage and the stage
 	// statuses are declared on `expose` (`stream`, `status`). Proven: with those
@@ -1876,7 +1895,8 @@ const PUBLISHED: Record<string, string> = {
 	// Moved 2026-10-05 (rename, PLAN-catalogue-and-pipeline-names N4): the id was `core:spec/answer-form-lair`; nothing else changed. (was "d5cd2911aa349")
 	// I12 (2026-10-12): the Default config names its loadouts. (was "1e04feae5374a")
 	// Moved 2026-10-20 (PLAN-layering lane 3): no inlet lock — `{ suits }` — and the author default preset is the declared defaults (`.defaults()`, non-default author presets gone); the replies' background tasks became routines (story-respond: `reading` duty; assistant-respond: optional lore lane, memory out). (was '1c86e1cc01c1b7')
-	"core:spec/lair-answer-form@1.0.0": "e03c023079828",
+	// Moved 2026-11-21 (cpl-H2): the Lair's history reads wire outcomeNumbers from its Show outcomes field. (was "e03c023079828")
+	"core:spec/lair-answer-form@1.0.0": "10420a0303e95e",
 	// NEW 2026-10-21 (Lair rewrite L3): the reply — plan, checks, voices
 	// (was lair-respond; the books and the scratchpad are routines now).
 	// Moved 2026-10-22 (lair fix 2): the voice's `say` wires `currentCharacterId`, the turn plan stores the plan as the turn plays it (`door.play.played`, its speakers filled when the planner named nobody), and the Sanctum's reminder lands at no token trigger. (was "3732939546be3")
@@ -1887,7 +1907,8 @@ const PUBLISHED: Record<string, string> = {
 	// Moved 2026-10-29 (speech follow-ups A3): the speech tail is removed from the reply — replies are spoken by their own run (speak-message) once they settle. Back to the pre-tail pin; proven by the sdk-tests copy of the same removal (the tail restored in a scratch copy digests to the old value). (was '73fa4f3b363fb')
 	// Moved 2026-11-15 (time-t6f): the delver voice places `unknownEntries` (`core:query/unknown-entries@1`) and wires its exclusions into its `eligible`. Edited in place. (was "c4fe814f1e089")
 	// Moved 2026-11-16 (kn-2a): the delver voice no longer places `unknownEntries`; its reads take `knownToSpeaker` by default. Back to the pre-time-t6f pin. (was "14fa075cce73ab")
-	"core:spec/lair-reply@1.0.0": "c4fe814f1e089",
+	// Moved 2026-11-21 (cpl-H2): the Lair's history reads wire outcomeNumbers from its Show outcomes field. (was "c4fe814f1e089")
+	"core:spec/lair-reply@1.0.0": "1d20916b2ba6df",
 	// NEW 2026-10-21 (Lair rewrite L3, D5): a seat taken, told to the GM in the Sanctum.
 	"core:spec/lair-welcome@1.0.0": "1bf873c4b48d0b",
 	// NEW 2026-10-21 (Lair rewrite L3, D7): routines — the keeper (Story's
@@ -1895,10 +1916,13 @@ const PUBLISHED: Record<string, string> = {
 	// Moved 2026-10-23 (core genres on the seams, merge GM): _Keep the books_ (G0), the one change grammar of the shared reckoning (G1, S1), and the keeper's lift `tableRules` retired (GM). Edited in place. (was "123fac28db816a")
 	// Moved 2026-10-23 (rulesets as functions, repair 1): every `ruleset-resolve` step names its params slot (`params: slot.params()`), so its `emits` switch is read. Edited in place. (was "13f43d1c42809")
 	// Moved 2026-11-11 (sense-clk2, owner ruling "one default owner that moves the clock"): the keeper owns the Lair's clock — its `time` junction gained a `round` branch (`reckon.on.time.round.*`: worth → step → clock → present → clocked → advance, cause `tick`). Edited in place. (was "1e7e03116e5d3d")
-	"core:spec/lair-keeper@1.0.0": "1e7e03116e5d3d" /* (was "11b9d67c75dee2") — lead, sense-st2b 2026-11-11: the keeper loses its round-worth branch (owner ruling: the round tick owns the Lair's clock); back to the hash before sense-clk2. */,
-	"core:spec/lair-scratchpad@1.0.0": "8ffdc89f6eb8",
+	// Moved 2026-11-21 (cpl-H2): the Lair's history reads wire outcomeNumbers from its Show outcomes field. (was "1e7e03116e5d3d")
+	"core:spec/lair-keeper@1.0.0": "1f009730ae88ed" /* (was "11b9d67c75dee2") — lead, sense-st2b 2026-11-11: the keeper loses its round-worth branch (owner ruling: the round tick owns the Lair's clock); back to the hash before sense-clk2. */,
+	// Moved 2026-11-21 (cpl-H2): the Lair's history reads wire outcomeNumbers from its Show outcomes field. (was "8ffdc89f6eb8")
+	"core:spec/lair-scratchpad@1.0.0": "fc7f212f19e5d",
 	// L4 (2026-10-21): its two saves headed apart — two steps of one group never share a heading. (L3's was "507d5063e77de")
-	"core:spec/lair-file-current-room@1.0.0": "567f7947865d0",
+	// Moved 2026-11-21 (cpl-H2): the Lair's history reads wire outcomeNumbers from its Show outcomes field. (was "567f7947865d0")
+	"core:spec/lair-file-current-room@1.0.0": "1cb3f5f1b3e08d",
 	// NEW 2026-10-21 (Lair rewrite L3, D3): the GM's Roll and a roll form's answer.
 	"core:spec/lair-roll@1.0.0": "196c24d8b373b6",
 	// Moved 2026-10-23 (core genres on the seams, merge GM): _Deciding the check_ as its status (lane G0, S7). Edited in place. (was "10e23e3a75024")
@@ -1932,13 +1956,16 @@ const PUBLISHED: Record<string, string> = {
 	// 🚧 NEW 2026-10-28 (speech build, lane D + follow-up ★1; pinned by lane V): the
 	// per-line verbs Read aloud and Say it as… — message-line → cue → speak → attach {replace}.
 	// Moved 2026-10-29 (speech polish w1): both verbs `quick` (message heading), Say it as… is `drama` and collects mood suggestions + remember + preview. Proven: with those removed the old pin holds. (was '3f96a96de2af8')
-	"core:spec/speak-message@1.0.0": "1702bfb01171db",
+	// Moved 2026-11-24 (cpl-F): a third action, `read-aloud-on-settle` (the registration the automatic read aloud is found by). Edited in place. (was "1702bfb01171db")
+	// Moved 2026-11-24 (spk-1): the attach outlet also wires `media: $.speak.media` (every spoken file of the line), beside `audio` and `meta`. Edited in place. (was "3a0cba70323d2")
+	"core:spec/speak-message@1.0.0": "f57e65f675783",
 	// NEW 2026-10-28 (E M0, lane T5, SHAPES L3): the day's weather, a routine no genre mounts yet. 🚧
 	"core:spec/weather@1.0.0": "1123a7599ac1bc",
 	// NEW 2026-11-11 (sense-clk, PLAN-sensible-engine §2.11): each round moves the story clock — an event pipeline on round-ended, registered by Story and the Lair; no model. 🚧
 	// Moved 2026-11-11 (sense-clk2, owner ruling "Remove it" / "Story should be round"): reads the round worth (`core:query/round-worth@1`) and feeds its step to the clock; its exposed *By* setting is gone, and only Story registers it. Edited in place. (was "8090bdc19f449")
 	// Moved 2026-11-11, sense-clk3 + sense-clk4: Words only registers the round tick and the tick steps aside while the Lair keeper runs (steps `modes` and `keeper`, branches review, full, tick); compile lists a clause's member-less branches last, by name (tick, full, review). Edited in place. (was "123220d7c924ea")
-	"core:spec/scene-boundaries@1.0.0": "1e8c550568e1f5" /* (was "bb370142425c8") — lead, sense-sum 2026-11-12: its purpose sentence, now allowed on a spec that calls no model */,
+	// Moved 2026-11-20, cpl-D1 (owner G3A): the part `lane` reads each boundary's `channel` and `place` passes it as `channel`, so a boundary on another story lane is placed on its own lane. Edited in place under the 0.6 version freeze. (was "1e8c550568e1f5")
+	"core:spec/scene-boundaries@1.0.0": "1936bf35b19709" /* (was "bb370142425c8") — lead, sense-sum 2026-11-12: its purpose sentence, now allowed on a spec that calls no model */,
 	"core:spec/scene-summaries@1.0.0": "1b6e3f7460bd58" /* new — lead, sense-sum 2026-11-12: the routine that summarizes finished scenes */,
 	"core:spec/round-tick@1.0.0": "123220d7c924ea" /* (was "17442b115a76f") — lead, sense-st2b 2026-11-11: the keeper gate is gone; back to the hash before sense-clk3. */
 }

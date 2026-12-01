@@ -44,27 +44,32 @@ vi.mock(
 			await importOriginal<
 				typeof import("$lib/server/pipelines/entities/sessionGenres")
 			>()
+		// Defined once: the run reads the genre through the catalogue
+		// (`listSessionGenres`), the own-host read through `getSessionGenre`.
+		const voiced = {
+			genreId: "test:genre/voiced",
+			name: "Voiced",
+			shape: {
+				voice: "character",
+				writes: { seats: true },
+				channels: [
+					{ slug: "main" },
+					{
+						slug: "journal",
+						role: "folio",
+						voice: "narrator"
+					}
+				]
+			}
+		}
 		return {
 			...real,
+			listSessionGenres: async (db: any) => [
+				...(await real.listSessionGenres(db)),
+				voiced
+			],
 			getSessionGenre: async (db: any, id: string) =>
-				id === "test:genre/voiced"
-					? {
-							genreId: id,
-							name: "Voiced",
-							shape: {
-								voice: "character",
-								writes: { seats: true },
-								channels: [
-									{ slug: "main" },
-									{
-										slug: "journal",
-										role: "folio",
-										voice: "narrator"
-									}
-								]
-							}
-						}
-					: real.getSessionGenre(db, id)
+				id === voiced.genreId ? voiced : real.getSessionGenre(db, id)
 		}
 	}
 )

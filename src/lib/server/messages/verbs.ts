@@ -667,8 +667,8 @@ export const TURN_DELETE_REFUSALS = Object.freeze({
 /**
  * 🚧 **A genre that keeps its turns** (owner rulings 2026-10-15, Dungeon
  * Crawler): what a delete of one row comes to. A genre keeps its turns by
- * declaring the session field `keepEveryTurn` (_Keep every turn_, was Honour
- * mode, renamed 2026-11-05) — a key core reads, as it reads `autoAdvance`; absent from the settings document, nothing here
+ * naming a boolean field in `shape.provisos.turnKeeping` (_Keep every turn_,
+ * was Honour mode, renamed 2026-11-05); a genre that names none: nothing here
  * applies and the delete is the ordinary one (`null`).
  *
  * Read off the row's place against the story's turns (`turnAgeOf`), on a

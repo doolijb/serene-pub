@@ -1,0 +1,69 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/runtime/host.timelineOff.dateParts.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-StYEKU/data/serene-pub.db
+
+ ❯ |int| src/lib/server/pipelines/runtime/host.timelineOff.dateParts.int.test.ts (4 tests | 3 failed) 279ms
+     × a read row sent back as it was read changes no date, writes the rest, and says nothing 167ms
+     × a non-null part that differs is ignored and the receipt says why; the stored value says nothing 25ms
+     × with the timeline on, a Beginning's date is written and no receipt line is added 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.timelineOff.dateParts.int.test.ts > an update's date parts with the timeline off > a read row sent back as it was read changes no date, writes the rest, and says nothing
+Error: change: the fields do not fit core:entry/world-lore — 'year' is not a field of core:entry/world-lore@1 (name one of: category, priority); 'month' is not a field of core:entry/world-lore@1 (name one of: category, priority); 'day' is not a field of core:entry/world-lore@1 (name one of: category, priority).
+ ❯ typedFieldsOf src/lib/server/pipelines/runtime/host.loreWrites.ts:840:9
+    838|  )
+    839|  if (findings.length)
+    840|   throw new HostScopeError(
+       |         ^
+    841|    `${where}: the fields do not fit ${typeId} — ` +
+    842|     findings.map((f) => `${f.message} (${f.fix})`).join("; ") +
+ ❯ Object.commit src/lib/server/pipelines/runtime/host.ts:7094:20
+ ❯ Object.host.commit src/lib/server/pipelines/runtime/host.ts:7557:11
+ ❯ src/lib/server/pipelines/runtime/host.timelineOff.dateParts.int.test.ts:114:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.timelineOff.dateParts.int.test.ts > an update's date parts with the timeline off > a non-null part that differs is ignored and the receipt says why; the stored value says nothing
+Error: change: the fields do not fit core:entry/world-lore — 'year' is not a field of core:entry/world-lore@1 (name one of: category, priority).
+ ❯ typedFieldsOf src/lib/server/pipelines/runtime/host.loreWrites.ts:840:9
+    838|  )
+    839|  if (findings.length)
+    840|   throw new HostScopeError(
+       |         ^
+    841|    `${where}: the fields do not fit ${typeId} — ` +
+    842|     findings.map((f) => `${f.message} (${f.fix})`).join("; ") +
+ ❯ Object.commit src/lib/server/pipelines/runtime/host.ts:7094:20
+ ❯ Object.host.commit src/lib/server/pipelines/runtime/host.ts:7557:11
+ ❯ src/lib/server/pipelines/runtime/host.timelineOff.dateParts.int.test.ts:130:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.timelineOff.dateParts.int.test.ts > an update's date parts with the timeline off > with the timeline on, a Beginning's date is written and no receipt line is added
+Error: change: the fields do not fit core:entry/world-lore — 'year' is not a field of core:entry/world-lore@1 (name one of: category, priority); 'month' is not a field of core:entry/world-lore@1 (name one of: category, priority); 'day' is not a field of core:entry/world-lore@1 (name one of: category, priority).
+ ❯ typedFieldsOf src/lib/server/pipelines/runtime/host.loreWrites.ts:840:9
+    838|  )
+    839|  if (findings.length)
+    840|   throw new HostScopeError(
+       |         ^
+    841|    `${where}: the fields do not fit ${typeId} — ` +
+    842|     findings.map((f) => `${f.message} (${f.fix})`).join("; ") +
+ ❯ Object.commit src/lib/server/pipelines/runtime/host.ts:7094:20
+ ❯ Object.host.commit src/lib/server/pipelines/runtime/host.ts:7557:11
+ ❯ src/lib/server/pipelines/runtime/host.timelineOff.dateParts.int.test.ts:159:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  3 failed | 20 passed (23)
+   Start at  00:06:04
+   Duration  11.14s (transform 6.53s, setup 46ms, import 13.32s, tests 10.94s, environment 1ms)
+

@@ -1,0 +1,1 @@
+ALTER TABLE "sessions" ADD COLUMN "turn_order_option" text;

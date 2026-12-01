@@ -248,6 +248,24 @@ export const DATA_UPGRADE_DONE = defineNotificationKind({
 })
 
 /**
+ * The table check after a database engine move found a table whose index lists
+ * rows that its file does not hold (every admin, once, by the start that moved the
+ * database). `{tables}` is one already-joined string, so one table and several
+ * read alike. News about a risk the person must open to act on: it clears when
+ * it is read (opened from its call to action, or its History view on screen) —
+ * never because the Activity list was scrolled.
+ */
+export const ENGINE_CHECK_FOUND = defineNotificationKind({
+	id: "core:notification/engine-check-found@1",
+	level: "attention",
+	clearsOn: "view",
+	title: "Some tables may be missing rows after the database engine move",
+	detail:
+		"The check found a problem in: {tables}. Everything that could be read was converted. Keep the original and the old-format backup until this has been looked at.",
+	cta: "Open History"
+})
+
+/**
  * Someone wrote to you in a private **conversation** (PLAN-private-messages,
  * 2026-10-12). One row per conversation (`regarding conversation:<id>`) that
  * re-lights on each new message; opening the conversation clears it.
@@ -299,6 +317,7 @@ export const regardingFor = {
 	/** 🚧 The diagnostic switch *Turn off step time limits*. */
 	stepTimeLimitsOff: () => `app:step-time-limits-off`,
 	dataUpgrade: () => `app:data-upgrade`,
+	engineCheckFound: () => `app:engine-check-found`,
 	move: (sessionId: number) => `session:${sessionId}/move`,
 	form: (sessionId: number, messageId: number, blockId: string) =>
 		`session:${sessionId}/form:${messageId}/${blockId}`,

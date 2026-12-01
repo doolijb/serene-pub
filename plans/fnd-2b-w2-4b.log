@@ -1,0 +1,49 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/runtime/allPipelines.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-WqZOnw/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/runtime/allPipelines.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/runtime/allPipelines.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/runtime/allPipelines.int.test.ts (5 tests | 1 failed) 4183ms
+     × routes each provider the specs use, with none falling through 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/allPipelines.int.test.ts > every provider has a dispatch path > routes each provider the specs use, with none falling through
+AssertionError: providers with no dispatch path: core:oracle/speak: expected [ 'core:oracle/speak' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "core:oracle/speak",
++ ]
+
+ ❯ src/lib/server/pipelines/runtime/allPipelines.int.test.ts:150:5
+    148|    missing,
+    149|    `providers with no dispatch path: ${missing.join(", ")}`
+    150|   ).toEqual([])
+       |     ^
+    151|  })
+    152| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 29 passed (30)
+      Tests  1 failed | 307 passed (308)
+   Start at  07:45:52
+   Duration  202.63s (transform 9.27s, setup 186ms, import 35.14s, tests 351.32s, environment 7ms)
+

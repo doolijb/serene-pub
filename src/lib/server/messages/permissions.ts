@@ -24,11 +24,11 @@
  *    row behind it): the session owner's, as narration is — an envoy is the
  *    genre's speaker, never a person's (ruled at the U5g review, C1). One
  *    widening, for the **rerun** verbs only (swipe, retry, extend — owner
- *    ruling 2026-10-15): an envoy's line in a **channel lane this person is
- *    the member of** is theirs to rerun too (the Dungeon Crawler's private
- *    Planner lane, `parley:n`). Core stores no lane membership; it is read
- *    off the genre's annex, by shape (`laneMemberOf`). Edit, hide and delete
- *    stay the owner's; `main` is never anyone's lane.
+ *    ruling 2026-10-15): an envoy's line in a **personal lane this person
+ *    owns** is theirs to rerun too (the Dungeon Crawler's private Planner
+ *    lane, `parley:n`). The lane is read from the session's lane register
+ *    (`laneOwner`), not the annex. Edit, hide and delete stay the owner's;
+ *    `main` is never anyone's lane.
  *  - **A user line with no persona** (a genre whose shape has no persona
  *    system, or a person speaking as themselves): its author's, by
  *    `user_id` — nobody else's, not even the session owner's, on the same
@@ -49,7 +49,7 @@
  */
 
 import { and, eq } from "drizzle-orm"
-import { DEFAULT_CHANNEL, envoySlugOfRef, parseChannel } from "@serene-pub/sdk"
+import { DEFAULT_CHANNEL, envoySlugOfRef } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
 import { memberFormOn } from "$lib/server/state/memberForm"
 
@@ -126,54 +126,6 @@ export async function sessionAccessFor(
 export type MessageVerb = "change" | "rerun"
 
 /**
- * 🚧 Is `channel` a lane whose member is this person — by the genre's own
- * map, since core stores no lane membership? The map is found by shape, not
- * by name: an annex field declared for this session's genre, seen by every
- * `participant`, whose declared shape is an object with one `user:<id>`
- * string member (the Dungeon Crawler's `dungeon-crawler-lanes`, `user:<id>`
- * → `parley:<n>`). The stored value for `user:<userId>` must name this very
- * lane, canonically (`parley` ≡ `parley:1`). `main` is never a member's lane.
- */
-export async function laneMemberOf(
-	db: Db,
-	sessionId: number,
-	channel: string | null | undefined,
-	userId: number
-): Promise<boolean> {
-	const ref = parseChannel(channel)
-	if (ref.slug === DEFAULT_CHANNEL) return false
-	const [session] = await db
-		.select({ annex: schema.sessions.annex, genreId: schema.sessions.genreId })
-		.from(schema.sessions)
-		.where(eq(schema.sessions.id, sessionId))
-		.limit(1)
-	if (!session?.genreId) return false
-	const annex = (session.annex ?? {}) as Record<string, unknown>
-	const { declaredAnnexFields } = await import("$lib/server/sessions/annexFields")
-	for (const { owner, decl } of await declaredAnnexFields(db, session.genreId)) {
-		if (!decl.see.includes("participant")) continue
-		const shape = decl.shape as {
-			type?: unknown
-			fields?: Record<string, { type?: unknown } | undefined>
-		}
-		if (shape?.type !== "object" || shape.fields?.["user:<id>"]?.type !== "string")
-			continue
-		const doc = annex[owner]
-		const map =
-			doc && typeof doc === "object"
-				? (doc as Record<string, unknown>)[decl.key]
-				: undefined
-		if (!map || typeof map !== "object" || Array.isArray(map)) continue
-		const mine = (map as Record<string, unknown>)[`user:${userId}`]
-		if (typeof mine !== "string" || !mine.trim()) continue
-		const lane = parseChannel(mine)
-		if (lane.warning || lane.slug === DEFAULT_CHANNEL) continue
-		if (lane.slug === ref.slug && lane.lane === ref.lane) return true
-	}
-	return false
-}
-
-/**
  * May this person act on this message — `change` it (edit, hide, delete;
  * the default) or `rerun` it (swipe, retry, extend)? False for a message
  * that does not exist.
@@ -202,6 +154,13 @@ export async function canActOnMessage(
 
 	const access = await sessionAccessFor(db, message.sessionId, userId)
 	if (!access.hasAccess) return false
+
+	// A row on a channel or lane this person cannot read is nobody's to act on but its readers'.
+	if (!access.isOwner) {
+		const { laneViewFor, laneViewAllows } = await import("$lib/server/channels/lanes")
+		if (!laneViewAllows(await laneViewFor(db, message.sessionId, userId), message.channel))
+			return false
+	}
 
 	if (message.personaId)
 		return await ownsSeatedCard(
@@ -245,10 +204,9 @@ export async function canActOnMessage(
 	// — save a rerun in the asker's own channel lane (ruled 2026-10-15).
 	if (envoySlugOfRef((message.metadata as { speaker?: unknown } | null)?.speaker)) {
 		if (access.isOwner) return true
-		return (
-			verb === "rerun" &&
-			(await laneMemberOf(db, message.sessionId, message.channel, userId))
-		)
+		if (verb !== "rerun") return false
+		const { laneOwner } = await import("$lib/server/channels/lanes")
+		return (await laneOwner(db, message.sessionId, message.channel ?? DEFAULT_CHANNEL)) === userId
 	}
 
 	if (message.isNarratorResponse) return access.isOwner

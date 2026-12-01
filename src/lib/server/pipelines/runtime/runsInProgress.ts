@@ -27,6 +27,7 @@ import type { SessionIo } from "$lib/server/pipelines/runtime/liveRow"
 import {
 	REPLY_RUN_NAME,
 	RUN_WORKING_WORDS,
+	SESSION_BUSY_SENTENCE,
 	runHoldsReruns,
 	waitForRunSentence
 } from "$lib/shared/sessions/runsInProgress"
@@ -134,13 +135,26 @@ export function heldBy(sessionId: number): RunHandle | undefined {
 		.sort((a, b) => a.startedAt - b.startedAt)[0]
 }
 
-/** The sentence a held action is refused with, or null when nothing holds it. */
+/**
+ * The sentence a held action is refused with, or null when nothing holds it.
+ * Asked by a person who cannot read the channel the holding run is about, it
+ * names nothing of the run: *The session is busy.*
+ */
 export async function quietRefusal(
 	db: Db,
-	sessionId: number
+	sessionId: number,
+	askerUserId?: number
 ): Promise<string | null> {
 	const held = heldBy(sessionId)
-	return held ? waitForRunSentence(await runShownName(db, held)) : null
+	if (!held) return null
+	if (askerUserId !== undefined) {
+		const { runFrameChannels, viewHearsRunFrame } = await import("$lib/server/channels/lanePush")
+		const { laneViewFor } = await import("$lib/server/channels/lanes")
+		const channels = await runFrameChannels(db, { runId: held.runId })
+		if (channels.length && !viewHearsRunFrame(await laneViewFor(db, sessionId, askerUserId), channels))
+			return SESSION_BUSY_SENTENCE
+	}
+	return waitForRunSentence(await runShownName(db, held))
 }
 
 /** The frames' name for `personMay`'s `run` rule: may this person stop this run? */
@@ -190,11 +204,30 @@ export async function runsInProgressFor(
 		via: "view"
 	}
 	const frames: RunStatusFrame[] = []
+	// A run on a channel or lane the viewer cannot read is listed as the neutral frame (`channels/lanePush.ts`).
+	const { runFrameChannels, viewHearsRunFrame, neutralRunFrame } = await import("$lib/server/channels/lanePush")
+	const { laneViewFor } = await import("$lib/server/channels/lanes")
+	const view = await laneViewFor(db, sessionId, viewerUserId)
 	for (const handle of handles) {
-		const name = await runShownName(db, handle)
+		const hidden = !viewHearsRunFrame(view, await runFrameChannels(db, { runId: handle.runId }))
 		const status: StatusText = handle.status ?? {
 			i18n: { en: RUN_WORKING_WORDS }
 		}
+		if (hidden) {
+			// Told only of a run that holds the door (`neutralRunFrame`).
+			const neutral = neutralRunFrame({
+				sessionId,
+				runId: handle.runId,
+				status,
+				kind: handle.kind,
+				since: handle.startedAt,
+				...(handle.lineBound ? { lineBound: true as const } : {}),
+				...(handle.parked ? { parked: true as const } : {})
+			})
+			if (neutral && neutral.status !== null) frames.push(neutral)
+			continue
+		}
+		const name = await runShownName(db, handle)
 		frames.push({
 			sessionId,
 			runId: handle.runId,

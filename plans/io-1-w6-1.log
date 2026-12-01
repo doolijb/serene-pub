@@ -1,0 +1,35 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts (23 tests | 1 failed) 4488ms
+       × a carded member's text in a field it follows stays out of the file; a retold field's goes 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > a member's own sheet and aliases travel with the book (io-1-w4) > a carded member's text in a field it follows stays out of the file; a retold field's goes
+AssertionError: expected '{"name":"Hidden Text Book","descripti…' not to contain 'Hidden '
+
+Expected: "Hidden "
+Received: "{"name":"Hidden Text Book","description":"","extensions":{"serenepub":{"formatVersion":2,"uuid":"f9bfc2ee-b88b-4bca-a733-9ac7e9f8af1e","characters":[{"localId":1,"card":{"spec":"chara_card_v3","spec_version":"3.0","data":{"name":"Card Hidden","description":"A bound character","personality":"","scenario":"","first_mes":"","mes_example":"","creator_notes":"","system_prompt":"","post_history_instructions":"","alternate_greetings":[],"tags":[],"creator":"","character_version":"1.0","extensions":{"depth_prompt":{"prompt":"","depth":4,"role":"system"},"serenepub":{"uuid":"71e6cec8-c8cd-4ad7-bdf3-ddaa45d32e6a"}}}}}],"personas":[],"bindings":[{"localId":2,"bindingText":"{{char:1}}","kind":"character","characterLocalId":1,"personaLocalId":null,"description":"Retold description.","retold":{"description":true}}],"narrativeGraph":{"version":1,"nodes":[{"localId":3,"name":"","nodeState":"active","nodeVisibility":"normal","aliases":[],"absorbedAliases":[],"summary":null,"bindingLocalId":2,"parentLocalId":null,"historyEntryLocalId":null,"sceneLocalId":null,"characterUuids":[]}],"relationships":[]}}},"entries":[]}"
+
+ ❯ src/lib/server/sockets/lorebooks.import-export.int.test.ts:1521:37
+    1519|    ])
+    1520|     expect(key in written).toBe(false)
+    1521|    expect(JSON.stringify(data)).not.toContain("Hidden ")
+       |                                     ^
+    1522|    expect(member.id).toBeDefined()
+    1523|   }, 60_000)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 49 passed (50)
+   Start at  13:12:58
+   Duration  7.72s (transform 5.82s, setup 43ms, import 8.26s, tests 12.54s, environment 1ms)
+

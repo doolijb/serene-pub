@@ -1,0 +1,40 @@
+▶ suppliesOf — the runtime twin of InputOf
+  ✔ reads in-ports and slot names as one flat set, because input is flat (0.865726ms)
+  ✔ reads the params slot schema, with each field type (0.13382ms)
+  ✔ session-history supplies limit and channel as params, not as ports (0.149429ms)
+  ✔ a type with no parameters supplies none — not "all" (0.107169ms)
+  ✔ accepts the pinned form and a bare descriptor alike (0.12204ms)
+  ✔ anything that is not a contract answers emptily and says so (0.07734ms)
+✔ suppliesOf — the runtime twin of InputOf (2.062091ms)
+▶ declaresReads — the additive half of a binding
+  ✔ returns the same function object, so binding identity survives (0.12209ms)
+  ✔ a declared hook is still an ordinary Hook (0.109889ms)
+  ✔ readsOf finds a declaration and ignores everything else (0.12369ms)
+✔ declaresReads — the additive half of a binding (0.517127ms)
+▶ reads — the typed declaration
+  ✔ records exactly what was declared, in HandlerRequires shape (0.276679ms)
+  ✔ params is optional and records as an empty list (0.08885ms)
+  ✔ an identical redeclaration is a no-op (0.190089ms)
+  ✔ a DIFFERENT redeclaration on the same function object is refused (0.343398ms)
+✔ reads — the typed declaration (1.044305ms)
+▶ the two derivations agree
+  ✔ session-history (0.11018ms)
+  ✔ the three lore lanes are interchangeable, which is why one handler serves them (0.16355ms)
+✔ the two derivations agree (0.339479ms)
+▶ speakerInCast · declaration
+  ✔ core:query/earlier-scenes@1 declares it, last (0.803277ms)
+  ✔ core:query/history-entries@1 declares it, last (0.08646ms)
+  ✔ history-entries keeps knownToSpeaker just before it (0.07152ms)
+  ✔ earlier-scenes keeps share just before it (0.06768ms)
+  ✔ core:query/world-lore@1 does not declare it (0.060349ms)
+  ✔ core:query/character-lore@1 does not declare it (0.04848ms)
+  ✔ core:query/session-history@1 does not declare it (0.05147ms)
+✔ speakerInCast · declaration (1.821331ms)
+ℹ tests 22
+ℹ suites 5
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 222.20095

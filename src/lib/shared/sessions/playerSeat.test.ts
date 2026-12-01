@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { asksToJoin, benchedOnly, BENCHED_ONLY_GUEST, BENCHED_ONLY_OWNER, composerWritingAs, isCardlessPlayerSeat, isLivePlayerSeat, isOwnPlayerSeat, offersSeat, ownCardlessPlayerSeats } from "./playerSeat"
+import { asksToJoin, benchedOnly, BENCHED_ONLY_GUEST, BENCHED_ONLY_OWNER, composerWritingAs, isCardlessPlayerSeat, isLivePlayerSeat, isOwnPlayerSeat, offersSeat, ownCardlessPlayerSeats, ownPlayerSeats } from "./playerSeat"
 
 const card = { id: 1, personaId: 9, persona: { userId: 1, name: "Ann" }, userId: 1 }
 const named = { id: 2, personaId: null, persona: null, userId: 2, seatName: "Bo" }
@@ -32,6 +32,15 @@ describe("a player seat as a person's voice", () => {
 	test("anyone's live voice; their card-less seats in order", () => {
 		expect([card, named, blank, gone].map(isLivePlayerSeat)).toEqual([true, true, false, false])
 		expect(ownCardlessPlayerSeats([card, blank, gone, named], 2).map((s) => s.id)).toEqual([2])
+	})
+})
+
+describe("🚧 every seat a person writes as", () => {
+	test("carded and card-less seats in order; not another's, benched, removed or nameless", () => {
+		const own = { id: 10, personaId: 9, persona: { userId: 2, name: "Cy" }, userId: 2 }
+		const benched = { ...named, id: 11, isActive: false }
+		expect(ownPlayerSeats([own, card, blank, gone, benched, named], 2).map((s) => s.id)).toEqual([10, 2])
+		expect(ownPlayerSeats(null, 2)).toEqual([])
 	})
 })
 

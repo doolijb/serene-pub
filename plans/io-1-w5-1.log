@@ -1,0 +1,32 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts (21 tests | 1 failed) 3898ms
+       × a card-less member's base name and nickname survive, the row holding the shown name 49ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.import-export.int.test.ts > lorebooks import/export (PGlite integration) > a member's own sheet and aliases travel with the book (io-1-w4) > a card-less member's base name and nickname survive, the row holding the shown name
+AssertionError: expected undefined to be defined
+ ❯ importFile src/lib/server/sockets/lorebooks.import-export.int.test.ts:1295:34
+    1293|     noopEmit
+    1294|    )
+    1295|    expect(imported.lorebook?.id).toBeDefined()
+       |                                  ^
+    1296|    return testDb.query.lorebookBindings.findMany({
+    1297|     where: (b, { eq }) => eq(b.lorebookId, imported.lorebook!.id),
+ ❯ src/lib/server/sockets/lorebooks.import-export.int.test.ts:1419:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 144 passed (145)
+   Start at  13:00:05
+   Duration  11.08s (transform 5.66s, setup 78ms, import 9.24s, tests 22.05s, environment 2ms)
+

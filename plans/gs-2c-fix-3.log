@@ -1,0 +1,49 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/components/sessionPage/remoteChronicle.dom.test.ts (13 tests | 1 failed) 2598ms
+     × a guest seat reads: the clock and the history, no control that writes 96ms
+ ❯ |dom| src/lib/client/components/sessionPage/remotePlaces.dom.test.ts (10 tests | 1 failed) 1753ms
+     × a guest's rows are plain text: nothing opens the notes 103ms
+3:01:29 AM [vite-plugin-svelte] src/lib/client/components/pipelines/RunProgressCard.svelte:324:3 Screenreaders already announce `<img>` elements as an image
+https://svelte.dev/e/a11y_img_redundant_alt
+(node:517378) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/sessionPage/remoteChronicle.dom.test.ts > core's remote Chronicle > a guest seat reads: the clock and the history, no control that writes
+AssertionError: expected null not to be null
+ ❯ src/lib/client/components/sessionPage/remoteChronicle.dom.test.ts:306:41
+    304|     expect(view.query(part(name)), name).toBeNull()
+    305|    // Opening the lorebook is reading, and stays.
+    306|    expect(view.query(part("open"))).not.toBeNull()
+       |                                         ^
+    307|
+    308|    const notOwner = await mountChronicle({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionPage/remotePlaces.dom.test.ts > core's remote Places > a guest's rows are plain text: nothing opens the notes
+AssertionError: expected 'BUTTON' not to be 'BUTTON' // Object.is equality
+ ❯ src/lib/client/components/sessionPage/remotePlaces.dom.test.ts:265:48
+    263|    const rows = view.queryAll(part("row-open"))
+    264|    expect(rows.length).toBeGreaterThan(0)
+    265|    for (const r of rows) expect(r.tagName).not.toBe("BUTTON")
+       |                                                ^
+    266|    expect(view.query(part("open"))).toBeNull()
+    267|    expect(asked.filter((a) => a.kind === "open-lore")).toEqual([])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 207 passed (209)
+      Tests  2 failed | 1546 passed (1548)
+   Start at  03:01:00
+   Duration  171.57s (transform 40.04s, setup 2.17s, import 150.08s, tests 330.43s, environment 5.05s)
+

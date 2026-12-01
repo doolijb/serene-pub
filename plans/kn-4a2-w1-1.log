@@ -1,0 +1,89 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/lorebooks/entryKnowledge.door.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-cvReFT/data/serene-pub.db
+
+ ❯ |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts (16 tests | 1 failed) 655ms
+     × the winner's date is sent only while the book's Timeline is on 46ms
+ ❯ |dom| src/lib/client/lorebooks/knowledge/knownByTab.dom.test.svelte.ts (9 tests | 1 failed) 41ms
+     × no tab while the marks read has not succeeded, whatever mayEdit says 4ms
+ ❯ |unit| src/lib/client/lorebooks/knowledge/knownByWords.test.ts (11 tests | 1 failed) 7ms
+     × the same effect is no override 3ms
+(node:3547845) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/lorebooks/knowledge/knownByTab.dom.test.svelte.ts > the inspector's Known by tab > no tab while the marks read has not succeeded, whatever mayEdit says
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/lib/client/lorebooks/knowledge/knownByTab.dom.test.svelte.ts:211:24
+    209|   store.showEntry(5, { branchId: null, moment: null })
+    210|   await new Promise((r) => setTimeout(r, 0))
+    211|   expect(store.loaded).toBe(false)
+       |                        ^
+    212|   held.store = store
+    213|   show({ mayEdit: true })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |unit| src/lib/client/lorebooks/knowledge/knownByWords.test.ts > the note > the same effect is no override
+AssertionError: expected null to be 'Changes nothing until the entry is ma…' // Object.is equality
+
+- Expected:
+"Changes nothing until the entry is marked not common knowledge."
+
++ Received:
+null
+
+ ❯ src/lib/client/lorebooks/knowledge/knownByWords.test.ts:230:5
+    228|     })
+    229|    ).note
+    230|   ).toBe(
+       |     ^
+    231|    "Changes nothing until the entry is marked not common knowledge."
+    232|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |int| src/lib/server/lorebooks/entryKnowledge.door.int.test.ts > readBookKnowledge: the judged result > the winner's date is sent only while the book's Timeline is on
+AssertionError: expected { year: 12, month: null, day: null } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "day": null,
+  "month": null,
+  "year": 12,
+}
+
+ ❯ src/lib/server/lorebooks/entryKnowledge.door.int.test.ts:278:53
+    276|    .set({ timelineEnabled: false } as never)
+    277|    .where(eq(schema.lorebooks.id, w.book.id))
+    278|   expect((await w.readPair("Ana", e)).winner?.date).toBeNull()
+       |                                                     ^
+    279|  })
+    280|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 3 passed (6)
+      Tests  3 failed | 72 passed (75)
+   Start at  14:41:49
+   Duration  18.72s (transform 19.93s, setup 77ms, import 38.35s, tests 1.46s, environment 384ms)
+

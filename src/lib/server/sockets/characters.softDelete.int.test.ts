@@ -188,7 +188,7 @@ describe("characters:delete — soft delete (PGlite integration)", () => {
 		expect(roster?.character?.name).toBe("Still In Session")
 	})
 
-	test("deleting a character you don't own is a no-op (ownership scoping preserved)", async () => {
+	test("deleting a character you don't own is refused and changes nothing (ownership scoping preserved)", async () => {
 		const { charactersDelete, charactersGet } = await import("./characters")
 		const owner = await makeUser("char-softdelete-owner-user")
 		const attacker = await makeUser("char-softdelete-attacker-user")
@@ -197,11 +197,14 @@ describe("characters:delete — soft delete (PGlite integration)", () => {
 			.values({ name: "Not Yours", description: "x", userId: owner.id })
 			.returning()
 
-		await charactersDelete.handler(
-			fakeSocket(attacker.id),
-			{ id: character.id },
-			noopEmit
-		)
+		// The same answer a card that is not there gets, so nothing says whose it is.
+		await expect(
+			charactersDelete.handler(
+				fakeSocket(attacker.id),
+				{ id: character.id },
+				noopEmit
+			)
+		).rejects.toThrow("Character not found or not owned by user.")
 
 		const row = await testDb.query.characters.findFirst({
 			where: (c, { eq }) => eq(c.id, character.id)
@@ -269,12 +272,14 @@ describe("characters:delete — followers are resolved first (★27-6)", () => {
 					inArray(schema.characterVersions.id, [base!.id, dated.id])
 				)
 
-		// Someone else's card: a no-op, nothing resolved.
-		await charactersDelete.handler(
-			fakeSocket(stranger.id),
-			{ id: card.id },
-			noopEmit
-		)
+		// Someone else's card: refused, nothing resolved.
+		await expect(
+			charactersDelete.handler(
+				fakeSocket(stranger.id),
+				{ id: card.id },
+				noopEmit
+			)
+		).rejects.toThrow("Character not found or not owned by user.")
 		expect((await versionsOf()).every((v) => v.follows.length > 0)).toBe(
 			true
 		)

@@ -270,7 +270,12 @@ async function storyStatesOf(
 	)
 }
 
-/** `rows` with their node state and visibility read from their versions (`storyStatesOf`). */
+/**
+ * `rows` with their node state and visibility read from their versions
+ * (`storyStatesOf`), as a client receives them: every graph node sent to a page
+ * passes through here, so the card a shared copy was made from
+ * (`copiedFromCharacterId`) is blanked here and reaches no client.
+ */
 async function withStoryStates<
 	M extends {
 		id: number
@@ -281,13 +286,14 @@ async function withStoryStates<
 	const states = await storyStatesOf(handle, rows, reading)
 	return rows.map((row) => {
 		const read = states.get(row.id)
+		const sent = "copiedFromCharacterId" in row ? { ...row, copiedFromCharacterId: null } : row
 		return read
 			? {
-					...row,
+					...sent,
 					nodeState: read.nodeState,
 					nodeVisibility: read.nodeVisibility
 				}
-			: row
+			: sent
 	})
 }
 

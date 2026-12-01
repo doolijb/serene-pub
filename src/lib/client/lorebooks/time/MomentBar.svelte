@@ -13,6 +13,7 @@
 		type TimelineTick
 	} from "../timelineStrip"
 	import BranchChip from "./BranchChip.svelte"
+	import StoryDateField from "$lib/client/components/inputs/StoryDateField.svelte"
 	import {
 		againstPresent,
 		asOfCountSentence,
@@ -83,6 +84,8 @@
 		asOfCount?: { total: number; notYet: number } | null
 		/** One line that opens the whole bar in place, for the compact layout. */
 		compact?: boolean
+		/** Whether the line chip's lines dialog is open; bound by a host above a layout switch. */
+		linesOpen?: boolean
 	}
 
 	let {
@@ -99,7 +102,8 @@
 		onBranch,
 		onCompare,
 		asOfCount = null,
-		compact = false
+		compact = false,
+		linesOpen = $bindable(false)
 	}: Props = $props()
 
 	const uid = $props.id()
@@ -240,45 +244,39 @@
 	 * Checked against the book's calendar, like every date written here.
 	 */
 	let goOpen = $state(false)
-	let goYear = $state<number | null>(null)
-	let goMonth = $state<number | null>(null)
-	let goDay = $state<number | null>(null)
+	/** What the date field holds, and its own sentence (null while the date stands). */
+	let goValue = $state<Sockets.Lorebooks.StoryClock | null>(null)
 	let goProblem = $state<string | null>(null)
+	/** Where the field starts each time the form opens; read once, then the person's. */
+	let goStart = $state<Sockets.Lorebooks.StoryClock | null>(null)
 
 	function openGoTo() {
-		const from = momentDate ?? present?.date ?? null
-		goYear = from?.year ?? null
-		goMonth = from?.month ?? null
-		goDay = from?.day ?? null
+		goStart = momentDate ?? present?.date ?? null
+		goValue = null
 		goProblem = null
 		goOpen = true
 	}
 
 	let goTyped = $derived(
-		goToDate(
-			{ year: goYear, month: goMonth, day: goDay },
-			openBookTime.calendar
-		)
+		goValue
+			? goToDate(
+					{ year: goValue.year, month: goValue.month ?? null, day: goValue.day ?? null },
+					openBookTime.calendar
+				)
+			: null
 	)
 	let goNote = $derived(
-		"date" in goTyped ? againstPresent(goTyped.date, present?.date) : null
+		goTyped && "date" in goTyped
+			? againstPresent(goTyped.date, present?.date)
+			: null
 	)
 
 	function go() {
+		if (goProblem) return
 		const typed = goTyped
-		if ("problem" in typed) {
-			goProblem = typed.problem
-			return
-		}
+		if (!typed || "problem" in typed) return
 		goOpen = false
-		goProblem = null
 		onMoment(typed.key)
-	}
-
-	/** A number box's value; an emptied one reads null. */
-	const numberOf = (e: Event) => {
-		const v = (e.currentTarget as HTMLInputElement).valueAsNumber
-		return Number.isFinite(v) ? v : null
 	}
 </script>
 
@@ -294,6 +292,7 @@
 			{comparing}
 			{short}
 			placement="top-start"
+			bind:linesOpen
 		/>
 	{/if}
 {/snippet}
@@ -438,42 +437,20 @@
 				go()
 			}}
 		>
-			<label class="flex flex-col gap-1">
-				<span class="text-surface-600-400">Year</span>
-				<input
-					class="input input-sm w-20"
-					type="number"
-					step="1"
-					value={goYear}
-					oninput={(e) => (goYear = numberOf(e))}
-					aria-describedby="{uid}-go-hint"
-				/>
-			</label>
-			<label class="flex flex-col gap-1">
-				<span class="text-surface-600-400">Month</span>
-				<input
-					class="input input-sm w-16"
-					type="number"
-					min="1"
-					step="1"
-					value={goMonth}
-					oninput={(e) => (goMonth = numberOf(e))}
-					aria-describedby="{uid}-go-hint"
-				/>
-			</label>
-			<label class="flex flex-col gap-1">
-				<span class="text-surface-600-400">Day</span>
-				<input
-					class="input input-sm w-16"
-					type="number"
-					min="1"
-					step="1"
-					value={goDay}
-					oninput={(e) => (goDay = numberOf(e))}
-					aria-describedby="{uid}-go-hint"
-				/>
-			</label>
-			<button type="submit" class="btn btn-sm preset-filled-primary-500">
+			<StoryDateField
+				bind:value={goValue}
+				bind:problem={goProblem}
+				calendar={openBookTime.calendar}
+				legend="Go to date"
+				legendHidden
+				parts="date"
+				start={goStart}
+				describedBy="{uid}-go-hint"
+			/>
+			<button
+				type="submit"
+				class="btn btn-sm preset-filled-primary-500"
+			>
 				Go
 			</button>
 			<button
@@ -488,13 +465,11 @@
 				class="text-surface-700-300 w-full"
 				aria-live="polite"
 			>
-				{#if goProblem}
-					<span class="text-error-600-400" role="alert">{goProblem}</span>
-				{:else if "date" in goTyped}
+				{#if !goProblem && goTyped && "date" in goTyped}
 					Reads the book as of {formatDate(goTyped.date)}{goNote
 						? `, ${goNote}`
 						: ""}.
-				{:else}
+				{:else if !goValue}
 					Any date, whether or not something happened on it.
 				{/if}
 			</p>

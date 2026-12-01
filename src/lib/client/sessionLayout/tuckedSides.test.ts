@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import {
+	MODE_HYSTERESIS_PX,
 	STAGE_MEASURE_PX,
+	belowThresholdKept,
 	balancedGutters,
 	columnInsetPx,
 	middleZone,
@@ -185,5 +187,23 @@ describe("stagePlanPx — a classic scrollbar is planned for, so the rows centre
 			expect(Math.abs(composer + W / 2 - body / 2)).toBeLessThanOrEqual(1)
 			expect(Math.abs(rows - composer)).toBeLessThanOrEqual(1)
 		}
+	})
+})
+
+describe("belowThresholdKept — a 1px wobble cannot flip the zone switch", () => {
+	const t = 1216
+	it("a box that was not below stays so until 8px under the threshold", () => {
+		for (const w of [1230, 1217, 1216, 1215, 1209])
+			expect(belowThresholdKept({ widthPx: w, thresholdPx: t, wasBelow: false })).toBe(false)
+		expect(belowThresholdKept({ widthPx: t - MODE_HYSTERESIS_PX - 1, thresholdPx: t, wasBelow: false })).toBe(true)
+	})
+	it("a box that was below stays so until 8px over the threshold", () => {
+		for (const w of [1100, 1215, 1216, 1217, 1223])
+			expect(belowThresholdKept({ widthPx: w, thresholdPx: t, wasBelow: true })).toBe(true)
+		expect(belowThresholdKept({ widthPx: t + MODE_HYSTERESIS_PX, thresholdPx: t, wasBelow: true })).toBe(false)
+	})
+	it("an unmeasured box keeps the previous answer", () => {
+		expect(belowThresholdKept({ widthPx: 0, thresholdPx: t, wasBelow: true })).toBe(true)
+		expect(belowThresholdKept({ widthPx: 0, thresholdPx: t, wasBelow: false })).toBe(false)
 	})
 })

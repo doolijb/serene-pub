@@ -420,6 +420,30 @@ describe("plugin admin socket API", () => {
 		expect(cleared.storage?.effectiveBytes).toBe(2048)
 	})
 
+	test("an install under the pub's stored owner slug is refused in words", async () => {
+		const h = await import("./plugins")
+		const { writeOwnerSlug } = await import("$lib/server/admin/ownerSlug")
+		await testDb.insert(schema.systemSettings).values({ id: 1 }).onConflictDoNothing()
+		await writeOwnerSlug(testDb as any, "mine.pub", "first")
+		const c = collector()
+		await expect(
+			h.pluginsInstall.handler(
+				adminSocket,
+				{ pluginId: "mine.pub", name: "Mine", bundleSource: BUNDLE, backends: ["quickjs"] },
+				c.emit
+			)
+		).rejects.toThrow(
+			"'mine.pub' is this pub's owner slug: everything made here is named under it. " +
+				"A package cannot install under it; change the pub's owner slug in Admin › General first."
+		)
+		expect(c.events.find((e) => e.event === "error")?.data.error).toContain("is this pub's owner slug")
+		const rows = await testDb
+			.select()
+			.from(schema.plugins)
+			.where(eq(schema.plugins.pluginId, "mine.pub"))
+		expect(rows).toHaveLength(0)
+	})
+
 	test("non-admins are refused", async () => {
 		const h = await import("./plugins")
 		const c = collector()

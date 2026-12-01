@@ -27,6 +27,7 @@ const (
 	LabelStart         = "Start"
 	LabelRestart       = "Restart"
 	LabelRollBack      = "Roll back now"
+	LabelShowProgress  = "Show progress"
 	LabelQuit          = "Quit"
 	TipSetBySystem     = "Set by your system"
 )
@@ -49,20 +50,48 @@ type Actions interface {
 type Tray struct {
 	a                                  Actions
 	status, notice, start, rollback    *systray.MenuItem
+	progress                           *systray.MenuItem
 	openOnStart, defWindow, defBrowser *systray.MenuItem
-	updates                            chan supervisor.Status
+
+	// The latest status not yet shown (see Publish) and a wake-up for it.
+	mu      sync.Mutex
+	pending *supervisor.Status
+	wake    chan struct{}
+	// What the menu shows now; show touches only what differs from it.
+	shown    view
+	hasShown bool
 }
 
 // New creates a tray for a.
-func New(a Actions) *Tray { return &Tray{a: a, updates: make(chan supervisor.Status, 16)} }
+func New(a Actions) *Tray { return &Tray{a: a, wake: make(chan struct{}, 1)} }
 
-// Publish queues a status change (safe from any goroutine, before or after
-// the tray is ready).
+// Publish records the newest status (safe from any goroutine, before or after
+// the tray is ready). It never blocks, and a tray that comes up late shows
+// the latest status, not a stale one: a newer status replaces an unshown one,
+// keeping its notice when the newer one has none.
 func (t *Tray) Publish(st supervisor.Status) {
-	select {
-	case t.updates <- st:
-	default: // never block the supervisor on a slow tray
+	t.mu.Lock()
+	if t.pending != nil && st.Notice == "" {
+		st.Notice = t.pending.Notice
 	}
+	t.pending = &st
+	t.mu.Unlock()
+	select {
+	case t.wake <- struct{}{}:
+	default:
+	}
+}
+
+// take returns the status Publish left, once.
+func (t *Tray) take() (supervisor.Status, bool) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.pending == nil {
+		return supervisor.Status{}, false
+	}
+	st := *t.pending
+	t.pending = nil
+	return st, true
 }
 
 // ReadyTimeout is how long Run waits for the tray before starting without
@@ -158,8 +187,11 @@ func (t *Tray) build() {
 	logs := systray.AddMenuItem(LabelViewLogs, "Open the logs folder")
 	settings := systray.AddMenuItem(LabelSettings, "Open Settings")
 	systray.AddSeparator()
-	t.status = systray.AddMenuItem("Starting…", "")
+	t.status = systray.AddMenuItem(supervisor.TextStarting, "")
 	t.status.Disable()
+	// Offered only while the server is starting: the start-up status page.
+	t.progress = systray.AddMenuItem(LabelShowProgress, "Open the page that says what Serene Pub is doing while it starts")
+	t.progress.Hide()
 	// The last one-off notice (Updated to …, Update discarded, rolled back…)
 	// stays visible until the next one: the tray has no toast API.
 	t.notice = systray.AddMenuItem("", "")
@@ -194,17 +226,23 @@ func (t *Tray) build() {
 				t.a.ViewLogs()
 			case <-settings.ClickedCh:
 				t.a.OpenDefault("/settings")
+			case <-t.progress.ClickedCh:
+				t.a.OpenDefault("")
 			case <-t.start.ClickedCh:
 				t.start.Hide()
+				t.shown = afterStartClick(t.shown)
 				t.a.Start()
 			case <-t.rollback.ClickedCh:
 				t.rollback.Hide()
+				t.shown = afterRollbackClick(t.shown)
 				t.a.RollbackNow()
 			case <-quit.ClickedCh:
 				quit.Disable()
 				t.a.Quit()
-			case st := <-t.updates:
-				t.show(st)
+			case <-t.wake:
+				if st, ok := t.take(); ok {
+					t.show(st)
+				}
 			}
 		}
 	}()
@@ -239,30 +277,145 @@ func setChecked(it *systray.MenuItem, on bool) {
 	}
 }
 
-func (t *Tray) show(st supervisor.Status) {
+// view is everything a status changes in the menu.
+type view struct {
+	text, tooltip, notice string
+	startShow             bool
+	startTitle            string
+	rollback, progress    bool
+}
+
+// TooltipMax is the tooltip length Windows holds, in UTF-16 units: its shell
+// copies the text into a 128-unit field with no length check.
+const TooltipMax = 127
+
+func viewOf(st supervisor.Status) view {
 	text := st.Text
 	if text == "" {
 		text = string(st.State)
 	}
-	t.status.SetTitle(text)
-	systray.SetTooltip("Serene Pub — " + text)
-	if st.Notice != "" {
-		t.notice.SetTitle(st.Notice)
-		t.notice.Show()
+	tip := "Serene Pub — " + text
+	if st.Detail != "" {
+		tip += ". " + st.Detail
+	}
+	v := view{
+		text: text, tooltip: truncateUTF16(tip, TooltipMax), notice: st.Notice,
+		rollback: st.CanRollBack, progress: st.State == supervisor.StateStarting || st.CanRollBack,
 	}
 	switch st.State {
 	case supervisor.StateStopped:
-		t.start.SetTitle(LabelStart)
-		t.start.Show()
+		v.startShow, v.startTitle = true, LabelStart
 	case supervisor.StateError:
-		t.start.SetTitle(LabelRestart)
+		v.startShow, v.startTitle = true, LabelRestart
+	}
+	return v
+}
+
+// truncateUTF16 cuts s to at most max UTF-16 units on a character boundary,
+// ending in "…" when it cut. The text comes from the server: its length is
+// never assumed.
+func truncateUTF16(s string, max int) string {
+	units := func(r rune) int {
+		if r >= 0x10000 {
+			return 2
+		}
+		return 1
+	}
+	total := 0
+	for _, r := range s {
+		total += units(r)
+	}
+	if total <= max {
+		return s
+	}
+	keep, n := 0, 0
+	for i, r := range s {
+		if n+units(r) > max-1 { // room for the ellipsis
+			break
+		}
+		n += units(r)
+		keep = i + len(string(r))
+	}
+	return s[:keep] + "…"
+}
+
+// menuOp is what one item needs: nothing, Show or Hide.
+type menuOp int
+
+const (
+	opNone menuOp = iota
+	opShow
+	opHide
+)
+
+// startOp is what the Start / Restart item needs to go from old (what the
+// menu shows) to v.
+func startOp(first bool, old, v view) menuOp {
+	if v.startShow {
+		if first || !old.startShow || v.startTitle != old.startTitle {
+			return opShow
+		}
+	} else if first || old.startShow {
+		return opHide
+	}
+	return opNone
+}
+
+// rollbackOp is the same for Roll back now.
+func rollbackOp(first bool, old, v view) menuOp {
+	if first || v.rollback != old.rollback {
+		if v.rollback {
+			return opShow
+		}
+		return opHide
+	}
+	return opNone
+}
+
+// A click hides its item at once; the menu then shows what the view records,
+// so the next status must be told it is hidden or it would leave it so: a
+// Restart that fails at once ends on the very status that was shown before.
+func afterStartClick(old view) view    { old.startShow = false; return old }
+func afterRollbackClick(old view) view { old.rollback = false; return old }
+
+// show applies a status to the menu, touching only what changed: each call
+// into the tray library costs a full menu refresh on Linux.
+func (t *Tray) show(st supervisor.Status) {
+	v := viewOf(st)
+	old := t.shown
+	first := !t.hasShown
+	if v.notice == "" {
+		v.notice = old.notice // the last notice stays until the next one
+	}
+	t.shown, t.hasShown = v, true
+	if first || v.text != old.text {
+		t.status.SetTitle(v.text)
+	}
+	if first || v.tooltip != old.tooltip {
+		systray.SetTooltip(v.tooltip)
+	}
+	if v.notice != "" && v.notice != old.notice {
+		t.notice.SetTitle(v.notice)
+		t.notice.Show()
+	}
+	switch startOp(first, old, v) {
+	case opShow:
+		t.start.SetTitle(v.startTitle)
 		t.start.Show()
-	default:
+	case opHide:
 		t.start.Hide()
 	}
-	if st.CanRollBack {
+	switch rollbackOp(first, old, v) {
+	case opShow:
 		t.rollback.Show()
-	} else {
+	case opHide:
 		t.rollback.Hide()
+	}
+	if first || v.progress != old.progress {
+		if v.progress {
+			t.progress.Show()
+		} else {
+			t.progress.Hide()
+		}
 	}
 }

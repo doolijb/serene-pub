@@ -12,6 +12,7 @@ function facts(over: Partial<{ [K in keyof OverviewFacts]: Partial<OverviewFacts
 			jobsSet: 3,
 			missing: [],
 			syncErrors: [],
+			checkedAt: null,
 			refusedDefaults: []
 		},
 		network: {

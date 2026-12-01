@@ -130,6 +130,20 @@ export function isDatabaseUnopenableError(
  */
 export function isPgliteOpenAbort(error: unknown): boolean {
 	if (!(error instanceof Error)) return false
+	// The 18 engine: a damaged folder fails with an ordinary Error from the
+	// open itself (a zeroed `pg_control`, a bad `PG_VERSION`, a folder with no
+	// database), or with the abort trap (an empty `pg_control`) whose wasm
+	// frames are anonymous — so the trap counts only when its stack names no
+	// engine function, as a trap raised by a query does (`_pg_exec`).
+	if (error.message === "PGlite failed to initialize properly") return true
+	if (
+		error.name === "RuntimeError" &&
+		/\bAborted\(/.test(error.message) &&
+		typeof error.stack === "string" &&
+		error.stack.includes("__abort_js") &&
+		!/\b_pg_\w+/.test(error.stack)
+	)
+		return true
 	const trapped =
 		error.name === "RuntimeError" ||
 		/\bAborted\(/.test(error.message) ||

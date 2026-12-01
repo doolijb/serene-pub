@@ -104,7 +104,7 @@
 			if (!response.ok) {
 				notify.error({
 					title: "Sign-in failed",
-					description: data.error || "Invalid username or passphrase"
+					description: data.error || "That username and passphrase don't match."
 				})
 				isLoading = false
 				return

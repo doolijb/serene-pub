@@ -781,10 +781,6 @@
 			: `Read instead of the ${rigourLabel("prose")} voice when a session plays at ${rigourLabel(r)}. Left empty, that one is read.`
 </script>
 
-<svelte:head>
-	<title>{title} · Admin · Serene Pub</title>
-</svelte:head>
-
 {#snippet headerChips()}
 	{#if detail}
 		<div class="flex flex-wrap items-center gap-1.5 text-xs">

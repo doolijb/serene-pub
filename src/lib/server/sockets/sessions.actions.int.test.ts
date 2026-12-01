@@ -97,7 +97,9 @@ vi.mock("$lib/server/db", async () => {
  * `sessions:runStatus` or a live row's `sessionMessage` frame; fixed
  * 2026-09-16 by handing it `socket.io` like every other trigger does.
  */
-const statusRelayHooks = vi.hoisted(() => ({ ioSeen: [] as unknown[] }))
+const statusRelayHooks = vi.hoisted(() => ({
+	ioSeen: [] as { sessionId: number; io: unknown }[]
+}))
 vi.mock("$lib/server/pipelines/runtime/runStatus", async (importOriginal) => {
 	const actual =
 		await importOriginal<
@@ -108,7 +110,7 @@ vi.mock("$lib/server/pipelines/runtime/runStatus", async (importOriginal) => {
 		createStatusRelay: (
 			opts: Parameters<typeof actual.createStatusRelay>[0]
 		) => {
-			statusRelayHooks.ioSeen.push(opts.io)
+			statusRelayHooks.ioSeen.push({ sessionId: opts.sessionId, io: opts.io })
 			return actual.createStatusRelay(opts)
 		}
 	}
@@ -1549,8 +1551,11 @@ describe("sessions:fireAction announces its run (R-19)", () => {
 		// route ever set.
 		// Every run the fire makes carries it, the round's tick included
 		// when the press ends a round.
-		expect(statusRelayHooks.ioSeen.length).toBeGreaterThanOrEqual(2)
-		expect(statusRelayHooks.ioSeen.every((io) => io === socket.io)).toBe(true)
+		// Only this session's runs are judged: an earlier test's deferred
+		// event work may still be running on its own session's queue.
+		const mine = statusRelayHooks.ioSeen.filter((seen) => seen.sessionId === session.id)
+		expect(mine.length).toBeGreaterThanOrEqual(2)
+		expect(mine.every((seen) => seen.io === socket.io)).toBe(true)
 	}, 60_000)
 
 	test("🚧 M2a a6: a press's answer names its run, and its end is told to the session as sessions:runEnded", async () => {
@@ -2390,6 +2395,15 @@ describe("enabled-when — the review's follow-ups (2026-09-17)", () => {
 		// A member joins: the owner, the guest and the newcomer each get a list.
 		const newcomer = await makeUser("when-moves-newcomer")
 		const { io: io3, emitted: emitted3 } = recordingIo([owner.id, guest.id, newcomer.id], session.id)
+		const settingsSchema = await import("$lib/server/db/schema")
+		// A member adds guests only on a pub with accounts and Messages on.
+		await testDb
+			.insert(settingsSchema.systemSettings)
+			.values({ id: 1, isAccountsEnabled: true, messagingEnabled: true })
+			.onConflictDoUpdate({
+				target: settingsSchema.systemSettings.id,
+				set: { isAccountsEnabled: true, messagingEnabled: true }
+			})
 		const added = await sessionsAddGuestHandler.handler(
 			{ user: { id: owner.id, isAdmin: false }, io: io3 } as any,
 			{ sessionId: session.id, guestUserId: newcomer.id },

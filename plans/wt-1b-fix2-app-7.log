@@ -1,0 +1,85 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |unit| src/lib/server/pipelines/runtime/structuralCompat.test.ts (16 tests | 1 failed) 9ms
+     × one contract gives that contract's whole surface 3ms
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-ZEunQh/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |unit| src/lib/server/pipelines/boot/declaredReads.test.ts (22 tests | 1 failed) 62ms
+     × no bound definition declares an in-port, slot or parameter its handler does not read 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/server/pipelines/boot/declaredReads.test.ts > every declared name is read, and every read is declared > no bound definition declares an in-port, slot or parameter its handler does not read
+AssertionError: a definition declares this, the panel renders it or a spec can wire it, and the handler never looks. Read it, cull it from the declaration, or — with a reason naming what closes it — add it to UNREAD_ALLOW_LIST.: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "core:query/entity-search@1 declares a parameter 'speakerInCast' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++   "core:query/lorebook-entries@1 declares a parameter 'speakerInCast' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++ ]
+
+ ❯ src/lib/server/pipelines/boot/declaredReads.test.ts:101:5
+     99|     "declaration, or — with a reason naming what closes it — add it to…
+    100|     "UNREAD_ALLOW_LIST."
+    101|   ).toEqual([])
+       |     ^
+    102|  })
+    103|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |unit| src/lib/server/pipelines/runtime/structuralCompat.test.ts > requiresOf — the runtime twin of SharedInput > one contract gives that contract's whole surface
+AssertionError: expected [ Array(5) ] to deeply equal [ Array(4) ]
+
+- Expected
++ Received
+
+  [
+    "knownToSpeaker",
+    "maxEntries",
+    "similarityFalloff",
++   "speakerInCast",
+    "topK",
+  ]
+
+ ❯ src/lib/server/pipelines/runtime/structuralCompat.test.ts:185:32
+    183|  it("one contract gives that contract's whole surface", () => {
+    184|   const r = requiresOf(C.vectorSearch)
+    185|   expect([...r.params].sort()).toEqual([
+       |                                ^
+    186|    "knownToSpeaker",
+    187|    "maxEntries",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 9 passed (11)
+      Tests  2 failed | 147 passed (149)
+   Start at  05:10:50
+   Duration  26.37s (transform 10.92s, setup 115ms, import 45.26s, tests 20.84s, environment 2ms)
+

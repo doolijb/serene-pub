@@ -1,0 +1,52 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.12 /home/jody/github/serene-pub
+
+ ❯ |unit| src/lib/server/pipelines/boot/registryHashes.test.ts (8 tests | 1 failed) 38ms
+     × resolves every recorded pin to the hash recorded for it 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/server/pipelines/boot/registryHashes.test.ts > published type content hashes > resolves every recorded pin to the hash recorded for it
+AssertionError: 
+
+A pin now means something different from what it meant at this commit. That is shippable — the slug's pointer moves at the next boot and no migration is involved — but it must be deliberate: either bump the version (the honest answer when the change breaks the specs pinning it), or record the new hash here in the same commit as the edit. Read the comment above PUBLISHED_HASHES before editing it.: expected [ …(11) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "core:query/world-lore@1: recorded 10470d82c74e65, code 17dd151ca749b6",
++   "core:query/character-lore@1: recorded 194231eec16f7a, code 1ec6efe5177c34",
++   "core:query/relationship-search@1: recorded 1a5fd6b54189fd, code 5783fe8be150d",
++   "core:query/history-entries@1: recorded 1f75b839ead8b3, code 319793569a352",
++   "core:query/lorebook-triggers@1: recorded 1408f4f7947c, code 1519ac452612aa",
++   "core:query/lorebook-entries@1: recorded 22fb8e73e9705, code 124595b0cfa692",
++   "core:query/vector-search@1: recorded c895bfa8b3ca, code 1ddf6842e8298b",
++   "core:query/entity-search@1: recorded 1999d3190ce309, code be00c0c050f3e",
++   "core:query/entity-link@1: recorded 13527111b3ff52, code 19387f81e1c718",
++   "core:query/earlier-scenes@1: recorded 1b5872c29105dc, code 10fa88f1ee79a6",
++   "core:query/entries-named@1: recorded 15e306b5646f3c, code 14a7060b2bbc4b",
++ ]
+
+ ❯ src/lib/server/pipelines/boot/registryHashes.test.ts:2063:60
+    2061|    .map(([pin, hash]) => `${pin}: recorded ${hash}, code ${now[pin]}`)
+    2062|
+    2063|   expect(drifted, drifted.length ? WHAT_TO_DO : undefined).toEqual([])
+       |                                                            ^
+    2064|  })
+    2065|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  03:59:27
+   Duration  2.05s (transform 1.27s, setup 13ms, import 1.88s, tests 38ms, environment 0ms)
+

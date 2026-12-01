@@ -539,7 +539,7 @@
 				{#if pageSelected && !allSelected && paged.pageCount > 1}
 					<button
 						type="button"
-						class="text-primary-ink underline underline-offset-2"
+						class="text-primary-ink inline-flex min-h-6 items-center underline underline-offset-2"
 						onclick={selectAllMatching}
 					>
 						Select all {countNoun(filtered.length, noun)}
@@ -548,7 +548,7 @@
 				{#if selectedRows.length}
 					<button
 						type="button"
-						class="hover:text-surface-950-50 underline underline-offset-2"
+						class="hover:text-surface-950-50 inline-flex min-h-6 items-center underline underline-offset-2"
 						onclick={() => selected.clear()}
 					>
 						Clear selection
@@ -646,7 +646,7 @@
 										{#if col.sortValue}
 											<button
 												type="button"
-												class="hover:text-surface-950-50 inline-flex items-center gap-1"
+												class="hover:text-surface-950-50 -my-1 inline-flex items-center gap-1 py-1"
 												onclick={() => toggleSort(col)}
 											>
 												{col.label}
@@ -695,7 +695,7 @@
 											{#if col === primaryCol}
 												{@render titleLink(
 													row,
-													"text-surface-950-50 font-medium hover:underline focus-visible:underline"
+													"text-surface-950-50 -my-0.5 inline-flex items-center py-0.5 font-medium hover:underline focus-visible:underline"
 												)}
 											{:else}
 												{@render cellContent(row, col)}
@@ -722,7 +722,7 @@
 							<div class="min-w-0 flex-1">
 								{@render titleLink(
 									row,
-									"text-surface-950-50 block truncate text-lead font-medium hover:underline focus-visible:underline"
+									"text-surface-950-50 -my-[1.5px] block truncate py-[1.5px] text-lead font-medium hover:underline focus-visible:underline"
 								)}
 								<div
 									class="text-surface-600-400 mt-0.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs"
@@ -777,7 +777,7 @@
 					{/if}
 					<button
 						type="button"
-						class="hover:text-surface-950-50 underline underline-offset-2"
+						class="hover:text-surface-950-50 inline-flex min-h-6 items-center underline underline-offset-2"
 						onclick={() => (showAll = !showAll)}
 					>
 						{showAll ? `Show ${pageSize} a page` : `Show all ${filtered.length}`}
@@ -797,7 +797,7 @@
 					{#if activeCount}
 						<button
 							type="button"
-							class="text-surface-600-400 hover:text-surface-950-50 text-xs underline underline-offset-2"
+							class="text-surface-600-400 hover:text-surface-950-50 inline-flex min-h-6 items-center text-xs underline underline-offset-2"
 							onclick={() => (active = {})}
 						>
 							Clear

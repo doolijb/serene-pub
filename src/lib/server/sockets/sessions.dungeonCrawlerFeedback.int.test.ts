@@ -43,7 +43,7 @@ async function snapshot(at: string) {
 		.from(schema.sessionMessages)
 		.where(eq(schema.sessionMessages.sessionId, currentSession))
 	const story = rows.filter((r) => (r.channel ?? "main") === "main")
-	const status = statusesBySession().get(currentSession) as any
+	const status = statusesBySession().get(currentSession)?.status as any
 	seen[at] = {
 		generatingOnStory: story.filter((r) => r.isGenerating).length,
 		status: status?.i18n?.en,

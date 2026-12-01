@@ -143,6 +143,27 @@ export async function seatMembersAsRead<R extends SeatCardRow>(
 	rows: readonly R[],
 	opts: SeatReadOptions = {}
 ): Promise<(MemberAsRead | null)[]> {
+	const memberIds = await seatMemberIdsOf(db, sessionId, rows, opts)
+	const reads = await membersAsRead(
+		db,
+		memberIds.filter((id): id is number => id != null),
+		{ sessionId }
+	)
+	return memberIds.map((id) => (id == null ? null : (reads.get(id) ?? null)))
+}
+
+/**
+ * The member id each row's seat seats, in order, as `seatMembersAsRead` reads
+ * it: stored and trusted, else the one `findSeatMembers` finds for the row's
+ * card; null for a row that seats nobody. A caller reading several row sets
+ * resolves each here and reads them in one `membersAsRead`.
+ */
+export async function seatMemberIdsOf<R extends SeatCardRow>(
+	db: Db,
+	sessionId: number,
+	rows: readonly R[],
+	opts: SeatReadOptions = {}
+): Promise<(number | null)[]> {
 	const cardIdOf = (row: R): number | null => {
 		const id = (row.character as { id?: unknown } | null | undefined)?.id
 		return typeof id === "number" ? id : null
@@ -212,12 +233,7 @@ export async function seatMembersAsRead<R extends SeatCardRow>(
 		for (const { i, card } of unfilled)
 			memberIds[i] = found.get(card)?.memberId ?? null
 	}
-	const reads = await membersAsRead(
-		db,
-		memberIds.filter((id): id is number => id != null),
-		{ sessionId }
-	)
-	return memberIds.map((id) => (id == null ? null : (reads.get(id) ?? null)))
+	return memberIds
 }
 
 /**

@@ -71,6 +71,28 @@ export async function registerCoreServices() {
 		shutdown: async () => dailyBackup.stop()
 	})
 
+	// Trims the database's write-ahead log once a minute when it is over the
+	// engine's own limit and something was written (db/logTrim.ts). After the
+	// database, so teardown stops its timer while the database is still open;
+	// the handle is read live each tick, so a reopen is followed. A second
+	// `reconcileOnBoot` (the services task runs again after a recovery
+	// restart) finds it running and does nothing.
+	const logTrim = await import("$lib/server/db/logTrim")
+	registerService({
+		id: "logTrim",
+		label: "Database log trim",
+		reconcileOnBoot: async () =>
+			logTrim.startLogTrim(
+				() =>
+					(
+						dbModule.db as unknown as {
+							$client?: import("$lib/server/db/logTrim").TrimClient
+						}
+					).$client
+			),
+		shutdown: () => logTrim.stopLogTrim()
+	})
+
 	// 🚧 Spoken-audio retention (speech build, design §12): an hourly, unref'd
 	// sweep that applies the pub's "keep spoken audio" setting to the files a
 	// spoken line leaves behind. Stopped on shutdown with the database still open.

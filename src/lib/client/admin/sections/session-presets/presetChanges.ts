@@ -18,7 +18,14 @@
  *  · A **when** is built from a derived condition property (A5) — the path
  *    comes from the server's list, never from a person's typing.
  */
-import { effectiveRegistrations, registrationKeyOf, type RegistrationDecl } from "@serene-pub/sdk"
+import {
+	effectiveRegistrations,
+	effectiveRoutineGroups,
+	registrationKeyOf,
+	type RegistrationDecl,
+	type RoutineGroupDecl
+} from "@serene-pub/sdk"
+import { eventDisplayName } from "$lib/client/utils/eventName"
 
 export type Changes = Sockets.SessionAdmin.PresetRegistrations
 export type Reg = Sockets.SessionAdmin.PresetEditor.Registration
@@ -34,6 +41,8 @@ export function tidy(c: Changes): Changes {
 	if (c.register?.length) out.register = c.register
 	if (c.drop?.length) out.drop = c.drop
 	if (c.change?.length) out.change = c.change
+	if (c.groups?.length) out.groups = c.groups
+	if (c.changeGroups?.length) out.changeGroups = c.changeGroups
 	return out
 }
 
@@ -74,7 +83,7 @@ export const droppedOf = (defaults: readonly Reg[], changes: Changes): Reg[] =>
 export const isDefault = (defaults: readonly Reg[], key: string): boolean => defaults.some((d) => d.key === key)
 
 /** The fields a change may carry (the SDK's `RegistrationChange`). */
-export type ChangeField = "mode" | "allowStacking" | "caps" | "when" | "values" | "order" | "label"
+export type ChangeField = "mode" | "allowStacking" | "caps" | "when" | "values" | "order" | "label" | "group"
 
 /**
  * Set (or with `undefined` clear) one field of a registration: on the
@@ -172,12 +181,99 @@ export function addRegistration(
 	return { changes: tidy(next), key }
 }
 
-/** What the wire carries: `pipelineName` is the editor's, never stored. */
+/**
+ * What the wire carries: `pipelineName` is the editor's, never stored. A save
+ * always states the preset's routine groups whole (`groups`, `changeGroups`),
+ * empty lists included, so the server replaces what it holds.
+ */
 export function forSave(changes: Changes): Changes {
 	const next = clone(changes)
 	next.register = ((next.register ?? []) as Entry[]).map(({ pipelineName: _n, origin: _o, standing: _s, ...r }) => r)
+	return { ...tidy(next), groups: next.groups ?? [], changeGroups: next.changeGroups ?? [] }
+}
+
+/* ── routine groups ──────────────────────────────────────────────────── */
+
+/** A routine joins a routine group (or, with `undefined`, leaves it). */
+export const placeInGroup = (changes: Changes, key: string, groupKey: string | undefined): Changes =>
+	setField(changes, key, "group", groupKey)
+
+/** An effective routine group, marked where it stands. */
+export type EffectiveGroup = RoutineGroupDecl & {
+	readonly origin: string
+	readonly changedBy?: readonly string[]
+	standing: "genre" | "changed" | "preset"
+}
+
+/**
+ * The routine groups a session on the preset would have — the genre's with
+ * these changes — each marked: `genre` (untouched), `changed` (a genre routine
+ * group this preset changes or declares again), `preset` (declared here only).
+ */
+export function effectiveGroupsOf(defaultGroups: readonly Entry[], changes: Changes): EffectiveGroup[] {
+	const genreKeys = new Set(defaultGroups.map((g) => String(g.key)))
+	const changed = new Set((changes.changeGroups ?? []).map((c) => String((c as Entry).key)))
+	const declared = new Set((changes.groups ?? []).map((g) => String((g as Entry).key)))
+	return effectiveRoutineGroups(defaultGroups as unknown as RoutineGroupDecl[], clone(changes) as never).map((g) => ({
+		...g,
+		standing: declared.has(g.key) ? (genreKeys.has(g.key) ? "changed" : "preset") : changed.has(g.key) ? "changed" : "genre"
+	}))
+}
+
+/** The fields a routine group's change may carry besides its cadence. */
+export type GroupField = "allowStacking" | "caps" | "run"
+
+/**
+ * Set (or with `undefined` clear) one field of a routine group: on the
+ * preset's own `groups` entry when it has one, else as a `changeGroups` entry
+ * for the genre's routine group. A change left saying nothing is removed.
+ */
+export function setGroupField(changes: Changes, key: string, field: GroupField, value: unknown): Changes {
+	const next = clone(changes)
+	const own = (next.groups ?? []).find((g) => (g as Entry).key === key) as Entry | undefined
+	if (own) {
+		if (value === undefined) delete own[field]
+		else own[field] = value
+		return tidy(next)
+	}
+	const list = (next.changeGroups ?? []) as Entry[]
+	let c = list.find((x) => x.key === key)
+	if (!c) {
+		c = { key }
+		list.push(c)
+	}
+	if (value === undefined) delete c[field]
+	else c[field] = value
+	next.changeGroups = list.filter((x) => Object.keys(x).length > 1)
 	return tidy(next)
 }
+
+/** Change a routine group's cadence options: its own declaration's, else a change naming the cadence. */
+export function setGroupCadenceOptions(
+	changes: Changes,
+	group: { key: string; cadence: { id: string } },
+	options: Record<string, unknown>
+): Changes {
+	const next = clone(changes)
+	const own = (next.groups ?? []).find((g) => (g as Entry).key === group.key) as Entry | undefined
+	if (own) {
+		own.cadence = { id: group.cadence.id, options: { ...options } }
+		return tidy(next)
+	}
+	const list = (next.changeGroups ?? []) as Entry[]
+	let c = list.find((x) => x.key === group.key)
+	if (!c) {
+		c = { key: group.key }
+		list.push(c)
+	}
+	c.cadence = { id: group.cadence.id, options: { ...options } }
+	next.changeGroups = list
+	return tidy(next)
+}
+
+/** Put routines in the order given: each one's `order` is 10 × its place. */
+export const orderMembers = (changes: Changes, keysInOrder: readonly string[]): Changes =>
+	keysInOrder.reduce((acc, key, i) => setField(acc, key, "order", 10 * i), changes)
 
 /* ── when (A5) ───────────────────────────────────────────────────────── */
 
@@ -257,9 +353,26 @@ export function pickedOf(when: unknown, props: readonly Prop[]): Picked | null {
 	return null
 }
 
+/**
+ * A `{ on, in: [...] }` condition in words — _event · asked is one of Reply,
+ * Continue_ — or null when `when` is not that shape. A listed value that is
+ * an event's id reads by the event's display name; the picker cannot draw
+ * the list, so it stands as these words.
+ */
+export function inWords(when: unknown, props: readonly Prop[]): string | null {
+	if (!when || typeof when !== "object") return null
+	const w = when as Record<string, unknown>
+	if (typeof w.on !== "string" || !Array.isArray(w.in)) return null
+	const name = propWords(props.find((p) => p.path === w.on)?.name ?? w.on)
+	const values = w.in.map((v) => (typeof v === "string" && /^[^:]+:event\//.test(v) ? eventDisplayName(v) : String(v)))
+	return values.length ? `${name} is one of ${values.join(", ")}` : `${name} is none`
+}
+
 /** A condition in words — _world · weather is Storm_ — for the editor's list. */
 export function conditionWords(when: unknown, props: readonly Prop[]): string {
 	if (!when) return "Always"
+	const listed = inWords(when, props)
+	if (listed) return listed
 	const p = pickedOf(when, props)
 	if (!p) return "A condition this editor cannot show"
 	const label = COMPARISONS_BY_TYPE[p.prop.type].find((c) => c.key === p.comparison)?.label ?? p.comparison

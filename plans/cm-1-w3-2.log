@@ -1,0 +1,71 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.12 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/runtime/speakerMemory.reads.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-e15mYt/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/runtime/speakerMemory.reads.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/runtime/speakerMemory.reads.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/runtime/speakerMemory.reads.int.test.ts (15 tests | 2 failed) 1346ms
+     × the speaker reads the other line at the earlier date; the session and the narrator read as they did 99ms
+     × drops History days earlier than the bar, keeps the bar's own day, undated and Perpetual lore 38ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/speakerMemory.reads.int.test.ts > Remembers as of > the speaker reads the other line at the earlier date; the session and the narrator read as they did
+AssertionError: expected [ Array(1) ] to deeply equal [ StringMatching{…} ]
+
+- Expected
++ Received
+
+  [
+-   StringMatching /^Read as Mira remembers: Alt, /,
++   "Read as Mira Vale remembers: Alt, Year 1300",
+  ]
+
+ ❯ src/lib/server/pipelines/runtime/speakerMemory.reads.int.test.ts:270:41
+    268|    sorted([H.d1000, H.d1100, H.a1250])
+    269|   )
+    270|   expect(speakerMemoryReceiptsOf(mira)).toEqual([
+       |                                         ^
+    271|    expect.stringMatching(/^Read as Mira remembers: Alt, /)
+    272|   ])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/speakerMemory.reads.int.test.ts > Nothing before > drops History days earlier than the bar, keeps the bar's own day, undated and Perpetual lore
+AssertionError: expected [ Array(1) ] to deeply equal [ StringMatching{…} ]
+
+- Expected
++ Received
+
+  [
+-   StringMatching /^1 event before .*1100.* left out: Mira remembers nothing before it$/,
++   "1 event before Year 1100 left out: Mira Vale remembers nothing before it",
+  ]
+
+ ❯ src/lib/server/pipelines/runtime/speakerMemory.reads.int.test.ts:320:41
+    318|   expect(rows.some((r) => r.id === w.perpetual)).toBe(true)
+    319|   expect(rows.some((r) => r.id === w.secret)).toBe(true)
+    320|   expect(speakerMemoryReceiptsOf(rows)).toEqual([
+       |                                         ^
+    321|    expect.stringMatching(
+    322|     /^1 event before .*1100.* left out: Mira remembers nothing before …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 passed (15)
+   Start at  03:38:28
+   Duration  6.17s (transform 2.22s, setup 12ms, import 4.71s, tests 1.35s, environment 0ms)
+

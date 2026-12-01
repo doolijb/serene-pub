@@ -318,6 +318,189 @@ describe("a boot brings every shipped slug onto this build's declaration", () =>
 	}, 60_000)
 })
 
+describe("a shipped template reaches the Default config, and a second boot leaves it", () => {
+	it("Chat's Default resolves a template that prints the scenario, and boot twice changes nothing", async () => {
+		const SLUG = "core:spec/assistant-respond"
+		const fresh = await createTestDb()
+		const { bootstrapPipelines } = await import(
+			"$lib/server/pipelines/boot/bootstrap"
+		)
+		await bootstrapPipelines(fresh)
+
+		const snapshot = async () => {
+			const [specRow] = await fresh
+				.select()
+				.from(schema.pipelineSpecs)
+				.where(eq(schema.pipelineSpecs.slug, SLUG))
+			const [config] = await fresh
+				.select()
+				.from(schema.pipelineConfigs)
+				.where(eq(schema.pipelineConfigs.seedKey, `pipeline-default:${SLUG}`))
+			const versions = await fresh
+				.select()
+				.from(schema.pipelineSpecVersions)
+				.where(eq(schema.pipelineSpecVersions.specId, specRow.id))
+				.orderBy(asc(schema.pipelineSpecVersions.id))
+			const values = await fresh
+				.select()
+				.from(schema.pipelineConfigValues)
+				.where(eq(schema.pipelineConfigValues.configId, config.id))
+				.orderBy(asc(schema.pipelineConfigValues.id))
+			return { specRow, config, versions, values }
+		}
+
+		const first = await snapshot()
+		expect(first.specRow.activeVersionId).not.toBeNull()
+
+		const { declarations } = await import("$lib/server/pipelines/config/panel")
+		const { shippedConfigValuesOf } = await import(
+			"$lib/server/pipelines/config/named"
+		)
+		const decls = await declarations(fresh, first.specRow.activeVersionId!)
+		const shipped = await shippedConfigValuesOf(
+			fresh,
+			first.specRow.id,
+			SLUG,
+			first.specRow.activeVersionId!,
+			decls
+		)
+		const at = `mode.basic.prompt\u0000template\u0000`
+		const template = [...shipped.entries()].find(([k]) =>
+			k.startsWith(at)
+		)?.[1] as { source: string } | undefined
+		expect(template, "Chat's Basic layout resolves to a template").toBeTruthy()
+
+		await bootstrapPipelines(fresh)
+		const second = await snapshot()
+		expect(second.specRow.activeVersionId).toBe(first.specRow.activeVersionId)
+		expect(second.versions).toEqual(first.versions)
+		expect(second.values).toEqual(first.values)
+
+		expect(template!.source).toContain("{{#if scenario}}")
+
+		const agenticAt = `mode.agentic.tools.item.prompt\u0000template\u0000`
+		const agentic = [...shipped.entries()].find(([k]) =>
+			k.startsWith(agenticAt)
+		)?.[1] as { source: string } | undefined
+		expect(agentic, "Chat's Agentic layout resolves to a template").toBeTruthy()
+		expect(agentic!.source).toContain("{{#if scenario}}")
+	}, 60_000)
+
+	it("a copy of the Default keeps its own wording across the boot that refreshes the shipped one", async () => {
+		const SLUG = "core:spec/assistant-respond"
+		const NODES = ["mode.basic.prompt", "mode.agentic.tools.item.prompt"]
+		const BLOCK = "{{#if scenario}}\n\n{{{scenario}}}\n{{/if}}\n"
+		const fresh = await createTestDb()
+		const { bootstrapPipelines } = await import(
+			"$lib/server/pipelines/boot/bootstrap"
+		)
+		const { duplicateConfig } = await import(
+			"$lib/server/pipelines/config/named"
+		)
+		await bootstrapPipelines(fresh)
+
+		const [specRow] = await fresh
+			.select()
+			.from(schema.pipelineSpecs)
+			.where(eq(schema.pipelineSpecs.slug, SLUG))
+		const [config] = await fresh
+			.select()
+			.from(schema.pipelineConfigs)
+			.where(eq(schema.pipelineConfigs.seedKey, `pipeline-default:${SLUG}`))
+		const oldVersionId = specRow.activeVersionId!
+
+		// The previous build's wording: the same templates without the
+		// scenario block, in the default preset and in the shipped Default.
+		const withoutBlock = (value: unknown) => ({
+			...(value as { source: string }),
+			source: (value as { source: string }).source.replace(BLOCK, "")
+		})
+		const [preset] = await fresh
+			.select()
+			.from(schema.pipelinePresets)
+			.where(
+				and(
+					eq(schema.pipelinePresets.specVersionId, oldVersionId),
+					eq(schema.pipelinePresets.isDefault, true)
+				)
+			)
+		for (const nodeKey of NODES) {
+			const presetRows = await fresh
+				.select()
+				.from(schema.pipelinePresetValues)
+				.where(
+					and(
+						eq(schema.pipelinePresetValues.presetId, preset.id),
+						eq(schema.pipelinePresetValues.nodeKey, nodeKey),
+						eq(schema.pipelinePresetValues.slot, "template")
+					)
+				)
+			expect(presetRows).toHaveLength(1)
+			await fresh
+				.update(schema.pipelinePresetValues)
+				.set({ value: withoutBlock(presetRows[0].value) })
+				.where(eq(schema.pipelinePresetValues.id, presetRows[0].id))
+			const configRows = await fresh
+				.select()
+				.from(schema.pipelineConfigValues)
+				.where(
+					and(
+						eq(schema.pipelineConfigValues.configId, config.id),
+						eq(schema.pipelineConfigValues.nodeKey, nodeKey),
+						eq(schema.pipelineConfigValues.slot, "template")
+					)
+				)
+			expect(configRows).toHaveLength(1)
+			await fresh
+				.update(schema.pipelineConfigValues)
+				.set({ value: withoutBlock(configRows[0].value) })
+				.where(eq(schema.pipelineConfigValues.id, configRows[0].id))
+		}
+		await fresh
+			.update(schema.pipelineSpecVersions)
+			.set({ canonicalHash: "from-the-previous-build" })
+			.where(eq(schema.pipelineSpecVersions.id, oldVersionId))
+
+		const copy = await duplicateConfig(fresh, config.id, "My wording")
+		const wording = async (configId: number, nodeKey: string) => {
+			const [row] = await fresh
+				.select()
+				.from(schema.pipelineConfigValues)
+				.where(
+					and(
+						eq(schema.pipelineConfigValues.configId, configId),
+						eq(schema.pipelineConfigValues.nodeKey, nodeKey),
+						eq(schema.pipelineConfigValues.slot, "template")
+					)
+				)
+			return (row?.value as { source: string } | undefined)?.source
+		}
+		for (const nodeKey of NODES)
+			expect(await wording(copy.id, nodeKey)).not.toContain("{{#if scenario}}")
+		const copyBefore = await Promise.all(
+			NODES.map((n) => wording(copy.id, n))
+		)
+
+		await bootstrapPipelines(fresh)
+
+		const [after] = await fresh
+			.select()
+			.from(schema.pipelineSpecs)
+			.where(eq(schema.pipelineSpecs.slug, SLUG))
+		expect(after.activeVersionId).not.toBe(oldVersionId)
+		for (const nodeKey of NODES) {
+			expect(
+				await wording(config.id, nodeKey),
+				"the shipped Default takes the new wording"
+			).toContain("{{#if scenario}}")
+		}
+		expect(
+			await Promise.all(NODES.map((n) => wording(copy.id, n))),
+			"the copy keeps the wording it was made with"
+		).toEqual(copyBefore)
+	}, 60_000)
+})
+
 describe("receipts pin the document they ran", () => {
 	it("records the hash, resolved from the slug when the caller names none", async () => {
 		const { saveReceipt } = await import(

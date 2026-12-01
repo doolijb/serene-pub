@@ -52,6 +52,16 @@ describe("sessions:addGuest — error message enumeration (PGlite integration)",
 	test("a nonexistent user and an already-added guest return identical error text", async () => {
 		const { sessionsAddGuestHandler } = await import("./sessions")
 
+		// A pub where a member may add guests: accounts and Messages on, so
+		// the refusals compared are the add's own.
+		await testDb
+			.insert(schema.systemSettings)
+			.values({ id: 1, isAccountsEnabled: true, messagingEnabled: true })
+			.onConflictDoUpdate({
+				target: schema.systemSettings.id,
+				set: { isAccountsEnabled: true, messagingEnabled: true }
+			})
+
 		const owner = await makeUser("addguest-enum-owner")
 		const guest = await makeUser("addguest-enum-guest")
 		const [session] = await testDb
@@ -103,5 +113,64 @@ describe("sessions:addGuest — error message enumeration (PGlite integration)",
 
 		expect(res.success).toBe(false)
 		expect(res.error).toMatch(/only session owners/i)
+	})
+
+	test("with Messages off a member owner cannot add a guest and gets the Messages-off sentence; with them on the add lands; an administrator is not held to the switch", async () => {
+		const { sessionsAddGuestHandler } = await import("./sessions")
+		const { MESSAGING_OFF } = await import("$lib/shared/sockets/conversations")
+
+		const owner = await makeUser("addguest-msg-owner")
+		const admin = await makeUser("addguest-msg-admin")
+		const a = await makeUser("addguest-msg-a")
+		const b = await makeUser("addguest-msg-b")
+		const c = await makeUser("addguest-msg-c")
+		const [memberSession] = await testDb
+			.insert(schema.sessions)
+			.values({ userId: owner.id, isGroup: true })
+			.returning()
+		const [adminSession] = await testDb
+			.insert(schema.sessions)
+			.values({ userId: admin.id, isGroup: true })
+			.returning()
+		const set = async (messagingEnabled: boolean) => {
+			await testDb
+				.insert(schema.systemSettings)
+				.values({ id: 1, isAccountsEnabled: true, messagingEnabled })
+				.onConflictDoUpdate({
+					target: schema.systemSettings.id,
+					set: { isAccountsEnabled: true, messagingEnabled }
+				})
+		}
+		const socketOf = (id: number, isAdmin: boolean) =>
+			({ user: { id, isAdmin }, io: { to: () => ({ emit: () => {} }) } }) as any
+
+		await set(false)
+		const off = await sessionsAddGuestHandler.handler(
+			socketOf(owner.id, false),
+			{ sessionId: memberSession.id, guestUserId: a.id } as any,
+			noopEmit
+		)
+		expect(off.success).toBe(false)
+		expect(off.error).toBe(MESSAGING_OFF)
+		expect(
+			await testDb.query.sessionGuests.findMany({
+				where: (g, { eq }) => eq(g.sessionId, memberSession.id)
+			})
+		).toHaveLength(0)
+
+		const adminOff = await sessionsAddGuestHandler.handler(
+			socketOf(admin.id, true),
+			{ sessionId: adminSession.id, guestUserId: c.id } as any,
+			noopEmit
+		)
+		expect(adminOff.success).toBe(true)
+
+		await set(true)
+		const on = await sessionsAddGuestHandler.handler(
+			socketOf(owner.id, false),
+			{ sessionId: memberSession.id, guestUserId: b.id } as any,
+			noopEmit
+		)
+		expect(on.success).toBe(true)
 	})
 })

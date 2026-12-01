@@ -555,6 +555,14 @@ async function liftMember(args: {
 			validFromMessageId: null,
 			writeOrder: id,
 			retiredOrder: null,
+			// The lift writes no Memory: the owner sets one by hand.
+			remembersAsOfBranchId: null,
+			remembersAsOfYear: null,
+			remembersAsOfMonth: null,
+			remembersAsOfDay: null,
+			nothingBeforeYear: null,
+			nothingBeforeMonth: null,
+			nothingBeforeDay: null,
 			...converted.own,
 			nodeState: ((folded.nodeState as NodeState | undefined) ??
 				"active") as NodeState,

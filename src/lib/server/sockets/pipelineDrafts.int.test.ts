@@ -35,6 +35,7 @@ beforeAll(async () => {
 	process.env.SERENE_PUB_DATA_DIR = dataDir
 	const dbModule = await import("$lib/server/db")
 	testDb = dbModule.db as unknown as TestDb
+	await testDb.insert(schema.systemSettings).values({ id: 1 }).onConflictDoNothing()
 	const { bootstrapPipelines } = await import(
 		"$lib/server/pipelines/boot/bootstrap"
 	)
@@ -148,7 +149,7 @@ describe("shipped specs", () => {
 })
 
 describe("fork → draft → preview → publish", () => {
-	test("fork refuses a bad or reserved owner name", async () => {
+	test("fork refuses a bad or reserved owner slug", async () => {
 		const { pipelinesFork } = await import("./pipelineDrafts")
 		for (const ownerSlug of ["core", "Acme", "a..b", ""]) {
 			const res: any = await pipelinesFork.handler(
@@ -164,6 +165,28 @@ describe("fork → draft → preview → publish", () => {
 			() => {}
 		)
 		expect(bad.error).toBeTruthy()
+	}, 60_000)
+
+	test("fork refuses an owner slug an installed plugin uses", async () => {
+		const { pipelinesFork } = await import("./pipelineDrafts")
+		await testDb.insert(schema.plugins).values({
+			pluginId: "plug.owner",
+			name: "Plug",
+			version: "1.0.0",
+			bundleSource: "// none",
+			bundleHash: "pgn1",
+			enabled: false,
+			manifest: {} as any
+		})
+		const res: any = await pipelinesFork.handler(
+			asAdmin(),
+			{ slug: STORY_RESPOND_SPEC_ID, ownerSlug: "plug.owner", name: "plug-reply", label: "Plug reply" },
+			() => {}
+		)
+		expect(res.error).toBe(
+			"'plug.owner' is an installed plugin's name — a pipeline made here needs an owner slug no plugin uses."
+		)
+		expect(await specRow("plug.owner:spec/plug-reply")).toBeUndefined()
 	}, 60_000)
 
 	test("fork copies the active version, derived_from set, actions dropped", async () => {

@@ -166,18 +166,16 @@ describe("creation as a run (24 §12)", () => {
 		expect(dispatched).toBeNull()
 	}, 120_000)
 
-	test("member events route to the genre's turn-order spec (PLAN-turn-order §4.5)", async () => {
+	// Moved 2026-11-18 (tc-1d): member events raise Turn order asked and the genre's default option answers it; nothing is registered on `member-added`. (was `member-added` resolving the turn-order spec)
+	test("the ask a member event raises routes to the genre's turn-order spec (PLAN-turn-order §4.5)", async () => {
 		const { resolveSessionEventSpec } = await import(
 			"$lib/server/pipelines/runtime/sessionEvents"
 		)
-		// Chat binds its turn-order spec on every one of the nine events a
-		// cast genre recomputes on (§4.5), including a row landing — the
-		// create floor never answers one, and this is the seam that says so.
 		expect(
 			await resolveSessionEventSpec(
 				db,
 				"core:genre/story",
-				"core:event/member-added@1"
+				"core:event/turn-order-asked@1"
 			)
 		).toBe("core:spec/story-turn-order")
 	}, 120_000)

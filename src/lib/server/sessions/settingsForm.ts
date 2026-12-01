@@ -57,6 +57,7 @@ import {
 	getDefinition,
 	i18nText,
 	isModelPlumbing,
+	isVisible,
 	isSettingDecision,
 	jsonFieldByteCap,
 	jsonFieldFindings,
@@ -67,19 +68,26 @@ import {
 	type EffectiveRegistration,
 	type FieldDecl,
 	type RegistrationDecl,
+	type RoutineCaps,
 	undescribedSettingParts,
 	type SettingValue
 } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
 import { registrationScopeWhere } from "$lib/server/pipelines/registrations/rows"
 import {
+	readAloudAbsentSentence,
+	readAloudRegistrationStateIn
+} from "$lib/server/pipelines/registrations/readAloudRegistration"
+import {
 	SPEECH_FIELD_KEYS,
 	parseSpeechEnvoyFieldKey,
 	speechEnvoyFieldKey,
 	readEnvoySpeech
 } from "$lib/shared/sessions/speechSettings"
+import { humanizeName, nameInWords } from "$lib/shared/pipelines/nameInWords"
 import { checkSessionAccess } from "$lib/server/utils/sessionAccess"
 import { writeGenreFields, writeRigour } from "$lib/server/sessions/settingsWrite"
+import { autoAdvanceOf, oldManualOf } from "$lib/server/sessions/turnControlsMapping"
 
 type Form = Sockets.Sessions.SettingsForm.Response
 type Group = Sockets.Sessions.SettingsForm.Group
@@ -87,6 +95,7 @@ type Field = Sockets.Sessions.SettingsForm.Field
 type Address = Sockets.Sessions.SettingsForm.Address
 type Layer = Sockets.Sessions.SettingsForm.Layer
 type Routine = Sockets.Sessions.SettingsForm.Routine
+type RoutineGroup = Sockets.Sessions.SettingsForm.RoutineGroup
 
 /** A refusal in a sentence a person can act on. */
 export class SettingRefusal extends Error {}
@@ -114,6 +123,12 @@ export function addressId(a: Address): string {
 			return JSON.stringify(["pipeline", a.registrationKey, a.nodeKey, a.slot, a.path])
 		case "routine":
 			return JSON.stringify(["routine", a.registrationKey, a.field])
+		case "turnOrderOption":
+			return JSON.stringify(["turnOrderOption"])
+		case "routineGroup":
+			return JSON.stringify(["routineGroup", a.groupKey, a.field])
+		case "idleRun":
+			return JSON.stringify(["idleRun", a.field])
 	}
 }
 
@@ -124,7 +139,7 @@ interface Located {
 	/** Called before a write is accepted — the door for a routine's own row. */
 	check?: (db: Db, value: unknown | null) => Promise<string | null>
 	/** Genre fields: the write is a `session-updated` naming `genreFields` (🚧 `rigour`: the column). */
-	changes?: "genreFields" | "registrations" | "rigour"
+	changes?: "genreFields" | "registrations" | "rigour" | "turnOrderOption" | "idleRun"
 }
 
 interface Built {
@@ -134,8 +149,8 @@ interface Built {
 
 const text = (v: unknown, fallback = ""): string => i18nText(v as never) ?? (typeof v === "string" ? v : fallback)
 
-const humanize = (key: string) =>
-	key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase())
+const humanize = humanizeName
+const specHeading = nameInWords
 
 /** A FieldDecl's control, members and bounds, as the form carries them. */
 function controlOf(decl: FieldDecl): Pick<Field, "control" | "members" | "min" | "max" | "maxBytes" | "jsonSchema"> {
@@ -239,13 +254,136 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stri
 const sourceOf = (from: string): Layer =>
 	from === "declaration" ? "declaration" : (["author", "genre", "preset", "session"].includes(from) ? from : "session") as Layer
 
+/* ── the Turn order control ──────────────────────────────────────────── */
+
+type SessionRegistrationsOf = NonNullable<Awaited<ReturnType<typeof import("$lib/server/pipelines/registrations/resolve").effectiveRegistrations>>>
+
+type TurnOrderState = {
+	event: string
+	offered: EffectiveRegistration[]
+	defaultKey: string | null
+	running: EffectiveRegistration | null
+	/** Who brought each offered option, by key. */
+	bringers: ReadonlyMap<string, import("$lib/server/pipelines/registrations/resolve").TurnOrderOptionBringer>
+	/** The display name of each plugin that brought an option, by plugin id; read only when one did. */
+	pluginNames: ReadonlyMap<string, string>
+}
+
+/** The heading of the options made on this pub: an administrator's preset rows only. A genre's own turn orders carry no heading, whoever made the genre. */
+const PUB_TURN_ORDER_GROUP = "Made on this pub"
+
+/** The heading of a plugin's options when its row is gone or it has no display name. 🚧 provisional copy */
+const UNKNOWN_PLUGIN_GROUP = "A plugin"
+
+/**
+ * The options offered on Turn order asked and the one that runs, read once
+ * for the form; null where fewer than two are offered.
+ */
+async function turnOrderState(
+	db: Db,
+	sessionId: number,
+	resolved: SessionRegistrationsOf | null
+): Promise<TurnOrderState | null> {
+	if (!resolved) return null
+	const [{ onEvent, registrationsOn, turnOrderOptionBringerOf }, { coreEvents, eventIdOf }] = await Promise.all([
+		import("$lib/server/pipelines/registrations/resolve"),
+		import("@serene-pub/sdk")
+	])
+	const event = eventIdOf(coreEvents.turnOrderAsked)
+	const offered = onEvent(resolved.effective, event)
+	if (offered.length < 2) return null
+	const defaultKey = offered.find((r) => r.default === true)?.key ?? null
+	const { run } = await registrationsOn(db, sessionId, event, { resolved })
+	const bringers = new Map(offered.map((r) => [r.key, turnOrderOptionBringerOf(resolved.rows, r.key)] as const))
+	const pluginIds = new Set<string>()
+	for (const b of bringers.values()) if (b.by === "plugin") pluginIds.add(b.pluginId)
+	const pluginNames = new Map<string, string>()
+	if (pluginIds.size)
+		for (const p of await db
+			.select({ pluginId: schema.plugins.pluginId, name: schema.plugins.name })
+			.from(schema.plugins)
+			.where(inArray(schema.plugins.pluginId, [...pluginIds])))
+			// A plugin installed without a display name stores its id as its name: an id is never a heading.
+			if (p.name.trim() && p.name !== p.pluginId) pluginNames.set(p.pluginId, p.name)
+	return { event, offered, defaultKey, running: run[0] ?? null, bringers, pluginNames }
+}
+
+/**
+ * **Turn order** — who is prepared to speak next, and in what order: the
+ * session's choice among the registrations on Turn order asked. Offered
+ * only where there is a choice (two or more), to the owner and to an
+ * administrator in their own session, whatever Show advanced controls says.
+ * The value is read where the stored choice is read (`registrationsOn`);
+ * the default option is what a reset gives. A session left in an old stored
+ * shape that reads as an option other than the default (one the stored-data
+ * pass leaves and lists at boot, its column null) is offered no control: it
+ * runs what it ran.
+ */
+async function turnOrderField(
+	session: typeof schema.sessions.$inferSelect,
+	turnOrder: TurnOrderState | null,
+	names: ReadonlyMap<string, string>,
+	located: Map<string, Located>,
+	group: string | undefined
+): Promise<Field | null> {
+	if (!turnOrder) return null
+	const { offered, defaultKey, running, bringers, pluginNames } = turnOrder
+	const current = running?.key ?? null
+	// Labels fall back by position in registration order, whatever the group.
+	const options = offered.map((r, i) => ({
+		key: r.key,
+		label: text(r.label) || names.get(r.pipeline) || `Turn order ${i + 1}`,
+		by: bringers.get(r.key) ?? ({ by: "genre" } as const)
+	}))
+	const ofGenre = options.filter((o) => o.by.by === "genre").map(({ key, label }) => ({ key, label }))
+	const ofPub = options
+		.filter((o) => o.by.by === "pub")
+		.map(({ key, label }) => ({ key, label, group: PUB_TURN_ORDER_GROUP }))
+	const byPlugin = new Map<string, { key: string; label: string }[]>()
+	for (const o of options)
+		if (o.by.by === "plugin") byPlugin.set(o.by.pluginId, [...(byPlugin.get(o.by.pluginId) ?? []), { key: o.key, label: o.label }])
+	const ofPlugins = [...byPlugin]
+		.map(([id, list]) => ({ id, heading: pluginNames.get(id) ?? UNKNOWN_PLUGIN_GROUP, list }))
+		.sort((a, b) => a.heading.localeCompare(b.heading) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+		.flatMap((g, n) => g.list.map(({ key, label }) => ({ key, label, group: g.heading, groupKey: `plugin-${n + 1}` })))
+	const members = [...ofGenre, ...ofPlugins, ...ofPub]
+	if (!session.turnOrderOption && current !== defaultKey) return null
+	const address: Address = { kind: "turnOrderOption" }
+	const field: Field = {
+		id: addressId(address),
+		address,
+		label: "Turn order",
+		description: "Who is prepared to speak next, and in what order.",
+		...(group ? { group } : {}),
+		control: "enum",
+		members,
+		value: current,
+		inherited: defaultKey,
+		source: session.turnOrderOption ? "session" : "genre",
+		reach: "owner",
+		editable: true
+	}
+	located.set(field.id, {
+		field,
+		changes: "turnOrderOption",
+		write: async (tx, value) => {
+			const { setTurnOrderOption } = await import("$lib/server/sessions/settings")
+			const { error } = await setTurnOrderOption(tx, session.id, value === null || value === defaultKey ? null : String(value))
+			if (error) throw new SettingRefusal(`${error} Nothing was saved.`)
+		}
+	})
+	return field
+}
+
 /* ── the genre's group ───────────────────────────────────────────────── */
 
 async function genreGroup(
 	db: Db,
 	session: typeof schema.sessions.$inferSelect,
 	viewer: SettingsViewer,
-	located: Map<string, Located>
+	located: Map<string, Located>,
+	turnOrderState: TurnOrderState | null,
+	names: ReadonlyMap<string, string>
 ): Promise<Group | null> {
 	const { getSessionGenre, STANDARD_GENRE_ID } = await import("$lib/server/pipelines/entities/sessionGenres")
 	const { genreSettingsCascade } = await import("$lib/server/sessions/exposure")
@@ -265,23 +403,56 @@ async function genreGroup(
 		stored,
 		stage: "session"
 	})
+	/**
+	 * Auto-advance is a switch (`autoAdvance`, a boolean) and, in a genre that
+	 * declares it, how far it runs (`autoAdvanceRuns`). The form shows the
+	 * stored value through `autoAdvanceOf`, the one reading, so no stored shape
+	 * is shown as invalid. ⏳ The old strings `off` · `next` · `round` and an old
+	 * Manual turn order are read here for what the stored-data pass never
+	 * converts: the sessions it leaves and lists at boot, and a plugin preset's
+	 * settings, projected as declared.
+	 */
+	const aa = settings.find((x) => x.key === "autoAdvance")
+	const runs = settings.find((x) => x.key === "autoAdvanceRuns")
+	const manual = aa ? await oldManualOf(db, { sessionId: session.id, genreId }) : false
+	const nowAA = autoAdvanceOf(aa?.value, runs?.value, { manual })
+	const inhAA = autoAdvanceOf(aa?.inherited, runs?.inherited)
+	const presented = (s: (typeof settings)[number]): { value: unknown; inherited: unknown } =>
+		s.key === "autoAdvance"
+			? { value: nowAA.on, inherited: inhAA.on }
+			: s.key === "autoAdvanceRuns"
+				? { value: nowAA.runs ?? s.value, inherited: inhAA.runs ?? s.inherited }
+				: { value: s.value, inherited: s.inherited }
+	const shown: Record<string, unknown> = {}
+	for (const x of settings) shown[x.key] = presented(x).value
+	/** The extent is presented locked only while the switch is locked at an old string; a locked `true` leaves it open. */
+	const extentLockedAt =
+		aa?.lockedAt && (aa.value === "off" || aa.value === "next" || aa.value === "round") ? (aa.lockedAt as Layer) : undefined
+	const turnOrder = await turnOrderField(session, turnOrderState, names, located, (declared.autoAdvance as FieldDecl | undefined)?.group)
 	const fields: Field[] = []
 	for (const s of settings) {
 		const ownerVisible = s.reach === "owner"
 		if (!viewer.isAdmin && !ownerVisible) continue
-		const editable = viewer.isAdmin ? !s.lockedAt && !s.fixed : s.ownerSees
+		if (turnOrder && s.key === "autoAdvance") fields.push(turnOrder)
+		// A field whose `showIf` is not met is sent marked, so the client can draw it the moment the switch it depends on moves; it is never located, so it cannot be written while hidden.
+		const showIfUnmet = !isVisible(s.decl as FieldDecl, shown)
+		const { value: shownValue, inherited: shownInherited } = presented(s)
+		const extentLocked = s.key === "autoAdvanceRuns" && extentLockedAt !== undefined
+		const lockedAt = extentLocked ? extentLockedAt : (s.lockedAt as Layer | undefined)
+		const editable = extentLocked ? false : viewer.isAdmin ? !s.lockedAt && !s.fixed : s.ownerSees
 		const address: Address = { kind: "genre", key: s.key }
 		const field: Field = {
 			id: addressId(address),
 			address,
 			label: text((s.decl as { label?: unknown }).label, humanize(s.key)),
+			...((s.decl as { group?: string }).group ? { group: (s.decl as { group?: string }).group } : {}),
 			...(text((s.decl as { description?: unknown }).description) ? { description: text((s.decl as { description?: unknown }).description) } : {}),
 			...controlOf(s.decl),
 			// The narrator's cadence: an older boolean reads as its key (item 7, 2026-11-04).
-			value: s.key === NARRATOR_CADENCE_FIELD_KEY ? narratorCadenceKey(s.value) : s.value,
-			inherited: s.key === NARRATOR_CADENCE_FIELD_KEY ? narratorCadenceKey(s.inherited) : s.inherited,
+			value: s.key === NARRATOR_CADENCE_FIELD_KEY ? narratorCadenceKey(shownValue) : shownValue,
+			inherited: s.key === NARRATOR_CADENCE_FIELD_KEY ? narratorCadenceKey(shownInherited) : shownInherited,
 			source: sourceOf(s.from),
-			...(s.lockedAt ? { lockedAt: s.lockedAt as Layer } : {}),
+			...(lockedAt ? { lockedAt } : {}),
 			reach: s.reach,
 			...(s.fixed ? { fixed: true as const } : {}),
 			// ★E-2: a declared fold, or a user-facing field without purpose, group or reach (the compiler's warning).
@@ -289,10 +460,13 @@ async function genreGroup(
 				? { advanced: true as const }
 				: {}),
 			editable,
+			...(showIfUnmet ? { showIfUnmet: true as const } : {}),
 			...(editable
 				? {}
 				: {
-						readOnlyReason: s.fixed
+						readOnlyReason: extentLocked
+							? `Set by the session's ${extentLockedAt === "preset" ? "preset" : "genre"}.`
+							: s.fixed
 							? "Chosen when the session started; the rules a session plays do not change."
 							: s.lockedAt
 								? `Set by the session's ${s.lockedAt === "preset" ? "preset" : "genre"}.`
@@ -300,7 +474,7 @@ async function genreGroup(
 					})
 		}
 		fields.push(field)
-		if (!editable) continue
+		if (showIfUnmet || !editable) continue
 		/**
 		 * How strict is a column, changeable mid-session unless a layer locks
 		 * it (PLAN-rulesets §21; main-session ruling 2026-10-20): one of the
@@ -343,6 +517,27 @@ async function genreGroup(
 				// from its widget meanwhile keeps its value).
 				await tx.transaction(async (t: Db) => {
 					await writeGenreFields(t, session.id, (cur) => {
+						if (s.key === "autoAdvance" || s.key === "autoAdvanceRuns") {
+							// The two Auto-advance keys store the new shape, always explicitly: an
+							// inherited old string is mapped by the reader, so equality with it
+							// means nothing. ⏳ An old string (`next` · `round`) that would win over
+							// the extent becomes the boolean it meant (for a session the stored-data
+							// pass leaves, or under a plugin preset's declared string).
+							const was = aa?.value
+							const oldString = was === "next" || was === "round"
+							if (s.key === "autoAdvance") {
+								if (value === null) delete cur.autoAdvance
+								else {
+									cur.autoAdvance = value
+									if (oldString && runs && cur.autoAdvanceRuns === undefined) cur.autoAdvanceRuns = was
+								}
+							} else if (value === null) delete cur.autoAdvanceRuns
+							else {
+								cur.autoAdvanceRuns = value
+								if (typeof cur.autoAdvance !== "boolean" || oldString) cur.autoAdvance = nowAA.on
+							}
+							return cur
+						}
 						if (value === null || same(value, s.inherited)) delete cur[s.key]
 						else cur[s.key] = value
 						return cur
@@ -351,6 +546,7 @@ async function genreGroup(
 			}
 		})
 	}
+	if (turnOrder && !fields.includes(turnOrder)) fields.unshift(turnOrder)
 	if (!fields.length) return null
 	return { kind: "genre", id: "genre", heading: genre?.name ?? "Genre", fields }
 }
@@ -890,7 +1086,7 @@ async function pipelineGroup(
 			const callName =
 				callPlan.calls.length >= 2 && callIndex >= 0
 					? callHeadings[callIndex]!
-					: i18nText((node?.expose as { label?: unknown } | null)?.label as never) || at.name
+					: i18nText((node?.expose as { label?: unknown } | null)?.label as never) || specHeading(at.name, at.slug)
 			const field: Field = {
 				id: addressId(address),
 				address,
@@ -958,7 +1154,7 @@ async function pipelineGroup(
 	return {
 		kind: "registration",
 		id: at.slug,
-		heading: text(input.regs[0]?.label) || at.name,
+		heading: text(input.regs[0]?.label) || specHeading(at.name, at.slug),
 		pipeline: at.slug,
 		registrationKeys: keys,
 		triggers: [
@@ -1048,9 +1244,15 @@ async function routinesGroup(
 		db,
 		resolved.effective.filter((r) => r.trigger.family === "routine").map((r) => r.pipeline)
 	).catch(() => new Map<string, string>())
+	// A declared routine group is one unit; a routine in none is a group of one (RG2).
+	const { declaredGroupsOf, routineUnitsOf } = await import("$lib/server/pipelines/routines/evaluate")
+	const declared = await declaredGroupsOf(db, resolved)
+	const units = routineUnitsOf(resolved.effective, declared?.groups)
+	const groupOf = new Map((declared?.groups ?? []).map((g) => [g.key, g]))
 	for (const r of resolved.effective) {
 		if (r.trigger.family !== "routine") continue
-		const ref = r.trigger.cadence as CadenceRef
+		const inGroup = r.group !== undefined ? groupOf.get(r.group) : undefined
+		const ref = (inGroup ? inGroup.cadence : r.trigger.cadence) as CadenceRef
 		const def = getCadence(ref.id) as
 			| { i18n?: { name?: unknown }; options?: Record<string, FieldDecl> }
 			| undefined
@@ -1112,7 +1314,7 @@ async function routinesGroup(
 		// cadence choice the owner makes, on a routine its preset runs on one
 		// of the two (Story's reckoning). A session change row's `trigger_ref`.
 		const { TURN_OR_ROUND_CADENCES } = await import("$lib/server/pipelines/registrations/resolve")
-		if (TURN_OR_ROUND_CADENCES.includes(offeredRef.id))
+		if (!inGroup && TURN_OR_ROUND_CADENCES.includes(offeredRef.id))
 			routineField(
 				"cadence",
 				"When it runs",
@@ -1160,7 +1362,7 @@ async function routinesGroup(
 		// A JSON option (`where`, `when`, `at`, the jump ceiling) is shown, not
 		// typed; an event to listen to is a choice among the session's events
 		// (lane 7: no free-text ids).
-		for (const [opt, decl] of Object.entries(def?.options ?? {})) {
+		for (const [opt, decl] of Object.entries(inGroup ? {} : (def?.options ?? {}))) {
 			const fmt = decl as FieldDecl & { format?: string }
 			const control: Pick<Field, "control" | "members" | "min" | "max"> =
 				fmt.format === "json" || fmt.type === "object"
@@ -1189,18 +1391,19 @@ async function routinesGroup(
 				text((decl as { description?: unknown }).description) || undefined
 			)
 		}
-		routineField(
-			"allowStacking",
-			"Allow stacking",
-			{ control: "boolean" },
-			r.allowStacking ?? false,
-			offered?.allowStacking ?? false,
-			layerStating(resolved.rows, r.key, has("allowStacking")) ?? "declaration",
-			true,
-			(v) => () => ({ allowStacking: (v as boolean | null) ?? null }),
-			"When on, a firing while this routine already has one waiting queues another; when off, it is skipped."
-		)
-		if (cadenceClock(ref) === "system") {
+		if (!inGroup)
+			routineField(
+				"allowStacking",
+				"Allow stacking",
+				{ control: "boolean" },
+				r.allowStacking ?? false,
+				offered?.allowStacking ?? false,
+				layerStating(resolved.rows, r.key, has("allowStacking")) ?? "declaration",
+				true,
+				(v) => () => ({ allowStacking: (v as boolean | null) ?? null }),
+				"When on, a firing while this routine already has one waiting queues another; when off, it is skipped."
+			)
+		if (!inGroup && cadenceClock(ref) === "system") {
 			const capField = (k: "idleTimeoutMinutes" | "maxRunsInRow", label: string, description: string) =>
 				routineField(
 					k,
@@ -1228,11 +1431,311 @@ async function routinesGroup(
 			...(purposes.get(r.pipeline) ? { purpose: purposes.get(r.pipeline)! } : {}),
 			cadence: { id: ref.id, name: text(def?.i18n?.name, ref.id), options: { ...(ref.options ?? {}) } },
 			mode: (r.mode ?? "full") as Routine["mode"],
+			...(inGroup ? { group: inGroup.key } : {}),
 			fields
 		})
 	}
 	if (!routines.length) return null
-	return { kind: "routines", id: "routines", heading: "Routines", fields: [], routines }
+	const fields: Field[] = []
+	const routineGroups: RoutineGroup[] = []
+	for (const unit of units) {
+		if (!unit.declared || !unit.members.some((m) => (m.mode ?? "full") !== "off")) continue
+		routineGroups.push(await routineGroupRow(db, session, viewer, resolved, declared!, unit.key, unit.members, caps, located))
+	}
+	// 🚧 Keep running while nobody is playing — only where a group is on the system clock.
+	if (units.some((u) => cadenceClock(u.cadence) === "system")) await keepRunningFields(db, session, caps, located, fields)
+	return {
+		kind: "routines",
+		id: "routines",
+		heading: "Routines",
+		fields,
+		routines,
+		...(routineGroups.length ? { routineGroups } : {})
+	}
+}
+
+type Resolved = NonNullable<Awaited<ReturnType<typeof import("$lib/server/pipelines/registrations/resolve").effectiveRegistrations>>>
+type GroupRowsOf = NonNullable<Awaited<ReturnType<typeof import("$lib/server/pipelines/routines/evaluate").declaredGroupsOf>>>
+
+/**
+ * A declared routine group as its row draws it (RG2): one cadence, one set of
+ * limits, one way of running for every routine in it. When it runs is anyone
+ * with the settings'; its cadence options, Allow stacking, run limit and Run
+ * its routines are administrators' (R36). Every write is one change row at
+ * the session's scope, checked at the door first.
+ */
+async function routineGroupRow(
+	db: Db,
+	session: typeof schema.sessions.$inferSelect,
+	viewer: SettingsViewer,
+	resolved: Resolved,
+	declared: GroupRowsOf,
+	groupKey: string,
+	members: readonly EffectiveRegistration[],
+	caps: RoutineCaps,
+	located: Map<string, Located>
+): Promise<RoutineGroup> {
+	const { mergeGroupLayers, TURN_OR_ROUND_CADENCES } = await import("$lib/server/pipelines/registrations/resolve")
+	const { upsertGroupRow, groupRowsAt } = await import("$lib/server/pipelines/registrations/groupRows")
+	const { baseKeyOf, scopeColumns } = await import("$lib/server/pipelines/registrations/rows")
+	const { labelNameOf } = await import("$lib/server/pipelines/routines/evaluate")
+	type Row = typeof schema.routineGroups.$inferSelect
+	const g = declared.groups.find((x) => x.key === groupKey)!
+	const at = (kind: string) => declared.rows.filter((r) => r.scopeKind === kind)
+	const mine = (rows: readonly Row[]) => rows.filter((r) => baseKeyOf(r.key) === groupKey)
+	const sessionRow = mine(at("session"))[0]
+	const withoutSession = mergeGroupLayers({ genre: at("genre"), preset: at("preset"), session: [] }).find((x) => x.key === groupKey) ?? g
+	const ref = g.cadence as CadenceRef
+	const inheritedRef = withoutSession.cadence as CadenceRef
+	const def = getCadence(ref.id) as { i18n?: { name?: unknown }; options?: Record<string, FieldDecl> } | undefined
+	const stated = (pick: (row: Row) => boolean): Layer =>
+		mine(at("session")).some(pick) ? "session" : mine(at("preset")).some(pick) ? "preset" : "genre"
+	const fields: Field[] = []
+	/** The session's change row for this group as a write of `field` would leave it. */
+	const rowAfter = (existing: Row | undefined, field: string, v: unknown): Row => {
+		const base = (existing ?? { ...scopeColumns({ kind: "session", sessionId: session.id }), key: groupKey, isChange: true, cadenceId: null, cadenceOptions: null, label: null, when: null, allowStacking: null, caps: null, run: null, state: null, origin: "" }) as Row
+		const next = { ...base } as Row
+		if (field === "cadence") next.cadenceId = (v as string | null) ?? null
+		else if (field.startsWith("cadence.")) {
+			const opt = field.slice("cadence.".length)
+			const cur = { ...((base.cadenceOptions ?? {}) as Record<string, unknown>) }
+			if (v === null) delete cur[opt]
+			else cur[opt] = v
+			next.cadenceOptions = (Object.keys(cur).length ? cur : null) as never
+		} else if (field === "allowStacking") next.allowStacking = (v as boolean | null) ?? null
+		else if (field === "idleTimeoutMinutes" || field === "maxRunsInRow") {
+			const cur = { ...((base.caps ?? {}) as Record<string, unknown>) }
+			if (v === null) delete cur[field]
+			else cur[field] = v
+			next.caps = (Object.keys(cur).length ? cur : null) as never
+		} else if (field === "run") next.run = (v as string | null) ?? null
+		return next
+	}
+	const groupField = (
+		field: string,
+		label: string,
+		control: Pick<Field, "control" | "members" | "min" | "max">,
+		value: unknown,
+		inherited: unknown,
+		source: Layer,
+		adminOnly: boolean,
+		description?: string
+	) => {
+		if (adminOnly && !viewer.isAdmin) return
+		const address: Address = { kind: "routineGroup", groupKey, field }
+		const f: Field = {
+			id: addressId(address),
+			address,
+			label,
+			...(description ? { description } : {}),
+			...control,
+			value,
+			inherited,
+			source,
+			reach: adminOnly ? "admin" : "owner",
+			editable: true
+		}
+		fields.push(f)
+		const after = (v: unknown | null) => rowAfter(sessionRow, field, v === null || same(v, inherited) ? null : v)
+		located.set(f.id, {
+			field: f,
+			changes: "registrations",
+			write: async (tx, v) => {
+				// Read inside the transaction: the row it patches is the one stored now.
+				const stored = mine(await groupRowsAt(tx, { kind: "session", sessionId: session.id }))[0]
+				const next = rowAfter(stored, field, v === null || same(v, inherited) ? null : v)
+				await upsertGroupRow(tx, {
+					...scopeColumns({ kind: "session", sessionId: session.id }),
+					key: groupKey,
+					isChange: true,
+					cadenceId: next.cadenceId,
+					cadenceOptions: next.cadenceOptions,
+					label: next.label,
+					when: next.when,
+					allowStacking: next.allowStacking,
+					caps: next.caps,
+					run: next.run,
+					origin: stored ? stored.origin : viewer.isAdmin ? "admin" : "owner"
+				})
+			},
+			check: async (tx, v) => {
+				// The door, on the group as this write would leave it, with the routines under it.
+				const rows = [...at("session").filter((r) => baseKeyOf(r.key) !== groupKey), after(v)]
+				const next = mergeGroupLayers({ genre: at("genre"), preset: at("preset"), session: rows }).find((x) => x.key === groupKey)
+				if (!next) return null
+				const decls = members.map((m) => {
+					const { origin: _o, changedBy: _c, ...decl } = m
+					return decl as unknown as RegistrationDecl
+				})
+				const { registrationDoor, doorSentence } = await import("$lib/server/pipelines/registrations/door")
+				const verdict = await registrationDoor(tx, decls, {
+					layer: "this session",
+					genreId: resolved.genreId,
+					sessionId: session.id,
+					groups: [next]
+				})
+				return verdict.errors.length ? doorSentence(verdict.errors) : null
+			}
+		})
+	}
+	if (TURN_OR_ROUND_CADENCES.includes(inheritedRef.id))
+		groupField(
+			"cadence",
+			"When it runs",
+			{
+				control: "enum",
+				members: TURN_OR_ROUND_CADENCES.map((id) => {
+					const d = getCadence(id) as { i18n?: { name?: unknown; description?: unknown } } | undefined
+					return {
+						key: id,
+						label: text(d?.i18n?.name, id),
+						...(d?.i18n?.description ? { description: text(d.i18n.description) } : {})
+					}
+				})
+			},
+			ref.id,
+			inheritedRef.id,
+			stated((r) => !!r.cadenceId),
+			false
+		)
+	for (const [opt, decl] of Object.entries(def?.options ?? {})) {
+		const fmt = decl as FieldDecl & { format?: string }
+		const control: Pick<Field, "control" | "members" | "min" | "max"> =
+			fmt.format === "json" || fmt.type === "object"
+				? { control: "json" }
+				: opt === "event" && ref.id === coreCadences.onEvent.id
+					? { control: "enum", members: sessionEventMembers() }
+					: controlOf(decl)
+		groupField(
+			`cadence.${opt}`,
+			text((decl as { label?: unknown }).label, humanize(opt)),
+			control,
+			ref.options?.[opt] ?? decl.default,
+			inheritedRef.options?.[opt] ?? decl.default,
+			stated((r) => !!r.cadenceOptions && opt in (r.cadenceOptions as object)),
+			true,
+			text((decl as { description?: unknown }).description) || undefined
+		)
+	}
+	groupField(
+		"allowStacking",
+		"Allow stacking",
+		{ control: "boolean" },
+		g.allowStacking ?? false,
+		withoutSession.allowStacking ?? false,
+		stated((r) => r.allowStacking != null),
+		true,
+		"When on, a firing while this group already has one waiting queues another; when off, it is skipped."
+	)
+	if (cadenceClock(ref) === "system") {
+		const capField = (k: "idleTimeoutMinutes" | "maxRunsInRow", label: string, description: string) =>
+			groupField(
+				k,
+				label,
+				{ control: "integer", min: 1, ...(caps[k] != null ? { max: caps[k] } : {}) },
+				g.caps?.[k] ?? caps[k] ?? null,
+				withoutSession.caps?.[k] ?? caps[k] ?? null,
+				stated((r) => (r.caps as Record<string, unknown> | null)?.[k] != null),
+				true,
+				description
+			)
+		capField("idleTimeoutMinutes", "Idle cron timeout (minutes)", "How long the session may go without anyone's interaction before this group stops running.")
+		capField("maxRunsInRow", "Most cron runs in a row", "How many times this group may run since the last interaction.")
+	}
+	groupField(
+		"run",
+		"Run its routines",
+		{
+			control: "enum",
+			members: [
+				{ key: "sequential", label: "One after another", description: "Each routine finishes, or waits for review, before the next one starts." },
+				{
+					key: "parallel",
+					label: "Side by side",
+					description:
+						"All start at once, which is faster only where the model server takes more than one call at a time; what they write lands in the listed order, but two routines that both change state belong one after another."
+				}
+			]
+		},
+		g.run ?? "sequential",
+		withoutSession.run ?? "sequential",
+		stated((r) => r.run === "sequential" || r.run === "parallel"),
+		true
+	)
+	return {
+		key: groupKey,
+		label: labelNameOf(g.label) ?? humanize(groupKey),
+		cadence: { id: ref.id, name: text(def?.i18n?.name, ref.id), options: { ...(ref.options ?? {}) } },
+		run: g.run ?? "sequential",
+		fields
+	}
+}
+
+/**
+ * 🚧 Keep running while nobody is playing (`sessions.idle_run_minutes`; null is
+ * off, n ≥ 1 is on for at most n minutes). Switching it on stores the lower of
+ * the owner's own limit and the system's. The owner's, never advanced.
+ */
+async function keepRunningFields(
+	db: Db,
+	session: typeof schema.sessions.$inferSelect,
+	caps: RoutineCaps,
+	located: Map<string, Located>,
+	fields: Field[]
+): Promise<void> {
+	const [mine] = await db
+		.select({ minutes: schema.userSettings.cronIdleTimeoutMinutes })
+		.from(schema.userSettings)
+		.where(eq(schema.userSettings.userId, session.userId))
+		.limit(1)
+	const limits = [caps.idleTimeoutMinutes, mine?.minutes].filter((n): n is number => typeof n === "number")
+	if (!limits.length) return
+	const clamp = Math.min(...limits)
+	const on = session.idleRunMinutes != null
+	const store = async (tx: Db, idleRunMinutes: number | null) => {
+		await tx.update(schema.sessions).set({ idleRunMinutes }).where(eq(schema.sessions.id, session.id))
+	}
+	const add = (
+		field: "on" | "minutes",
+		label: string,
+		description: string,
+		control: Pick<Field, "control" | "min" | "max">,
+		value: unknown,
+		inherited: unknown,
+		source: Layer,
+		write: (tx: Db, v: unknown | null) => Promise<void>,
+		check?: (tx: Db, v: unknown | null) => Promise<string | null>
+	) => {
+		const address: Address = { kind: "idleRun", field }
+		const f: Field = { id: addressId(address), address, label, description, ...control, value, inherited, source, reach: "owner", editable: true }
+		fields.push(f)
+		located.set(f.id, { field: f, changes: "idleRun", write, ...(check ? { check } : {}) })
+	}
+	add(
+		"on",
+		"Keep running while nobody is playing",
+		"Off, this session's real-time routines run only while someone is playing: its tab is on screen and they did something in the last 10 minutes; on, they keep running after everyone has left, for at most the time below.",
+		{ control: "boolean" },
+		on,
+		false,
+		on ? "session" : "declaration",
+		async (tx, v) => {
+			if (v === true) {
+				if (!on) await store(tx, clamp)
+			} else await store(tx, null)
+		}
+	)
+	add(
+		"minutes",
+		"For at most (minutes)",
+		"How long after anyone last played they keep running.",
+		{ control: "integer", min: 1, max: clamp },
+		session.idleRunMinutes,
+		clamp,
+		on ? "session" : "declaration",
+		async (tx, v) => store(tx, v === null ? clamp : (v as number)),
+		async () => (on ? null : "Switch on Keep running while nobody is playing first.")
+	)
 }
 
 /** A routine registration as a write of `field` would leave it — what the door judges. */
@@ -1270,28 +1773,39 @@ async function build(db: Db, sessionId: number, viewer: SettingsViewer): Promise
 	const [session] = await db.select().from(schema.sessions).where(eq(schema.sessions.id, sessionId)).limit(1)
 	if (!session) return { form: { sessionId, groups: [], error: "Session not found." }, located }
 	const groups: Group[] = []
-	const genre = await genreGroup(db, session, viewer, located)
+	const { effectiveRegistrations } = await import("$lib/server/pipelines/registrations/resolve")
+	// The session's registrations, resolved once: the Turn order control and the pipeline groups read this one resolution.
+	const resolved = await effectiveRegistrations(db, sessionId)
+	// A pipeline once, however many triggers run it; never the creation
+	// pipeline (its settings applied while the session was being made).
+	const byPipeline = new Map<string, EffectiveRegistration[]>()
+	for (const r of resolved?.effective ?? []) {
+		if (r.trigger.family === "event" && r.trigger.event === sessionEvents.sessionCreated) continue
+		byPipeline.set(r.pipeline, [...(byPipeline.get(r.pipeline) ?? []), r])
+	}
+	const names = new Map<string, string>()
+	if (byPipeline.size)
+		for (const s of await db
+			.select({ slug: schema.pipelineSpecs.slug, name: schema.pipelineSpecs.name })
+			.from(schema.pipelineSpecs)
+			.where(inArray(schema.pipelineSpecs.slug, [...byPipeline.keys()])))
+			names.set(s.slug, specHeading(s.name, s.slug))
+	const turnOrder = await turnOrderState(db, sessionId, resolved)
+	const genre = await genreGroup(db, session, viewer, located, turnOrder, names)
 	if (genre) groups.push(genre)
 	const speechEnvoys = await envoyVoices(db, session, located)
 	const speechNarrator = await narratorLine(db, located, viewer)
+	let readAloudAbsent: string | undefined
+	if (located.has(addressId({ kind: "genre", key: SPEECH_FIELD_KEYS.readAloud }))) {
+		const state = readAloudRegistrationStateIn({
+			effective: resolved?.effective ?? [],
+			offered: resolved?.offered ?? [],
+			defaults: resolved?.defaults ?? []
+		})
+		if (state.state !== "found") readAloudAbsent = readAloudAbsentSentence(state, { isAdmin: viewer.isAdmin })
+	}
 
-	const { effectiveRegistrations } = await import("$lib/server/pipelines/registrations/resolve")
-	const resolved = await effectiveRegistrations(db, sessionId)
 	if (resolved) {
-		// A pipeline once, however many triggers run it; never the creation
-		// pipeline (its settings applied while the session was being made).
-		const byPipeline = new Map<string, EffectiveRegistration[]>()
-		for (const r of resolved.effective) {
-			if (r.trigger.family === "event" && r.trigger.event === sessionEvents.sessionCreated) continue
-			byPipeline.set(r.pipeline, [...(byPipeline.get(r.pipeline) ?? []), r])
-		}
-		const names = new Map<string, string>()
-		if (byPipeline.size)
-			for (const s of await db
-				.select({ slug: schema.pipelineSpecs.slug, name: schema.pipelineSpecs.name })
-				.from(schema.pipelineSpecs)
-				.where(inArray(schema.pipelineSpecs.slug, [...byPipeline.keys()])))
-				names.set(s.slug, s.name)
 		// The reply first, then what answers the session's other events, its
 		// actions, and its routines — the order a person reads a session in.
 		const rank = (regs: EffectiveRegistration[]) =>
@@ -1308,6 +1822,13 @@ async function build(db: Db, sessionId: number, viewer: SettingsViewer): Promise
 			)
 		const ordered = [...byPipeline].sort((a, b) => rank(a[1]) - rank(b[1]))
 		for (const [slug, regs] of ordered) {
+			// Of the pipelines registered on Turn order asked, only the option that runs draws a card (TC3); an unchosen option keeps its stored values (TN2). One that also answers another event keeps its card.
+			if (
+				turnOrder &&
+				slug !== turnOrder.running?.pipeline &&
+				regs.every((r) => r.trigger.family === "event" && r.trigger.event === turnOrder.event)
+			)
+				continue
 			try {
 				const g = await pipelineGroup(db, session, viewer, { slug, regs }, located)
 				if (g) groups.push(g)
@@ -1324,7 +1845,8 @@ async function build(db: Db, sessionId: number, viewer: SettingsViewer): Promise
 			viewer: viewer.isAdmin ? "admin" : "owner",
 			groups,
 			...(speechEnvoys.length ? { speechEnvoys } : {}),
-			...(speechNarrator ? { speechNarrator } : {})
+			...(speechNarrator ? { speechNarrator } : {}),
+			...(readAloudAbsent ? { readAloudAbsent } : {})
 		},
 		located
 	}
@@ -1353,7 +1875,11 @@ async function narratorLine(
 
 /** Every field of a form — each group's, and each routine's. */
 export const formFields = (form: Form): Field[] =>
-	form.groups.flatMap((g) => [...g.fields, ...(g.routines ?? []).flatMap((r) => r.fields)])
+	form.groups.flatMap((g) => [
+		...g.fields,
+		...(g.routines ?? []).flatMap((r) => r.fields),
+		...(g.routineGroups ?? []).flatMap((r) => r.fields)
+	])
 
 /** **The session's settings form**, derived for the asker (see the module note). */
 export async function settingsForm(db: Db, sessionId: number, viewer: SettingsViewer): Promise<Form> {
@@ -1375,8 +1901,8 @@ export async function updateSetting(
 	viewer: SettingsViewer,
 	address: Address,
 	value: unknown
-): Promise<{ changes: "genreFields" | "registrations" | "rigour" }> {
-	if (!address || typeof address !== "object" || !["genre", "pipeline", "routine"].includes((address as { kind?: string }).kind ?? ""))
+): Promise<{ changes: "genreFields" | "registrations" | "rigour" | "turnOrderOption" | "idleRun" }> {
+	if (!address || typeof address !== "object" || !["genre", "pipeline", "routine", "turnOrderOption", "routineGroup", "idleRun"].includes((address as { kind?: string }).kind ?? ""))
 		throw new SettingRefusal("That is not a setting. Nothing was saved.")
 	const { form, located } = await build(db, sessionId, viewer)
 	if (form.error) throw new SettingRefusal(form.error)
@@ -1388,7 +1914,7 @@ export async function updateSetting(
 		if (envoyKey && located.has(addressId({ kind: "genre", key: SPEECH_FIELD_KEYS.narratorVoice })))
 			throw new SettingRefusal(`No envoy named "${envoyKey.envoySlug}" speaks in this session. Nothing was saved.`)
 		const shown = formFields(form).find((f) => f.id === id)
-		if (shown && !shown.editable) throw new SettingRefusal(`${shown.label}: ${shown.readOnlyReason ?? "it cannot be changed here."} Nothing was saved.`)
+		if (shown && !shown.editable && !shown.showIfUnmet) throw new SettingRefusal(`${shown.label}: ${shown.readOnlyReason ?? "it cannot be changed here."} Nothing was saved.`)
 		const { promptSlotNames } = await import("$lib/server/pipelines/entities/prompts")
 		const promptSlot = address.kind === "pipeline" && (await promptSlotNames(db)).includes(address.slot)
 		throw new SettingRefusal(
@@ -1397,7 +1923,17 @@ export async function updateSetting(
 				: "That is not a setting this session offers you here. Nothing was saved."
 		)
 	}
-	const checked = value === null || value === undefined ? null : checkedValue(at.field, value)
+	// Turn order's own door judges the key against the options the session offers, in its own sentence.
+	const checked =
+		value === null || value === undefined
+			? null
+			: at.field.address.kind === "turnOrderOption"
+				? typeof value === "string"
+					? value
+					: (() => {
+							throw new SettingRefusal("That turn order is not offered in this session. Nothing was saved.")
+						})()
+				: checkedValue(at.field, value)
 	if (at.check) {
 		const refused = await at.check(db, checked)
 		if (refused) throw new SettingRefusal(`${refused} Nothing was saved.`)

@@ -36,6 +36,7 @@ import {
 	getRuleset,
 	HAND_EDIT_SENTENCES,
 	itemMoveLatitudeOf,
+	provisoFieldOf,
 	sheetLatitudeAllows,
 	sheetLatitudeOf,
 	type AttributeChanger,
@@ -129,15 +130,6 @@ export function seatSheetHolder(q: {
 /** The one thing a refusal sentence is about: the owner and the slot. */
 type EditTarget = { owner: StateOwner; slotId: string }
 
-const SHEET_KEYS = {
-	owner: "ownerSheetLatitude",
-	player: "playerSheetLatitude"
-} as const
-const MOVE_KEYS = {
-	owner: "ownerItemMoves",
-	player: "playerItemMoves"
-} as const
-
 /** The reading of a stat's name a person sees: its label, else its key (as `changedByRefusal` read it). */
 const labelOf = (slotId: string): string => {
 	const decl = getAttributeSlot(slotId)
@@ -188,8 +180,9 @@ export async function handEditJudge(
 		if (guest) role = guest.isPlayer ? "player" : "watcher"
 	}
 
-	// The four resolved levels, and which the genre leaves to the session's owner (declared in
-	// `shape.fields`) as against pins silently (absent there).
+	// The four resolved levels, read from the fields the genre names in `provisos`, and which
+	// the genre leaves to the session's owner (declared in `shape.fields`) as against pins
+	// silently (absent there).
 	const genre = session
 		? await getSessionGenre(db, session.genreId ?? STANDARD_GENRE_ID)
 		: null
@@ -198,11 +191,15 @@ export async function handEditJudge(
 		genre?.shape as { fields?: Record<string, unknown> } | undefined
 	)?.fields ?? {}) as Record<string, unknown>
 	const sideRole = role === "owner" ? "owner" : "player"
-	const latitude = sheetLatitudeOf(fields[SHEET_KEYS[sideRole]])
-	const itemMoves = itemMoveLatitudeOf(fields[MOVE_KEYS[sideRole]])
+	const sheetField = provisoFieldOf(genre, "sheetLatitude", sideRole)
+	const moveField = provisoFieldOf(genre, "itemMoveLatitude", sideRole)
+	const latitude = sheetLatitudeOf(sheetField ? fields[sheetField] : undefined)
+	const itemMoves = itemMoveLatitudeOf(moveField ? fields[moveField] : undefined)
+	const playerSheetField = provisoFieldOf(genre, "sheetLatitude", "player")
+	const playerMoveField = provisoFieldOf(genre, "itemMoveLatitude", "player")
 	const exposed = {
-		sheet: SHEET_KEYS.player in declared,
-		moves: MOVE_KEYS.player in declared
+		sheet: playerSheetField !== null && playerSheetField in declared,
+		moves: playerMoveField !== null && playerMoveField in declared
 	}
 
 	const links = known.links ?? (await sessionLinks(db, sessionId))

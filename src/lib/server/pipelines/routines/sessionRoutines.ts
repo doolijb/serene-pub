@@ -19,23 +19,35 @@ import { and, eq } from "drizzle-orm"
 import { getDefinition, type EffectiveRegistration } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
 import { dutyModes, isDutiesContract } from "$lib/server/pipelines/runtime/duties"
+import type { SessionRegistrations } from "$lib/server/pipelines/registrations/resolve"
 
 export type RoutineMode = "full" | "review" | "off"
 
-/** The session's routine that runs `pipeline` — the first in order — or null. */
+/**
+ * The session's routine that runs `pipeline` — the first in order — or null.
+ * `seen`, when given, is handed the session's resolved registrations from the
+ * same read, so a caller that needs more of them asks no second time.
+ */
 export async function sessionRoutineOf(
 	db: Db,
 	sessionId: number,
-	pipeline: string
+	pipeline: string,
+	seen?: (resolved: SessionRegistrations | null) => void
 ): Promise<EffectiveRegistration | null> {
 	const { effectiveRegistrations } = await import("$lib/server/pipelines/registrations/resolve")
 	const resolved = await effectiveRegistrations(db, sessionId)
+	seen?.(resolved)
 	return resolved?.effective.find((r) => r.trigger.family === "routine" && r.pipeline === pipeline) ?? null
 }
 
-/** A routine's mode (R37) — `full` when it states none; null when the session has no such routine. */
-export async function sessionRoutineMode(db: Db, sessionId: number, pipeline: string): Promise<RoutineMode | null> {
-	const reg = await sessionRoutineOf(db, sessionId, pipeline)
+/** A routine's mode (R37) — `full` when it states none; null when the session has no such routine. `seen` as `sessionRoutineOf`'s. */
+export async function sessionRoutineMode(
+	db: Db,
+	sessionId: number,
+	pipeline: string,
+	seen?: (resolved: SessionRegistrations | null) => void
+): Promise<RoutineMode | null> {
+	const reg = await sessionRoutineOf(db, sessionId, pipeline, seen)
 	return reg ? (reg.mode ?? "full") : null
 }
 

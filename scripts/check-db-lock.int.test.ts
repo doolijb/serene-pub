@@ -13,7 +13,11 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { createHash } from "node:crypto"
+import { PGlite } from "@electric-sql/pglite"
+import { FIXTURES } from "../src/lib/server/attic/testFixture"
 import { DEFAULT_LOCK_LENGTH, getIdentity } from "../src/lib/server/db/lock.js"
+import { RUNNING_ENGINE_MAJOR } from "../src/lib/server/db/engineConversion/record"
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
 
@@ -173,5 +177,307 @@ describe.skipIf(envOverridesDataDir)("check-db-lock.js", () => {
 		const result = await run(["true"])
 		expect(result.stdout).toContain("Found stale database lock")
 		expect(result.code).toBe(0)
+	})
+
+	describe("the engine refusal", () => {
+		const OLDER =
+			"This data folder's database was made by an older database engine (Postgres 16). Start Serene Pub once so it can convert it (a development server needs SERENE_PUB_DEV_ENGINE_CONVERSION=1), then run this command again."
+		const UNFINISHED =
+			"A database engine conversion in this data folder did not finish. Start Serene Pub so it can finish it or report what stopped it, then run this command again."
+
+		function writePgVersion(major: number) {
+			const dbDir = path.join(dataDir, "serene-pub.db")
+			fs.mkdirSync(dbDir, { recursive: true })
+			fs.writeFileSync(path.join(dbDir, "PG_VERSION"), `${major}\n`)
+		}
+
+		/** Every path under `root` with its content hash: nothing created, nothing written. */
+		function snapshot(): string {
+			const hash = createHash("sha256")
+			const walk = (dir: string) => {
+				for (const entry of fs
+					.readdirSync(dir, { withFileTypes: true })
+					.sort((a, b) => a.name.localeCompare(b.name))) {
+					const full = path.join(dir, entry.name)
+					hash.update(path.relative(root, full) + "\0")
+					if (entry.isDirectory()) walk(full)
+					else hash.update(fs.readFileSync(full))
+				}
+			}
+			walk(root)
+			return hash.digest("hex")
+		}
+
+		test("the script's engine major is the running one", () => {
+			const text = fs.readFileSync(script, "utf8")
+			expect(text).toContain(
+				`const RUNNING_ENGINE_MAJOR = ${RUNNING_ENGINE_MAJOR}`
+			)
+		})
+
+		test("a newer engine is told it cannot be opened", async () => {
+			writePgVersion(RUNNING_ENGINE_MAJOR + 1)
+			const before = snapshot()
+			const result = await run(["drizzle-kit", "migrate"])
+			expect(result.code).toBe(1)
+			expect(result.stderr).toContain(
+				`This data folder's database was made by a newer database engine (Postgres ${RUNNING_ENGINE_MAJOR + 1}), which this version of Serene Pub cannot open.`
+			)
+			expect(snapshot()).toBe(before)
+		})
+
+		test("an engine older than 16 is told it cannot be opened, not to start the app", async () => {
+			writePgVersion(15)
+			const before = snapshot()
+			const result = await run(["drizzle-kit", "migrate"])
+			expect(result.code).toBe(1)
+			expect(result.stderr).toContain(
+				"This data folder's database was made by an older database engine (Postgres 15), which this version of Serene Pub cannot open."
+			)
+			expect(result.stderr).not.toContain("Start Serene Pub once")
+			expect(snapshot()).toBe(before)
+		})
+
+		test.each([
+			["swap"],
+			["export"]
+		])(
+			"refuses `drizzle-kit migrate` for a failed %s record with no database folder, writing nothing",
+			async (stage) => {
+				const meta = JSON.parse(fs.readFileSync(metaPath, "utf-8"))
+				meta.engineConversion = {
+					stage,
+					failure: { stage, reason: "x", appVersion: null }
+				}
+				fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
+				const before = snapshot()
+				const result = await run(["drizzle-kit", "migrate"])
+				expect(result.code).toBe(1)
+				expect(result.stderr).toContain(UNFINISHED)
+				expect(fs.existsSync(path.join(dataDir, "serene-pub.db"))).toBe(
+					false
+				)
+				expect(snapshot()).toBe(before)
+			}
+		)
+
+		test.each([
+			["drizzle-kit studio"],
+			["node scripts/db-recover.js --backup"]
+		])("refuses `%s` for a failed record", async (command) => {
+			const meta = JSON.parse(fs.readFileSync(metaPath, "utf-8"))
+			meta.engineConversion = {
+				stage: "swap",
+				failure: { stage: "swap", reason: "x", appVersion: null }
+			}
+			fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
+			const before = snapshot()
+			const result = await run(command.split(" "))
+			expect(result.code).toBe(1)
+			expect(result.stderr).toContain(UNFINISHED)
+			expect(snapshot()).toBe(before)
+		})
+
+		test.each([
+			["drizzle-kit migrate"],
+			["drizzle-kit studio"],
+			["node scripts/db-recover.js --backup"]
+		])(
+			"refuses `%s` over a Postgres 16 folder, touching nothing",
+			async (command) => {
+				writePgVersion(16)
+				const before = snapshot()
+				const result = await run(command.split(" "))
+				expect(result.code).toBe(1)
+				expect(result.stderr).toContain(OLDER)
+				expect(snapshot()).toBe(before)
+			}
+		)
+
+		test("refuses `drizzle-kit migrate` while a conversion is unfinished, touching nothing", async () => {
+			writePgVersion(18)
+			const meta = JSON.parse(fs.readFileSync(metaPath, "utf-8"))
+			meta.engineConversion = { stage: "restore", from: 16, to: 18 }
+			fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
+			const before = snapshot()
+			const result = await run(["drizzle-kit", "migrate"])
+			expect(result.code).toBe(1)
+			expect(result.stderr).toContain(UNFINISHED)
+			expect(snapshot()).toBe(before)
+		})
+
+		test("lets a Postgres 18 folder through", async () => {
+			writePgVersion(18)
+			const result = await run(["echo", "drizzle-kit", "migrate"])
+			expect(result.code).toBe(0)
+			expect(result.stderr).not.toContain("database engine")
+		})
+
+		test("lets a finished conversion record through", async () => {
+			writePgVersion(18)
+			const meta = JSON.parse(fs.readFileSync(metaPath, "utf-8"))
+			meta.engineConversion = { stage: "done", from: 16, to: 18 }
+			fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
+			const result = await run(["echo", "drizzle-kit", "migrate"])
+			expect(result.code).toBe(0)
+		})
+
+		test("does not refuse `drizzle-kit generate` over a Postgres 16 folder", async () => {
+			writePgVersion(16)
+			const result = await run(["echo", "drizzle-kit", "generate"])
+			expect(result.code).toBe(0)
+		})
+
+		test("does not refuse `db-recover --retry-conversion` over a Postgres 16 folder, and it clears the failure", async () => {
+			writePgVersion(16)
+			const meta = JSON.parse(fs.readFileSync(metaPath, "utf-8"))
+			meta.engineConversion = {
+				stage: "export",
+				failure: { stage: "export", reason: "x", appVersion: null }
+			}
+			fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
+			const result = await run([
+				"node",
+				"scripts/db-recover.js",
+				"--retry-conversion"
+			])
+			expect(result.code).toBe(0)
+			expect(result.stdout).toContain(
+				"Cleared. The next start converts the database again."
+			)
+			expect(
+				JSON.parse(fs.readFileSync(metaPath, "utf-8")).engineConversion
+			).toBeUndefined()
+		})
+	})
+})
+
+describe.skipIf(envOverridesDataDir)("db:recover under tsx", () => {
+	const RECOVER = ["node", "scripts/db-recover.js"]
+	const S1 =
+		"A database engine conversion in this data folder has not finished, so no backup can be restored over it yet. Start Serene Pub so it can finish the conversion or report what stopped it, then try again."
+	const S9 =
+		"This backup was made by the older database engine, so it is converted first, which can take several minutes."
+	const L1 =
+		"the original database, kept when it moved to a newer database engine"
+	const C1 =
+		"This is your database as it was before Serene Pub moved it to a newer database engine. Without a backup file, it is the last way back to the older version of Serene Pub."
+	const KEPT = "serene-pub.db.pg16-2026-11-20T00-00-00-000"
+	const ARCHIVE = "old-engine.tgz"
+
+	function writeKeptOriginal() {
+		const dir = path.join(dataDir, KEPT)
+		fs.mkdirSync(dir, { recursive: true })
+		fs.writeFileSync(path.join(dir, "PG_VERSION"), "16\n")
+	}
+
+	function placeArchive() {
+		fs.mkdirSync(path.join(dataDir, "backups"), { recursive: true })
+		fs.copyFileSync(
+			path.join(FIXTURES, "tiny", "serene-pub.db.tgz"),
+			path.join(dataDir, "backups", ARCHIVE)
+		)
+	}
+
+	function writeEngineConversion(record: object) {
+		const meta = JSON.parse(fs.readFileSync(metaPath, "utf-8"))
+		meta.engineConversion = record
+		fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
+	}
+
+	/** Every path under `root` with its content hash. */
+	function snapshot(): string {
+		const hash = createHash("sha256")
+		const walk = (dir: string) => {
+			for (const entry of fs
+				.readdirSync(dir, { withFileTypes: true })
+				.sort((a, b) => a.name.localeCompare(b.name))) {
+				const full = path.join(dir, entry.name)
+				hash.update(path.relative(root, full) + "\0")
+				if (entry.isDirectory()) walk(full)
+				else hash.update(fs.readFileSync(full))
+			}
+		}
+		walk(root)
+		return hash.digest("hex")
+	}
+
+	test("--list prints the data folder, and labels a kept original", async () => {
+		const plain = await run([...RECOVER, "--list"])
+		expect(plain.code).toBe(0)
+		expect(plain.stdout).toContain(dataDir)
+		expect(plain.stdout).not.toContain(KEPT)
+
+		writeKeptOriginal()
+		const listed = await run([...RECOVER, "--list"])
+		expect(listed.code).toBe(0)
+		expect(listed.stdout).toContain(KEPT)
+		expect(listed.stdout).toContain(L1)
+	})
+
+	test("--backup over a Postgres 18 database folder writes a backup", async () => {
+		const client = new PGlite(path.join(dataDir, "serene-pub.db"))
+		await client.waitReady
+		await client.close()
+		const result = await run([...RECOVER, "--backup"])
+		expect(result.code).toBe(0)
+		expect(result.stdout).toContain("Backed up to")
+	})
+
+	test(
+		"--restore converts a backup made by the older database engine",
+		async () => {
+			placeArchive()
+			const result = await run([...RECOVER, "--restore", ARCHIVE, "--yes"])
+			expect(result.code).toBe(0)
+			expect(result.stdout).toContain(S9)
+			expect(result.stdout).toContain("Restored.")
+			expect(
+				fs
+					.readFileSync(
+						path.join(dataDir, "serene-pub.db", "PG_VERSION"),
+						"utf-8"
+					)
+					.trim()
+			).toBe("18")
+			expect(
+				fs
+					.readdirSync(dataDir)
+					.filter((name) => name.startsWith("serene-pub.db.restoring-"))
+			).toEqual([])
+		},
+		300_000
+	)
+
+	test("--restore is refused while a conversion is unfinished, writing nothing", async () => {
+		placeArchive()
+		writeEngineConversion({
+			stage: "export",
+			failure: { stage: "export", reason: "x", appVersion: null }
+		})
+		const before = snapshot()
+		const result = await run([...RECOVER, "--restore", ARCHIVE, "--yes"])
+		expect(result.code).toBe(1)
+		expect(result.stderr).toContain(S1)
+		expect(snapshot()).toBe(before)
+	})
+
+	test("--delete-aside names what deleting a kept original loses", async () => {
+		writeKeptOriginal()
+		const result = await run([...RECOVER, "--delete-aside", KEPT, "--yes"])
+		expect(result.code).toBe(0)
+		expect(result.stdout).toContain(C1)
+		expect(fs.existsSync(path.join(dataDir, KEPT))).toBe(false)
+	})
+
+	test("--delete-aside refuses the original of an unfinished conversion", async () => {
+		writeKeptOriginal()
+		writeEngineConversion({ stage: "export", keptAs: KEPT })
+		const result = await run([...RECOVER, "--delete-aside", KEPT, "--yes"])
+		expect(result.code).toBe(1)
+		expect(result.stderr).toContain(
+			"is the original database of a database engine conversion that has not finished"
+		)
+		expect(fs.existsSync(path.join(dataDir, KEPT))).toBe(true)
 	})
 })

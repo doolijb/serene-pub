@@ -136,6 +136,8 @@ export function createTurnFlow(d: TurnFlowDeps) {
 	let turnOrder = $state<TurnOrderView | null>(null)
 	/** The stored document, whole — every widget's `turnOrder.v1` (C5). */
 	let turnOrderDoc = $state.raw<TurnOrderV1>(EMPTY_TURN_ORDER)
+	/** Why nothing starts by itself — only the session's owner is sent it; a push that does not carry it leaves it as it was. */
+	let standstill = $state<Sockets.Sessions.TurnOrder.Push["standstill"]>(null)
 	let showTurnPicker = $state(false)
 
 	/**
@@ -461,6 +463,7 @@ export function createTurnFlow(d: TurnFlowDeps) {
 			candidates: Array.isArray(t?.candidates) ? t!.candidates : []
 		}
 		turnOrderDoc = readTurnOrder({ turnOrder: msg.turnOrder })
+		if ("standstill" in msg) standstill = msg.standstill ?? null
 		// The server says no reply is coming from this change (B9): stop
 		// waiting on the send, so the next-speaker block shows at once.
 		if (pushSaysNoReply(msg, sessionId)) clearFireInFlight()
@@ -536,6 +539,10 @@ export function createTurnFlow(d: TurnFlowDeps) {
 		/** The stored document, whole — every widget's `turnOrder.v1` (C5). */
 		get turnOrderDoc() {
 			return turnOrderDoc
+		},
+		/** Why nothing starts by itself, or null. */
+		get standstill() {
+			return standstill
 		},
 		get showTurnPicker() {
 			return showTurnPicker
@@ -623,6 +630,7 @@ export function createTurnFlow(d: TurnFlowDeps) {
 		reset() {
 			turnOrder = null
 			turnOrderDoc = EMPTY_TURN_ORDER
+			standstill = null
 			playedFrom = null
 			showTurnPicker = false
 		}

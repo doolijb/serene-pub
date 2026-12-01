@@ -16,9 +16,10 @@ export function sessionBookOf(
 /** 🚧 Back · Forward · Regenerate's state — the ONE computation (audit R4/D8): `rewindStateWith(record, rows)`; null without a record. */
 export function rewindOf(
 	record: SessionRecord | undefined,
-	rows: readonly SessionMessageRecord[]
+	rows: readonly SessionMessageRecord[],
+	channel?: string
 ): RewindState | null {
-	return record ? rewindStateWith(record, rows) : null
+	return record ? rewindStateWith(record, rows, channel) : null
 }
 
 /** 🚧 The session is busy, as every press reads it: its newest held row is generating, or a run the host's door waits on is

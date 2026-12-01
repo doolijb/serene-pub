@@ -158,6 +158,39 @@ describe("lorebooks:setCalendar — round trip and the preflight", () => {
 		expect(read.calendar.leap).toMatchObject({ skipEvery: 100, keepEvery: 400 })
 	}, 60_000)
 
+	test("the leap rule's more levels are stored and read back; nine levels are refused", async () => {
+		const user = await makeUser("cal-leap-more")
+		const book = await makeBook(user.id, "Ashfall")
+		const { lorebookSetCalendarHandler, lorebookStoryTimeHandler } =
+			await import("./lorebookStoryTime")
+		const { STORY_CALENDAR_PRESETS } = await import("@serene-pub/sdk")
+		const real = STORY_CALENDAR_PRESETS.find((p) => p.id === "real-calendar")!.calendar
+		const withMore = { ...real, leap: { ...real.leap!, more: [2000] } }
+		const set = (await lorebookSetCalendarHandler.handler(
+			socketOf(user.id),
+			{ lorebookId: book.id, calendar: withMore },
+			() => {}
+		)) as any
+		expect(set.calendar.leap).toMatchObject({ skipEvery: 100, keepEvery: 400, more: [2000] })
+		const read = (await lorebookStoryTimeHandler.handler(
+			socketOf(user.id),
+			{ lorebookId: book.id },
+			() => {}
+		)) as any
+		expect(read.calendar.leap).toMatchObject({ skipEvery: 100, keepEvery: 400, more: [2000] })
+		const nine = {
+			...real,
+			leap: { ...real.leap!, more: [800, 1600, 3200, 6400, 12800, 25600] }
+		}
+		await expect(
+			lorebookSetCalendarHandler.handler(
+				socketOf(user.id),
+				{ lorebookId: book.id, calendar: nine },
+				() => {}
+			)
+		).rejects.toThrow(/A leap rule has at most 8 levels\./)
+	}, 60_000)
+
 	test("a malformed calendar is refused, not repaired", async () => {
 		const user = await makeUser("cal-malformed")
 		const book = await makeBook(user.id, "Ashfall")

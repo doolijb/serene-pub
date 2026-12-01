@@ -1,0 +1,41 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |unit| src/lib/shared/sockets/scopedReplies.test.ts (58 tests | 1 failed) 13ms
+     × every scoped event of the families has a declared scope path 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/shared/sockets/scopedReplies.test.ts > lorebook-family SCOPED replies > every scoped event of the families has a declared scope path
+AssertionError: Add the event to SCOPE_PATHS so tsc checks its Response carries the key: expected [ 'scenes:redlines', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "scenes:redlines",
++   "scenes:restoreRedline",
++ ]
+
+ ❯ src/lib/shared/sockets/scopedReplies.test.ts:162:5
+    160|    scoped.filter((event) => !(event in SCOPE_PATHS)),
+    161|    "Add the event to SCOPE_PATHS so tsc checks its Response carries th…
+    162|   ).toEqual([])
+       |     ^
+    163|   // And nothing stale: a path for an event no longer scoped is a check
+    164|   // on nothing.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 155 passed (156)
+   Start at  20:04:08
+   Duration  8.69s (transform 5.95s, setup 73ms, import 8.89s, tests 15.06s, environment 2ms)
+

@@ -774,3 +774,74 @@ describe("characterRowsPage: flags belong to the card's owner", () => {
 		expect(r.rows[0]!.summary).toContain("quiet ferryman")
 	})
 })
+
+describe("characterRowsPage: a provided card's row carries readOnly", () => {
+	test("a provided card, a provided lorebook's card-less member, and an ordinary card", async () => {
+		const p = uniq("ro")
+		const pluginId = `acme/${p}`
+		await testDb.insert(schema.plugins).values({
+			pluginId,
+			name: "Acme Cards",
+			version: "0.1.0",
+			bundleSource: "",
+			bundleHash: "x",
+			enabled: true,
+			manifest: {},
+			adminDenied: []
+		} as any)
+		const me = await mkUser()
+		const cardUuid = crypto.randomUUID()
+		const provided = await mkCard(me.id, `${p} Provided`, {
+			uuid: cardUuid,
+			extensions: {
+				serenepub: {
+					provided: {
+						plugin: pluginId,
+						slug: `${pluginId}:card`,
+						version: "1.0.0",
+						uuid: cardUuid
+					}
+				}
+			}
+		} as any)
+		const ordinary = await mkCard(me.id, `${p} Ordinary`)
+		const bookUuid = crypto.randomUUID()
+		const providedBook = await mkBook(me.id, {
+			uuid: bookUuid,
+			extraJson: {
+				provided: {
+					plugin: pluginId,
+					slug: `${pluginId}:book`,
+					version: "1.0.0",
+					sha256: "x",
+					uuid: bookUuid,
+					entries: {}
+				}
+			}
+		} as any)
+		const providedMember = await mkMember(providedBook.id, {
+			name: `${p} Verity`
+		})
+		const carrierMember = await mkMember(providedBook.id, {
+			cardId: provided.id,
+			name: `${p} Carried`
+		})
+		const ownBook = await mkBook(me.id)
+		const ownMember = await mkMember(ownBook.id, { name: `${p} Mine` })
+
+		const sentence =
+			"This character comes with Acme Cards: make your own copy to change it."
+		const rows = (await page(me.id, p)).rows
+		const byKey = new Map(rows.map((r) => [r.rowKey, r]))
+		// A provided card is a hidden carrier: it is never a card row, only its member's row.
+		expect(byKey.has(`card:${provided.id}`)).toBe(false)
+		expect(byKey.get(`member:${carrierMember.id}`)!.readOnly).toEqual({
+			reason: sentence
+		})
+		expect(byKey.get(`member:${providedMember.id}`)!.readOnly).toEqual({
+			reason: sentence
+		})
+		expect(byKey.get(`card:${ordinary.id}`)!.readOnly).toBeUndefined()
+		expect("readOnly" in byKey.get(`member:${ownMember.id}`)!).toBe(false)
+	})
+})

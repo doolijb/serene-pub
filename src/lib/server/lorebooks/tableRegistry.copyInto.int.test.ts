@@ -12,7 +12,9 @@ import path from "path"
 import { and, eq, inArray } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import type { TestDb } from "$lib/server/utils/testDb"
-import { historyValues } from "$lib/server/pipelines/testing/fixtures"
+import { historyValues, worldLoreValues } from "$lib/server/pipelines/testing/fixtures"
+import { LOCATION_TYPE_ID } from "$lib/shared/entries/types"
+import type { Line } from "$lib/shared/lorebooks/lineReading"
 import {
 	insertCastMember,
 	insertCharacterVersions
@@ -526,5 +528,242 @@ describe("copyLorebookTables into a book that already holds rows", () => {
 			.from(schema.lorebookBranches)
 			.where(eq(schema.lorebookBranches.lorebookId, empty!.id))
 		expect(lines.map((l) => l.name)).toEqual(["Night"])
+	})
+})
+
+describe("copyLorebookTables with a subset (a session's notes)", () => {
+	async function subsetWorld() {
+		const w = await world()
+		const { source, target, session, turn, m } = w
+		const [dawn] = await testDb
+			.insert(schema.lorebookBranches)
+			.values({ lorebookId: source.id, name: "Dawn", forkYear: 1 })
+			.returning()
+		const [early, late] = await testDb
+			.insert(schema.lorebookEntries)
+			.values(
+				historyValues([
+					{ lorebookId: source.id, content: "early", year: 1 },
+					{ lorebookId: source.id, content: "late", year: 8 }
+				])
+			)
+			.returning()
+		const lore = await testDb
+			.insert(schema.lorebookEntries)
+			.values(
+				worldLoreValues([
+					{ lorebookId: source.id, content: "{{char:2}} here" },
+					{ lorebookId: source.id, content: "left behind" },
+					{ lorebookId: source.id, content: "a place" }
+				])
+			)
+			.returning()
+		const [named, other, inn] = lore as [(typeof lore)[0], (typeof lore)[0], (typeof lore)[0]]
+		await testDb
+			.update(schema.lorebookEntries)
+			.set({ typeId: LOCATION_TYPE_ID })
+			.where(eq(schema.lorebookEntries.id, inn.id))
+		const memberId = m[1]!.member.id
+		// The line: Night (fork cut at year 2) over main.
+		const line: Line = {
+			branchId: w.night.id,
+			steps: [
+				{ branchId: w.night.id, cut: null },
+				{ branchId: null, cut: { year: 2, month: null, day: null } }
+			],
+			sessionCuts: [{ sessionId: session.id, through: null, mark: 1_000_000_000 }]
+		}
+		const amend = (year: number | null, branchId: number | null, tag: string, entryId = named.id) => ({
+			lorebookId: source.id,
+			entryId,
+			year,
+			branchId,
+			fields: { note: tag }
+		})
+		await testDb.insert(schema.entryAmendments).values([
+			amend(1, null, "main-early"),
+			amend(6, null, "main-after-fork"),
+			amend(7, w.night.id, "night"),
+			amend(1, dawn!.id, "dawn"),
+			amend(1, null, "of-other", other.id)
+		] as any)
+		await testDb.insert(schema.entryAmendments).values({
+			...amend(1, null, "held"),
+			base: { note: "x" },
+			sourceMessageId: turn.id
+		} as any)
+		const keptVersion = {
+			castMemberId: memberId,
+			lorebookId: source.id,
+			name: "kept",
+			nodeState: "active",
+			nodeVisibility: "normal",
+			year: 1,
+			historyEntryId: early!.id,
+			remembersAsOfYear: 1,
+			remembersAsOfBranchId: dawn!.id
+		} as any
+		await insertCharacterVersions(db(), [
+			keptVersion,
+			{ ...keptVersion, name: "after-fork", year: 5, historyEntryId: null },
+			{
+				...keptVersion,
+				name: "session-cut",
+				year: null,
+				historyEntryId: null,
+				sourceSessionId: session.id,
+				sourceMessageId: turn.id
+			}
+		])
+		await testDb.insert(schema.spriteSets).values({ castMemberId: memberId, name: "Faces" } as any)
+		await testDb.insert(schema.attributeValues).values([
+			{ ownerKind: "cast_member", ownerId: memberId, slotId: "hp", value: { v: 1 } },
+			{ ownerKind: "cast_member", ownerId: memberId, slotId: "hp-early", value: { v: 2 }, historyEntryId: early!.id },
+			{ ownerKind: "cast_member", ownerId: memberId, slotId: "hp-late", value: { v: 3 }, historyEntryId: late!.id },
+			{ ownerKind: "cast_member", ownerId: m[2]!.member.id, slotId: "hp", value: { v: 5 } },
+			{ ownerKind: "location", ownerId: inn.id, slotId: "mood", value: { v: "calm" } },
+			{ ownerKind: "location", ownerId: other.id, slotId: "mood", value: { v: "skipped" } }
+		] as any)
+		await testDb.insert(schema.attributeConfigs).values([
+			{ ownerKind: "cast_member", ownerId: memberId, slotId: "hp", config: { max: 9 } },
+			{ ownerKind: "lorebook", ownerId: source.id, slotId: "weather", config: { max: 1 } }
+		] as any)
+		await testDb.insert(schema.ownerSheets).values({
+			ownerKind: "cast_member",
+			ownerId: memberId,
+			sheetId: `sheet-${n}`,
+			position: 0
+		} as any)
+		await testDb
+			.update(schema.lorebookBindings)
+			.set({ historyEntryId: early!.id })
+			.where(eq(schema.lorebookBindings.id, memberId))
+		return { ...w, dawn: dawn!, early: early!, late: late!, named, other, inn, memberId, line }
+	}
+
+	const countOf = async (table: any, bookId: number, col = "lorebookId") =>
+		(await testDb.select().from(table).where(eq(table[col], bookId))).length
+
+	test("copies only the named rows, read on the line, onto main, with fresh tags", async () => {
+		const s = await subsetWorld()
+		const before = {
+			branches: await countOf(schema.lorebookBranches, s.target.id),
+			suggestions: await countOf(schema.bindingSuggestions, s.target.id)
+		}
+		const maps = await copyInto(s.source.id, s.target.id, {
+			keepTurnTies: true,
+			only: {
+				entries: new Set([s.named.id, s.inn.id]),
+				bindings: new Set([s.memberId]),
+				line: s.line
+			}
+		})
+
+		// Members: only the named one, with a fresh tag past the target's own; the counter stays above both.
+		const members = await membersOf(s.target.id)
+		expect(members).toHaveLength(2)
+		const copy = members.find((r) => r.id === maps.bindings.get(s.memberId))!
+		expect(copy.binding).toBe("{{char:2}}")
+		expect(maps.tags.get(2)).toBe(2)
+		const [book] = await testDb.select().from(schema.lorebooks).where(eq(schema.lorebooks.id, s.target.id))
+		expect(book!.nextBindingNumber).toBe(3)
+		expect(copy.historyEntryId).toBe(s.early.id)
+
+		// Entries: only the named ones, on main, text retagged.
+		const entries = await testDb
+			.select()
+			.from(schema.lorebookEntries)
+			.where(eq(schema.lorebookEntries.lorebookId, s.target.id))
+		expect(entries.map((e) => e.content).sort()).toEqual(["a place", "{{char:2}} here"].sort())
+		expect(entries.every((e) => e.branchId == null)).toBe(true)
+
+		// Amendments: on the line at its head, fork cut applied, never a held one.
+		const amends = await testDb
+			.select()
+			.from(schema.entryAmendments)
+			.where(eq(schema.entryAmendments.lorebookId, s.target.id))
+		expect(amends.map((a) => (a.fields as any).note).sort()).toEqual([
+			"main-early",
+			"night"
+		])
+		expect(amends.every((a) => a.branchId == null && a.base == null)).toBe(true)
+
+		// Versions: the date cut and the session cut apply; the kept references stay.
+		const versions = await testDb
+			.select()
+			.from(schema.characterVersions)
+			.where(eq(schema.characterVersions.castMemberId, copy.id))
+		// The member's base version rides along; "after-fork" and "session-cut" do not.
+		expect(versions.map((v) => v.name).sort()).toEqual(["Src 2", "kept"])
+		const kept = versions.find((v) => v.name === "kept")!
+		expect(kept.branchId).toBeNull()
+		expect(kept.remembersAsOfBranchId).toBe(s.dawn.id)
+		expect(kept.historyEntryId).toBe(s.early.id)
+
+		// Sprite sets follow the member.
+		expect(await countOf(schema.spriteSets, copy.id, "castMemberId")).toBe(1)
+
+		// Stat values: the member's and the place's, read at the head; never the world's.
+		const values = await testDb
+			.select()
+			.from(schema.attributeValues)
+			.where(
+				inArray(schema.attributeValues.ownerId, [copy.id, maps.entries.get(s.inn.id)!])
+			)
+		expect(values.map((v) => `${v.ownerKind}:${v.slotId}`).sort()).toEqual([
+			"cast_member:hp",
+			"cast_member:hp-early",
+			"location:mood"
+		])
+		expect(values.find((v) => v.slotId === "hp-early")!.historyEntryId).toBe(s.early.id)
+		expect(
+			(
+				await testDb
+					.select()
+					.from(schema.attributeValues)
+					.where(eq(schema.attributeValues.ownerKind, "lorebook"))
+			).filter((v) => v.ownerId === s.target.id)
+		).toHaveLength(0)
+		const configs = await testDb
+			.select()
+			.from(schema.attributeConfigs)
+			.where(eq(schema.attributeConfigs.ownerId, copy.id))
+		expect(configs).toHaveLength(1)
+		expect(
+			(await testDb.select().from(schema.attributeConfigs).where(eq(schema.attributeConfigs.ownerKind, "lorebook"))).filter(
+				(c) => c.ownerId === s.target.id
+			)
+		).toHaveLength(0)
+		expect(
+			(await testDb.select().from(schema.ownerSheets).where(eq(schema.ownerSheets.ownerId, copy.id)))
+		).toHaveLength(1)
+
+		// Never carried: lines, scenes, links, presences, labels, suggestions.
+		expect(await countOf(schema.lorebookBranches, s.target.id)).toBe(before.branches)
+		expect(await countOf(schema.scenes, s.target.id)).toBe(0)
+		expect(await countOf(schema.narrativeRelationships, s.target.id)).toBe(0)
+		expect(await countOf(schema.castPresences, s.target.id)).toBe(0)
+		expect(await countOf(schema.bindingSuggestions, s.target.id)).toBe(before.suggestions)
+	})
+
+	test("an empty target still mints a tag, and a copy with no line takes every row of the named ones", async () => {
+		const s = await subsetWorld()
+		const [empty] = await testDb
+			.insert(schema.lorebooks)
+			.values({ userId: s.user.id, name: "Empty notes" })
+			.returning()
+		const maps = await copyInto(s.source.id, empty!.id, {
+			only: { entries: new Set([s.named.id]), bindings: new Set([s.memberId]) }
+		})
+		const [member] = await membersOf(empty!.id)
+		expect(member!.binding).toBe("{{char:1}}")
+		expect(maps.tags.get(2)).toBe(1)
+		const [book] = await testDb.select().from(schema.lorebooks).where(eq(schema.lorebooks.id, empty!.id))
+		expect(book!.nextBindingNumber).toBe(2)
+		const amends = await testDb
+			.select()
+			.from(schema.entryAmendments)
+			.where(eq(schema.entryAmendments.lorebookId, empty!.id))
+		expect(amends).toHaveLength(4)
 	})
 })

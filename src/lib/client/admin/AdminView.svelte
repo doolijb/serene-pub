@@ -9,7 +9,8 @@
 	 *
 	 * Not `PanelSplit kind="sections"`: the section pane's `px-5 py-6`
 	 * scroller is a contract the sections lean on (`AdminChangeForm`'s
-	 * sticky save row bleeds `-mx-5 -bottom-6` into it, `AdminDeleteConfirm`
+	 * sticky save row bleeds `-mx-5` into it and sticks at `bottom-0` of its
+	 * `mb-6` wrapper, `AdminDeleteConfirm`
 	 * scrolls `.admin-content`), which the split's `p-4` pane and 1120px cap
 	 * would break, so the view lays out its own two columns.
 	 *

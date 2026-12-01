@@ -32,6 +32,8 @@
 		adminUnsavedEdits
 	} from "$lib/client/admin/adminRouter.svelte"
 	import { UnsavedEdits } from "$lib/client/forms/unsavedEdits.svelte"
+	import { isOwnerSlugSentence, ownerSlugProblem } from "$lib/shared/ownerSlug"
+	import { useOwnerSlug } from "$lib/client/admin/ownerSlug.svelte"
 	import { useTypedSocket } from "$lib/client/sockets/loadSockets.client"
 	import {
 		requestWithInterest,
@@ -44,8 +46,6 @@
 	import {
 		layoutFormHref,
 		layoutSlugOf,
-		lastOwnerSlug,
-		ownerSlugProblem,
 		referenceOf,
 		slugProblem,
 		useEverywhereSentence,
@@ -145,9 +145,31 @@
 	let useEverywhere = $state(false)
 	let seeded = $state(false)
 
+	const needsReference = $derived(!readonly && !row?.reference)
+	// The pub's owner slug: asked only while none is stored, and only for a
+	// layout that has no reference yet (one that has keeps its own owner).
+	const pub = useOwnerSlug({ requestWithInterest })
+	const askOwner = $derived(needsReference && pub.loaded && pub.ownerSlug === null)
+	const showOwnerLine = $derived(needsReference && pub.loaded && pub.ownerSlug !== null)
+	const effectiveOwner = $derived(
+		needsReference
+			? (pub.ownerSlug ?? (ownerSlugProblem(ownerSlug) ? "" : ownerSlug.trim()))
+			: ownerSlug.trim()
+	)
+	let ownerPrefilled = false
+	$effect(() => {
+		if (!askOwner || ownerPrefilled) return
+		ownerPrefilled = true
+		if (!untrack(() => ownerSlug)) ownerSlug = pub.suggested ?? ""
+	})
+
 	const edits = new UnsavedEdits(() => ({
 		name,
-		ownerSlug,
+		// What was typed, not what was offered.
+		ownerSlug:
+			needsReference && ownerSlug.trim() === (pub.suggested ?? "")
+				? ""
+				: ownerSlug,
 		slug,
 		engine,
 		source,
@@ -162,10 +184,7 @@
 		const at = ref ? ref.lastIndexOf("@") : -1
 		return {
 			name: nm,
-			ownerSlug:
-				ref && slash > 0
-					? ref.slice(0, slash)
-					: lastOwnerSlug(templates),
+			ownerSlug: ref && slash > 0 ? ref.slice(0, slash) : "",
 			slug:
 				ref && slash > 0
 					? ref.slice(slash + 1, at > slash ? at : undefined)
@@ -267,11 +286,9 @@
 	let ownerError = $state<string | null>(null)
 	let slugError = $state<string | null>(null)
 
-	const needsReference = $derived(!readonly && !row?.reference)
-
 	function check(): boolean {
 		nameError = name.trim() ? null : "A variable layout needs a name."
-		ownerError = needsReference ? ownerSlugProblem(ownerSlug) : null
+		ownerError = askOwner ? ownerSlugProblem(ownerSlug) : null
 		slugError = needsReference ? slugProblem(slug) : null
 		formErrors = []
 		return !nameError && !ownerError && !slugError
@@ -307,7 +324,7 @@
 					? {}
 					: {
 							reference: {
-								ownerSlug: ownerSlug.trim(),
+								...(askOwner ? { ownerSlug: ownerSlug.trim() } : {}),
 								slug: slug.trim()
 							}
 						})
@@ -322,7 +339,10 @@
 				name: name.trim(),
 				source,
 				engine,
-				reference: { ownerSlug: ownerSlug.trim(), slug: slug.trim() },
+				reference: {
+					...(askOwner ? { ownerSlug: ownerSlug.trim() } : {}),
+					slug: slug.trim()
+				},
 				useEverywhere
 			})
 		}
@@ -376,7 +396,14 @@
 		pendingIntent = null
 		saving = false
 		deleting = false
-		formErrors = [res.error ?? "The edit was refused."]
+		const error = res.error ?? "The edit was refused."
+		// A refusal about the owner slug belongs beside that field (while it
+		// is shown) and refreshes what the form knows of the stored one.
+		if (isOwnerSlugSentence(error)) {
+			if (askOwner) ownerError = error
+			else formErrors = [error]
+			pub.reload()
+		} else formErrors = [error]
 	}
 	useInterest<"pipelines:libraryCreateTemplate:error">(
 		"pipelines:libraryCreateTemplate:error",
@@ -520,27 +547,36 @@
 						<div
 							class="grid gap-4 @min-[36rem]/content:grid-cols-2"
 						>
-							<AdminField
-								id={ownerId}
-								label="Owner slug"
-								required
-								error={ownerError}
-								help="Lowercase letters and digits, dots or hyphens between. Every variable layout you make is named under it."
-							>
-								<input
+							{#if askOwner}
+								<AdminField
 									id={ownerId}
-									class="input font-mono"
-									type="text"
-									autocomplete="off"
-									spellcheck="false"
-									bind:value={ownerSlug}
-									aria-invalid={!!ownerError}
-									aria-describedby={describedBy(
-										ownerId,
-										!!ownerError
-									)}
-								/>
-							</AdminField>
+									label="Owner slug"
+									required
+									error={ownerError}
+									help="Asked once and stored for the whole pub: every id made here is named under it."
+								>
+									<input
+										id={ownerId}
+										class="input font-mono"
+										type="text"
+										placeholder="acme.lab"
+										autocomplete="off"
+										spellcheck="false"
+										bind:value={ownerSlug}
+										oninput={() => (ownerError = null)}
+										aria-invalid={!!ownerError}
+										aria-describedby={describedBy(
+											ownerId,
+											!!ownerError
+										)}
+									/>
+								</AdminField>
+							{:else if showOwnerLine}
+								<!-- prettier-ignore -->
+								<p class="text-surface-600-400 text-sm @min-[36rem]/content:col-span-2" data-owner-slug-line>
+									Made under this pub's owner slug, <span class="font-mono">{pub.ownerSlug}</span> — change it in <a class="anchor" href="/admin/general">Admin › General</a>.
+								</p>
+							{/if}
 							<AdminField
 								id={slugId}
 								label="Name to reference it by"
@@ -569,7 +605,7 @@
 						</div>
 						<!-- prettier-ignore -->
 						<p class="text-surface-600-400 text-xs">
-							Referenced as <span class="font-mono" data-testid="layout-reference">{referenceOf(variableId, ownerSlug.trim(), slug.trim())}</span>. Fixed once saved, so templates that name it keep working.
+							Referenced as <span class="font-mono" data-testid="layout-reference">{referenceOf(variableId, effectiveOwner, slug.trim())}</span>. Fixed once saved, so templates that name it keep working.
 						</p>
 					</div>
 				{/if}

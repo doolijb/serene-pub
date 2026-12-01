@@ -11,8 +11,9 @@
 	import * as Icons from "@lucide/svelte"
 	import { untrack } from "svelte"
 	import { Dialog, Portal } from "@skeletonlabs/skeleton-svelte"
-	import { dateProblem } from "$lib/shared/lorebooks/storyDate"
-	import { formatDate, type StoryDate } from "../sections/historyDates"
+	import StoryDateField from "$lib/client/components/inputs/StoryDateField.svelte"
+	import type { StoryClock } from "$lib/shared/lorebooks/storyDate"
+	import type { StoryDate } from "../sections/historyDates"
 	import { openBookTime } from "./bookTime.svelte"
 	import {
 		TAKEN_REDATE_SENTENCE,
@@ -51,68 +52,48 @@
 		onCancel
 	}: Props = $props()
 
-	let year = $state("")
-	let month = $state("")
-	let day = $state("")
+	let value = $state<StoryClock | null>(null)
+	let fieldProblem = $state<string | null>(null)
+	/** Bumped on each open so the field mounts fresh and untouched. */
+	let openCount = $state(0)
 
 	$effect(() => {
 		if (!open) return
 		untrack(() => {
-			year = initial ? String(initial.year) : ""
-			month = initial?.month != null ? String(initial.month) : ""
-			day = initial?.day != null ? String(initial.day) : ""
+			value = initial
+				? {
+						year: initial.year,
+						month: initial.month ?? null,
+						day: initial.day ?? null,
+						hour: null,
+						minute: null
+					}
+				: null
+			fieldProblem = null
+			openCount += 1
 		})
 	})
 
-	const whole = (s: string) => /^-?\d+$/.test(s.trim())
-	const yearOk = $derived(whole(year))
-	const partsOk = $derived(
-		(month.trim() === "" || whole(month)) &&
-			(day.trim() === "" || month.trim() === "" || whole(day))
-	)
 	const date = $derived<StoryDate | null>(
-		yearOk && partsOk
-			? {
-					year: Number(year),
-					month: month.trim() === "" ? null : Number(month),
-					day:
-						month.trim() === "" || day.trim() === ""
-							? null
-							: Number(day)
-				}
+		value && !fieldProblem
+			? { year: value.year, month: value.month ?? null, day: value.day ?? null }
 			: null
 	)
 
-	const calendarHint = $derived.by(() => {
-		const cal = openBookTime.calendar
-		if (!cal || !date) return null
-		const problem = dateProblem(date, cal)
-		return problem ? { problem } : { reads: formatDate(date, cal) }
-	})
 	const boundsProblem = $derived(
 		date ? versionDateProblem(date, bounds) : null
 	)
 	const takenBy = $derived(date ? taken(date) : null)
 	const refused = $derived(takenBy !== null && takenMode === "refuse")
+	const extraProblem = $derived(
+		boundsProblem ?? (refused && date ? TAKEN_REDATE_SENTENCE(date) : null)
+	)
 	const canConfirm = $derived(
-		date !== null &&
-			!calendarHint?.problem &&
-			!boundsProblem &&
-			!refused &&
-			!busy
+		date !== null && !fieldProblem && !boundsProblem && !refused && !busy
 	)
 
 	function confirm() {
 		if (canConfirm && date) onConfirm(date)
-	}
-
-	const uid = `versionDate${Math.random().toString(36).slice(2, 8)}`
-	const inputClass =
-		"input preset-filled-surface-200-800 min-h-11 w-full rounded-lg"
-	const enter = (e: KeyboardEvent) => {
-		if (e.key !== "Enter") return
-		e.preventDefault()
-		confirm()
 	}
 </script>
 
@@ -149,90 +130,28 @@
 						<Icons.X size={16} aria-hidden="true" />
 					</Dialog.CloseTrigger>
 				</header>
-				<div class="flex gap-2">
-					<div class="flex flex-col gap-1">
-						<label class="text-sm font-semibold" for="{uid}Year">
-							Year <span class="text-error-600-400">*</span>
-						</label>
-						<input
-							id="{uid}Year"
-							class={inputClass}
-							type="number"
-							required
-							placeholder="2055"
-							value={year}
-							oninput={(e) => (year = e.currentTarget.value)}
-							onkeydown={enter}
-						/>
-					</div>
-					<div class="flex flex-col gap-1">
-						<label class="text-sm font-semibold" for="{uid}Month">
-							Month
-						</label>
-						<input
-							id="{uid}Month"
-							class={inputClass}
-							type="number"
-							placeholder="3"
-							value={month}
-							oninput={(e) => (month = e.currentTarget.value)}
-							onkeydown={enter}
-						/>
-					</div>
-					<div class="flex flex-col gap-1">
-						<label class="text-sm font-semibold" for="{uid}Day">
-							Day
-						</label>
-						<input
-							id="{uid}Day"
-							class={inputClass}
-							type="number"
-							placeholder="1"
-							disabled={month.trim() === ""}
-							title={month.trim() === ""
-								? "A day needs a month: the calendar narrows left to right"
-								: undefined}
-							value={day}
-							oninput={(e) => (day = e.currentTarget.value)}
-							onkeydown={enter}
-						/>
-					</div>
-				</div>
-				<div class="flex flex-col gap-1 text-xs" aria-live="polite">
-					{#if calendarHint}
-						<p data-version-date-reads>
-							{#if calendarHint.problem}
-								<span class="text-error-600-400">
-									{calendarHint.problem}
-								</span>
-							{:else}
-								<span class="text-surface-700-300">
-									Reads as
-								</span>
-								<span class="font-semibold">
-									{calendarHint.reads}
-								</span>
-							{/if}
-						</p>
-					{/if}
-					{#if boundsProblem}
-						<p class="text-error-600-400" data-version-date-problem>
-							{boundsProblem}
-						</p>
-					{/if}
-					{#if takenBy && date}
-						<p
-							class={refused
-								? "text-error-600-400"
-								: "text-surface-700-300"}
-							data-version-date-taken
-						>
-							{refused
-								? TAKEN_REDATE_SENTENCE(date)
-								: TAKEN_SAVE_SENTENCE(date)}
-						</p>
-					{/if}
-				</div>
+				{#key openCount}
+					<StoryDateField
+						bind:value
+						bind:problem={fieldProblem}
+						calendar={openBookTime.calendar}
+						legend={title}
+						legendHidden
+						parts="date"
+						{extraProblem}
+						reads={openBookTime.calendar != null}
+						onenter={confirm}
+					/>
+				{/key}
+				{#if takenBy && date && takenMode === "merge"}
+					<p
+						class="text-surface-700-300 text-xs"
+						aria-live="polite"
+						data-version-date-taken
+					>
+						{TAKEN_SAVE_SENTENCE(date)}
+					</p>
+				{/if}
 				<footer class="flex justify-end gap-2">
 					<button
 						type="button"

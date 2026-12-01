@@ -1,0 +1,44 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/promptTokenCount.int.test.ts
+Using PGlite database at: /tmp/serene-pub-ptc-IQsHKV/data/serene-pub.db
+
+stdout | src/lib/server/sockets/promptTokenCount.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/promptTokenCount.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/promptTokenCount.int.test.ts (11 tests | 1 failed) 17564ms
+     × the owner (an administrator too) gets the text and the counts 797ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/promptTokenCount.int.test.ts > sessions:promptTokenCount — who is shown the prompt text > the owner (an administrator too) gets the text and the counts
+AssertionError: expected 'split_chat' to be 'vicuna' // Object.is equality
+
+Expected: "vicuna"
+Received: "split_chat"
+
+ ❯ src/lib/server/sockets/promptTokenCount.int.test.ts:287:33
+    285|   expect(res.meta.tokenCounts.total).toBeGreaterThan(0)
+    286|   // Unchanged for the owner: the whole report.
+    287|   expect(res.meta.promptFormat).toBe("vicuna")
+       |                                 ^
+    288|   expect(res.meta.retrieval.blocks.length).toBeGreaterThan(0)
+    289|   expect(res.meta.sessionMessages).toBeDefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 101 passed (102)
+   Start at  23:59:55
+   Duration  20.43s (transform 14.27s, setup 70ms, import 17.92s, tests 39.91s, environment 201ms)
+

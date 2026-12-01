@@ -1,0 +1,83 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+
+ ❯ |dom| src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts (12 tests | 4 failed) 427ms
+     × both show with their sentences in a group genre with accounts on 97ms
+     × a shape with personas and no characters shows only bring own 22ms
+     × toggling one and saving sends that one only; an untouched Save sends neither 30ms
+     × the saved switches load into the owner's form 32ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts > Edit Session — the owner's guest seat switches > both show with their sentences in a group genre with accounts on
+AssertionError: expected 'This is a disabled drag and drop list…' to contain 'Guests can bring their own characters'
+
+Expected: "Guests can bring their own characters"
+Received: "This is a disabled drag and drop listTab to one the items and press space-bar or enter to start dragging it The crawl Save Name Session name Participants Settings Privacy Changes here wait for Save — adding, benching, bringing back and reordering. Reassigning a benched seat's lines happens at once. Characters Orla M Mira A player's character Add a character Personas You Add a personaSomeone else Pip A player's character Benched In the session, out of the turns. Their lines stay theirs. Guests Add guests The story, what your lines are called and the tags wait for Save. Everything marked “Applies at once” — the genre's settings, each pipeline's and the routines — changes the session as you set it. The story Scenario Attributes Loading… Tags Some controls are hidden. Show advanced controls What this session sees of your data Anything you own and add here becomes visible to this session's other participants, and is read by the pipelines that generate its replies. This shows only your own data — never what anyone else has shared. Loading… Select character Select persona Show all characters No personas yet — turn on Show all characters, or flag a character as a persona in the Characters view. New persona Select character Cancel Continue Cancel Continue Remove character? Are you sure you want to remove this character from the session? It takes effect when you save the session. Cancel Remove Discard unsaved changes? Your session has unsaved changes. Are you sure you want to discard them? Cancel Discard Add guests to session Select users to add as guests. Guests can view and participate in the session. No users found Cancel Add 0 guests"
+
+ ❯ src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts:205:18
+    203|  test("both show with their sentences in a group genre with accounts o…
+    204|   await openForm()
+    205|   expect(BODY()).toContain(BRING_LABEL)
+       |                  ^
+    206|   expect(BODY()).toContain(TAKE_LABEL)
+    207|   expect(BODY()).toContain(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts > Edit Session — the owner's guest seat switches > a shape with personas and no characters shows only bring own
+AssertionError: expected 'This is a disabled drag and drop list…' to contain 'Guests can bring their own characters'
+
+Expected: "Guests can bring their own characters"
+Received: "This is a disabled drag and drop listTab to one the items and press space-bar or enter to start dragging it The crawl Save Name Session name Participants Settings Privacy Changes here wait for Save — adding, benching, bringing back and reordering. Reassigning a benched seat's lines happens at once. Personas You Add a personaSomeone else Pip A player's character Benched In the session, out of the turns. Their lines stay theirs. Guests Add guests The story, what your lines are called and the tags wait for Save. Everything marked “Applies at once” — the genre's settings, each pipeline's and the routines — changes the session as you set it. The story Scenario Attributes Loading… Tags Some controls are hidden. Show advanced controls What this session sees of your data Anything you own and add here becomes visible to this session's other participants, and is read by the pipelines that generate its replies. This shows only your own data — never what anyone else has shared. Loading… Select character Select persona Show all characters No personas yet — turn on Show all characters, or flag a character as a persona in the Characters view. New persona Select character Cancel Continue Cancel Continue Remove character? Are you sure you want to remove this character from the session? It takes effect when you save the session. Cancel Remove Discard unsaved changes? Your session has unsaved changes. Are you sure you want to discard them? Cancel Discard Add guests to session Select users to add as guests. Guests can view and participate in the session. No users found Cancel Add 0 guests"
+
+ ❯ src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts:237:18
+    235|  test("a shape with personas and no characters shows only bring own", …
+    236|   await openForm({ shape: { personas: { min: 0 } } })
+    237|   expect(BODY()).toContain(BRING_LABEL)
+       |                  ^
+    238|   expect(BODY()).not.toContain(TAKE_LABEL)
+    239|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts > Edit Session — the owner's guest seat switches > toggling one and saving sends that one only; an untouched Save sends neither
+TypeError: Cannot read properties of null (reading 'click')
+ ❯ src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts:247:33
+    245|   expect(untouched.guestsTakeCast).toBeUndefined()
+    246|   emitted.length = 0
+    247|   switchInput("guests-take-cast")!.click()
+       |                                 ^
+    248|   flushSync()
+    249|   const sent = save()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts > Edit Session — the owner's guest seat switches > the saved switches load into the owner's form
+TypeError: Cannot read properties of null (reading 'checked')
+ ❯ src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts:256:40
+    254|  test("the saved switches load into the owner's form", async () => {
+    255|   await openForm({ metadata: { guestsBringOwn: false } })
+    256|   expect(switchInput("guests-bring-own")!.checked).toBe(false)
+       |                                        ^
+    257|   expect(switchInput("guests-take-cast")!.checked).toBe(true)
+    258|   // The owner is never frozen.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 8 passed (12)
+   Start at  13:27:09
+   Duration  9.07s (transform 6.47s, setup 14ms, import 8.42s, tests 427ms, environment 112ms)
+

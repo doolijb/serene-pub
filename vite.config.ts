@@ -51,7 +51,21 @@ function serenePubSocketServer() {
 	return {
 		name: "serene-pub-socket-server",
 		configureServer: stash,
-		configurePreviewServer: stash
+		configurePreviewServer(server: any) {
+			stash(server)
+			// The preview server compresses every response, and its compression
+			// middleware moves each `drain` listener onto the gzip stream.
+			// SvelteKit waits for backpressure with `res.once("drain")`, whose
+			// self-removal looks on the response, not the gzip stream, so one
+			// listener is left behind per pause and a long streamed response
+			// trips Node's MaxListeners warning. A response nobody asked to
+			// compress is never wrapped. Preview only: the production server
+			// (`build/index.js`) does not compress.
+			server.middlewares.use((req: any, _res: any, next: () => void) => {
+				delete req.headers["accept-encoding"]
+				next()
+			})
+		}
 	}
 }
 

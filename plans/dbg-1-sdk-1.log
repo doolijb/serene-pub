@@ -1,0 +1,33 @@
+✔ the item words: status, waiting for review, reading the speaker’s reply; elapsed words; tick rate (0.991566ms)
+✔ waitFor greys Back only, and swipe, retry, delete — never edit, branch, hide, extend or stop (0.384798ms)
+✔ lists the runs: name, status words, elapsed, Stop — and Stop asks stop-run with the id (810.546886ms)
+✔ no Stop when the viewer may not stop it or it is parked; parked reads waiting for review; a reply’s run says whose (409.808962ms)
+✔ more than three collapse to a count button that expands in place (400.840533ms)
+✔ a finished run stays a moment as “finished”, without Stop, then goes (4892.361157ms)
+✔ the elapsed time is not announced: the live region’s text holds still across a tick (1571.108303ms)
+✔ composerSendShown: the setting, absent as shown, and always at the compact width (0.143069ms)
+✔ at the compact width the Turn line treats Send as shown whatever the setting says (1084.643922ms)
+✔ Continue stays reachable with Send hidden, even under nextUp hidden; with Send shown, hidden hides it (715.393393ms)
+✔ the reply’s Stop shows here when the Composer beside shows no Send, and not when it does (1074.897168ms)
+✔ an older host (no runsInProgress) reads the old background line (353.674391ms)
+✔ Show the Send button off hides Send where Enter sends, and shows it at the compact width (1534.681782ms)
+✔ the notice place shows Time limits off while the dossier says so, and nothing otherwise (711.171534ms)
+✔ an idle clock restarts on every pulse — a long, steady node finishes (245.115958ms)
+✔ an idle clock still runs out on silence, and says it was silence (61.08332ms)
+✔ a wall clock ignores pulses — the same steady node times out (60.284514ms)
+✔ a definition that states no kind is timed on the wall (60.296994ms)
+✔ the pub's ceiling bounds an idle node however much it pulses (150.765919ms)
+✔ the host's pulse counts: a request the host performs keeps an idle node alive (241.924592ms)
+✔ a timeout aborts the signal the host's request listens to (61.503588ms)
+✔ the handler’s ctx.signal is the same signal the host is handed (0.463748ms)
+✔ stepTimeLimitsOff: a wall node past its limit ends ok, with no limit recorded (201.426107ms)
+✔ stepTimeLimitsOff: the pub's ceiling is off too — a pulsing idle node outlives it (243.548775ms)
+✔ stepTimeLimitsOff: a stuck request still ends when the host stops the run (51.349935ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13804.889135

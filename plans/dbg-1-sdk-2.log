@@ -1,0 +1,12 @@
+▶ widget parts in the widgets guide
+  ✔ reads every core widget's parts, and the generic ones (3.604081ms)
+  ✔ the guide carries the list the components declare (run `npm run gen:widget-parts`) (3.93539ms)
+✔ widget parts in the widgets guide (8.027771ms)
+ℹ tests 2
+ℹ suites 1
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.197

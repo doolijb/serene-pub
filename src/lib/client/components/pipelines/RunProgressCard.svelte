@@ -27,7 +27,9 @@
 	import { runProgress } from "$lib/client/stores/runProgress.svelte"
 	import { runInspector } from "$lib/client/stores/runInspector.svelte"
 	import { getContext, untrack } from "svelte"
-	import { SvelteSet } from "svelte/reactivity"
+	import { SvelteMap, SvelteSet } from "svelte/reactivity"
+	import { sessionStore } from "$lib/client/sessions/store/sessionStore.svelte"
+	import { runCardName, runCardStatus } from "$lib/client/components/sessionPage/runCardWords"
 	import { statusText } from "$lib/client/i18n/state.svelte"
 	import { outcomeOf, outcomeIcon, outcomeStatusText } from "./runOutcome"
 	import { adminScreenSegments } from "./adminScreenLink"
@@ -50,7 +52,7 @@
 		 * 🚧 A row on `channel` is generating, with its own Stop (2026-10-18,
 		 * the 100-turn walk #28: a Rest drew four Stops at once — the waiting
 		 * row's, the turn line's, this card's and the composer's). The card
-		 * then says what is running and leaves stopping to that row.
+		 * then names the run and leaves its status and its stopping to that row.
 		 */
 		rowStops?: boolean
 	}
@@ -95,8 +97,17 @@
 	 * (a reload, coming back to the page) — `receiptStands`.
 	 */
 	const inFlightSeen = new SvelteSet<string>()
+	/** Each in-flight run's shown name, kept for its receipt. */
+	const shownNames = new SvelteMap<string, string>()
+	const shownNameOf = (runId: string): string | undefined =>
+		sessionStore.runsOf(sessionId).find((r) => r.runId === runId)?.name
 	$effect(() => {
-		for (const r of runs) if (!untrack(() => inFlightSeen.has(r.runId))) inFlightSeen.add(r.runId)
+		for (const r of runs) {
+			if (!untrack(() => inFlightSeen.has(r.runId))) inFlightSeen.add(r.runId)
+			const name = untrack(() => shownNameOf(r.runId))
+			if (name && untrack(() => shownNames.get(r.runId)) !== name)
+				shownNames.set(r.runId, name)
+		}
 	})
 	const lastFinished = $derived(
 		finishedRun &&
@@ -107,8 +118,7 @@
 	)
 
 	/**
-	 * The caption beside the title, which the `capitalize` class above
-	 * already reads as "Respond" — `outcomeStatusText` (`./runOutcome`) is
+	 * The caption beside the receipt's title — `outcomeStatusText` (`./runOutcome`) is
 	 * the locale map, this resolves it the same way a node's own status is
 	 * (2026-09-16: a card that said "Respond finished ✓" on an errored run
 	 * was reading `done` as success; every terminal frame now carries its
@@ -173,20 +183,23 @@
 	const preview = (r: (typeof runs)[number]) =>
 		r.preview ? `data:${r.preview.mime};base64,${r.preview.base64}` : null
 
-	// A label is an identifier the server already had ("respond",
-	// "adventure-look"), not copy somebody wrote. Spacing it out here is one
-	// place rather than one per emitter.
+	// The card names the run by its shown name (`the reply`, an action's name,
+	// a routine's label), first letter upper-cased. A run the store has no name
+	// for falls back to its label, an identifier spaced out (`runCardName`).
 	const title = (r: (typeof runs)[number]) =>
-		(r.label ?? "Working").replace(/[-_]/g, " ")
+		runCardName(shownNameOf(r.runId), r.label)
+	const finishedTitle = (r: RunProgress) =>
+		runCardName(shownNames.get(r.runId), r.label)
 
 	/**
 	 * The run's own word for what it is doing (R-19) — *Jasmine is typing*,
 	 * *summarising part 2 of 5* — in the reader's language. Shown in place
-	 * of the stage name when the run has said one; the step count stays
-	 * beside it as the secondary detail. The store merges frames, so a
-	 * status once sent stands until the next.
+	 * of the stage name when the run has said one. The store merges frames,
+	 * so a status once sent stands until the next. While a row on this
+	 * channel is generating the card shows none: that row says it.
 	 */
-	const status = (r: (typeof runs)[number]) => statusText(r.status)
+	const status = (r: (typeof runs)[number]) =>
+		runCardStatus({ status: statusText(r.status), stage: r.stage, rowStops })
 </script>
 
 {#if lastFinished && !runs.length}
@@ -206,8 +219,8 @@
 				     check mark on either is the defect this fixes. -->
 				<Icons.TriangleAlert size={14} class="text-error-600-400 shrink-0" />
 			{/if}
-			<span class="min-w-0 flex-1 truncate text-sm capitalize">
-				{title(ended)}
+			<span class="min-w-0 flex-1 truncate text-sm">
+				{finishedTitle(ended)}
 				<span class="text-surface-600-400 text-xs lowercase">
 					{outcomeCaption(ended)}
 				</span>
@@ -269,23 +282,16 @@
 			/>
 			<div class="min-w-0 flex-1">
 				<div class="flex items-baseline justify-between gap-2">
-					<span class="truncate text-sm font-medium capitalize">
+					<span class="truncate text-sm font-medium">
 						{title(run)}
 					</span>
 					<span
 						class="text-surface-600-400 min-w-0 truncate text-xs"
 						data-run-status={status(run) ? "" : undefined}
 					>
-						{#if status(run)}
-							{status(run)}
-						{:else if run.stage}
-							<span class="capitalize">{run.stage}</span>
-						{/if}
+						{status(run)}
 						{#if run.percent != null}
 							· {Math.round(run.percent)}%
-						{/if}
-						{#if run.step != null && run.steps != null}
-							· {run.step}/{run.steps}
 						{/if}
 					</span>
 				</div>

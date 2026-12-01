@@ -10,7 +10,7 @@
 	 *
 	 * `?from=<genre id>` preselects the genre to start from (Chat otherwise).
 	 */
-	import { getContext } from "svelte"
+	import { getContext, untrack } from "svelte"
 	import Select from "$lib/client/components/inputs/Select.svelte"
 	import {
 		adminGoto,
@@ -22,16 +22,18 @@
 	import AdminChangeForm from "$lib/client/components/admin/AdminChangeForm.svelte"
 	import AdminFieldset from "$lib/client/components/admin/AdminFieldset.svelte"
 	import AdminField, { describedBy } from "$lib/client/components/admin/AdminField.svelte"
-	import {
-		OWNER_SLUG,
-		SPEC_NAME
-	} from "$lib/client/components/pipelines/workspace/canvas/draft.svelte"
+	import { SPEC_NAME } from "$lib/client/components/pipelines/workspace/canvas/draft.svelte"
+	import { isOwnerSlugSentence, ownerSlugProblem } from "$lib/shared/ownerSlug"
+	import { useOwnerSlug } from "$lib/client/admin/ownerSlug.svelte"
 
 	const userCtx: { user: SelectUser } = getContext("userCtx")
 	const socket = useTypedSocket()
 	// The admin-only half of the registry (plan ruling 6b): `sessionGenres:`
 	// is a RESTRICTED interest family.
 	const interest = getAdminInterestContext()
+	// The pub's owner slug: asked only while none is stored.
+	const pub = useOwnerSlug(interest)
+	const askOwner = $derived(pub.loaded && pub.ownerSlug === null)
 
 	const CHAT = "core:genre/chat"
 
@@ -39,6 +41,16 @@
 	let loading = $state(true)
 
 	let ownerSlug = $state("")
+	/** The id preview names only an owner slug the shared check accepts. */
+	const effectiveOwner = $derived(
+		pub.ownerSlug ?? (ownerSlugProblem(ownerSlug) ? "" : ownerSlug.trim())
+	)
+	let prefilled = false
+	$effect(() => {
+		if (!askOwner || prefilled) return
+		prefilled = true
+		if (!untrack(() => ownerSlug)) ownerSlug = pub.suggested ?? ""
+	})
 	let name = $state("")
 	let label = $state("")
 	let description = $state("")
@@ -46,7 +58,10 @@
 	let from = $state("")
 	let scope = $state<"all" | "create">("all")
 	const dirty = $derived(
-		!!ownerSlug.trim() || !!name.trim() || !!label.trim() || !!description.trim()
+		(askOwner && ownerSlug.trim() !== (pub.suggested ?? "")) ||
+			!!name.trim() ||
+			!!label.trim() ||
+			!!description.trim()
 	)
 	adminUnsavedEdits(() => dirty && !saving)
 
@@ -69,7 +84,10 @@
 				if (!pending || !res.genreId) return
 				pending = false
 				saving = false
-				ownerSlug = name = label = description = ""
+				// Every field back to its clean value, the owner slug too: the move
+				// to the new genre asks about unsaved edits while any differs.
+				name = label = description = ""
+				ownerSlug = pub.suggested ?? ""
 				void adminGoto(`/admin/session-genres/${encodeURIComponent(res.genreId)}`, {
 					replaceState: true
 				})
@@ -80,8 +98,11 @@
 				saving = false
 				const error = res.error ?? "The genre was not added."
 				// The server's refusals are sentences; each lands on the field it is about.
-				if (/owner|slug/i.test(error)) ownerError = error
-				else if (/name|already/i.test(error)) nameError = error
+				if (isOwnerSlugSentence(error)) {
+					if (askOwner) ownerError = error
+					else formErrors = [error]
+					pub.reload()
+				} else if (/name|already/i.test(error)) nameError = error
 				else formErrors = [error]
 			}),
 			interest.requestWithInterest("sessionGenres:list", {}, (res) => {
@@ -103,15 +124,8 @@
 	})
 
 	function check(): boolean {
-		const owner = ownerSlug.trim()
 		const n = name.trim()
-		ownerError = !owner
-			? "An owner slug is needed — every id you make lives under it."
-			: owner === "core"
-				? "“core” belongs to Serene Pub — pick a slug of your own."
-				: OWNER_SLUG.test(owner)
-					? null
-					: "Use lower-case letters, digits, dots and dashes, starting and ending with a letter or digit."
+		ownerError = askOwner ? ownerSlugProblem(ownerSlug) : null
 		nameError = !n
 			? "A genre needs a name."
 			: SPEC_NAME.test(n)
@@ -127,7 +141,7 @@
 		saving = true
 		pending = true
 		socket.emit("sessionGenres:create", {
-			ownerSlug: ownerSlug.trim(),
+			...(askOwner ? { ownerSlug: ownerSlug.trim() } : {}),
 			name: name.trim(),
 			label: label.trim(),
 			description: description.trim() || undefined,
@@ -159,25 +173,33 @@
 >
 	<AdminFieldset title="Genre">
 		<div class="grid gap-4 @min-[36rem]/content:grid-cols-2">
-			<AdminField
-				id="genre-new-owner"
-				label="Owner slug"
-				required
-				error={ownerError}
-				help="Lower-case letters, digits, dots and dashes. Every id you make lives under it, and it never changes."
-			>
-				<input
+			{#if askOwner}
+				<AdminField
 					id="genre-new-owner"
-					class="input font-mono"
-					type="text"
-					placeholder="acme.lab"
-					autocomplete="off"
-					spellcheck="false"
-					bind:value={ownerSlug}
-					aria-invalid={!!ownerError}
-					aria-describedby={describedBy("genre-new-owner", !!ownerError)}
-				/>
-			</AdminField>
+					label="Owner slug"
+					required
+					error={ownerError}
+					help="Asked once and stored for the whole pub: every id made here is named under it."
+				>
+					<input
+						id="genre-new-owner"
+						class="input font-mono"
+						type="text"
+						placeholder="acme.lab"
+						autocomplete="off"
+						spellcheck="false"
+						bind:value={ownerSlug}
+						oninput={() => (ownerError = null)}
+						aria-invalid={!!ownerError}
+						aria-describedby={describedBy("genre-new-owner", !!ownerError)}
+					/>
+				</AdminField>
+			{:else if pub.loaded}
+				<p class="text-surface-600-400 text-sm" data-owner-slug-line>
+					Made under this pub's owner slug, <span class="font-mono">{pub.ownerSlug}</span>
+					— change it in <a class="anchor" href="/admin/general">Admin › General</a>.
+				</p>
+			{/if}
 			<AdminField
 				id="genre-new-name"
 				label="Genre name"
@@ -197,9 +219,9 @@
 					aria-describedby={describedBy("genre-new-name", !!nameError)}
 				/>
 			</AdminField>
-			{#if ownerSlug.trim() && name.trim()}
+			{#if effectiveOwner && name.trim()}
 				<p class="text-surface-600-400 font-mono text-xs @min-[36rem]/content:col-span-2">
-					{ownerSlug.trim()}:genre/{name.trim()}
+					{effectiveOwner}:genre/{name.trim()}
 				</p>
 			{/if}
 			<AdminField
@@ -292,7 +314,7 @@
 					<span>
 						The create pipeline only
 						<span class="text-surface-600-400 block text-xs">
-							Every other event is yours to bind.
+							Everything else keeps using {fromName}'s pipelines.
 						</span>
 					</span>
 				</label>

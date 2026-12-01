@@ -1583,6 +1583,59 @@ describe("★E-2 — a user-facing field without purpose, group or reach folds u
 		} as any)
 	})
 
+	test("a template field is on the administrator's form and not the owner's (G7)", async () => {
+		await testDb.insert(schema.pipelineDefinitionRegistry).values({
+			definitionId: "acme.tpl:inlet/tpl",
+			version: 1,
+			kind: "inlet",
+			status: "live",
+			i18n: { name: { en: "Tpl Test" } },
+			ports: {},
+			sessionShape: {
+				composer: "text",
+				characters: { min: 0 },
+				fields: { template: { type: "string", label: "Template", description: "A template.", group: "Play", default: "x" } }
+			}
+		} as any)
+		const w = await makeSession("core-story-living", { genreId: "acme.tpl:inlet/tpl@1", presetId: null })
+		const has = async (viewer: { userId: number; isAdmin: boolean }) =>
+			(await form(w, viewer)).groups
+				.filter((g) => g.kind === "genre")
+				.flatMap((g) => g.fields)
+				.some((x) => keyOf(x) === "template")
+		expect(await has(owner(w))).toBe(false)
+		expect(await has({ userId: w.user.id, isAdmin: true })).toBe(true)
+	}, 60_000)
+
+	test("model plumbing a genre declares is on the administrator's form and never the owner's", async () => {
+		await testDb.insert(schema.pipelineDefinitionRegistry).values({
+			definitionId: "acme.plumb:inlet/plumb",
+			version: 1,
+			kind: "inlet",
+			status: "live",
+			i18n: { name: { en: "Plumb Test" } },
+			ports: {},
+			sessionShape: {
+				composer: "text",
+				characters: { min: 0 },
+				fields: {
+					sampling: { type: "string", label: "Sampling", description: "How it samples.", group: "Play", default: "x" },
+					loadout: { type: "string", label: "Loadout", description: "Which loadout.", group: "Play", reach: "owner", default: "x" }
+				}
+			}
+		} as any)
+		const w = await makeSession("core-story-living", { genreId: "acme.plumb:inlet/plumb@1", presetId: null })
+		const keys = async (viewer: { userId: number; isAdmin: boolean }) =>
+			(await form(w, viewer)).groups
+				.filter((g) => g.kind === "genre")
+				.flatMap((g) => g.fields)
+				.map(keyOf)
+		for (const k of ["sampling", "loadout"]) {
+			expect(await keys(owner(w))).not.toContain(k)
+			expect(await keys({ userId: w.user.id, isAdmin: true })).toContain(k)
+		}
+	}, 60_000)
+
 	test("undescribed → advanced; described → not; a declared fold stays", async () => {
 		const w = await makeSession("core-story-living", {
 			genreId: `${FOLD_GENRE}@1`,
@@ -1611,7 +1664,7 @@ describe("★E-2 — a user-facing field without purpose, group or reach folds u
 		expect(genre.fields.map(keyOf)).toEqual(
 			expect.arrayContaining([
 				"autoAdvance",
-				"turnMode",
+				"autoAdvanceRuns",
 				"characterDetail",
 				"sideCast"
 			])
@@ -1956,5 +2009,372 @@ describe("a prompt row on every model call that has a choice", () => {
 			await deletePrompt(testDb as any, off!.id).catch(() => {})
 		}
 		await (await import("$lib/server/pipelines/runtime/sessionEvents")).settleSessionEvents()
+	})
+})
+
+describe("Auto-advance is a switch, and Story's extent shows only while it is on", () => {
+	const aaOf = async (w: Awaited<ReturnType<typeof makeSession>>, viewer = owner(w)) => {
+		const genre = (await form(w, viewer)).groups.find((g) => g.kind === "genre")!
+		const find = (k: string) => genre.fields.find((x) => (x.address as { key?: string }).key === k)
+		return { on: find("autoAdvance"), runs: find("autoAdvanceRuns") }
+	}
+	const storedFields = async (id: number) =>
+		(await testDb.select({ g: schema.sessions.genreFields }).from(schema.sessions).where(eq(schema.sessions.id, id)))[0]!
+			.g as Record<string, unknown>
+	const addr = (key: string) => ({ kind: "genre" as const, key })
+
+	test.each([
+		["next", true, "next"],
+		["round", true, "round"],
+		["off", false, undefined],
+		[undefined, true, "round"]
+	])("a Story session storing %s shows the switch %s and the extent %s", async (stored, on, runs) => {
+		const w = await makeSession("core-story-living", stored === undefined ? {} : { genreFields: { autoAdvance: stored } })
+		const f = await aaOf(w)
+		expect(f.on!.value).toBe(on)
+		expect(f.on!.control).toBe("boolean")
+		// A switch that is off still sends the extent, marked; the client draws it only while the switch is on as drawn.
+		if (runs === undefined) expect(f.runs!.showIfUnmet).toBe(true)
+		else {
+			expect(f.runs!.value).toBe(runs)
+			expect(f.runs!.showIfUnmet).toBeUndefined()
+		}
+	})
+
+	test("a preset's old settings.autoAdvance string is shown mapped as the inherited value", async () => {
+		const [p] = await testDb
+			.insert(schema.sessionPresets)
+			.values({
+				name: `Old advance ${++seq}`,
+				genreId: STORY,
+				bindings: {},
+				enabled: true,
+				isDefault: false,
+				isImmutable: false,
+				settings: { autoAdvance: "next" }
+			} as any)
+			.returning()
+		const w = await makeSession("core-story-living", { presetId: p!.id })
+		const f = await aaOf(w)
+		expect(f.on!.inherited).toBe(true)
+		expect(f.on!.value).toBe(true)
+		expect(f.runs!.value).toBe("next")
+		expect(f.runs!.inherited).toBe("next")
+	})
+
+	test("a Chat session shows the switch and no extent field", async () => {
+		const w = await makeSession("core-story-living", { genreId: "core:genre/chat", presetId: null })
+		const f = await aaOf(w)
+		expect(f.on?.control).toBe("boolean")
+		expect(f.runs).toBeUndefined()
+	})
+
+	test("the extent is marked showIfUnmet while the switch is off, and unmarked while it is on", async () => {
+		const { updateSetting } = await import("./settingsForm")
+		const w = await makeSession()
+		await updateSetting(testDb as any, w.session.id, owner(w), addr("autoAdvance"), false)
+		expect((await aaOf(w)).runs!.showIfUnmet).toBe(true)
+		await updateSetting(testDb as any, w.session.id, owner(w), addr("autoAdvance"), true)
+		const on = (await aaOf(w)).runs
+		expect(on).toBeDefined()
+		expect(on!.showIfUnmet).toBeUndefined()
+	})
+
+	test("a write to the extent while the switch is stored off is refused, and stores nothing", async () => {
+		const { updateSetting, SettingRefusal } = await import("./settingsForm")
+		const w = await makeSession("core-story-living", { genreFields: { autoAdvance: false } })
+		const before = await storedFields(w.session.id)
+		const run = updateSetting(testDb as any, w.session.id, owner(w), addr("autoAdvanceRuns"), "next")
+		await expect(run).rejects.toBeInstanceOf(SettingRefusal)
+		await expect(run).rejects.toThrow("That is not a setting this session offers you here. Nothing was saved.")
+		expect(await storedFields(w.session.id)).toEqual(before)
+	})
+
+	test("two sessions:updateSetting calls started back to back land in arrival order: the extent row is written after the switch that shows it", async () => {
+		const { sessionsUpdateSettingHandler } = await import("$lib/server/sockets/sessionSettings")
+		const w = await makeSession("core-story-living", { genreFields: { autoAdvance: false } })
+		const socket = { user: { id: w.user.id } } as any
+		const emit = () => {}
+		const first = sessionsUpdateSettingHandler.handler(
+			socket,
+			{ sessionId: w.session.id, address: addr("autoAdvance"), value: true, requestId: "on" },
+			emit
+		)
+		const second = sessionsUpdateSettingHandler.handler(
+			socket,
+			{ sessionId: w.session.id, address: addr("autoAdvanceRuns"), value: "next", requestId: "runs" },
+			emit
+		)
+		const [a, b] = (await Promise.all([first, second])) as any[]
+		expect(a.error).toBeUndefined()
+		expect(b.error).toBeUndefined()
+		const stored = await storedFields(w.session.id)
+		expect({ on: stored.autoAdvance, runs: stored.autoAdvanceRuns }).toEqual({ on: true, runs: "next" })
+		await (await import("$lib/server/pipelines/runtime/sessionEvents")).settleSessionEvents()
+	}, 60_000)
+
+	test("a write stores the new shape", async () => {
+		const { updateSetting } = await import("./settingsForm")
+		const a = await makeSession("core-story-living", { genreFields: { autoAdvance: "next" } })
+		await updateSetting(testDb as any, a.session.id, owner(a), addr("autoAdvance"), false)
+		const sa = await storedFields(a.session.id)
+		expect({ on: sa.autoAdvance, runs: sa.autoAdvanceRuns }).toEqual({ on: false, runs: "next" })
+		const b = await makeSession("core-story-living", { genreFields: { autoAdvance: "round" } })
+		await updateSetting(testDb as any, b.session.id, owner(b), addr("autoAdvanceRuns"), "next")
+		const sb = await storedFields(b.session.id)
+		expect({ on: sb.autoAdvance, runs: sb.autoAdvanceRuns }).toEqual({ on: true, runs: "next" })
+	})
+
+	test("an old Manual Story session shows the switch off; writing on stores true and shows true", async () => {
+		const { updateSetting } = await import("./settingsForm")
+		const w = await makeSession("core-story-living", { genreFields: { autoAdvance: "next" } })
+		const [spec] = await testDb
+			.select({ id: schema.pipelineSpecs.id })
+			.from(schema.pipelineSpecs)
+			.where(eq(schema.pipelineSpecs.slug, "core:spec/story-turn-order"))
+		await testDb.insert(schema.pipelineNodeRebinds).values({
+			specId: spec!.id,
+			scopeKind: "session",
+			scopeId: w.session.id,
+			nodeKey: "decide.rules.strategy",
+			definitionId: "core:task/turn-manual@1"
+		})
+		expect((await aaOf(w)).on!.value).toBe(false)
+		await updateSetting(testDb as any, w.session.id, owner(w), addr("autoAdvance"), true)
+		expect((await storedFields(w.session.id)).autoAdvance).toBe(true)
+		expect((await aaOf(w)).on!.value).toBe(true)
+	})
+})
+
+describe("the Turn order control and Auto-advance's locked extent (tc-1g)", () => {
+	const genreOf = async (w: Awaited<ReturnType<typeof makeSession>>, viewer = owner(w)) =>
+		(await form(w, viewer)).groups.find((g) => g.kind === "genre")!
+	const turnOrderOf = async (w: Awaited<ReturnType<typeof makeSession>>, viewer = owner(w)) =>
+		(await genreOf(w, viewer)).fields.find((x) => x.address.kind === "turnOrderOption")
+	const storedOption = async (id: number) =>
+		(await testDb.select({ o: schema.sessions.turnOrderOption }).from(schema.sessions).where(eq(schema.sessions.id, id)))[0]!.o
+	const turnOrderAddress = { kind: "turnOrderOption" as const }
+	const presetWith = async (settings: Record<string, unknown>) => {
+		const [p] = await testDb
+			.insert(schema.sessionPresets)
+			.values({
+				name: `Locked advance ${++seq}`,
+				genreId: STORY,
+				bindings: {},
+				enabled: true,
+				isDefault: false,
+				isImmutable: false,
+				settings
+			} as any)
+			.returning()
+		return p!.id
+	}
+
+	test("Story offers five turn orders, the control sits under Turns just before Auto-advance, and no label is an id", async () => {
+		const w = await makeSession()
+		const field = (await turnOrderOf(w))!
+		expect(field).toBeDefined()
+		expect(field).toMatchObject({
+			label: "Turn order",
+			description: "Who is prepared to speak next, and in what order.",
+			control: "enum",
+			reach: "owner",
+			editable: true,
+			source: "genre",
+			group: "Turns"
+		})
+		expect(field.members).toHaveLength(5)
+		for (const m of field.members!) expect(m.label).not.toContain(":")
+		expect(field.value).toBe(field.inherited)
+		const genre = await genreOf(w)
+		const at = genre.fields.findIndex((x) => x.address.kind === "turnOrderOption")
+		expect((genre.fields[at + 1]!.address as { key?: string }).key).toBe("autoAdvance")
+		// An administrator in their own session sees it too.
+		expect((await turnOrderOf(w, admin(w)))!.editable).toBe(true)
+	})
+
+	test("Chat has one turn order, so no control", async () => {
+		const w = await makeSession("core-story-living", { genreId: "core:genre/chat", presetId: null })
+		expect(await turnOrderOf(w)).toBeUndefined()
+	})
+
+	test("choosing the default stores null, another stores its key, an unknown key is refused in the new sentence", async () => {
+		const { updateSetting, SettingRefusal } = await import("./settingsForm")
+		const w = await makeSession()
+		const field = (await turnOrderOf(w))!
+		const other = field.members!.find((m) => m.key !== field.inherited)!
+		expect(await updateSetting(testDb as any, w.session.id, owner(w), turnOrderAddress, other.key)).toEqual({ changes: "turnOrderOption" })
+		expect(await storedOption(w.session.id)).toBe(other.key)
+		const after = (await turnOrderOf(w))!
+		expect(after).toMatchObject({ value: other.key, source: "session" })
+		await updateSetting(testDb as any, w.session.id, owner(w), turnOrderAddress, field.inherited)
+		expect(await storedOption(w.session.id)).toBeNull()
+		await updateSetting(testDb as any, w.session.id, owner(w), turnOrderAddress, other.key)
+		await updateSetting(testDb as any, w.session.id, owner(w), turnOrderAddress, null)
+		expect(await storedOption(w.session.id)).toBeNull()
+		const refused = updateSetting(testDb as any, w.session.id, owner(w), turnOrderAddress, "not-offered")
+		await expect(refused).rejects.toBeInstanceOf(SettingRefusal)
+		await expect(refused).rejects.toThrow("That turn order is not offered in this session. Nothing was saved.")
+		expect(await storedOption(w.session.id)).toBeNull()
+	})
+
+	test("a stored key that is no longer offered reads as the default, with the default shown selected", async () => {
+		const w = await makeSession("core-story-living", { turnOrderOption: "gone-key" })
+		const field = (await turnOrderOf(w))!
+		expect(field.value).toBe(field.inherited)
+	})
+
+	test("a session tc-1c left in an old shape that reads as another option than the default gets no control; a plain one does", async () => {
+		const w = await makeSession("core-story-living", { genreFields: { turnMode: "model" } })
+		expect(await turnOrderOf(w)).toBeUndefined()
+		const plain = await makeSession()
+		expect(await turnOrderOf(plain)).toBeDefined()
+	})
+
+	test("the extent is locked where the switch is locked at an old string, and open where a locked true leaves it", async () => {
+		const old = await makeSession("core-story-living", { presetId: await presetWith({ autoAdvance: { value: "next", lock: true } }) })
+		const g = await genreOf(old)
+		const sw = g.fields.find((x) => (x.address as { key?: string }).key === "autoAdvance")!
+		const runs = g.fields.find((x) => (x.address as { key?: string }).key === "autoAdvanceRuns")!
+		expect(sw).toMatchObject({ lockedAt: "preset", editable: false })
+		expect(runs).toMatchObject({ lockedAt: "preset", editable: false, readOnlyReason: sw.readOnlyReason })
+		const { updateSetting } = await import("./settingsForm")
+		await expect(updateSetting(testDb as any, old.session.id, owner(old), { kind: "genre", key: "autoAdvanceRuns" }, "round")).rejects.toThrow("Nothing was saved.")
+
+		const open = await makeSession("core-story-living", { presetId: await presetWith({ autoAdvance: { value: true, lock: true } }) })
+		const og = await genreOf(open)
+		const oruns = og.fields.find((x) => (x.address as { key?: string }).key === "autoAdvanceRuns")!
+		expect(og.fields.find((x) => (x.address as { key?: string }).key === "autoAdvance")).toMatchObject({ lockedAt: "preset", editable: false })
+		expect(oruns.lockedAt).toBeUndefined()
+		expect(oruns.editable).toBe(true)
+	})
+
+	test("every genre field carries the group its declaration names", async () => {
+		const w = await makeSession()
+		const g = await genreOf(w)
+		const aa = g.fields.find((x) => (x.address as { key?: string }).key === "autoAdvance")!
+		expect(aa.group).toBe("Turns")
+	})
+})
+
+describe("only the turn order the session runs draws a card (TC3, TN2)", () => {
+	const turnOrder = async (w: Awaited<ReturnType<typeof makeSession>>) => {
+		const { effectiveRegistrations, onEvent } = await import("$lib/server/pipelines/registrations/resolve")
+		const { coreEvents, eventIdOf } = await import("@serene-pub/sdk")
+		const event = eventIdOf(coreEvents.turnOrderAsked)
+		const resolved = (await effectiveRegistrations(testDb as any, w.session.id))!
+		return { event, offered: onEvent(resolved.effective, event) }
+	}
+	const optionCards = async (w: Awaited<ReturnType<typeof makeSession>>) => {
+		const { offered } = await turnOrder(w)
+		const slugs = new Set(offered.map((r) => r.pipeline))
+		return (await form(w, owner(w))).groups.filter((g) => g.kind === "registration" && slugs.has(g.pipeline!))
+	}
+	const turnOrderAddress = { kind: "turnOrderOption" as const }
+	const choose = async (w: Awaited<ReturnType<typeof makeSession>>, key: string | null) => {
+		const { updateSetting } = await import("./settingsForm")
+		await updateSetting(testDb as any, w.session.id, owner(w), turnOrderAddress, key)
+	}
+	const sessionRows = (id: number) =>
+		testDb
+			.select()
+			.from(schema.registrations)
+			.where(and(eq(schema.registrations.scopeKind, "session"), eq(schema.registrations.scopeRef, String(id))))
+	/** The first plain field an option's card offers the owner to change. */
+	const settable = (g: { fields: Array<{ address: unknown; control: string; editable: boolean; value: unknown; members?: { key: string }[] }> }) =>
+		g.fields.find((x) => x.editable && ["integer", "boolean", "enum"].includes(x.control))!
+	const changed = (f: { control: string; value: unknown; members?: { key: string }[] }): unknown =>
+		f.control === "boolean"
+			? !f.value
+			: f.control === "integer"
+				? Number(f.value) + 1
+				: f.members!.find((m) => m.key !== f.value)!.key
+
+	test("a plain Story session draws exactly the running option's card, and no other option's", async () => {
+		const w = await makeSession()
+		const { offered } = await turnOrder(w)
+		expect(offered).toHaveLength(5)
+		const running = offered.find((r) => r.default === true)!
+		const cards = await optionCards(w)
+		expect(cards.map((g) => g.pipeline)).toEqual([running.pipeline])
+	})
+
+	test("choosing another option swaps which single option card draws", async () => {
+		const w = await makeSession()
+		const { offered } = await turnOrder(w)
+		const other = offered.find((r) => r.default !== true)!
+		await choose(w, other.key)
+		expect((await optionCards(w)).map((g) => g.pipeline)).toEqual([other.pipeline])
+		await choose(w, null)
+		expect((await optionCards(w)).map((g) => g.pipeline)).toEqual([offered.find((r) => r.default === true)!.pipeline])
+	})
+
+	test("TN2: a value set on one option's card stays stored while another is chosen, and shows again when it is chosen again", async () => {
+		const { updateSetting } = await import("./settingsForm")
+		const w = await makeSession()
+		const { offered } = await turnOrder(w)
+		const a = offered.find((r) => r.default === true)!
+		const b = offered.find((r) => r.default !== true)!
+		const cardA = (await optionCards(w))[0]!
+		const field = settable(cardA)
+		expect(field, "a field the running option's card offers").toBeDefined()
+		const next = changed(field)
+		await updateSetting(testDb as any, w.session.id, owner(w), field.address as never, next)
+		const stored = JSON.stringify((await sessionRows(w.session.id)).map((r) => r.values))
+		expect(stored).not.toBe("[]")
+		const valueOnA = async () => {
+			const g = (await optionCards(w))[0]!
+			return g.fields.find((x) => JSON.stringify(x.address) === JSON.stringify(field.address))?.value
+		}
+		expect(await valueOnA()).toEqual(next)
+		await choose(w, b.key)
+		const cardB = (await optionCards(w))[0]!
+		expect(cardB.pipeline).toBe(b.pipeline)
+		expect(cardB.fields.find((x) => JSON.stringify(x.address) === JSON.stringify(field.address))?.value ?? null).not.toEqual(next)
+		expect(JSON.stringify((await sessionRows(w.session.id)).map((r) => r.values))).toBe(stored)
+		await choose(w, a.key)
+		expect(await valueOnA()).toEqual(next)
+	})
+
+	test("a pipeline that is an unchosen option and answers another event too keeps its card", async () => {
+		const { eventRegistration, rowOfDecl } = await import("$lib/server/pipelines/registrations/rows")
+		const { invalidateRegistrations } = await import("$lib/server/pipelines/registrations/resolve")
+		const w = await makeSession()
+		const { offered } = await turnOrder(w)
+		const other = offered.find((r) => r.default !== true)!
+		const [row] = await testDb
+			.insert(schema.registrations)
+			.values(rowOfDecl(eventRegistration("core:event/round-ended@1", other.pipeline), { kind: "session", sessionId: w.session.id }, "test:tc3") as any)
+			.returning()
+		invalidateRegistrations()
+		try {
+			const slugs = (await optionCards(w)).map((g) => g.pipeline)
+			expect(slugs).toContain(other.pipeline)
+			expect(slugs).toContain(offered.find((r) => r.default === true)!.pipeline)
+		} finally {
+			await testDb.delete(schema.registrations).where(eq(schema.registrations.id, row!.id))
+			invalidateRegistrations()
+		}
+	})
+
+	test("a session whose Turn order control is left out draws only the option it runs", async () => {
+		const w = await makeSession("core-story-living", { genreFields: { turnMode: "model" } })
+		const { offered } = await turnOrder(w)
+		const { registrationsOn, effectiveRegistrations } = await import("$lib/server/pipelines/registrations/resolve")
+		const { event } = await turnOrder(w)
+		const resolved = (await effectiveRegistrations(testDb as any, w.session.id))!
+		const running = (await registrationsOn(testDb as any, w.session.id, event, { resolved })).run[0]!
+		expect(running.default).not.toBe(true)
+		expect(offered.length).toBeGreaterThan(1)
+		expect((await optionCards(w)).map((g) => g.pipeline)).toEqual([running.pipeline])
+	})
+
+	test("a session with one turn order option is unchanged: Chat's cards are the reply's alone, its option offering no settings", async () => {
+		const w = await makeSession("core-story-living", { genreId: "core:genre/chat", presetId: null })
+		const { offered } = await turnOrder(w)
+		expect(offered.length).toBeLessThan(2)
+		const f = await form(w, owner(w))
+		expect(offered.map((r) => r.pipeline)).toEqual(["core:spec/assistant-turn-order"])
+		expect(f.groups.filter((g) => g.kind === "registration").map((g) => g.pipeline)).toEqual(["core:spec/assistant-respond"])
 	})
 })

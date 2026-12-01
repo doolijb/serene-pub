@@ -121,6 +121,8 @@ export const SCOPED_EVENTS: ReadonlyMap<string, InterestScopeExtractor> =
 		// `{ sessionId, personaId, personaName }`.
 		// 🚧 pr-6 (B §B-2): `{ sessionId, genre }` — the one-genre read.
 		["sessions:genreOf", (payload) => payload?.sessionId],
+		// The played-dates read's reply: `{ sessionId, dates, total, undated, error? }`.
+		["sessions:playedDates", (payload) => payload?.sessionId],
 
 		["sessions:userTyping", (payload) => payload?.sessionId],
 
@@ -144,6 +146,10 @@ export const SCOPED_EVENTS: ReadonlyMap<string, InterestScopeExtractor> =
 		// `sessions:attendance#<id>` is what "has it open" means to the push
 		// (`server/sessions/attendance.ts`).
 		["sessions:attendance", (payload) => payload?.sessionId],
+		// 🚧 `{ sessionId, visible, acted }` — client → server only: a tab's
+		// report on whether its person is playing the session (RGN11). The
+		// server reads the session off it here (`server/sessions/attendance.ts`).
+		["sessions:playing", (payload) => payload?.sessionId],
 
 		// `{ sessionId, annex }` — the viewer's own annex view (R57).
 		["sessions:annex", (payload) => payload?.sessionId],
@@ -272,6 +278,8 @@ export const SCOPED_EVENTS: ReadonlyMap<string, InterestScopeExtractor> =
 		["lorebooks:setClock", (payload) => payload?.lorebookId],
 		// The book's lines alone (plan B6): `lorebookId` top-level.
 		["lorebooks:lines", (payload) => payload?.lorebookId],
+		// The lines' dated points and the asker's sessions on them: `lorebookId` top-level.
+		["lorebooks:lineSpans", (payload) => payload?.lorebookId],
 		// Amendments (2026-09-23). Every verb — create, update, delete, fork,
 		// rename/delete a branch, place, unplace — answers with the SAME
 		// whole-book `amendments:list` (see `server/sockets/amendments.ts`),
@@ -754,6 +762,8 @@ export const GATED_EVENTS: ReadonlySet<string> = new Set<string>([
 	// 🚧 Read to here on a channel lane (2026-10-17) — consumer: the session page, which adopts the channels view.
 	"sessions:laneRead",
 	"sessions:messagesPage",
+	// The played dates (order the session played its story dates in) — consumer: lorebooks/navigator/LinePickerDialog.svelte.
+	"sessions:playedDates",
 	"sessions:panelLayout:get",
 	"sessions:panelLayout:set",
 	// The copy model's one replace verb (Start from · Start again from ·
@@ -1023,6 +1033,7 @@ export const GATED_EVENTS: ReadonlySet<string> = new Set<string>([
 	"lorebooks:importResolve",
 	"lorebooks:library",
 	"lorebooks:lines",
+	"lorebooks:lineSpans",
 	"lorebooks:list",
 	"lorebooks:listMemberFaces",
 	// 🚧 pr-6 (B §B-3, R-f): the asker's own books — consumer: the Lorebooks
@@ -1227,6 +1238,7 @@ export const GATED_EVENTS: ReadonlySet<string> = new Set<string>([
 	"setup:get",
 	"setup:markComplete",
 	"systemSettings:get",
+	"systemSettings:getOwnerSlug",
 	"systemSettings:updateAccountsEnabled",
 	"systemSettings:updateAutoTranslate",
 	"systemSettings:updateBackupSettings",
@@ -1235,6 +1247,7 @@ export const GATED_EVENTS: ReadonlySet<string> = new Set<string>([
 	"systemSettings:updateKoboldCppManagerEnabled",
 	"systemSettings:updateLoreWriteModeDefault",
 	"systemSettings:updateMessagingEnabled",
+	"systemSettings:updateOwnerSlug",
 	"systemSettings:updateOllamaManagerEnabled",
 	"systemSettings:updateRequireTwoFactor",
 	"systemSettings:updateScriptsEnabled",

@@ -1,0 +1,47 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/sessions.providedStart.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-Abb6DP/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.providedStart.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.providedStart.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.providedStart.int.test.ts (10 tests | 1 failed) 8414ms
+     × a next chapter reads the same provided lorebook 237ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.providedStart.int.test.ts > a session that already reads a provided lorebook keeps it > a next chapter reads the same provided lorebook
+AssertionError: expected 'This session\'s genre doesn\'t close …' to be null
+
+- Expected:
+null
+
++ Received:
+"This session's genre doesn't close sessions out."
+
+ ❯ src/lib/server/sockets/sessions.providedStart.int.test.ts:454:29
+    452|    from: session.id
+    453|   })
+    454|   expect(res.error ?? null).toBeNull()
+       |                             ^
+    455|   expect(res.session.lorebookId).toBe(p.book.id)
+    456|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 87 passed (88)
+   Start at  18:30:04
+   Duration  19.57s (transform 8.25s, setup 44ms, import 8.96s, tests 47.17s, environment 1ms)
+

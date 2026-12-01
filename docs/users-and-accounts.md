@@ -25,7 +25,7 @@ Only an administrator can turn accounts on.
 
 1. Open **Admin › General** and find the **User accounts** card. Its status line reads *Off — anyone who can reach this pub uses it as you*.
 2. Turn on the **User accounts** switch. A **Turn on user accounts?** dialog says the change can't be reversed.
-3. If your own account has no passphrase yet, the dialog asks for one: type it in **Passphrase** and **Confirm passphrase**. It needs at least 10 characters, with an uppercase letter, a lowercase letter and a special character.
+3. If your own account has no passphrase yet, the dialog asks for one: type it in **Passphrase** and **Confirm passphrase**. It needs at least 12 characters; a few words in a row make a strong one.
 4. Press **Set passphrase and turn on** (or **Turn on accounts** if you already had a passphrase).
 
 :::tip You should see
@@ -74,7 +74,7 @@ Press **New** and fill in:
 - **Display name** (optional): shown instead of the username where it's set.
 - **Passphrase** and **Confirm passphrase**. **Generate random** makes one for you (three words, a number and a symbol, such as `Ocean-Phoenix-Quartz482!`) and **Copy** puts it on your clipboard, so you can pass it on.
 
-Press **Create**. Every passphrase follows the same rule: at least 10 characters, with an uppercase letter, a lowercase letter and a special character.
+Press **Create**. Every passphrase follows the same rule: at least 12 characters, and nothing else is required. Passphrases set before this rule, of any length, keep working to sign in.
 
 ### Editing and deleting
 

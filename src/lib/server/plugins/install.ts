@@ -15,8 +15,9 @@
  *   version row: `input_genre`, `input_event = session-created`, and the
  *   declaration in the `genre` column (`sessionGenres.listSessionGenres`). So
  *   projecting a genre means saving that document with the declaration on it,
- *   and the only work here is supplying the declaration for a package whose
- *   author did not repeat it in `meta.genre`.
+ *   and the only work here is supplying the declaration piece a document does
+ *   not state: the whole block when it has none, its pinned `settings` when it
+ *   has a block without them. The document's own statement always wins.
  * - **pipelines** — `saveDocument(…, { sourcePluginId, publish: true })`. The
  *   column existed and no caller had ever written it.
  * - **configs** — `pipeline_configs`, keyed `plugin:<id>:<spec>#<slug>` (a
@@ -58,9 +59,10 @@ import { createReadStream } from "node:fs"
 import { copyFile, mkdir, readFile, readdir, rm, stat } from "node:fs/promises"
 import { basename, dirname, join } from "node:path"
 import { and, eq, inArray, isNotNull, isNull, like, ne, or } from "drizzle-orm"
-import { i18nText } from "@serene-pub/sdk"
+import { genreWarnings, i18nText, presetProvisoWarnings } from "@serene-pub/sdk"
 import type { I18n, SpecDocument } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
+import { installOwnerRefusal } from "$lib/server/admin/ownerSlug"
 import {
 	assertInstallSlashNamesFree,
 	retireUnshippedPluginSpecs,
@@ -113,8 +115,8 @@ export { pluginConfigSeedKey }
 export interface PluginProjectionReport {
 	/** Spec slugs saved, in manifest order. */
 	specs: string[]
-	/** Genre ids whose declaration this install supplied to the create document. */
-	genresDeclared: string[]
+	/** Genre ids whose create pipeline this install published, with its declaration on it. */
+	genres: string[]
 	/** Config seed keys written. */
 	configs: string[]
 	/**
@@ -180,9 +182,11 @@ const specDisplayName = (specId: string): string =>
  * document. An author states them twice today (`genre()` and the spec's
  * `meta.genre`) and both showcase packages do; a package that states them once
  * would otherwise project a genre with no name, which renders a blank picker
- * card rather than failing. So the manifest's declaration is used where the
- * document has none — and never over one, because the author's own statement
- * on the document is the more specific of the two.
+ * card rather than failing. So the manifest's declaration supplies each piece
+ * the document does not state — the whole block where the document has none,
+ * its pinned `settings` where the block has none — and never overrides one the
+ * document states, because the author's own statement is the more specific.
+ * The pinned settings matter most: the cascade reads them off this row only.
  */
 function genreBlockFor(
 	manifest: PluginPackageManifest,
@@ -191,7 +195,7 @@ function genreBlockFor(
 	const decl = (manifest.genres ?? []).find((g) => g?.id === genreId)
 	if (!decl) return undefined
 	const block: Record<string, unknown> = {}
-	for (const key of ["name", "description", "family", "shape", "events", "envoys"])
+	for (const key of ["name", "description", "family", "shape", "events", "envoys", "settings"])
 		if (decl[key] !== undefined) block[key] = decl[key]
 	return Object.keys(block).length ? block : undefined
 }
@@ -384,7 +388,7 @@ export async function projectPluginPackage(
 ): Promise<PluginProjectionReport> {
 	const report: PluginProjectionReport = {
 		specs: [],
-		genresDeclared: [],
+		genres: [],
 		configs: [],
 		definitions: [],
 		refused: []
@@ -455,11 +459,13 @@ export async function projectPluginPackage(
 		const genreId = (doc as any).input?.genre
 		const isCreate = (doc as any).input?.event === SESSION_CREATED && !!genreId
 		let toSave: SpecDocument = doc
-		if (isCreate && !(doc as any).genre) {
+		if (isCreate) {
+			const own = (doc as any).genre as Record<string, unknown> | undefined
 			const block = genreBlockFor(pkg.manifest, genreId)
-			if (block) {
-				toSave = { ...doc, genre: block } as SpecDocument
-				report.genresDeclared.push(genreId)
+			if (!own) {
+				if (block) toSave = { ...doc, genre: block } as SpecDocument
+			} else if (own.settings === undefined && block?.settings !== undefined) {
+				toSave = { ...doc, genre: { ...own, settings: block.settings } } as SpecDocument
 			}
 		}
 		try {
@@ -477,6 +483,7 @@ export async function projectPluginPackage(
 			)
 			continue
 		}
+		if (isCreate && (toSave as any).genre) report.genres.push(genreId)
 		// `saveDocument` writes `source_plugin_id` only when it INSERTS the spec
 		// row, so a package re-installed over a row that predates this path —
 		// or over one a previous install left unattributed — would keep a NULL
@@ -635,17 +642,29 @@ export async function projectPluginPackage(
 /**
  * Remove what {@link projectPluginPackage} wrote for this plugin, and nothing
  * else. Call it **before** the plugin row goes: ownership is that row's id.
+ *
+ * The package's turn order options (genre-scope rows of origin
+ * `package:<plugin id>`) go here too: an uninstall with the plugin subsystem
+ * off runs no projection until the next boot, and the option must not be
+ * offered meanwhile. Sessions that chose one are the caller's to clear.
  */
 export async function cullPluginProjection(
 	db: Db,
 	pluginId: string
-): Promise<{ specs: string[]; configs: number; definitions: string[] }> {
+): Promise<{
+	specs: string[]
+	configs: number
+	definitions: string[]
+	turnOrderOptions: number
+	/** The keys of the option rows it deleted: what sessions may have chosen. */
+	turnOrderKeys: string[]
+}> {
 	const [row] = await db
 		.select({ id: schema.plugins.id })
 		.from(schema.plugins)
 		.where(eq(schema.plugins.pluginId, pluginId))
 		.limit(1)
-	if (!row) return { specs: [], configs: 0, definitions: [] }
+	if (!row) return { specs: [], configs: 0, definitions: [], turnOrderOptions: 0, turnOrderKeys: [] }
 
 	// Configs first, by seed key: this is the only handle on a config over a
 	// spec the package does not own. A config over its OWN spec matches here
@@ -688,11 +707,44 @@ export async function cullPluginProjection(
 			version: schema.pipelineDefinitionRegistry.version
 		})
 
+	const options = await db
+		.delete(schema.registrations)
+		.where(
+			and(eq(schema.registrations.scopeKind, "genre"), eq(schema.registrations.origin, `package:${pluginId}`))
+		)
+		.returning({ id: schema.registrations.id, key: schema.registrations.key })
+	if (options.length) {
+		const { invalidateRegistrations } = await import("$lib/server/pipelines/registrations/resolve")
+		invalidateRegistrations()
+	}
+
 	return {
 		specs: specs.map((s) => s.slug),
 		configs: configs.length,
-		definitions: definitions.map((d) => `${d.definitionId}@${d.version}`)
+		definitions: definitions.map((d) => `${d.definitionId}@${d.version}`),
+		turnOrderOptions: options.length,
+		turnOrderKeys: [...new Set(options.map((o) => o.key))]
 	}
+}
+
+/**
+ * A package's presets that pin a core-spelled proviso key their genre does not name (the
+ * value is not read). The genre is the package's own, else the installed one; an unknown
+ * genre says nothing.
+ */
+export async function presetProvisoLines(db: Db, manifest: unknown): Promise<string[]> {
+	const m = manifest as { genres?: any[]; presets?: any[] } | null
+	const presets = (m?.presets ?? []).filter((p) => p && typeof p.genre === "string" && p.settings)
+	if (!presets.length) return []
+	const { listSessionGenres } = await import("$lib/server/pipelines/entities/sessionGenres")
+	const installed = await listSessionGenres(db)
+	return presets.flatMap((p) =>
+		presetProvisoWarnings(
+			p,
+			(m?.genres ?? []).find((g) => g?.id === p.genre) ??
+				installed.find((g) => g.genreId === p.genre)
+		)
+	)
 }
 
 /**
@@ -717,33 +769,12 @@ export async function installPluginPackage(
 	if (missing.length)
 		throw new Error(missingRequirementsMessage(`'${pluginId}'`, missing))
 
-	// An owner name that in-app work already uses is not a package's to take
-	// (plan P5 §7.3): a package installing under it would own those spec rows,
-	// and its uninstall would delete them with it. `createPubGenre` refuses
-	// the mirror case — an owner name that is an installed plugin's.
+	// An owner slug that in-app work already uses is not a package's to take
+	// (plan P5 §7.3). `createPubGenre` refuses the mirror case — an owner slug
+	// that is an installed plugin's.
 	{
-		const taken = await db
-			.select({ slug: schema.pipelineSpecs.slug })
-			.from(schema.pipelineSpecs)
-			.where(
-				and(
-					isNull(schema.pipelineSpecs.sourcePluginId),
-					like(schema.pipelineSpecs.slug, `${pluginId}:%`)
-				)
-			)
-		if (taken.length) {
-			const named = taken
-				.slice(0, 3)
-				.map((t) => `'${t.slug}'`)
-				.join(", ")
-			throw new Error(
-				`'${pluginId}' is the owner name of ${
-					taken.length === 1 ? "a pipeline" : `${taken.length} pipelines`
-				} made on this pub (${named}${taken.length > 3 ? ", …" : ""}). ` +
-					`A package cannot install over in-app work: export it under another ` +
-					`owner name, or remove those pipelines first.`
-			)
-		}
+		const refusal = await installOwnerRefusal(db, pluginId)
+		if (refusal) throw new Error(refusal)
 	}
 
 	// A custom pipeline must include a default preset (owner ruling
@@ -785,6 +816,12 @@ export async function installPluginPackage(
 			throw new Error(`'${pluginId}' cannot install: ${problems.join("; ")}`)
 	}
 
+	// Turn order options (TQ1, TQ4): judged before anything is written; the
+	// warnings join the administrator's list below.
+	const { turnOrderOptionInstallFindings } = await import("$lib/server/plugins/turnOrderOptions")
+	const tq = await turnOrderOptionInstallFindings(db, pkg.manifest, pkg.documents)
+	if (tq.errors.length) throw new Error(`'${pluginId}' cannot install: ${tq.errors.join("; ")}`)
+
 	const bundleSource = await readBundle(pkg.dir)
 	if (!bundleSource && (pkg.manifest as any).hooks?.handlers?.length)
 		warnings.push(
@@ -810,6 +847,9 @@ export async function installPluginPackage(
 		backends: ["quickjs"],
 		manifest: pkg.manifest as Record<string, unknown>
 	})
+	// An update that drops an option withdraws it from the sessions that chose it.
+	const { withdrawDroppedTurnOrderOptions } = await import("$lib/server/plugins/turnOrderOptions")
+	await withdrawDroppedTurnOrderOptions(db, pluginId, pkg.manifest)
 
 	const files = await storePackageFiles(db, pluginId, pkg.manifest.version, pkg.files)
 	if (files.refused.length)
@@ -820,6 +860,11 @@ export async function installPluginPackage(
 	const projection = await projectPluginPackage(db, pkg)
 	const rulesetsReport = await publishPluginRulesets(db, pluginId, pkg.manifest)
 	for (const line of rulesetsReport.refused) warnings.push(`ruleset ${line}`)
+	for (const line of rulesetsReport.warnings) warnings.push(`ruleset ${line}`)
+	for (const g of pkg.manifest.genres ?? [])
+		if (typeof g.id === "string") warnings.push(...genreWarnings(g as never))
+	warnings.push(...(await presetProvisoLines(db, pkg.manifest)))
+	warnings.push(...tq.warnings)
 	return {
 		pluginId,
 		files: { stored: files.stored, refused: files.refused },

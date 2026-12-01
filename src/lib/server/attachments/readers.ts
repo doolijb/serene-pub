@@ -119,7 +119,7 @@ const KIND_ACCEPTS: Record<AttachmentKind, string[]> = {
 	video: ["video/mp4", "video/webm", "video/quicktime", ".mp4", ".m4v", ".webm", ".mov"]
 }
 
-const KIND_PLURAL: Record<AttachmentKind, string> = {
+export const KIND_PLURAL: Record<AttachmentKind, string> = {
 	image: "images",
 	text: "text files",
 	pdf: "PDFs",

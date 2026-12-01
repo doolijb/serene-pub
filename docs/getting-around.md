@@ -21,14 +21,14 @@ The community character [Library](./characters.md#browsing-the-character-library
 
 The sidebar shows one view at a time, but it doesn't forget the others. Open Characters, then Settings, and Characters keeps its scroll position, its filter and anything you were typing. With the rail widened, a small grey dot at the end of a row means that view is still open in the background (hover it and the row says *still open*); click the row to bring it back. The narrow rail leaves that dot out. Up to six views stay open this way; opening a seventh closes the one you used least recently.
 
-Click the icon of the view you're looking at and the sidebar folds away, with the view still open in the background. The **×** in the sidebar's header closes a view for good and forgets its state; a view with unsaved changes asks first. After a reload the same views are open again, though not what was inside them.
+Click the icon of the view you're looking at and the sidebar folds away, with the view still open in the background. The **×** in the sidebar's header closes a view for good and forgets its state; a view with unsaved changes asks first. After a reload the same views are open again, though not what was inside them; on a phone none of them is showing, so you land on the page you reloaded.
 
 A view that is wide enough shows either its list (your sessions, your characters) or its sections (the parts of **Settings** or **Admin**) down the left, with whatever you picked beside it. Docked, or whenever the view is narrow, the two take turns: what you pick fills the view, and the back button at its top returns you to the list. **Settings** works this way too now.
 
 ## The admin area
 
 :::note Admins only
-Only administrators see the Admin icon.
+Only administrators see the Admin icon. When accounts are on, a member who types the address of Admin, Connections, Models, Sampling or Loadouts gets the same **That page doesn't exist** page as any address that isn't there.
 :::
 
 **Admin** opens the whole admin area as one view, like Characters or Lorebooks: dock it beside a session to change a setting while the story runs, or give it Focus to work in it. Its sections are grouped by purpose:
@@ -43,7 +43,7 @@ Only administrators see the Admin icon.
 | **Pipelines** | Pipelines, Events, Scripts |
 | **Extensions** | Plugins, Components |
 
-Docked, the view lists the sections, and picking one shows it with a back button at the top of the section to return to the list; in Focus the list stays beside the section. In Focus each section has its own address (`/admin/prompts`, `/admin/users/3`), so Back, bookmarks and links work.
+Docked, the view lists the sections, and picking one shows it with a back button at the top of the section to return to the list; in Focus the list stays beside the section. In Focus each section has its own address (`/admin/prompts`, `/admin/users/3`), so Back, bookmarks and links work, and the browser tab is named after the section (*Prompts — Admin — Serene Pub*).
 
 ### Lists, forms and deleting
 
@@ -156,7 +156,8 @@ header:
 
 Focus has its own address (`/characters`, `/lorebooks`, `/settings`…), so the browser's **Back**
 button returns to the width you came from, and you can bookmark a view or open it in a new tab.
-Opening one of those addresses directly shows the view focused over Home. Double-clicking a
+Opening one of those addresses directly shows the view focused over Home. If you narrow the window
+and widen it again while that view is still open, it returns to Focus. Double-clicking a
 view's rail icon also opens it in Focus. A view that is a list with a detail, such as Characters
 or Tags, shows the list beside whatever you open once it has the room. Until you open something,
 the list sits in the middle of the view at a comfortable width rather than leaving an empty space
@@ -170,7 +171,7 @@ the session and whether a reply is being written. Click it to go back.
 ## Full screen
 
 Press **Ctrl Shift F** (**⌘ Shift F** on a Mac), or the **Full screen** button in the session's header (the **⋯** on a
-phone), to set everything else aside: the bars, the rail and the sidebar step away, and the window shows the whole zone that holds the story (its Messages, Turn line and Composer, and anything stacked with them), with no **Left · Middle · Right** switch. Press
+phone), to set everything else aside: the bars, the rail and the sidebar step away, and the window shows the whole zone that holds the story (its Messages, Turn line and Composer, and anything stacked with them), with no zone switch. Press
 **Esc** or **Exit full screen** in the corner to return. The corner control fades to a thin edge after
 two seconds and comes back when you point at it, touch it or tab to it; its **⋯** holds Back, Forward, Regenerate and
 Customize layout (only with [advanced controls](./themes-and-settings.md#show-advanced-controls) on), and **Use the whole screen** also hides the browser's own bars. Full screen is remembered for each
@@ -193,7 +194,8 @@ page at that heading. Your search stays in the box, so going back returns you to
 Type more than one word and every word has to match, in any order; the guides are listed before
 the more technical SDK reference. **Jump** (Ctrl K) searches the same way while Help is open — its
 chip reads *Documentation*. Each page ends with links to the previous and next page, and Help
-reopens on the page you were last reading.
+reopens on the page you were last reading. The release notes of each pre-release sit folded under
+**Release notes** at the end of the list, newest first; press the heading to open it.
 
 Some headings in the app have a small **?** beside them. It shows what the documentation says
 about that screen, right where you are, with a link to the full guide.
@@ -201,7 +203,8 @@ about that screen, right where you are, with a link to the full guide.
 Reading here never takes the window away from your work: the links move the sidebar, not the page
 behind it. In Focus, the list of pages stays beside what you are reading, an outline of the current
 page appears at its right, and the address bar shows the page (**/docs/getting-around**), so Back
-steps back a page and the address can be bookmarked or shared. A link to the documentation from
+steps back a page and the address can be bookmarked or shared; the browser tab is named after the
+page (*Sessions — Documentation — Serene Pub*). A link to the documentation from
 elsewhere in the app opens Help in Focus at that page.
 
 ## Jump
@@ -248,6 +251,7 @@ story. Jump opens as a sheet from the top.
 - **Ctrl Shift F** (**⌘ Shift F**): full screen on or off, in a session.
 - **Esc**: step down one layer: leave full screen (even from a text box), then, outside a text box, Focus goes back to
   the width it came from, then the sidebar folds away. It never leaves a session or stops a reply.
+  On a view you opened by its own address (a link, a reload) Esc does nothing.
 - **Alt [**: focus the rail. Arrow keys move between icons, Enter opens.
 - **Alt ]**: focus the open sidebar view.
 - **Alt /**: focus the page.

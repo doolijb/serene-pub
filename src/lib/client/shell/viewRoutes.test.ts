@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
 	appsAddressVerdict,
+	isAdminOnlyAddress,
 	isAppletLauncherPath,
 	nextWidth,
 	snapWidth,
@@ -78,5 +79,21 @@ describe("Apps view address (M2d)", () => {
 		expect(appsAddressVerdict(null)).toBe("wait")
 		expect(appsAddressVerdict(0)).toBe("home")
 		expect(appsAddressVerdict(2)).toBe("open")
+	})
+})
+
+describe("admin-only addresses", () => {
+	it("names the four plumbing views and the admin tree, nothing else", () => {
+		for (const p of [
+			"/connections",
+			"/models",
+			"/sampling",
+			"/loadouts/",
+			"/admin",
+			"/admin/prompts/12"
+		])
+			expect(isAdminOnlyAddress(p)).toBe(true)
+		for (const p of ["/settings", "/sessions", "/characters", "/", "/docs"])
+			expect(isAdminOnlyAddress(p)).toBe(false)
 	})
 })

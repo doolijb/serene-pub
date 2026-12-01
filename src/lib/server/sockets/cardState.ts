@@ -54,6 +54,7 @@ import {
 	updateSlot
 } from "$lib/server/state/declarations"
 import { StateRefusal } from "$lib/server/state/write"
+import { providedCardProblem } from "$lib/server/plugins/providedMarks"
 import { getAttributeSlot, sheetSlotAppliesTo } from "@serene-pub/sdk"
 import { describeSlot } from "./state"
 import { broadcastToSessionUsers } from "./utils/broadcastHelpers"
@@ -229,6 +230,8 @@ export const cardStateSet: Handler<Sockets.CardState.Set.Params, Reply> = refusa
 	"cardState:set",
 	async (socket, params: Sockets.CardState.Set.Params, emitToUser) => {
 		const characterId = await scoped(socket, params)
+		const providedProblem = await providedCardProblem(db, { characterId })
+		if (providedProblem) throw new StateRefusal(providedProblem)
 		await applyCardChanges(db, {
 			characterId,
 			userId: socket.user!.id,
@@ -245,6 +248,8 @@ export const cardStateSetSheets: Handler<Sockets.CardState.SetSheets.Params, Rep
 	"cardState:setSheets",
 	async (socket, params: Sockets.CardState.SetSheets.Params, emitToUser) => {
 		const characterId = await scoped(socket, params)
+		const providedProblem = await providedCardProblem(db, { characterId })
+		if (providedProblem) throw new StateRefusal(providedProblem)
 		const sheetIds = params?.sheetIds
 		if (!Array.isArray(sheetIds) || sheetIds.some((id) => typeof id !== "string" || !id))
 			throw new StateRefusal("Name the sheets as a list of sheet ids.")

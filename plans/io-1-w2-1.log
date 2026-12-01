@@ -1,0 +1,234 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > old file
+
+=== old file (format 2, 2026-11-16) imported by a fresh user, against a fresh base seed: 22 difference(s) ===
+lorebooks @book: coverMediaId a="file:50ec5226eb3c" b=null
+lorebooks @book: loreWriteMode a="review" b="full"
+lorebook_branches @branch:North road: missing in b
+lorebook_bindings @member:Maren: aliases a=["the smith"] b=[]
+lorebook_entries @entry:core:entry/world-lore:Ambush camp@North road: missing in b
+lorebook_entries @entry:core:entry/item:Kingsblade@main: provenance a="model" b="human"
+lorebook_entries @entry:core:entry/history:The road splits and the king r@North road: missing in b
+lorebook_entries @entry:core:entry/history:@main: extra in b
+scenes @scene:The open scene@main: historyEntryId a=null b="entry:core:entry/history:@main"
+scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null
+scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null
+scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null
+scene_characters @sceneCast:scene:The meeting@main/member:Hooded figure/mentioned: ordinal a=1 b=0
+narrative_relationships @link:member:Hooded figure->member:Maren:follows@North road~entry:core:entry/history:The road splits and the king r@North road: missing in b
+entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b
+entry_amendments @amend:entry:core:entry/world-lore:City of Ash@main#1200-3-1@North road: missing in b
+character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b="user:6"
+character_versions @version:member:Maren@main#-----/p-: aliases a=["the smith"] b=[]
+character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b="user:6"
+character_versions @version:member:Maren@North road#1200-3-1/p1: missing in b
+cast_presences @presence:member:Maren@main#1200----: missing in b
+lorebook_tags @tag:fantasy: missing in b
+
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-6v6TuF/data/serene-pub.db
+
+ ❯ |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts (7 tests | 5 failed) 1819ms
+     × the full seed holds a value in every compared column 1129ms
+     × export, then import as a new book 171ms
+     × duplicate 217ms
+     × overwrite 135ms
+     × old file 161ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > the full seed holds a value in every compared column
+AssertionError: expected { lorebooks: 1, …(23) } to deeply equal ObjectContaining{…}
+
+- Expected
++ Received
+
+@@ -1,6 +1,6 @@
+- ObjectContaining {
++ {
+    "attribute_configs": 2,
+    "attribute_values": 4,
+    "binding_merge_logs": 1,
+    "binding_suggestions": 1,
+    "cast_amendments": 1,
+@@ -8,11 +8,11 @@
+    "cast_presences": 2,
+    "character_versions": 6,
+    "dismissed_duplicate_pairs": 1,
+    "entry_amendments": 3,
+    "entry_annotations": 3,
+-   "lore_redlines": 2,
++   "lore_redlines": 1,
+    "lorebook_bindings": 3,
+    "lorebook_branches": 2,
+    "lorebook_entries": 12,
+    "lorebook_entry_vectors": 2,
+    "lorebook_tags": 1,
+
+ ❯ expectSeeded src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2202:16
+    2200|   Object.entries(s).map(([table, rows]) => [table, rows.length])
+    2201|  )
+    2202|  expect(found).toEqual(expect.objectContaining(counts))
+       |                ^
+    2203| }
+    2204|
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2357:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > export, then import as a new book
+AssertionError: expected { lorebooks: 1, …(23) } to deeply equal ObjectContaining{…}
+
+- Expected
++ Received
+
+@@ -1,6 +1,6 @@
+- ObjectContaining {
++ {
+    "attribute_configs": 2,
+    "attribute_values": 4,
+    "binding_merge_logs": 1,
+    "binding_suggestions": 1,
+    "cast_amendments": 1,
+@@ -8,11 +8,11 @@
+    "cast_presences": 2,
+    "character_versions": 6,
+    "dismissed_duplicate_pairs": 1,
+    "entry_amendments": 3,
+    "entry_annotations": 3,
+-   "lore_redlines": 2,
++   "lore_redlines": 1,
+    "lorebook_bindings": 3,
+    "lorebook_branches": 2,
+    "lorebook_entries": 12,
+    "lorebook_entry_vectors": 2,
+    "lorebook_tags": 1,
+
+ ❯ expectSeeded src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2202:16
+    2200|   Object.entries(s).map(([table, rows]) => [table, rows.length])
+    2201|  )
+    2202|  expect(found).toEqual(expect.objectContaining(counts))
+       |                ^
+    2203| }
+    2204|
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2367:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > duplicate
+AssertionError: expected { lorebooks: 1, …(23) } to deeply equal ObjectContaining{…}
+
+- Expected
++ Received
+
+@@ -1,6 +1,6 @@
+- ObjectContaining {
++ {
+    "attribute_configs": 2,
+    "attribute_values": 4,
+    "binding_merge_logs": 1,
+    "binding_suggestions": 1,
+    "cast_amendments": 1,
+@@ -8,11 +8,11 @@
+    "cast_presences": 2,
+    "character_versions": 6,
+    "dismissed_duplicate_pairs": 1,
+    "entry_amendments": 3,
+    "entry_annotations": 3,
+-   "lore_redlines": 2,
++   "lore_redlines": 1,
+    "lorebook_bindings": 3,
+    "lorebook_branches": 2,
+    "lorebook_entries": 12,
+    "lorebook_entry_vectors": 2,
+    "lorebook_tags": 1,
+
+ ❯ expectSeeded src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2202:16
+    2200|   Object.entries(s).map(([table, rows]) => [table, rows.length])
+    2201|  )
+    2202|  expect(found).toEqual(expect.objectContaining(counts))
+       |                ^
+    2203| }
+    2204|
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2414:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > overwrite
+Error: This lorebook's rulesetVersion '1' isn't a version like 1.2.0.
+ ❯ readLorebookImport src/lib/server/sockets/lorebooks.ts:3762:33
+    3760|  // same function over a package's provided books, so the two cannot d…
+    3761|  const fileFindings = lorebookFileFindings(lorebookJson)
+    3762|  if (fileFindings.length) throw new Error(fileFindings[0])
+       |                                 ^
+    3763|  // What the parse may build, measured first: the byte ceiling alone l…
+    3764|  // 32 MiB of `{}`s parse to +753 MB of heap (S4 review).
+ ❯ src/lib/server/sockets/lorebooks.ts:5680:8
+ ❯ withImportLimit src/lib/server/imports/importLimit.ts:64:16
+ ❯ src/lib/server/sockets/lorebooks.ts:5668:10
+ ❯ Object.handler src/lib/server/sockets/refusable.ts:56:18
+ ❯ importAsConflict src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2148:47
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2452:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > old file
+AssertionError: expected { unlisted: [ …(22) ], stale: [] } to deeply equal { unlisted: [], stale: [] }
+
+- Expected
++ Received
+
+  {
+    "stale": [],
+-   "unlisted": [],
++   "unlisted": [
++     "lorebooks @book: coverMediaId a=\"file:50ec5226eb3c\" b=null",
++     "lorebooks @book: loreWriteMode a=\"review\" b=\"full\"",
++     "lorebook_branches @branch:North road: missing in b",
++     "lorebook_bindings @member:Maren: aliases a=[\"the smith\"] b=[]",
++     "lorebook_entries @entry:core:entry/world-lore:Ambush camp@North road: missing in b",
++     "lorebook_entries @entry:core:entry/item:Kingsblade@main: provenance a=\"model\" b=\"human\"",
++     "lorebook_entries @entry:core:entry/history:The road splits and the king r@North road: missing in b",
++     "lorebook_entries @entry:core:entry/history:@main: extra in b",
++     "scenes @scene:The open scene@main: historyEntryId a=null b=\"entry:core:entry/history:@main\"",
++     "scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null",
++     "scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null",
++     "scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null",
++     "scene_characters @sceneCast:scene:The meeting@main/member:Hooded figure/mentioned: ordinal a=1 b=0",
++     "narrative_relationships @link:member:Hooded figure->member:Maren:follows@North road~entry:core:entry/history:The road splits and the king r@North road: missing in b",
++     "entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b",
++     "entry_amendments @amend:entry:core:entry/world-lore:City of Ash@main#1200-3-1@North road: missing in b",
++     "character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b=\"user:6\"",
++     "character_versions @version:member:Maren@main#-----/p-: aliases a=[\"the smith\"] b=[]",
++     "character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b=\"user:6\"",
++     "character_versions @version:member:Maren@North road#1200-3-1/p1: missing in b",
++     "cast_presences @presence:member:Maren@main#1200----: missing in b",
++     "lorebook_tags @tag:fantasy: missing in b",
++   ],
+  }
+
+ ❯ expectOnlyAllowed src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2333:30
+    2331|   .filter((a) => !diff.some((d) => a.match.test(d)))
+    2332|   .map((a) => String(a.match))
+    2333|  expect({ unlisted, stale }).toEqual({ unlisted: [], stale: [] })
+       |                              ^
+    2334| }
+    2335|
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2506:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 2 passed (7)
+   Start at  12:20:33
+   Duration  6.19s (transform 2.39s, setup 13ms, import 4.26s, tests 1.82s, environment 0ms)
+

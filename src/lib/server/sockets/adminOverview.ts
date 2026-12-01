@@ -16,7 +16,7 @@
  */
 import { db } from "$lib/server/db"
 import * as schema from "$lib/server/db/schema"
-import { and, count, eq, gte, isNotNull } from "drizzle-orm"
+import { and, count, eq, gte, inArray, isNotNull } from "drizzle-orm"
 import type { Handler } from "$lib/shared/events"
 import { combosFor } from "./connectionDefaults"
 import { capabilityDefaults } from "$lib/server/connections/capabilityDefaults"
@@ -31,6 +31,7 @@ import { attentionFor, type OverviewFacts } from "$lib/server/admin/attention"
 import { readNeededJobs } from "$lib/server/admin/jobUse"
 import { castLiftNotes } from "$lib/server/admin/castLiftNotes"
 import { loadoutsFilledBy } from "$lib/shared/loadouts/loadoutsFilledBy"
+import { markAdminOverviewStale } from "$lib/server/admin/overviewStale"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -93,6 +94,28 @@ export async function buildAdminOverview(): Promise<Sockets.Admin.Overview.Respo
 		error: c.error ?? "",
 		capabilities: loadoutsFilledBy(defaults, c.id)
 	}))
+	// When the connections behind the loadouts were last checked: the oldest
+	// sync among them, so the time shown is true of every one. Null while
+	// none fills a loadout or one has never been synced.
+	const loadoutConnectionIds = [
+		...new Set(
+			Object.values(defaults)
+				.map((d) => d?.connectionId)
+				.filter((id): id is number => id != null)
+		)
+	]
+	const syncedRows = loadoutConnectionIds.length
+		? await db
+				.select({ at: schema.connections.modelsSyncedAt })
+				.from(schema.connections)
+				.where(inArray(schema.connections.id, loadoutConnectionIds))
+		: []
+	const checkedAt =
+		syncedRows.length && syncedRows.every((r) => r.at)
+			? new Date(
+					Math.min(...syncedRows.map((r) => r.at!.getTime()))
+				).toISOString()
+			: null
 	// Defaults whose pair cannot do its job — the same judgement the
 	// Defaults screen marks its rows with.
 	const refusedDefaults = await readRefusedDefaults(db, defaults)
@@ -171,6 +194,7 @@ export async function buildAdminOverview(): Promise<Sockets.Admin.Overview.Respo
 			jobsSet: combos.filter((c) => isSet(c.id)).length,
 			missing,
 			syncErrors,
+			checkedAt,
 			refusedDefaults
 		},
 		network: {
@@ -213,10 +237,38 @@ export const adminOverview: Handler<
 	Sockets.Admin.Overview.Response
 > = {
 	event: "admin:overview",
-	handler: async (socket, _params, emitToUser) => {
+	handler: async (socket, params, emitToUser) => {
 		if (!socket.user!.isAdmin) throw new Error("Unauthorized")
 		const res = await buildAdminOverview()
 		emitToUser("admin:overview", res)
+		// Opening the Overview re-checks the connections that fill a loadout,
+		// after the answer above and through the Connections module, which
+		// owns the sync, its budget and its broadcasts. Nothing is written
+		// here, and a failure or a silent connection is never surfaced.
+		if (params?.recheck === true) {
+			void (async () => {
+				const defaults = await capabilityDefaults(db)
+				const ids = new Set<number>()
+				for (const d of Object.values(defaults))
+					if (d?.connectionId != null) ids.add(d.connectionId)
+				// Loaded here: a plain overview read needs none of the
+				// Connections handlers.
+				const { recheckLoadoutConnections } = await import(
+					"./connections"
+				)
+				await recheckLoadoutConnections(
+					socket.user!.id,
+					emitToUser,
+					[...ids]
+				)
+				// Open Overviews read again, so the time of this check shows
+				// even when no connection changed state. That read is a
+				// plain one: it asks for no further check.
+				markAdminOverviewStale()
+			})().catch((e) =>
+				console.error("[admin:overview] re-check failed:", e)
+			)
+		}
 		return res
 	}
 }

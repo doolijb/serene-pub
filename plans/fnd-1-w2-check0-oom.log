@@ -1,0 +1,52 @@
+
+> serene-pub@0.6.0-pr-8 check
+> svelte-kit sync && svelte-check --tsconfig ./tsconfig.json
+
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+<--- Last few GCs --->
+
+[2012952:0x32c91000]    55932 ms: Scavenge 4081.5 (4104.8) -> 4074.5 (4105.5) MB, pooled: 0.0 MB, 1.74 / 0.00 ms (average mu = 0.338, current mu = 0.300) allocation failure; 
+[2012952:0x32c91000]    56746 ms: Mark-Compact (reduce) 4082.2 (4105.5) -> 4072.0 (4090.5) MB, pooled: 0.0 MB, 186.26 / 0.00 ms (+ 601.0 ms in 120 steps since start of marking, biggest step 5.0 ms, walltime since start of marking 814 ms) (average mu = 0.3
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x15ab7fb node::OOMErrorHandler(char const*, v8::OOMDetails const&) [node]
+ 2: 0x187009a v8::internal::V8::FatalProcessOutOfMemory(v8::internal::Isolate*, char const*, v8::OOMDetails const&) [node]
+ 3: 0x1ac0055  [node]
+ 4: 0x1ac37c9  [node]
+ 5: 0x1ad57f8  [node]
+ 6: 0x1ad513f  [node]
+ 7: 0x2467677  [node]
+ 8: 0x1abdba1 v8::internal::Heap::CollectGarbage(v8::internal::AllocationSpace, v8::internal::GarbageCollectionReason, v8::GCCallbackFlags, v8::internal::PerformHeapLimitCheck) [node]
+ 9: 0x1ab26b7  [node]
+10: 0x1ab035d v8::internal::HeapAllocator::AllocateRawWithRetryOrFailSlowPath(int, v8::internal::AllocationType, v8::internal::AllocationOrigin, v8::internal::AllocationAlignment, v8::internal::AllocationHint) [node]
+11: 0x1a8eb76 v8::internal::Factory::NewFillerObject(int, v8::internal::AllocationAlignment, v8::internal::AllocationType, v8::internal::AllocationOrigin) [node]
+12: 0x1f3b561 v8::internal::Runtime_AllocateInYoungGeneration(int, unsigned long*, v8::internal::Isolate*) [node]
+13: 0x7cfd53e7aa36 
+Aborted
+Command exited with non-zero status 134
+	Command being timed: "npm run check"
+	User time (seconds): 135.39
+	System time (seconds): 3.76
+	Percent of CPU this job got: 240%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:57.91
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 4426012
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1471919
+	Voluntary context switches: 37580
+	Involuntary context switches: 6638
+	Swaps: 0
+	File system inputs: 8
+	File system outputs: 2584
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 134

@@ -423,7 +423,7 @@ describe("sameEverywherePlan", () => {
 		const plan = sameEverywherePlan("keys", versions, ["z"])
 		expect(plan.blockedBy!.key).toBe("row:1")
 		expect(blockedSentence(plan.blockedBy!, "Main")).toBe(
-			`Main's version of ${formatDate({ year: 3, month: null, day: null })} sets it too, so it differs by version there.`
+			`The version of ${formatDate({ year: 3, month: null, day: null })} on Main sets it too, so it differs by version there.`
 		)
 	})
 })

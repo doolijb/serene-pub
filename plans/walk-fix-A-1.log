@@ -1,0 +1,60 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/components/sessionForms/sessionViewPanelHeader.dom.test.svelte.ts (4 tests | 1 failed) 78ms
+     × View lorebook is the owner's: absent for a guest, in the card and the menu 21ms
+ ❯ |dom| src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts (13 tests | 1 failed) 499ms
+     × a pipeline setting saved in the settings rows makes each Pipelines card re-read its view 54ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts > Edit Session — advanced controls on the Settings tab > a pipeline setting saved in the settings rows makes each Pipelines card re-read its view
+AssertionError: expected 1 to be greater than 1
+ ❯ src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:404:113
+    402|   const req = emitted.filter(([e]) => e === "sessions:updateSetting").…
+    403|   deliver("sessions:updateSetting", { requestId: req.requestId, form })
+    404|   expect(emitted.filter(([e, d]) => e === "pipelines:get" && d.slug ==…
+       |                                                                                                                 ^
+    405|  })
+    406|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/sessionViewPanelHeader.dom.test.svelte.ts > Session detail header (notes 32) > View lorebook is the owner's: absent for a guest, in the card and the menu
+Error: [vitest] No "requestWithInterest" export is defined on the "$lib/client/sockets/interest.svelte" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper inside:
+
+
+	in $effect
+	in SessionViewPanel.svelte
+	in undefined
+
+vi.mock(import("$lib/client/sockets/interest.svelte"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    // your mocked methods
+  }
+})
+
+ ❯ $effect src/lib/client/components/sessionForms/SessionViewPanel.svelte:299:10
+    297|   }
+    298|   const id = sessionId
+    299|   return requestWithInterest("lorebooks:sessionNotes", {}, (res) => {
+       |          ^
+    300|    const row = res.books?.find((b) => b.sessionId === id)
+    301|    if (row) attachedName = row.attached?.name ?? null
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 27 passed (29)
+   Start at  10:33:37
+   Duration  9.06s (transform 17.22s, setup 35ms, import 24.24s, tests 983ms, environment 362ms)
+

@@ -1,0 +1,84 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/runtime/noteEntryKnowledge.recipes.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-kZrXAm/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/runtime/noteEntryKnowledge.recipes.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/runtime/noteEntryKnowledge.recipes.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/runtime/noteEntryKnowledge.recipes.int.test.ts (3 tests | 3 failed) 7311ms
+     × 1 · told in the scene (Full): the entry the lines name is noted, and Mira's read returns it 662ms
+     × 2 · has been there (Review changes): the place's entry is noted in the session's notes 190ms
+     × 3 · a model decides (Full): only the entry the judge picked is noted 877ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/noteEntryKnowledge.recipes.int.test.ts > note-entry-knowledge · the guide's recipes > 1 · told in the scene (Full): the entry the lines name is noted, and Mira's read returns it
+AssertionError: expected 0 to be greater than 0
+ ❯ src/lib/server/pipelines/runtime/noteEntryKnowledge.recipes.int.test.ts:442:33
+    440|   const receipt = await runRecipe(w, toldInTheScene, { members: MEMBER…
+    441|   expect(receipt.outcome, JSON.stringify(receipt.nodes?.map((x: any) =…
+    442|   expect(noted(receipt).length).toBeGreaterThan(0)
+       |                                 ^
+    443|
+    444|   const ties = await w.ties(w.book.id)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/noteEntryKnowledge.recipes.int.test.ts > note-entry-knowledge · the guide's recipes > 2 · has been there (Review changes): the place's entry is noted in the session's notes
+AssertionError: expected [] to deeply equal [ 5 ]
+
+- Expected
++ Received
+
+- [
+-   5,
+- ]
++ []
+
+ ❯ src/lib/server/pipelines/runtime/noteEntryKnowledge.recipes.int.test.ts:465:30
+    463|   await applyChange(asDb(), ctx, { owner: { kind: "seated_member", id:…
+    464|   expect(await w.leftOut()).toEqual([vault])
+    465|   expect(await w.loreRead()).toEqual([cellar])
+       |                              ^
+    466|
+    467|   const receipt = await runRecipe(w, hasBeenThere, { place: PLACE_SCRI…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/noteEntryKnowledge.recipes.int.test.ts > note-entry-knowledge · the guide's recipes > 3 · a model decides (Full): only the entry the judge picked is noted
+AssertionError: expected [] to deeply equal [ 6 ]
+
+- Expected
++ Received
+
+- [
+-   6,
+- ]
++ []
+
+ ❯ src/lib/server/pipelines/runtime/noteEntryKnowledge.recipes.int.test.ts:496:30
+    494|   expect(ties.some((t) => t.toEntryId === cellar)).toBe(false)
+    495|   expect(await w.leftOut()).toEqual([cellar])
+    496|   expect(await w.loreRead()).toEqual([vault])
+       |                              ^
+    497|  })
+    498| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  14:10:38
+   Duration  11.66s (transform 2.95s, setup 13ms, import 4.24s, tests 7.31s, environment 0ms)
+

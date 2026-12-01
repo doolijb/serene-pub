@@ -581,3 +581,367 @@ describe("the prompt row's words", () => {
 		expect(humanizeFieldName("a-b  c")).toBe("A B C")
 	})
 })
+
+describe("a switch and the row that depends on it", () => {
+	const SWITCH = JSON.stringify(["genre", "autoAdvance"])
+	const RUNS = JSON.stringify(["genre", "autoAdvanceRuns"])
+	const decls = { autoAdvanceRuns: { showIf: { field: "autoAdvance", equals: true } } }
+	const switchField = (value: boolean) => ({
+		id: SWITCH,
+		address: { kind: "genre", key: "autoAdvance" },
+		label: "Auto-advance",
+		control: "boolean",
+		value,
+		inherited: false,
+		source: "genre",
+		reach: "owner",
+		editable: true
+	})
+	const runsField = {
+		id: RUNS,
+		address: { kind: "genre", key: "autoAdvanceRuns" },
+		label: "Auto-advance runs",
+		control: "enum",
+		members: [
+			{ key: "next", label: "Next turn" },
+			{ key: "round", label: "Whole round" }
+		],
+		value: "round",
+		inherited: "round",
+		source: "genre",
+		reach: "owner",
+		editable: true
+	}
+	// The server sends the dependent row while the switch is off, marked.
+	const formWith = (on: boolean) => ({
+		sessionId: 7,
+		viewer: "owner",
+		groups: [
+			{
+				kind: "genre",
+				id: "genre",
+				heading: "Story",
+				fields: on ? [switchField(true), runsField] : [switchField(false), { ...runsField, showIfUnmet: true }]
+			}
+		]
+	})
+	function showSwitch(on: boolean) {
+		app = mount(SessionSettingsForm, { target, props: { sessionId: 7, cardClass: "card", genreFieldDecls: decls } })
+		flushSync()
+		client.dispatch("sessions:settingsForm", formWith(on))
+		client.dispatch("sessions:routines", { sessionId: 7, routines: [] })
+		flushSync()
+	}
+	const toggle = () => target.querySelector<HTMLInputElement>('input[role="switch"]')!
+	const settle = async () => {
+		await new Promise((r) => setTimeout(r, 0))
+		flushSync()
+	}
+	const hasRuns = () => target.querySelector(`[data-setting='${RUNS}']`) !== null
+
+	test("the click shows its value and hides the dependent row at once, before any reply", () => {
+		showSwitch(true)
+		expect(hasRuns()).toBe(true)
+		toggle().click()
+		flushSync()
+		expect(text()).toContain("Auto-advance Off")
+		expect(toggle().disabled).toBe(false)
+		expect(hasRuns()).toBe(false)
+	})
+
+	test("the click shows the dependent row at once, before any reply", () => {
+		showSwitch(false)
+		expect(hasRuns()).toBe(false)
+		toggle().click()
+		flushSync()
+		expect(hasRuns()).toBe(true)
+		expect(writes()).toHaveLength(1)
+	})
+
+	test("quick clicks with replies out of order settle on the last click", async () => {
+		showSwitch(false)
+		toggle().click()
+		flushSync()
+		toggle().click()
+		flushSync()
+		const [first, second] = writes()
+		expect([first.value, second.value]).toEqual([true, false])
+		// The later write answers first, then the earlier one arrives late.
+		client.dispatch("sessions:updateSetting", { ...second, form: formWith(false) })
+		await settle()
+		client.dispatch("sessions:updateSetting", { ...first, form: formWith(true) })
+		await settle()
+		expect(toggle().checked).toBe(false)
+		expect(text()).toContain("Auto-advance Off")
+		expect(hasRuns()).toBe(false)
+	})
+
+	test("a refusal returns the switch and its row to the stored value, said under the field", async () => {
+		showSwitch(true)
+		toggle().click()
+		flushSync()
+		const [asked] = writes()
+		client.dispatch("sessions:updateSetting", { ...asked, error: "Nothing was saved." })
+		await settle()
+		expect(toggle().checked).toBe(true)
+		expect(text()).toContain("Auto-advance On")
+		expect(hasRuns()).toBe(true)
+		expect(target.querySelector(`[data-setting='${SWITCH}'] [role="alert"]`)?.textContent).toContain("Nothing was saved.")
+	})
+
+	test("a push while the write is in flight keeps the chosen value drawn", () => {
+		showSwitch(true)
+		toggle().click()
+		flushSync()
+		client.dispatch("sessions:settingsForm", formWith(true))
+		flushSync()
+		expect(text()).toContain("Auto-advance Off")
+		expect(hasRuns()).toBe(false)
+	})
+})
+
+describe("a control stays usable while its write is in flight", () => {
+	const ENUM = JSON.stringify(["genre", "tone"])
+	const NUM = JSON.stringify(["genre", "reach"])
+	const MODE_KEY = "every-n-turns→story-sweep"
+	const enumField = {
+		id: ENUM,
+		address: { kind: "genre", key: "tone" },
+		label: "Tone",
+		control: "enum",
+		members: [
+			{ key: "a", label: "Aye" },
+			{ key: "b", label: "Bee" }
+		],
+		value: "b",
+		inherited: "a",
+		source: "session",
+		reach: "owner",
+		editable: true
+	}
+	const numField = {
+		id: NUM,
+		address: { kind: "genre", key: "reach" },
+		label: "Reach",
+		control: "integer",
+		value: 3,
+		inherited: 1,
+		source: "genre",
+		reach: "owner",
+		editable: true
+	}
+	const form = (over: { num?: number; mode?: string } = {}) => ({
+		sessionId: 7,
+		viewer: "owner",
+		groups: [
+			{ kind: "genre", id: "genre", heading: "Story", fields: [enumField, { ...numField, value: over.num ?? 3 }] },
+			{
+				kind: "routines",
+				id: "routines",
+				heading: "Routines",
+				fields: [],
+				routines: [
+					{
+						registrationKey: MODE_KEY,
+						pipeline: "core:spec/story-sweep",
+						label: "Look back over the story",
+						cadence: { id: "core:cadence/every-n-turns@1", name: "Every few turns", options: { n: 5 } },
+						mode: over.mode ?? "off",
+						fields: [modeField(MODE_KEY, over.mode ?? "off", "genre")]
+					}
+				]
+			}
+		]
+	})
+	function open() {
+		app = mount(SessionSettingsForm, { target, props: { sessionId: 7, cardClass: "card" } })
+		flushSync()
+		client.dispatch("sessions:settingsForm", form())
+		client.dispatch("sessions:routines", { sessionId: 7, routines: [] })
+		flushSync()
+	}
+	const settle = async () => {
+		await new Promise((r) => setTimeout(r, 0))
+		flushSync()
+	}
+	const numInput = () => target.querySelector<HTMLInputElement>(`[data-setting='${NUM}'] input[type="number"]`)!
+	const enumInput = () => target.querySelector<HTMLInputElement>(`[data-setting='${ENUM}'] input`)!
+	const resetOfEnum = () =>
+		[...target.querySelectorAll<HTMLButtonElement>(`[data-setting='${ENUM}'] button`)].find((b) => b.textContent?.trim() === "Reset")!
+	const type = (n: number) => {
+		numInput().value = String(n)
+		numInput().dispatchEvent(new Event("change", { bubbles: true }))
+		flushSync()
+	}
+
+	test("the number control is not disabled; a second change sends a second write; replies out of order settle on the last", async () => {
+		open()
+		type(5)
+		expect(numInput().disabled).toBe(false)
+		type(7)
+		const [first, second] = writes()
+		expect([first.value, second.value]).toEqual([5, 7])
+		client.dispatch("sessions:updateSetting", { ...second, form: form({ num: 7 }) })
+		await settle()
+		client.dispatch("sessions:updateSetting", { ...first, form: form({ num: 5 }) })
+		await settle()
+		expect(numInput().value).toBe("7")
+	})
+
+	test("a refused number returns the control to the stored value", async () => {
+		open()
+		type(9)
+		expect(numInput().value).toBe("9")
+		client.dispatch("sessions:updateSetting", { ...writes()[0], error: "Reach is a whole number. Nothing was saved." })
+		await settle()
+		expect(numInput().value).toBe("3")
+	})
+
+	test("the enum control and its Reset are not disabled; a second Reset sends a second write; a refusal returns it to the stored value", async () => {
+		open()
+		expect(enumInput().value).toBe("Bee")
+		resetOfEnum().click()
+		flushSync()
+		expect(enumInput().disabled).toBe(false)
+		expect(resetOfEnum().disabled).toBe(false)
+		expect(enumInput().value).toBe("")
+		resetOfEnum().click()
+		flushSync()
+		const [first, second] = writes()
+		expect([first.value, second.value]).toEqual([null, null])
+		client.dispatch("sessions:updateSetting", { ...first, error: "Nothing was saved." })
+		await settle()
+		// Only the latest request settles the field.
+		expect(enumInput().value).toBe("")
+		client.dispatch("sessions:updateSetting", { ...second, error: "Nothing was saved." })
+		await settle()
+		expect(enumInput().value).toBe("Bee")
+	})
+
+	test("the routine's mode buttons stay usable; the last click wins; a refusal returns the mode", async () => {
+		open()
+		const row = () => routineRow(MODE_KEY)!
+		const mode = (m: string) => modeButton(MODE_KEY, m)!
+		mode("review").click()
+		flushSync()
+		expect(mode("full").disabled).toBe(false)
+		expect(row().dataset.mode).toBe("review")
+		mode("full").click()
+		flushSync()
+		// Back to the stored mode while the earlier writes are in flight: still a change.
+		mode("off").click()
+		flushSync()
+		expect(writes().map((w) => w.value)).toEqual(["review", "full", "off"])
+		expect(row().dataset.mode).toBe("off")
+		client.dispatch("sessions:updateSetting", { ...writes()[2], error: "Nothing was saved." })
+		await settle()
+		expect(row().dataset.mode).toBe("off")
+		mode("full").click()
+		flushSync()
+		client.dispatch("sessions:updateSetting", { ...writes()[3], error: "Nothing was saved." })
+		await settle()
+		expect(row().dataset.mode).toBe("off")
+	})
+})
+
+describe("the Turn order control and the genre's group headings", () => {
+	const TURN = JSON.stringify(["turnOrderOption"])
+	const AUTO = JSON.stringify(["genre", "autoAdvance"])
+	const TONE = JSON.stringify(["genre", "tone"])
+	const base = {
+		reach: "owner",
+		editable: true,
+		inherited: "b",
+		source: "session"
+	}
+	const turnField = {
+		...base,
+		id: TURN,
+		address: { kind: "turnOrderOption" },
+		label: "Turn order",
+		control: "enum",
+		group: "Turns",
+		members: [
+			{ key: "a", label: "In order" },
+			{ key: "b", label: "Round robin" }
+		],
+		value: "b"
+	}
+	const autoField = {
+		...base,
+		id: AUTO,
+		address: { kind: "genre", key: "autoAdvance" },
+		label: "Auto-advance",
+		control: "boolean",
+		group: "Turns",
+		value: false,
+		inherited: false,
+		source: "genre"
+	}
+	const toneField = {
+		...base,
+		id: TONE,
+		address: { kind: "genre", key: "tone" },
+		label: "Tone",
+		control: "string",
+		value: "dry",
+		inherited: "dry",
+		source: "genre"
+	}
+	function open(fields: unknown[]) {
+		app = mount(SessionSettingsForm, { target, props: { sessionId: 7, cardClass: "card" } })
+		flushSync()
+		client.dispatch("sessions:settingsForm", {
+			sessionId: 7,
+			viewer: "owner",
+			groups: [{ kind: "genre", id: "genre", heading: "Story", fields }]
+		})
+		client.dispatch("sessions:routines", { sessionId: 7, routines: [] })
+		flushSync()
+	}
+	const headings = () => [...target.querySelectorAll("h4")].map((h) => h.textContent?.trim())
+
+	test("draws under the Turns heading before Auto-advance, after the ungrouped fields", () => {
+		open([autoField, turnField, toneField].sort((x, y) => (x === turnField ? -1 : y === turnField ? 1 : 0)))
+		expect(headings()).toEqual(["Turns"])
+		const order = [...target.querySelectorAll("[data-setting]")].map((el) => el.getAttribute("data-setting"))
+		expect(order).toEqual([TONE, TURN, AUTO])
+		expect(target.querySelector("h4")?.className).toContain("font-medium")
+	})
+
+	test("choosing Reset emits sessions:updateSetting with the turnOrderOption address", () => {
+		open([turnField, autoField])
+		const reset = [...target.querySelectorAll<HTMLButtonElement>(`[data-setting='${TURN}'] button`)].find(
+			(b) => b.textContent?.trim() === "Reset"
+		)!
+		reset.click()
+		flushSync()
+		const sent = client.emits.filter((e) => e.event === "sessions:updateSetting").map((e) => e.payload)
+		expect(sent).toHaveLength(1)
+		expect(sent[0]).toMatchObject({ sessionId: 7, address: { kind: "turnOrderOption" }, value: null })
+	})
+
+	test("with no such field nothing turn-order is drawn", () => {
+		open([toneField])
+		expect(target.querySelector(`[data-setting='${TURN}']`)).toBeNull()
+		expect(text()).not.toContain("Turn order")
+		expect(headings()).toEqual([])
+	})
+
+	test("a group whose fields are all hidden draws no heading", () => {
+		app = mount(SessionSettingsForm, {
+			target,
+			props: { sessionId: 7, cardClass: "card", genreFieldDecls: { autoAdvance: { showIf: { field: "tone", equals: "wet" } } } }
+		})
+		flushSync()
+		client.dispatch("sessions:settingsForm", {
+			sessionId: 7,
+			viewer: "owner",
+			groups: [{ kind: "genre", id: "genre", heading: "Story", fields: [toneField, autoField] }]
+		})
+		client.dispatch("sessions:routines", { sessionId: 7, routines: [] })
+		flushSync()
+		expect(headings()).toEqual([])
+		expect(target.querySelector(`[data-setting='${AUTO}']`)).toBeNull()
+	})
+})

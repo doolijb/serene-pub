@@ -12,7 +12,7 @@
  */
 
 import { and, eq, isNull } from "drizzle-orm"
-import { i18nText, parseRulesetId, rulesetDocumentFindings } from "@serene-pub/sdk"
+import { i18nText, parseRulesetId, rulesetDocumentFindings, rulesetDocumentWarnings } from "@serene-pub/sdk"
 import { rulesets } from "$lib/server/db/schema"
 import { keepRulesetVersion, republishRefusal } from "$lib/server/rulesets/versions"
 
@@ -23,6 +23,8 @@ export interface PluginRulesetsReport {
 	retired: string[]
 	/** One sentence per document refused; never fatal — the rest still lands. */
 	refused: string[]
+	/** One sentence per published document that exposes a template to the owner; the document still lands. */
+	warnings: string[]
 }
 
 /** Publish every `manifest.rulesets` document as a row owned by `pluginId`. */
@@ -31,7 +33,7 @@ export async function publishPluginRulesets(
 	pluginId: string,
 	manifest: unknown
 ): Promise<PluginRulesetsReport> {
-	const report: PluginRulesetsReport = { published: [], retired: [], refused: [] }
+	const report: PluginRulesetsReport = { published: [], retired: [], refused: [], warnings: [] }
 	const raw = (manifest as { rulesets?: unknown } | null | undefined)?.rulesets
 	const docs = Array.isArray(raw) ? raw : []
 	await db.transaction(async (tx) => {
@@ -66,6 +68,7 @@ export async function publishPluginRulesets(
 				shipped.add(id)
 				continue
 			}
+			report.warnings.push(...rulesetDocumentWarnings(d))
 			const values = {
 				ownerSlug: pluginId,
 				label: i18nText(d.name as never) || id,

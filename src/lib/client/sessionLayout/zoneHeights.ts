@@ -53,6 +53,16 @@ export function cssTrackOf(p: {
 	return `minmax(0, calc(${clampShare(p.height.share)} / 12 * 100%))`
 }
 
+/**
+ * A Fit panel's widget box in a zone column: the allocator alone decides its
+ * scrollbar. A panel that holds its want never scrolls (`hidden`); a squeezed
+ * one always shows its scrollbar (`scroll`), so the box's width never depends
+ * on whether its content happens to fit.
+ */
+export function boxOverflowOf(scrolls: boolean): "hidden" | "scroll" {
+	return scrolls ? "scroll" : "hidden"
+}
+
 const TIERS = ["high", "normal", "low"] as const
 
 export function allocateZone(o: {

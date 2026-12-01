@@ -1476,6 +1476,8 @@ export const importExecuteSillyTavern: Handler<
 							: groupData.chat_metadata
 					)
 
+					const groupManual = !!mapGroupReplyStrategy(groupData.activation_strategy)
+
 					// Whole or not at all, as a solo session.
 					const seatedMinted: MintedSeatMember[] = []
 					const newSession = await db.transaction(async (tx) => {
@@ -1486,8 +1488,15 @@ export const importExecuteSillyTavern: Handler<
 								name: groupItem.name,
 								isGroup: true,
 								lorebookId: groupLorebookId,
-								...(groupNote
-									? { genreFields: { authorsNote: groupNote.note } }
+								// A manual activation strategy is Auto-advance off, written
+								// into the insert's genre fields beside the note.
+								...(groupNote || groupManual
+									? {
+											genreFields: {
+												...(groupNote ? { authorsNote: groupNote.note } : {}),
+												...(groupManual ? { autoAdvance: false } : {})
+											}
+										}
 									: {}),
 								...groupLine
 							})
@@ -1554,41 +1563,13 @@ export const importExecuteSillyTavern: Handler<
 					await syncMintedSeatMembers(db, seatedMinted)
 					stats.sessions++
 
-					// The group's activation strategy, as a rebind of the
-					// session's speaker node (2026-09-21) — only `manual` is
-					// one; the rest inherit round robin. After the session is
-					// in: a rebind that fails leaves round robin, and says so.
-					const importedStrategy = mapGroupReplyStrategy(
-						groupData.activation_strategy
-					)
-					if (importedStrategy) {
-						try {
-							// The Turn order control is a rebind of the
-							// session genre's turn-order spec's `strategy`
-							// node (R27, R28), found in core-catalog's table
-							// — never a slug built here.
-							const [{ setSessionNodeRebind }, { TURN_ORDER_BY_GENRE }] =
-								await Promise.all([
-									import("$lib/server/pipelines/entities/bindings"),
-									import("@serene-pub/core-catalog")
-								])
-							const turnOrder = TURN_ORDER_BY_GENRE.find(
-								(t) => t.genre.id === newSession.genreId
-							)
-							if (turnOrder)
-								await setSessionNodeRebind(db, {
-									sessionId: newSession.id,
-									userId,
-									spec: turnOrder.spec,
-									nodeKey: turnOrder.strategyNode,
-									definitionId: importedStrategy
-								})
-						} catch (e) {
-							warnings.push(
-								`${label} was imported, but it takes turns in order rather than its SillyTavern setting: ${importFailureSentence(e, `${label}'s turn order`)}`
-							)
-						}
-					}
+					// The group's activation strategy: only `manual` is one, and it
+					// is Auto-advance off (written with the session above); the
+					// person is told nothing replies until they act.
+					if (groupManual)
+						warnings.push(
+							`${label} was imported with Auto-advance off, as its SillyTavern group was set to manual: nothing replies until you press Continue or pick who speaks.`
+						)
 					if (groupNote?.importNote)
 						warnings.push(`${label} was imported, but ${groupNote.importNote}.`)
 					await afterSessionImported(

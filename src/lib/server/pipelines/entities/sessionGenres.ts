@@ -410,6 +410,17 @@ export async function sessionShapeFacts(
 	}
 }
 
+/** A session row's genre columns and the genre they name, as `genreFieldsFor` / `playerLabelFor` take them in hand. */
+export interface HeldSessionGenre {
+	session: {
+		genreId: string | null
+		presetId: number | null
+		genreFields: unknown
+		metadata: unknown
+	}
+	genre: SessionGenre | null
+}
+
 /**
  * The genre's field values for a session — the supply side of the fields
  * round-trip, and the same cascade the settings document resolves
@@ -429,9 +440,13 @@ export async function sessionShapeFacts(
  */
 export async function genreFieldsFor(
 	db: Db,
-	sessionId: number
+	sessionId: number,
+	/** The session row and its genre, when the caller already holds them: no statement is spent re-reading either. */
+	held?: HeldSessionGenre
 ): Promise<Record<string, unknown>> {
 	try {
+		if (held)
+			return await cascadeSessionFields(db, held.session, held.genre)
 		const [session] = await db
 			.select({
 				genreId: schema.sessions.genreId,
@@ -461,9 +476,16 @@ export async function genreFieldsFor(
  */
 export async function playerLabelFor(
 	db: Db,
-	sessionId: number
+	sessionId: number,
+	/** The session row and its genre, when the caller already holds them: no statement is spent re-reading either. */
+	held?: HeldSessionGenre
 ): Promise<string | undefined> {
 	try {
+		if (held)
+			return resolvePlayerLabel({
+				declared: held.genre?.playerLabel,
+				stored: storedPlayerLabel(held.session.metadata)
+			})
 		const [session] = await db
 			.select({
 				genreId: schema.sessions.genreId,
@@ -695,8 +717,8 @@ export async function sessionGenreAvailable(
 		available: false,
 		genreId,
 		reason:
-			`This session's genre ('${genreId}') is not installed, so the session is ` +
-			`read-only. Its messages are safe; new turns resume when the genre returns.`
+			`This session is read-only: its genre is not available (not installed, or switched off). ` +
+			`Messages are safe to read; new turns resume when the genre is available again.`
 	}
 }
 
@@ -863,10 +885,20 @@ export async function registeredActionIdentities(
 	return { defaults, offered, add }
 }
 
-export async function listGenreActions(
+export async function listGenreActions(db: Db, genreId: string): Promise<GenreAction[]> {
+	return (await judgeGenreActions(db, genreId)).actions
+}
+
+/**
+ * `listGenreActions` with the identities it judged: every action the genre
+ * offers, listed or not. An offered identity that is absent from `actions`
+ * was judged and left out (undeclared, or an audience naming nobody), so
+ * loading it again by identity cannot list it.
+ */
+async function judgeGenreActions(
 	db: Db,
 	genreId: string
-): Promise<GenreAction[]> {
+): Promise<{ actions: GenreAction[]; judged: ReadonlySet<string> }> {
 	try {
 		/**
 		 * 🚧 What a genre offers (PLAN-layering D3, D7, R33): the actions its
@@ -951,9 +983,9 @@ export async function listGenreActions(
 				enabledByDefault: defaults.has(identity)
 			})
 		}
-		return out
+		return { actions: out, judged: new Set(offered) }
 	} catch {
-		return []
+		return { actions: [], judged: new Set() }
 	}
 }
 
@@ -1355,7 +1387,7 @@ export async function listSessionFunctions(
 	userId?: number | null
 ): Promise<SessionFunction[]> {
 	void userId
-	const available = await listGenreActions(db, genreId)
+	const { actions: available, judged } = await judgeGenreActions(db, genreId)
 	/**
 	 * 🚧 Three layers, one resolver (PLAN-layering D7): the session's own
 	 * rows over its preset's changes over the genre's defaults. `included`
@@ -1408,7 +1440,7 @@ export async function listSessionFunctions(
 
 	// A session row may switch on an action its genre's list does not carry.
 	for (const identity of inForce)
-		if (!available.some((t) => actionIdentity(t) === identity)) {
+		if (!judged.has(identity) && !available.some((t) => actionIdentity(t) === identity)) {
 			const parsed = parseActionIdentity(identity)
 			if (!parsed) continue
 			const extra = (await listGenreActionsFor(db, identity)) as GenreAction | null

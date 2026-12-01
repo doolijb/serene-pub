@@ -1,0 +1,40 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/scenes/liveScenes.castRule.int.test.ts > what one refresh costs > a line by a listed speaker and a line by a new one cost a fixed number of statements, however many lines came before
+Using PGlite database at: /tmp/serene-pub-vitest-castrule-PLNFFe/data/serene-pub.db
+
+ ❯ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts (24 tests | 1 failed | 22 skipped) 5278ms
+     × a line by a listed speaker and a line by a new one cost a fixed number of statements, however many lines came before 2748ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > what one refresh costs > a line by a listed speaker and a line by a new one cost a fixed number of statements, however many lines came before
+AssertionError: expected '{"listed":5,"newcomer":51} {"listed":…' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ {"listed":5,"newcomer":51} {"listed":5,"newcomer":47}
+
+ ❯ src/lib/server/scenes/liveScenes.castRule.int.test.ts:348:89
+    346|   const few = await refreshCosts(5)
+    347|   const many = await refreshCosts(40)
+    348|   expect(`${JSON.stringify(few)} ${JSON.stringify(await refreshCosts(5…
+       |                                                                                         ^
+    349|   expect(many).toEqual(few)
+    350|   // Before the lane a refresh cost 41; a listed speaker reads the sce…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 22 skipped (24)
+   Start at  14:56:48
+   Duration  7.16s (transform 2.71s, setup 13ms, import 1.77s, tests 5.28s, environment 0ms)
+

@@ -10,7 +10,7 @@
  * {
  *   session: { generating: boolean, fields: <genreFieldsFor — stored, pinned, default>,
  *              openForm: { action: string | null } | null,
- *              turn, round, lastSpeaker, turnsBy },
+ *              turn, round, lastSpeaker, turnsBy, rounds: { <story channel>: round } },
  *   state:   <ResolvedState — world · cast · slots · version, from stateFor>,
  *   sprites: { byId: { <characterId>: { set, label } }, <castKey>: { set, label } },
  *   backdrop: { set: boolean, mediaId: number | null },
@@ -39,7 +39,9 @@
  * far, the round in progress (from 1), who took the last turn (a participant
  * reference, or `narrator`; null before the first) and each speaker's turns
  * this round — what a registration's `when`, an action's enabled-when and a
- * script read as `sessionOf(genre).turn` and so on.
+ * script read as `sessionOf(genre).turn` and so on. `session.rounds` is the
+ * round in progress on each of the genre's story channels by name (CP1;
+ * `main`'s is `round`).
  *
  * `session.openForm` is the main channel's open form (`openFormOf`: the
  * newest unanswered, un-overtaken question) with the action that answers it,
@@ -91,7 +93,8 @@ import * as spriteChoices from "$lib/server/sprites/choices"
 import * as sharedSprites from "$lib/shared/sprites"
 import { annexOwnerSegment } from "@serene-pub/sdk"
 import { annexWithoutPoints } from "$lib/server/sessions/annexChanges"
-import { publishedTurns } from "$lib/server/pipelines/routines/turnTally"
+import { publishedRounds, publishedTurns } from "$lib/server/pipelines/routines/turnTally"
+import { storyLanesOfGenre } from "$lib/server/channels/storyChannels"
 
 export {
 	itemValuesOf,
@@ -113,6 +116,8 @@ export interface PublishedValues {
 		lastSpeaker: string | null
 		/** 🚧 Each speaker's turns this round. */
 		turnsBy: Record<string, number>
+		/** 🚧 The round in progress on each of the genre's story channels, by channel (CP1): `main`'s equals `round`; a channel that is not a story channel is absent. */
+		rounds: Record<string, number>
 	}
 	state: ResolvedState
 	/** Each cast member's current sprite — see the module comment. */
@@ -175,11 +180,11 @@ export function publishedAnnex(annex: unknown): Record<string, Record<string, un
 /** 🚧 The story lane's turn tally, published (R51, R52; one indexed read). */
 async function turnsOf(db: Db, sessionId: number) {
 	const [row] = await db
-		.select({ turnTally: schema.sessions.turnTally })
+		.select({ turnTally: schema.sessions.turnTally, genreId: schema.sessions.genreId })
 		.from(schema.sessions)
 		.where(eq(schema.sessions.id, sessionId))
 		.limit(1)
-	return publishedTurns(row ?? null)
+	return { ...publishedTurns(row ?? null), rounds: publishedRounds(row ?? null, storyLanesOfGenre(row?.genreId)) }
 }
 
 /** The session row's annex column, published (one indexed read). */

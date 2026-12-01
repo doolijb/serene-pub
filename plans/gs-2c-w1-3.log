@@ -1,0 +1,92 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+2:27:24 AM [vite] (ssr) warning: invalid import "./${m}". A file extension must be included in the static part of the import. For example: import(`./foo/${bar}.js`).
+  Plugin: vite:dynamic-import-vars
+  File: /home/jody/github/serene-pub/src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts
+stdout | src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-notesguest-Mneti0/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts (12 tests | 4 failed) 10312ms
+     × amendments:list, entries:counts, entries:types, lorebooks:get, lorebooks:lines, narrativeGraph:list, entries:redlines, scenes:listByLorebook, entryKnowledge:list, bindingSuggestions:list 496ms
+     × the Chronicle's underlying reads: entries:list for the history type and lorebooks:lines refuse a guest 20ms
+     × a guest and an administrator who is a guest are refused; the owner marks; an administrator keeps an ordinary book 18ms
+     × a guest's seat change sends neither the cast relist nor the orphan question; the owner's sends both 30ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts > a guest's reads of the notes, one per socket file > amendments:list, entries:counts, entries:types, lorebooks:get, lorebooks:lines, narrativeGraph:list, entries:redlines, scenes:listByLorebook, entryKnowledge:list, bindingSuggestions:list
+AssertionError: lorebooks:get as a guest: expected null not to be null
+ ❯ src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts:227:50
+    225|    ] as const) {
+    226|     const out = await call(event, who.id, params, admin)
+    227|     expect(out.error, `${event} as a guest`).not.toBeNull()
+       |                                                  ^
+    228|     bare(out)
+    229|    }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts > a guest's reads of the notes, one per socket file > the Chronicle's underlying reads: entries:list for the history type and lorebooks:lines refuse a guest
+AssertionError: expected 'Unknown entry type \'core:history\'. …' to be 'Lorebook not found.' // Object.is equality
+
+Expected: "Lorebook not found."
+Received: "Unknown entry type 'core:history'. The declared types are core:entry/world-lore, core:entry/character-lore, core:entry/history, core:entry/location, core:entry/item, core:entry/freeform.things, core:entry/freeform.conditions, core:entry/vis-itineris.weapons, core:entry/vis-itineris.armour, core:entry/vis-itineris.gear, core:entry/vis-itineris.consumables, core:entry/vis-itineris.spells, core:entry/vis-itineris.feats, core:entry/vis-itineris.conditions, core:entry/vis-itineris.creatures."
+
+ ❯ refused src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts:157:34
+    155| const refused = (out: Out, sentence?: string) => {
+    156|  expect(out.error).not.toBeNull()
+    157|  if (sentence) expect(out.error).toBe(sentence)
+       |                                  ^
+    158|  bare(out)
+    159| }
+ ❯ src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts:242:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts > entries:setMarks on the notes > a guest and an administrator who is a guest are refused; the owner marks; an administrator keeps an ordinary book
+AssertionError: expected null not to be null
+ ❯ refused src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts:156:24
+    154| /** The guest is refused and nothing of the notes is in any of it. */
+    155| const refused = (out: Out, sentence?: string) => {
+    156|  expect(out.error).not.toBeNull()
+       |                        ^
+    157|  if (sentence) expect(out.error).toBe(sentence)
+    158|  bare(out)
+ ❯ src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts:325:4
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts > the orphan question on the notes > a guest's seat change sends neither the cast relist nor the orphan question; the owner's sends both
+AssertionError: expected '[{"event":"bindingCheck:result","data…' to contain 'Notes-binding-secret-name'
+
+Expected: "Notes-binding-secret-name"
+Received: "[{"event":"bindingCheck:result","data":{"lorebookId":10,"sessionId":10,"orphanedBindings":[{"id":10,"binding":"{{char:63}}"}]}}]"
+
+ ❯ src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts:410:37
+    408|   const ownerSent = await run(t.owner.id)
+    409|   expect(ownerSent.map((s) => s.event)).toContain("bindingCheck:result…
+    410|   expect(JSON.stringify(ownerSent)).toContain(SECRET.binding)
+       |                                     ^
+    411|  })
+    412| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  4 failed | 27 passed (31)
+   Start at  02:27:24
+   Duration  10.87s (transform 7.21s, setup 28ms, import 1.26s, tests 21.30s, environment 1ms)
+

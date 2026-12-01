@@ -30,7 +30,7 @@ The new character in your list, with its picture, name and one line about it: it
 
 ### Write one yourself
 
-**Write a character** opens a short guided creator, one step at a time: **Name**, **Avatar**, **Description**, **Personality** and **First message**. Only the name and description are required; skip the rest and fill them in later. Each step shows an example and tips on what to write. **Write a persona** is the same creator without **First message**: the AI never plays a persona, so it has nothing to open with.
+**Write a character** opens a short guided creator, one step at a time: **Name**, **Avatar**, **Description**, **Personality** and **First message**. Only the name is required; skip the rest and fill them in later. Each step shows an example and tips on what to write. **Write a persona** is the same creator without **First message**: the AI never plays a persona, so it has nothing to open with.
 
 - **Description**: who they are: looks, background, role in the story.
 - **Personality**: how they think, feel and behave.
@@ -39,7 +39,7 @@ The new character in your list, with its picture, name and one line about it: it
 Prefer every field at once? Turn off **Easy character creation** in **Settings › User**, and **New** opens the full form instead.
 
 :::warning If this didn't work
-- **Next stays grey**: the name or the description is empty.
+- **Next stays grey**: the name is empty.
 - **The new character isn't in the list**: check that no filter is on. Each filter in force shows as a chip under the search box, and its **×** clears it.
 :::
 
@@ -54,7 +54,7 @@ The **Characters** list has one row for each character. A row is one of:
 - someone else's card that a lorebook you can read uses;
 - a **cast member with no character card**.
 
-A card's row wears one badge, **Card**. The card's tags sit behind a **+N** after it; hover it to see them. A cast member with no card has no badge, and its picture falls back to its initial.
+A card's row wears one badge, **Card**, and hovering it says what it means. The card's tags sit behind a **+N** after it; hover it to see them. A cast member with no card has no badge, and its picture falls back to its initial.
 
 The line under each name is the summary (for a shared card, _From ‹owner›_), then where the character is used:
 
@@ -109,7 +109,7 @@ Press **Edit** under the name on a character's page, or **Edit** in its **⋮** 
 | **Likeness** | How pictures of the character are drawn. See [Likeness](#likeness). |
 | **Stats** | The stats the character brings to every session. See [Stats on a card](#stats-on-a-card). |
 
-Only **Name** and **Description** are required. A field with a small eye icon is sent to the AI with every reply ("This field will be visible in prompts"); the others are for you.
+Only **Name** is required. A field with a small eye icon is sent to the AI with every reply ("This field will be visible in prompts"); the others are for you.
 
 - **Nickname**: what others call them in replies.
 - **Aliases**: other names they go by. When lore is looked up, a mention of one counts as a mention of the character.
@@ -124,6 +124,8 @@ With [advanced controls](./themes-and-settings.md#show-advanced-controls) on, th
 - On **Notes**: the **Language** of the creator notes, and **Other languages**: the notes in other languages, one per language code (**Add a language**).
 
 **Greetings** is one list. A new session opens with the first greeting and offers the others as swipes. Mark a greeting **Group sessions only** and group sessions use it; when no greeting is marked, a group session uses the others. Empty greetings are kept, as empty swipes. With advanced controls off, only the first greeting shows. After a save, the marked greetings are listed after the others.
+
+A character that comes with the pub or a plugin can't be changed by anyone, the administrator included: its picture, gallery, sprites, stats, versions and delete all answer *This character comes with ‹plugin›: make your own copy to change it.* (*the pub* for the pub's own). **Copy to my characters**, from its cast member in the lorebook, makes one of your own to change. Disabling or removing the plugin is the administrator's way to take it away. The card's page shows that sentence once, with **Copy to my characters** beside it, and offers no Edit, gallery or sprite controls. In the Characters list its row's menu has no **Edit**, **Use as persona** or **Delete**, and its cast member's page in the lorebook says what it comes with, as the lorebook's own header does.
 
 Press **Save** (or **Ctrl S**) to keep your changes. While there are unsaved changes the header says **Unsaved changes**, and leaving asks **Discard unsaved changes?** first.
 
@@ -321,7 +323,7 @@ The file is named after the character, such as `john_watson.v3.json`, `john_wats
 
 On a pub with [user accounts](./users-and-accounts.md), you can let another person see one of your characters. Open the character and choose **Share…** from its **⋯** menu, then tick the people. Untick someone to take it back.
 
-What they get is read-only: the character appears in their Characters view under **Shared with you**, they can open it and read everything, and they can **Copy to my characters** to make their own copy (or export the card). They can't edit yours, and they can't put yours in a session or a lorebook's cast as it is: they copy first. A guest in someone's session can pick it in **Edit session**, which puts a copy in that session's notes for them to play (see [What guests may seat](./sessions.md#what-guests-may-seat)); you see no change, and your character and the copy never change each other. A shared character can also be attached in [Messages](./messages.md#attaching-things) to anyone it is shared with.
+What they get is read-only: the character appears in their Characters view under **Shared with you**, they can open it and read everything, and they can **Copy to my characters** to make their own copy (or export the card). They can't edit yours, and they can't put yours in a session or a lorebook's cast as it is: they copy first. A guest in someone's session can pick it in **Edit session**, which puts a copy in that session's notes for them to play (see [What guests may seat](./sessions.md#what-guests-may-seat)); you see no change, and your character and the copy never change each other. The copy remembers which character it came from only so the guest isn't offered it twice; you can't reach the copy through your character. Copies made before this aren't remembered, so those characters can be offered once more. A shared character can also be attached in [Messages](./messages.md#attaching-things) to anyone it is shared with.
 
 Guests in your sessions see the cast's characters without any sharing; sharing is for a character outside a session.
 

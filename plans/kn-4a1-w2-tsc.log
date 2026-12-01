@@ -1,0 +1,9 @@
+src/lib/client/lorebooks/knowledge/bookKnowledge.dom.test.svelte.ts(281,27): error TS2339: Property 'mock' does not exist on type '(Mock<(p: any) => Promise<{ lorebookId: any; entryId: any; branchId: any; moment: any; markedEntryIds: number[]; rows: Row[]; }>> | ((p: Omit<Params, "requestId">) => Promise<...>)) & ((p: Omit<...>) => Promise<...>)'.
+  Property 'mock' does not exist on type '(p: Omit<Params, "requestId">) => Promise<Response>'.
+src/lib/client/lorebooks/knowledge/bookKnowledge.dom.test.svelte.ts(291,19): error TS2339: Property 'mock' does not exist on type '(Mock<(p: any) => Promise<{ lorebookId: any; entryId: any; branchId: any; moment: any; markedEntryIds: number[]; rows: Row[]; }>> | ((p: Omit<Params, "requestId">) => Promise<...>)) & ((p: Omit<...>) => Promise<...>)'.
+  Property 'mock' does not exist on type '(p: Omit<Params, "requestId">) => Promise<Response>'.
+src/lib/client/lorebooks/knowledge/bookKnowledge.dom.test.svelte.ts(301,27): error TS2339: Property 'mock' does not exist on type '(Mock<(p: any) => Promise<{ lorebookId: any; entryId: any; branchId: any; moment: any; markedEntryIds: number[]; rows: Row[]; }>> | ((p: Omit<Params, "requestId">) => Promise<...>)) & ((p: Omit<...>) => Promise<...>)'.
+  Property 'mock' does not exist on type '(p: Omit<Params, "requestId">) => Promise<Response>'.
+src/lib/client/lorebooks/knowledge/bookKnowledge.dom.test.svelte.ts(304,19): error TS2339: Property 'mock' does not exist on type '(Mock<(p: any) => Promise<{ lorebookId: any; entryId: any; branchId: any; moment: any; markedEntryIds: number[]; rows: Row[]; }>> | ((p: Omit<Params, "requestId">) => Promise<...>)) & ((p: Omit<...>) => Promise<...>)'.
+  Property 'mock' does not exist on type '(p: Omit<Params, "requestId">) => Promise<Response>'.
+done

@@ -720,9 +720,14 @@ export function stateBindings(run: RenderRun = {}): Bindings {
 					// is written to the book, not the session: re-owned here.
 					const target =
 						getAttributeSlot(slotId)?.scope === "world"
-							? await (
-									await import("$lib/server/state/worldScope")
-								).worldOwnerOf(db, sessionId, owner, null)
+							? await castWrite(async () =>
+									(await import("$lib/server/state/worldScope")).worldOwnerOf(
+										db,
+										sessionId,
+										owner,
+										null
+									)
+								)
 							: owner
 					// Throws a sentence naming the slot and what it accepts,
 					// which is the whole of why nothing invalid is proposed.

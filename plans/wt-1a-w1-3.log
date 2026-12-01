@@ -1,0 +1,84 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/scenes/liveScenes.castRule.int.test.ts > probe — what one refresh costs > statements per refresh, by a speaker already in the cast and by a new one
+Using PGlite database at: /tmp/serene-pub-vitest-castrule-JwWa26/data/serene-pub.db
+
+stdout | src/lib/server/scenes/liveScenes.castRule.int.test.ts > probe — what one refresh costs > statements per refresh, by a speaker already in the cast and by a new one
+[wt-1a refresh] same=77 new=81
+
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > probe — what one refresh costs > statements per refresh, by a speaker already in the cast and by a new one 2070ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > who sent a line > a speaker is listed; a seated, active, silent seat and a silent player seat are not 95ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > who sent a line > a name only in a speech tag or spoken to is not listed, and no member is minted for it 68ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > benching plays no part > benched after speaking is listed; benched and silent is not 73ms
+ × |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the place rule > a member whose own place at its line differs from the scene's place is not listed; the same place is 192ms
+   → expected [ 16, 15, 17 ] to deeply equal [ 16 ]
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the place rule > a member with no own place is listed; a place is compared as words 131ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the place rule > a genre that declares no place key lists a member whose place differs 80ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the place rule > a member who spoke once elsewhere and once in the scene's place is listed 135ms
+ × |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the place rule > the scene's place is read as of each line, not as it stands now 130ms
+   → expected [ 22 ] to deeply equal []
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > each live write > refresh adds a new speaker, never a silent seat, and a line by one already in writes nothing 133ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > each live write > close lists the speakers of the range it closes at 699ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > each live write > move: a speaker moved out of the range leaves the cast 95ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > each live write > merge: the joined scene lists the speakers of both 134ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the latest write of a scene's cast stands > a hand-written cast on an open scene is replaced at the next refresh that differs 114ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the latest write of a scene's cast stands > a closed scene's stored cast is untouched by later lines and a later scene's open and refresh 122ms
+ ✓ |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the window > open and close hold the story clock at their lines 82ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the place rule > a member whose own place at its line differs from the scene's place is not listed; the same place is
+AssertionError: expected [ 16, 15, 17 ] to deeply equal [ 16 ]
+
+- Expected
++ Received
+
+  [
+    16,
++   15,
++   17,
+  ]
+
+ ❯ src/lib/server/scenes/liveScenes.castRule.int.test.ts:353:42
+    351|   await say(w, tomas, "I shout down.")
+    352|   const scene = await open(w, first)
+    353|   expect(await participantsOf(scene.id)).toEqual([bram.member.id])
+       |                                          ^
+    354|  })
+    355|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/scenes/liveScenes.castRule.int.test.ts > the place rule > the scene's place is read as of each line, not as it stands now
+AssertionError: expected [ 22 ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   22,
++ ]
+
+ ❯ src/lib/server/scenes/liveScenes.castRule.int.test.ts:398:42
+    396|   await setWorldPlace(w, "the Cellar")
+    397|   const scene = await open(w, first)
+    398|   expect(await participantsOf(scene.id)).toEqual([])
+       |                                          ^
+    399|   await setWorldPlace(w, "the Roof")
+    400|   const { readCastProposal } = await import("$lib/server/scenes/liveSc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 14 passed (16)
+   Start at  14:28:58
+   Duration  8.29s (transform 3.22s, setup 12ms, import 1.77s, tests 6.41s, environment 0ms)
+

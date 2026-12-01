@@ -3,8 +3,8 @@
  * several reads that each declare the same parameter.
  *
  * The params core gangs are a fixed table (`GANGED_PARAMS`): `knownToSpeaker`
- * (*Only what the speaker knows*) and `speakerInCast` (*Only scenes the speaker
- * was in*). A pipeline whose `declarations()` hold two or more `params`
+ * (*Only what the speaker knows*), `speakerInCast` (*Only scenes the speaker
+ * was in*) and `speakerMemory` (*Read as the speaker remembers*). A pipeline whose `declarations()` hold two or more `params`
  * declarations at one of those paths shows ONE derived option per path, in the
  * Advanced step of the read that owns the lore lanes, in place of one per read
  * (owner ruling D36, 2026-11-16). Nothing here is declared by a spec or a definition (P5): it is
@@ -44,6 +44,13 @@ export const GANGED_PARAMS: Record<
 			"Leaves out the earlier scenes the speaking character was not in, and those scenes' part of each history day, on every read of this pipeline.",
 		// Sits where the first read of the pipeline that declares it is (the earlier-scenes
 		// read, ahead of the lore lanes), not on the lore owner (wt-1b-fix2, 2026-11-17).
+		home: "first"
+	},
+	speakerMemory: {
+		label: "Read as the speaker remembers",
+		description: "A speaking character with a Memory reads lore as of its Memory, on every read of this pipeline.",
+		// Declared on the same reads as `speakerInCast`, so it sits beside it, on the first read
+		// of the pipeline that declares it (the earlier-scenes read, ahead of the lore lanes).
 		home: "first"
 	}
 }

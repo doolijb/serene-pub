@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest"
 import {
-	fitSummaries,
 	historyDaysInCast,
 	inCastHistoryReceipt,
 	inCastScenesReceipt,
@@ -151,35 +150,6 @@ describe("historyDaysInCast", () => {
 	})
 })
 
-describe("fitSummaries", () => {
-	test("fits whole", () => {
-		expect(fitSummaries(["ab", "cd"], 10)).toEqual({
-			text: "ab\n\ncd",
-			cut: false
-		})
-	})
-	test("keeps the start, drops from the end", () => {
-		expect(fitSummaries(["aaaa", "bb", "cc"], 8)).toEqual({
-			text: "aaaa\n\nbb",
-			cut: true
-		})
-		expect(fitSummaries(["aaaa", "bb", "cc"], 10)).toEqual({
-			text: "aaaa\n\nbb",
-			cut: true
-		})
-	})
-	test("the first is always kept whole, even alone over the cap", () => {
-		expect(fitSummaries(["aaaa", "bb"], 3)).toEqual({
-			text: "aaaa",
-			cut: true
-		})
-		expect(fitSummaries(["aaaa"], 1)).toEqual({ text: "aaaa", cut: false })
-	})
-	test("nothing to fit", () => {
-		expect(fitSummaries([], 3)).toEqual({ text: "", cut: false })
-	})
-})
-
 describe("sentences", () => {
 	test("scenes receipt", () => {
 		expect(inCastScenesReceipt("Mira", 0)).toBe(
@@ -193,20 +163,20 @@ describe("sentences", () => {
 		)
 	})
 	test("history receipt", () => {
-		expect(inCastHistoryReceipt("Mira", 0, 0, 0)).toBe(
+		expect(inCastHistoryReceipt("Mira", 0, 0)).toBe(
 			"No history entries changed for Mira"
 		)
-		expect(inCastHistoryReceipt("Mira", 1, 2, 0)).toBe(
+		expect(inCastHistoryReceipt("Mira", 1, 2)).toBe(
 			"History for Mira: 1 day shown as the scenes Mira was in, 2 left out"
 		)
-		expect(inCastHistoryReceipt("Mira", 2, 0, 0)).toBe(
+		expect(inCastHistoryReceipt("Mira", 2, 0)).toBe(
 			"History for Mira: 2 days shown as the scenes Mira was in"
 		)
-		expect(inCastHistoryReceipt("Mira", 0, 1, 0)).toBe(
+		expect(inCastHistoryReceipt("Mira", 0, 1)).toBe(
 			"History for Mira: 1 left out"
 		)
-		expect(inCastHistoryReceipt("Mira", 2, 1, 1)).toBe(
-			"History for Mira: 2 days shown as the scenes Mira was in, 1 cut short, 1 left out"
+		expect(inCastHistoryReceipt("Mira", 2, 1)).toBe(
+			"History for Mira: 2 days shown as the scenes Mira was in, 1 left out"
 		)
 	})
 })

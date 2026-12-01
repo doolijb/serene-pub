@@ -34,6 +34,8 @@ import { GET } from "./+server"
 import { POST as postDeleteBackup } from "./delete-backup/+server"
 import { POST as postRestore } from "./restore/+server"
 import { POST as postFresh } from "./fresh/+server"
+import { POST as postDeleteBroken } from "./delete-broken/+server"
+import { FIXTURES } from "$lib/server/attic/testFixture"
 import { clearConfirmTokens } from "./guard"
 import { recoveryPaths } from "$lib/server/db/recovery"
 
@@ -236,5 +238,121 @@ describe("naming something that is not there", () => {
 			expect(await response.text()).not.toContain(BACKUP)
 		}
 		expect(fs.existsSync(path.join(paths.backupsDir, BACKUP))).toBe(true)
+	})
+})
+
+describe("backups made by the older database engine", () => {
+	const OLD_BACKUP = "serene-pub-0.5.3-2026-01-01T00-00-00.tgz"
+	const KEPT = "serene-pub.db.pg16-2026-11-20T00-00-00-000"
+	const keptPath = path.join(paths.dataDir, KEPT)
+	let metaBefore: string | null = null
+
+	beforeEach(() => {
+		metaBefore = fs.existsSync(paths.metaPath)
+			? fs.readFileSync(paths.metaPath, "utf8")
+			: null
+	})
+
+	afterEach(() => {
+		if (metaBefore === null) fs.rmSync(paths.metaPath, { force: true })
+		else fs.writeFileSync(paths.metaPath, metaBefore)
+		fs.rmSync(path.join(paths.backupsDir, OLD_BACKUP), { force: true })
+		fs.rmSync(keptPath, { recursive: true, force: true })
+	})
+
+	test("a restore post is refused up front while a conversion has not finished", async () => {
+		const meta = metaBefore ? JSON.parse(metaBefore) : {}
+		meta.engineConversion = {
+			stage: "export",
+			failure: { stage: "export", reason: "x", appVersion: null }
+		}
+		fs.writeFileSync(paths.metaPath, JSON.stringify(meta))
+		const before = fs.readdirSync(paths.dataDir).sort()
+
+		const response = await postRestore(
+			event("/recovery/restore", { form: { name: BACKUP } })
+		)
+		const html = await response.text()
+		expect(html).toContain("The restore cannot go ahead")
+		expect(html).toContain(
+			"A database engine conversion in this data folder has not finished, so no backup can be restored over it yet."
+		)
+		expect(html).not.toContain('name="confirm"')
+		expect(fs.readdirSync(paths.dataDir).sort()).toEqual(before)
+	})
+
+	test("the confirm page says an old-engine backup is converted first, and only then", async () => {
+		fs.copyFileSync(
+			path.join(FIXTURES, "tiny", "serene-pub.db.tgz"),
+			path.join(paths.backupsDir, OLD_BACKUP)
+		)
+		const old = await (
+			await postRestore(
+				event("/recovery/restore", { form: { name: OLD_BACKUP } })
+			)
+		).text()
+		expect(old).toContain(
+			"This backup was made by the older database engine, so Serene Pub converts it first, which can take several minutes; this page waits until it is done."
+		)
+
+		const junk = await (
+			await postRestore(
+				event("/recovery/restore", { form: { name: BACKUP } })
+			)
+		).text()
+		expect(junk).not.toContain("converts it first")
+	})
+
+	test("the kept original is listed with its label, and deleting it asks first with what is lost", async () => {
+		fs.mkdirSync(keptPath, { recursive: true })
+		fs.writeFileSync(path.join(keptPath, "PG_VERSION"), "16")
+
+		const listing = await (await GET(event("/recovery"))).text()
+		expect(listing).toContain(KEPT)
+		expect(listing).toContain(
+			"the original database, kept when it moved to a newer database engine"
+		)
+
+		const response = await postDeleteBroken(
+			event("/recovery/delete-broken", { form: { name: KEPT } })
+		)
+		const html = await response.text()
+		expect(html).toContain(
+			"This is your database as it was before Serene Pub moved it to a newer database engine. Without a backup file, it is the last way back to the older version of Serene Pub."
+		)
+		expect(html).toContain('name="confirm"')
+		expect(html).not.toContain("may be missing rows")
+		expect(fs.existsSync(keptPath)).toBe(true)
+	})
+
+	test("a kept original whose table check named tables says so first, escaped, and can still be deleted", async () => {
+		fs.mkdirSync(keptPath, { recursive: true })
+		fs.writeFileSync(path.join(keptPath, "PG_VERSION"), "16")
+		fs.writeFileSync(
+			paths.metaPath,
+			JSON.stringify({
+				engineConversion: {
+					stage: "done",
+					keptAs: keptPath,
+					tableCheck: {
+						checked: true,
+						suspectTables: ["chat_messages", "<b>x"],
+						uncheckedTables: 0
+					}
+				}
+			})
+		)
+		const html = await (
+			await postDeleteBroken(
+				event("/recovery/delete-broken", { form: { name: KEPT } })
+			)
+		).text()
+		const first =
+			"When this database was moved to the newer engine, the check found that chat_messages and &lt;b&gt;x may be missing rows: keep this original until that has been looked at."
+		expect(html).toContain(first)
+		expect(html.indexOf(first)).toBeLessThan(
+			html.indexOf("will be removed from")
+		)
+		expect(html).toContain('name="confirm"')
 	})
 })

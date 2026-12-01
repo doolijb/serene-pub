@@ -1,0 +1,35 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.12 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sockets/amendments.castMemory.int.test.ts (11 tests | 1 failed) 5180ms
+     × a save with nothing in it, and a Memory equal to the stored one, change nothing and say so 32ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/amendments.castMemory.int.test.ts > a Memory over the cast-version save > a save with nothing in it, and a Memory equal to the stored one, change nothing and say so
+AssertionError: expected [Function] to throw error including 'Nothing to change.' but got 'There is nothing to change in that ca…'
+
+Expected: "Nothing to change."
+Received: "There is nothing to change in that cast version."
+
+ ❯ src/lib/server/sockets/amendments.castMemory.int.test.ts:150:3
+    148|   await expect(
+    149|    save(w, { nothingBefore: null })
+    150|   ).rejects.toThrow("Nothing to change.")
+       |   ^
+    151|  })
+    152|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 27 passed (28)
+   Start at  03:32:53
+   Duration  6.45s (transform 3.53s, setup 42ms, import 2.07s, tests 5.19s, environment 1ms)
+

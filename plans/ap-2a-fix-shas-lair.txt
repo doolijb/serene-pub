@@ -1,0 +1,4 @@
+[unknown-entries lair baseline] sha256=cb880fdda079607b4f5b3db4e10fb82f09a0e61f23dcd1de5db68251d26be593 statements=1932 (second world cb880fdda079607b4f5b3db4e10fb82f09a0e61f23dcd1de5db68251d26be593, 1928)
+[kn-2 lair c] sha256=cf9badf5803884ee3d6990619aa07b8bf67e1ab27c7d6fcdb8e66cd82f039aed statements=1928
+[kn-2 lair d] sha256=7a95f0ef371ef34cae48c6eccf863a5b2568ec6d72982a0b8047f9597bd99ae2 statements=1498
+[kn-2 lair e] sha256=cb880fdda079607b4f5b3db4e10fb82f09a0e61f23dcd1de5db68251d26be593 statements=1941

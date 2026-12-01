@@ -42,11 +42,20 @@
 	import type { ScenesFlow } from "$lib/client/components/sessionPage/scenesFlow.svelte"
 	import type { PressRouting } from "$lib/client/components/sessionPage/pressRouting.svelte"
 	import { mayContinue } from "$lib/shared/sessions/carryOn"
+	import {
+		rowRegenerates,
+		turnLineNextUpDrawn,
+		turnLinePicks
+	} from "$lib/client/components/sessionPage/chipsDrawnElsewhere"
 
 	interface Props {
 		data: SessionPageData
 		actions: ActionList
 		turns: TurnFlow
+		/** The channels the layout's placed Turn lines draw next-up for; empty when none. */
+		turnLineChannels: readonly string[]
+		/** Whom the round waits on, as the turn line reads it; `null` until the page's dossier is built. */
+		waitingFor: readonly string[] | null
 		composer: ComposerFlow
 		scenes: ScenesFlow
 		press: PressRouting
@@ -63,6 +72,8 @@
 		data,
 		actions,
 		turns,
+		turnLineChannels,
+		waitingFor,
 		composer,
 		scenes,
 		press,
@@ -137,13 +148,25 @@
 	const extendBookId = $derived(sessionLorebookId)
 	const handleAdvance = (e: Event, channel?: string) =>
 		turns.handleAdvance(e, channel)
+	const newestReplyFailed = $derived(
+		!!lastMessage?.error && lastMessage.role !== "user" && !lastMessage.metadata?.isGreeting
+	)
 	/**
 	 * 🚧 One Continue at a time (PLAN-dc-after-walk2 Q3-4, the walk's #28): the
 	 * turn line above the composer already offers one — a voice prepared on
-	 * this channel, shown — so this row draws none beside it.
+	 * this channel, shown, with a Turn line placed for this channel — so this row draws none
+	 * beside it.
 	 */
 	const turnLineContinues = (channel?: string): boolean => {
-		if (!turns.shouldShowNextCharacterBlock) return false
+		if (
+			!turnLineNextUpDrawn({
+				show: turns.shouldShowNextCharacterBlock,
+				drawnChannels: turnLineChannels,
+				channel,
+				newestReplyFailed
+			})
+		)
+			return false
 		const here = (turns.turnOrder?.order ?? []).find(
 			(e) => (((e as { channel?: unknown }).channel as string | undefined) ?? "main") === (channel ?? "main")
 		)
@@ -151,6 +174,36 @@
 		if (here.ref === null) return true
 		const candidate = (turns.turnOrder?.candidates ?? []).find((c) => c.ref === here.ref)
 		return candidate?.kind !== "persona"
+	}
+	/**
+	 * One pick at a time: while a placed turn line draws its own (*Someone else*
+	 * on a head here, or *Pick* when nobody is lined up and the round waits on
+	 * no one), this row's chip is not drawn.
+	 */
+	const turnLineDrawsPick = (channel?: string): boolean =>
+		turnLinePicks({
+			show: turns.shouldShowNextCharacterBlock,
+			drawnChannels: turnLineChannels,
+			order: turns.turnOrder?.order ?? [],
+			channel,
+			canChoose: turns.canChooseDifferentCharacter,
+			newestReplyFailed,
+			candidateCount: turns.turnOrder?.candidates.length ?? 0,
+			waitingFor
+		})
+	/**
+	 * One Regenerate at a time: while the newest reply draws its own, this
+	 * row's chip is not drawn (a disabled chip stays: its reason is the only
+	 * place the reason is said).
+	 */
+	const replyDrawsRegenerate = (channel?: string): boolean => {
+		const t = extraActionOn("retry", channel)
+		if (!t) return false
+		return rowRegenerates({
+			chipDisabled: extraChip(t).disabled,
+			canRegenerateLastMessage: actions.canRegenerateLastMessage,
+			messagePrimary: venueOn("message", channel).primary
+		})
 	}
 	const handlePickSpeaker = (e: Event) => turns.handlePickSpeaker(e)
 	const handleFireNarratorTurn = (e: Event, channel?: string) =>
@@ -239,9 +292,7 @@
 			<SessionRetrievalPreview
 				sessionId={loadedSessionId}
 				content={newMessage}
-				personaId={currentUserPersona?.personaId ||
-					session?.sessionPersonas?.[0]?.personaId ||
-					null}
+				personaId={currentUserPersona?.personaId || null}
 				disabledReason={(session?.sessionCharacters ?? []).some(
 					(cc) => cc.isActive && !cc.removedAt
 				)
@@ -314,7 +365,7 @@
 			</span>
 		{/if}
 	{/if}
-	{#if extraActionOn("pick", channel)}
+	{#if extraActionOn("pick", channel) && !turnLineDrawsPick(channel)}
 		{@const t = extraActionOn("pick", channel)!}
 		{@const pick = extraChip(t, [[needsPersona, noSeatReason(channel)]])}
 		<button
@@ -403,7 +454,7 @@
 	{/if}
 	<!-- Absent, not disabled, when the genre does not offer retry
 	     (R-15): a dice-are-final genre has no reply to redo. -->
-	{#if extraActionOn("retry", channel)}
+	{#if extraActionOn("retry", channel) && !replyDrawsRegenerate(channel)}
 		{@const t = extraActionOn("retry", channel)!}
 		{@const chip = extraChip(t)}
 		<button

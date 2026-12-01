@@ -1020,7 +1020,7 @@ describe("an attic upgrade, then the pass", () => {
 		const { placeFixture, bootFixture, runUpgradeTasks } = await import(
 			"$lib/server/attic/testFixture"
 		)
-		placeFixture("tiny", { meta: "meta.dev.json" })
+		await placeFixture("tiny", { meta: "meta.dev.json" })
 		const upgraded = await bootFixture()
 		await runUpgradeTasks(upgraded)
 

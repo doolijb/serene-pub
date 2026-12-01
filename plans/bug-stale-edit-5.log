@@ -1,0 +1,41 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/sessions.editedLineRerun.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-edited-line-rerun-wzns8i/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.editedLineRerun.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.editedLineRerun.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.editedLineRerun.int.test.ts (7 tests | 1 failed | 6 skipped) 310355ms
+     × core-story-living · swipe while the replaced reply's sweep is still running: nothing it files outlives the swipe 300004ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.editedLineRerun.int.test.ts > an edited line, with the sweep filing after each reply > core-story-living · swipe while the replaced reply's sweep is still running: nothing it files outlives the swipe
+Error: Test timed out in 300000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/server/sockets/sessions.editedLineRerun.int.test.ts:291:2
+    289|  }
+    290|
+    291|  it("core-story-living · swipe while the replaced reply's sweep is sti…
+       |  ^
+    292|   answer = `"The password is apple," Wren repeats.`
+    293|   sweepAnswer = JSON.stringify({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  01:45:52
+   Duration  310.86s (transform 4.57s, setup 13ms, import 387ms, tests 310.35s, environment 0ms)
+

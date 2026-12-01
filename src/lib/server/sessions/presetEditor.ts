@@ -40,17 +40,51 @@ import {
 	type EffectiveRegistration,
 	type FieldDecl,
 	type RegistrationDecl,
+	type RoutineGroupDecl,
 	type SpecDocument,
 	type Trigger
 } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
+import { nameInWords } from "$lib/shared/pipelines/nameInWords"
+import { autoAdvanceInNewShape, autoAdvanceOf } from "$lib/server/sessions/turnControlsMapping"
 
 type View = Sockets.SessionAdmin.PresetEditor.Response
 type RegView = Sockets.SessionAdmin.PresetEditor.Registration
+type GroupView = Sockets.SessionAdmin.PresetEditor.RoutineGroup
 type SettingView = Sockets.SessionAdmin.PresetEditor.Setting
 type Candidate = Sockets.SessionAdmin.RegistrationCandidates.Candidate
 
 const text = (v: unknown, fallback = ""): string => i18nText(v as never) ?? (typeof v === "string" ? v : fallback)
+
+/**
+ * A stored layer's Auto-advance, presented in the new shape (the switch, and
+ * the extent where the genre declares one), keeping `lock` and `askAtStart`:
+ * the editor never shows an old string on the boolean control. A layer not in
+ * the old shape is returned as it is.
+ */
+function autoAdvancePresented(
+	layer: Readonly<Record<string, unknown>>,
+	opts: { runsDeclared: boolean; pinnedRuns?: unknown }
+): Record<string, unknown> {
+	const mapped = autoAdvanceInNewShape(layer, opts)
+	if (mapped) return mapped
+	const read = settingValueOf(layer.autoAdvance as never)
+	if (read.value !== "off" && read.value !== "next" && read.value !== "round") return { ...layer }
+	// The old extent cannot be said where the genre pins another: the switch alone is.
+	const on = autoAdvanceOf(read.value, undefined).on
+	return {
+		...layer,
+		autoAdvance: read.lock || read.askAtStart
+			? { value: on, ...(read.lock ? { lock: true } : {}), ...(read.askAtStart ? { askAtStart: true } : {}) }
+			: on
+	}
+}
+
+/** Whether a stored layer holds Auto-advance in the old shape (`off` · `next` · `round`). */
+const autoAdvanceIsOld = (layer: Readonly<Record<string, unknown>>): boolean => {
+	const v = settingValueOf(layer.autoAdvance as never).value
+	return v === "off" || v === "next" || v === "round"
+}
 
 /** One registration as the editor lists it — the trigger as stored, the pipeline by name. */
 function regView(r: EffectiveRegistration | RegistrationDecl, names: Map<string, string>, origin?: string): RegView {
@@ -67,7 +101,25 @@ function regView(r: EffectiveRegistration | RegistrationDecl, names: Map<string,
 		...(r.values ? { values: r.values as unknown as Record<string, unknown> } : {}),
 		...(r.order !== undefined ? { order: r.order } : {}),
 		...(r.label ? { label: text(r.label) } : {}),
+		...(r.group ? { group: r.group } : {}),
 		origin: (origin ?? e.origin ?? "genre") as RegView["origin"]
+	}
+}
+
+/** One routine group as the editor lists it — the cadence as stored, the label in words. */
+function groupView(
+	g: RoutineGroupDecl & { readonly origin?: string; readonly changedBy?: readonly string[] },
+	origin?: string
+): GroupView {
+	return {
+		key: g.key,
+		...(g.label ? { label: text(g.label) } : {}),
+		cadence: g.cadence as unknown as Record<string, unknown>,
+		...(g.allowStacking !== undefined ? { allowStacking: g.allowStacking } : {}),
+		...(g.caps ? { caps: { ...g.caps } } : {}),
+		...(g.run ? { run: g.run } : {}),
+		origin: origin ?? g.origin ?? "genre",
+		...(g.changedBy?.length ? { changedBy: [...g.changedBy] } : {})
 	}
 }
 
@@ -80,7 +132,7 @@ async function pipelineNames(db: Db, slugs: Iterable<string>): Promise<Map<strin
 		.select({ slug: schema.pipelineSpecs.slug, name: schema.pipelineSpecs.name })
 		.from(schema.pipelineSpecs)
 		.where(inArray(schema.pipelineSpecs.slug, want)))
-		out.set(r.slug, r.name)
+		out.set(r.slug, nameInWords(r.name, r.slug))
 	return out
 }
 
@@ -174,6 +226,15 @@ export async function presetEditorView(db: Db, presetId: number): Promise<View |
 	const defaults = (await genreRegistrations(db, genreId)) as EffectiveRegistration[]
 	const changes = await presetChangesOfPreset(db, presetId)
 	const effective = effectiveRegistrations(defaults as RegistrationDecl[], changes)
+	// The routine groups a session on this preset would run: the genre's, this preset's, an administrator's changes at it.
+	const { groupRowsAt, genreRoutineGroupsOf } = await import("$lib/server/pipelines/registrations/groupRows")
+	const { mergeGroupLayers } = await import("$lib/server/pipelines/registrations/resolve")
+	const defaultGroups = await genreRoutineGroupsOf(db, genreId)
+	const groups = mergeGroupLayers({
+		genre: await groupRowsAt(db, { kind: "genre", genreId }),
+		preset: await groupRowsAt(db, { kind: "preset", presetId }),
+		session: []
+	})
 	const names = await pipelineNames(db, [
 		...defaults.map((r) => r.pipeline),
 		...(changes.register ?? []).map((r) => r.pipeline)
@@ -181,18 +242,25 @@ export async function presetEditorView(db: Db, presetId: number): Promise<View |
 
 	// The genre's settings: declaration < the genre's defaults < this preset.
 	const { getSessionGenre } = await import("$lib/server/pipelines/entities/sessionGenres")
-	const { genreLayerValues, rulesFieldsOf } = await import("$lib/server/sessions/exposure")
+	const { genreLayerValues, rulesFieldsOf, layerValue } = await import("$lib/server/sessions/exposure")
 	const genre = await getSessionGenre(db, genreId).catch(() => null)
 	const declared = ((genre?.shape as { fields?: Record<string, FieldDecl> } | undefined)?.fields ?? {}) as Record<string, FieldDecl>
 	const fields: Record<string, FieldDecl> = { ...declared, ...rulesFieldsOf(genreId) }
-	const genreLayer = await genreLayerValues(genreId, genre?.settings)
-	const presetLayer = (preset.settings && typeof preset.settings === "object" && !Array.isArray(preset.settings)
+	const storedGenreLayer = await genreLayerValues(genreId, genre?.settings)
+	const storedPresetLayer = (preset.settings && typeof preset.settings === "object" && !Array.isArray(preset.settings)
 		? preset.settings
 		: {}) as Record<string, unknown>
+	// Auto-advance is presented through the same mapping as the session's form.
+	const autoAdvanceOpts = {
+		runsDeclared: "autoAdvanceRuns" in declared,
+		pinnedRuns: layerValue(storedGenreLayer.autoAdvanceRuns)
+	}
+	const genreLayer = autoAdvancePresented(storedGenreLayer, autoAdvanceOpts)
+	const presetLayer = autoAdvancePresented(storedPresetLayer, autoAdvanceOpts)
 	const settings: SettingView[] = Object.entries(fields).map(([key, decl]) => {
 		const g = key in genreLayer ? settingValueOf(genreLayer[key] as never) : null
 		const p = key in presetLayer ? settingValueOf(presetLayer[key] as never) : null
-		const d = decl as FieldDecl & { label?: unknown; description?: unknown; default?: unknown; advanced?: boolean }
+		const d = decl as FieldDecl & { label?: unknown; description?: unknown; default?: unknown; advanced?: boolean; showIf?: { field: string; equals: unknown } }
 		return {
 			key,
 			label: text(d.label, key),
@@ -204,7 +272,8 @@ export async function presetEditorView(db: Db, presetId: number): Promise<View |
 			reach: (decl.reach ?? "owner") as "owner" | "admin",
 			...(decl.fixedAtStart ? { fixedAtStart: true as const } : {}),
 			...(key === "ruleset" || key === "rigour" ? { rules: true as const } : {}),
-			...(d.advanced ? { advanced: true as const } : {})
+			...(d.advanced ? { advanced: true as const } : {}),
+			...(d.showIf ? { showIf: d.showIf } : {})
 		}
 	})
 
@@ -232,6 +301,8 @@ export async function presetEditorView(db: Db, presetId: number): Promise<View |
 		defaults: defaults.map((r) => marked(regView(r, names, "genre"), r)),
 		changes: changes as unknown as Sockets.SessionAdmin.PresetRegistrations,
 		effective: effective.map((r) => marked(regView(r, names), r)),
+		groups: groups.map((g) => groupView(g)),
+		defaultGroups: defaultGroups.map((g) => groupView(g, "genre")),
 		...(recommendations ? { recommendations } : {}),
 		settings,
 		catalogue: {
@@ -317,11 +388,18 @@ export async function conditionPropsFor(genreId: string): Promise<Sockets.Sessio
  * A preset's settings as the editor sends them — `{ key: value }` or
  * `{ key: { value, lock?, askAtStart? } }` — checked against the genre's
  * fields (and the rules it plays). Refused in a sentence naming the key.
+ *
+ * A save replaces the whole map, so a preset whose stored Auto-advance is in
+ * the old shape keeps its stored `autoAdvance` and `autoAdvanceRuns` entries
+ * exactly (absence too) while the submitted pair is what the editor presented
+ * for them; an administrator who changed either writes what was submitted.
+ * `stored` is the preset's settings as stored.
  */
 export async function normalizePresetSettings(
 	db: Db,
 	genreId: string,
-	raw: unknown
+	raw: unknown,
+	stored?: unknown
 ): Promise<{ ok: true; settings: Record<string, unknown> | null } | { ok: false; error: string }> {
 	if (raw === null) return { ok: true, settings: null }
 	if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { ok: false, error: "A preset's settings are a set of named values." }
@@ -345,6 +423,25 @@ export async function normalizePresetSettings(
 			read.lock || read.askAtStart
 				? { value: read.value, ...(read.lock ? { lock: true } : {}), ...(read.askAtStart ? { askAtStart: true } : {}) }
 				: read.value
+	}
+	const was = stored && typeof stored === "object" && !Array.isArray(stored) ? (stored as Record<string, unknown>) : null
+	if (was && autoAdvanceIsOld(was)) {
+		const { genreLayerValues, layerValue } = await import("$lib/server/sessions/exposure")
+		const presented = autoAdvancePresented(was, {
+			runsDeclared: "autoAdvanceRuns" in declared,
+			pinnedRuns: layerValue((await genreLayerValues(genreId, genre?.settings))["autoAdvanceRuns"])
+		})
+		// The pair as a person sees it: value, lock and ask-at-start, absence kept distinct.
+		const pair = (map: Record<string, unknown>) =>
+			JSON.stringify(
+				(["autoAdvance", "autoAdvanceRuns"] as const).map((k) => (k in map ? settingValueOf(map[k] as never) : null))
+			)
+		if (pair(out) === pair(presented)) {
+			for (const k of ["autoAdvance", "autoAdvanceRuns"] as const) {
+				if (k in was) out[k] = was[k]
+				else delete out[k]
+			}
+		}
 	}
 	return { ok: true, settings: Object.keys(out).length ? out : null }
 }

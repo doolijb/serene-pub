@@ -1,0 +1,690 @@
+{
+  "storyTurns": [
+    {
+      "line": 1,
+      "asked": [
+        "reply",
+        "reckoning"
+      ],
+      "moments": [
+        {
+          "event": "core:event/turn-ended@1",
+          "messageId": 2,
+          "lane": "main",
+          "turn": 1,
+          "round": 1,
+          "speaker": "user:2",
+          "speakers": null,
+          "turnsBy": {
+            "user:2": 1
+          }
+        },
+        {
+          "event": "core:event/turn-ended@1",
+          "messageId": 3,
+          "lane": "main",
+          "turn": 2,
+          "round": 1,
+          "speaker": "seated-member:2",
+          "speakers": null,
+          "turnsBy": {
+            "user:2": 1,
+            "seated-member:2": 1
+          }
+        },
+        {
+          "event": "core:event/round-ended@1",
+          "messageId": 3,
+          "lane": "main",
+          "turn": 2,
+          "round": 1,
+          "speaker": null,
+          "speakers": [
+            "user:2",
+            "seated-member:2"
+          ],
+          "turnsBy": null
+        }
+      ],
+      "routineRuns": [
+        "core:spec/story-reckoning"
+      ],
+      "turnTally": {
+        "v": 1,
+        "lanes": {
+          "main": {
+            "turn": 2,
+            "round": 2,
+            "spoke": [],
+            "persons": [],
+            "turnsBy": {},
+            "lastSpeaker": "seated-member:2",
+            "lastMessageId": 3
+          }
+        }
+      },
+      "statements": {
+        "total": 2148,
+        "sessionsSelects": 320
+      }
+    },
+    {
+      "line": 2,
+      "asked": [
+        "reply",
+        "reckoning"
+      ],
+      "moments": [
+        {
+          "event": "core:event/turn-ended@1",
+          "messageId": 4,
+          "lane": "main",
+          "turn": 3,
+          "round": 2,
+          "speaker": "user:2",
+          "speakers": null,
+          "turnsBy": {
+            "user:2": 1
+          }
+        },
+        {
+          "event": "core:event/turn-ended@1",
+          "messageId": 5,
+          "lane": "main",
+          "turn": 4,
+          "round": 2,
+          "speaker": "seated-member:2",
+          "speakers": null,
+          "turnsBy": {
+            "user:2": 1,
+            "seated-member:2": 1
+          }
+        },
+        {
+          "event": "core:event/round-ended@1",
+          "messageId": 5,
+          "lane": "main",
+          "turn": 4,
+          "round": 2,
+          "speaker": null,
+          "speakers": [
+            "user:2",
+            "seated-member:2"
+          ],
+          "turnsBy": null
+        }
+      ],
+      "routineRuns": [
+        "core:spec/scene-boundaries",
+        "core:spec/scene-summaries",
+        "core:spec/story-reckoning"
+      ],
+      "turnTally": {
+        "v": 1,
+        "lanes": {
+          "main": {
+            "turn": 4,
+            "round": 3,
+            "spoke": [],
+            "persons": [],
+            "turnsBy": {},
+            "lastSpeaker": "seated-member:2",
+            "lastMessageId": 5
+          }
+        }
+      },
+      "statements": {
+        "total": 2711,
+        "sessionsSelects": 402
+      }
+    },
+    {
+      "line": 3,
+      "asked": [
+        "reply",
+        "sweep",
+        "reckoning"
+      ],
+      "moments": [
+        {
+          "event": "core:event/turn-ended@1",
+          "messageId": 6,
+          "lane": "main",
+          "turn": 5,
+          "round": 3,
+          "speaker": "user:2",
+          "speakers": null,
+          "turnsBy": {
+            "user:2": 1
+          }
+        },
+        {
+          "event": "core:event/turn-ended@1",
+          "messageId": 7,
+          "lane": "main",
+          "turn": 6,
+          "round": 3,
+          "speaker": "seated-member:2",
+          "speakers": null,
+          "turnsBy": {
+            "user:2": 1,
+            "seated-member:2": 1
+          }
+        },
+        {
+          "event": "core:event/round-ended@1",
+          "messageId": 7,
+          "lane": "main",
+          "turn": 6,
+          "round": 3,
+          "speaker": null,
+          "speakers": [
+            "user:2",
+            "seated-member:2"
+          ],
+          "turnsBy": null
+        }
+      ],
+      "routineRuns": [
+        "core:spec/story-reckoning",
+        "core:spec/story-sweep"
+      ],
+      "turnTally": {
+        "v": 1,
+        "lanes": {
+          "main": {
+            "turn": 6,
+            "round": 4,
+            "spoke": [],
+            "persons": [],
+            "turnsBy": {},
+            "lastSpeaker": "seated-member:2",
+            "lastMessageId": 7
+          }
+        }
+      },
+      "statements": {
+        "total": 2504,
+        "sessionsSelects": 367
+      }
+    },
+    {
+      "line": 4,
+      "asked": [
+        "reply",
+        "reckoning"
+      ],
+      "moments": [
+        {
+          "event": "core:event/turn-ended@1",
+          "messageId": 8,
+          "lane": "main",
+          "turn": 7,
+          "round": 4,
+          "speaker": "user:2",
+          "speakers": null,
+          "turnsBy": {
+            "user:2": 1
+          }
+        },
+        {
+          "event": "core:event/turn-ended@1",
+          "messageId": 9,
+          "lane": "main",
+          "turn": 8,
+          "round": 4,
+          "speaker": "seated-member:2",
+          "speakers": null,
+          "turnsBy": {
+            "user:2": 1,
+            "seated-member:2": 1
+          }
+        },
+        {
+          "event": "core:event/round-ended@1",
+          "messageId": 9,
+          "lane": "main",
+          "turn": 8,
+          "round": 4,
+          "speaker": null,
+          "speakers": [
+            "user:2",
+            "seated-member:2"
+          ],
+          "turnsBy": null
+        }
+      ],
+      "routineRuns": [
+        "core:spec/scene-boundaries",
+        "core:spec/scene-summaries",
+        "core:spec/story-reckoning"
+      ],
+      "turnTally": {
+        "v": 1,
+        "lanes": {
+          "main": {
+            "turn": 8,
+            "round": 5,
+            "spoke": [],
+            "persons": [],
+            "turnsBy": {},
+            "lastSpeaker": "seated-member:2",
+            "lastMessageId": 9
+          }
+        }
+      },
+      "statements": {
+        "total": 2645,
+        "sessionsSelects": 379
+      }
+    }
+  ],
+  "storyBackForward": {
+    "rewindState": {
+      "ahead": 0,
+      "back": null,
+      "forward": "There is nothing ahead to bring back.",
+      "regenerate": null,
+      "backTakes": {
+        "count": 1,
+        "names": [
+          "Maren Replay Story"
+        ],
+        "throughId": 9,
+        "newestMessage": {
+          "author": "Maren Replay Story",
+          "yours": false,
+          "filed": 0
+        }
+      },
+      "step": "message"
+    },
+    "rewindUnitIds": [
+      9
+    ],
+    "back": {
+      "messageIds": [
+        9
+      ],
+      "ahead": 1
+    },
+    "turnTallyAfterBack": {
+      "v": 1,
+      "lanes": {
+        "main": {
+          "turn": 7,
+          "round": 4,
+          "spoke": [
+            "user:2"
+          ],
+          "persons": [
+            "user:2"
+          ],
+          "turnsBy": {
+            "user:2": 1
+          },
+          "lastSpeaker": "user:2",
+          "lastMessageId": 8
+        }
+      }
+    },
+    "rewindStateAfterBack": {
+      "ahead": 1,
+      "back": null,
+      "forward": null,
+      "regenerate": "Your line is the newest. Press Continue.",
+      "backTakes": {
+        "count": 0,
+        "names": [],
+        "throughId": 8,
+        "newestMessage": {
+          "author": null,
+          "yours": true,
+          "filed": 0
+        }
+      },
+      "step": "message"
+    },
+    "forward": {
+      "messageIds": [
+        9
+      ],
+      "ahead": 0
+    },
+    "turnTallyAfterForward": {
+      "v": 1,
+      "lanes": {
+        "main": {
+          "turn": 8,
+          "round": 5,
+          "spoke": [],
+          "persons": [],
+          "turnsBy": {},
+          "lastSpeaker": "seated-member:2",
+          "lastMessageId": 9
+        }
+      }
+    }
+  },
+  "asideLine": {
+    "moments": [
+      {
+        "event": "core:event/turn-ended@1",
+        "messageId": 10,
+        "lane": "aside",
+        "turn": 1,
+        "round": null,
+        "speaker": "user:2",
+        "speakers": null,
+        "turnsBy": {
+          "user:2": 1
+        }
+      }
+    ],
+    "turnTally": {
+      "v": 1,
+      "lanes": {
+        "main": {
+          "turn": 8,
+          "round": 5,
+          "spoke": [],
+          "persons": [],
+          "turnsBy": {},
+          "lastSpeaker": "seated-member:2",
+          "lastMessageId": 9
+        },
+        "aside": {
+          "turn": 1,
+          "spoke": [
+            "user:2"
+          ],
+          "persons": [
+            "user:2"
+          ],
+          "turnsBy": {
+            "user:2": 1
+          },
+          "lastSpeaker": "user:2",
+          "lastMessageId": 10
+        }
+      }
+    },
+    "statements": {
+      "total": 13,
+      "sessionsSelects": 2
+    }
+  },
+  "chatTurns": [
+    {
+      "line": 1,
+      "asked": [
+        "reply"
+      ],
+      "moments": [
+        {
+          "event": "core:event/turn-ended@1",
+          "messageId": 11,
+          "lane": "main",
+          "turn": 1,
+          "round": 1,
+          "speaker": "user:2",
+          "speakers": null,
+          "turnsBy": {
+            "user:2": 1
+          }
+        },
+        {
+          "event": "core:event/turn-ended@1",
+          "messageId": 12,
+          "lane": "main",
+          "turn": 2,
+          "round": 1,
+          "speaker": "envoy:assistant",
+          "speakers": null,
+          "turnsBy": {
+            "user:2": 1,
+            "envoy:assistant": 1
+          }
+        },
+        {
+          "event": "core:event/round-ended@1",
+          "messageId": 12,
+          "lane": "main",
+          "turn": 2,
+          "round": 1,
+          "speaker": null,
+          "speakers": [
+            "user:2",
+            "envoy:assistant"
+          ],
+          "turnsBy": null
+        }
+      ],
+      "routineRuns": [],
+      "turnTally": {
+        "v": 1,
+        "lanes": {
+          "main": {
+            "turn": 2,
+            "round": 2,
+            "spoke": [],
+            "persons": [],
+            "turnsBy": {},
+            "lastSpeaker": "envoy:assistant",
+            "lastMessageId": 12
+          }
+        }
+      },
+      "statements": {
+        "total": 1129,
+        "sessionsSelects": 160
+      }
+    },
+    {
+      "line": 2,
+      "asked": [
+        "reply"
+      ],
+      "moments": [
+        {
+          "event": "core:event/turn-ended@1",
+          "messageId": 13,
+          "lane": "main",
+          "turn": 3,
+          "round": 2,
+          "speaker": "user:2",
+          "speakers": null,
+          "turnsBy": {
+            "user:2": 1
+          }
+        },
+        {
+          "event": "core:event/turn-ended@1",
+          "messageId": 14,
+          "lane": "main",
+          "turn": 4,
+          "round": 2,
+          "speaker": "envoy:assistant",
+          "speakers": null,
+          "turnsBy": {
+            "user:2": 1,
+            "envoy:assistant": 1
+          }
+        },
+        {
+          "event": "core:event/round-ended@1",
+          "messageId": 14,
+          "lane": "main",
+          "turn": 4,
+          "round": 2,
+          "speaker": null,
+          "speakers": [
+            "user:2",
+            "envoy:assistant"
+          ],
+          "turnsBy": null
+        }
+      ],
+      "routineRuns": [],
+      "turnTally": {
+        "v": 1,
+        "lanes": {
+          "main": {
+            "turn": 4,
+            "round": 3,
+            "spoke": [],
+            "persons": [],
+            "turnsBy": {},
+            "lastSpeaker": "envoy:assistant",
+            "lastMessageId": 14
+          }
+        }
+      },
+      "statements": {
+        "total": 1141,
+        "sessionsSelects": 160
+      }
+    },
+    {
+      "line": 3,
+      "asked": [
+        "reply"
+      ],
+      "moments": [
+        {
+          "event": "core:event/turn-ended@1",
+          "messageId": 15,
+          "lane": "main",
+          "turn": 5,
+          "round": 3,
+          "speaker": "user:2",
+          "speakers": null,
+          "turnsBy": {
+            "user:2": 1
+          }
+        },
+        {
+          "event": "core:event/turn-ended@1",
+          "messageId": 16,
+          "lane": "main",
+          "turn": 6,
+          "round": 3,
+          "speaker": "envoy:assistant",
+          "speakers": null,
+          "turnsBy": {
+            "user:2": 1,
+            "envoy:assistant": 1
+          }
+        },
+        {
+          "event": "core:event/round-ended@1",
+          "messageId": 16,
+          "lane": "main",
+          "turn": 6,
+          "round": 3,
+          "speaker": null,
+          "speakers": [
+            "user:2",
+            "envoy:assistant"
+          ],
+          "turnsBy": null
+        }
+      ],
+      "routineRuns": [],
+      "turnTally": {
+        "v": 1,
+        "lanes": {
+          "main": {
+            "turn": 6,
+            "round": 4,
+            "spoke": [],
+            "persons": [],
+            "turnsBy": {},
+            "lastSpeaker": "envoy:assistant",
+            "lastMessageId": 16
+          }
+        }
+      },
+      "statements": {
+        "total": 1141,
+        "sessionsSelects": 160
+      }
+    }
+  ],
+  "chatBackForward": {
+    "rewindState": {
+      "ahead": 0,
+      "back": null,
+      "forward": "There is nothing ahead to bring back.",
+      "regenerate": null,
+      "backTakes": {
+        "count": 1,
+        "names": [
+          "Assistant"
+        ],
+        "throughId": 16
+      },
+      "step": "turn"
+    },
+    "rewindUnitIds": [
+      15,
+      16
+    ],
+    "back": {
+      "messageIds": [
+        15,
+        16
+      ],
+      "ahead": 1
+    },
+    "turnTallyAfterBack": {
+      "v": 1,
+      "lanes": {
+        "main": {
+          "turn": 4,
+          "round": 3,
+          "spoke": [],
+          "persons": [],
+          "turnsBy": {},
+          "lastSpeaker": "envoy:assistant",
+          "lastMessageId": 14
+        }
+      }
+    },
+    "rewindStateAfterBack": {
+      "ahead": 1,
+      "back": null,
+      "forward": null,
+      "regenerate": null,
+      "backTakes": {
+        "count": 1,
+        "names": [
+          "Assistant"
+        ],
+        "throughId": 14
+      },
+      "step": "turn"
+    },
+    "forward": {
+      "messageIds": [
+        15,
+        16
+      ],
+      "ahead": 0
+    },
+    "turnTallyAfterForward": {
+      "v": 1,
+      "lanes": {
+        "main": {
+          "turn": 6,
+          "round": 4,
+          "spoke": [],
+          "persons": [],
+          "turnsBy": {},
+          "lastSpeaker": "envoy:assistant",
+          "lastMessageId": 16
+        }
+      }
+    }
+  }
+}

@@ -282,8 +282,92 @@ describe("core's remote Chronicle", () => {
 			await view.settle()
 			expect(
 				text(view.query(`${part("move-form")} ${part("alert")}`))
-			).toBe("Give the clock a year.")
+			).toBe("A date needs a year.")
 			expect(kinds(asked)).not.toContain("set-story-clock")
+		}
+	)
+
+	test(
+		"Move the clock…: Month is a combobox of the calendar's names when the clock carries them, else a number",
+		{ timeout: 120_000 },
+		async () => {
+			const MONTHS = ["Thaw", "Bloom", "Harvest"]
+			const named = await mountChronicle({
+				answer: { ...ANSWER, clock: { ...ANSWER.clock, months: MONTHS } }
+			})
+			await named.view.click(part("move"))
+			await named.view.settle()
+			const host = named.view.query(
+				`sp-combobox${part("field-input")}`
+			)
+			expect(host !== null).toBe(true)
+			expect(named.view.query(field("month")) === null).toBe(true)
+			const options = [...(host?.querySelectorAll("sp-option") ?? [])]
+			expect(options.map((o) => text(o))).toEqual(["No month", ...MONTHS])
+			expect(options.map((o) => o.getAttribute("value"))).toEqual([
+				"",
+				"1",
+				"2",
+				"3"
+			])
+
+			const plain = await mountChronicle()
+			await plain.view.click(part("move"))
+			await plain.view.settle()
+			expect(plain.view.query(`sp-combobox${part("field-input")}`) === null).toBe(true)
+			expect(
+				plain.view.query<HTMLInputElement>(field("month"))?.getAttribute("type")
+			).toBe("number")
+		}
+	)
+
+	test(
+		"Move the clock…: the month picked in the combobox is sent with the year",
+		{ timeout: 120_000 },
+		async () => {
+			const { view, asked } = await mountChronicle({
+				answer: {
+					...ANSWER,
+					clock: { ...ANSWER.clock, months: ["Thaw", "Bloom", "Harvest"] }
+				}
+			})
+			await view.click(part("move"))
+			await view.settle()
+			// The combobox's `change` event is dispatched directly: the widget listens for it.
+			view
+				.query(`sp-combobox${part("field-input")}`)
+				?.dispatchEvent(
+					new CustomEvent("change", { detail: { value: "2" }, bubbles: true })
+				)
+			await view.settle()
+			await view.input(field("year"), "413")
+			await view.click(part("save"))
+			await view.settle()
+			// The form starts from the clock's own day (5), which rides along.
+			expect(
+				asked.filter((a) => a.kind === "set-story-clock").at(-1)
+			).toEqual({
+				kind: "set-story-clock",
+				params: { to: { year: 413, month: 2, day: 5 } }
+			})
+		}
+	)
+
+	test(
+		"Move the clock…: Day waits for a month, Minute for an hour",
+		{ timeout: 120_000 },
+		async () => {
+			const { view } = await mountChronicle({ answer: BEHIND })
+			await view.click(part("move"))
+			await view.settle()
+			expect(view.query(field("year")) !== null).toBe(true)
+			expect(view.query(field("day")) === null).toBe(true)
+			expect(view.query(field("minute")) === null).toBe(true)
+			await view.input(field("month"), "2")
+			await view.input(field("hour"), "9")
+			await view.settle()
+			expect(view.query(field("day")) !== null).toBe(true)
+			expect(view.query(field("minute")) !== null).toBe(true)
 		}
 	)
 

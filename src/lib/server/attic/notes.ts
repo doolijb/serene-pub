@@ -24,6 +24,8 @@ export type UpgradeNoteTopic =
 	/** A 0.5.3 connection took the name 0.6 gives its service. */
 	| "connection-renamed"
 	| "embeddings"
+	/** The database was moved to a newer database engine at boot. */
+	| "engine-conversion"
 	| "entry-priority"
 	| "history-date"
 	| "image-missing"
@@ -79,13 +81,14 @@ export async function countUpgradeNotes(db: Db): Promise<number> {
 /** Write every note as a logbook record, in the caller's transaction. */
 export async function writeUpgradeNotes(
 	db: Db,
-	notes: readonly UpgradeNote[]
+	notes: readonly UpgradeNote[],
+	event: string = UPGRADE_NOTE_EVENT
 ): Promise<number> {
 	if (!notes.length) return 0
 	const rows = notes.map((n) => ({
 		actorUserId: null,
 		actorName: UPGRADE_NOTE_ACTOR,
-		event: UPGRADE_NOTE_EVENT,
+		event,
 		objectType: "data-upgrade",
 		// The topic, so `History?type=data-upgrade&id=<topic>` lists one kind.
 		objectId: n.topic,

@@ -57,6 +57,7 @@ const SCOPE_PATHS = {
 	"lorebooks:setCalendar": ["lorebookId"],
 	"lorebooks:setClock": ["lorebookId"],
 	"lorebooks:lines": ["lorebookId"],
+	"lorebooks:lineSpans": ["lorebookId"],
 	"entries:list": ["lorebookId"],
 	"entries:counts": ["lorebookId"],
 	"entries:types": ["lorebookId"],

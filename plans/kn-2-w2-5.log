@@ -1,0 +1,64 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-aDWgjy/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/pipelines/boot/declaredReads.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |unit| src/lib/server/pipelines/boot/declaredReads.test.ts (22 tests | 1 failed) 65ms
+     × no bound definition declares an in-port, slot or parameter its handler does not read 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/server/pipelines/boot/declaredReads.test.ts > every declared name is read, and every read is declared > no bound definition declares an in-port, slot or parameter its handler does not read
+AssertionError: a definition declares this, the panel renders it or a spec can wire it, and the handler never looks. Read it, cull it from the declaration, or — with a reason naming what closes it — add it to UNREAD_ALLOW_LIST.: expected [ …(7) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "core:query/entity-link@1 declares a parameter 'knownToSpeaker' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++   "core:query/entity-search@1 declares a parameter 'knownToSpeaker' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++   "core:query/entries-named@1 declares a parameter 'knownToSpeaker' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++   "core:query/lorebook-entries@1 declares a parameter 'knownToSpeaker' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++   "core:query/lorebook-triggers@1 declares a parameter 'knownToSpeaker' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++   "core:query/relationship-search@1 declares a parameter 'knownToSpeaker' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++   "core:query/vector-search@1 declares a parameter 'knownToSpeaker' that its handler does not read off input.params. The control renders, validates, stores and reaches nothing — the exact shape of topK, minScore and session-history.limit. Read it, cull it, or allow-list it with a reason.",
++ ]
+
+ ❯ src/lib/server/pipelines/boot/declaredReads.test.ts:101:5
+     99|     "declaration, or — with a reason naming what closes it — add it to…
+    100|     "UNREAD_ALLOW_LIST."
+    101|   ).toEqual([])
+       |     ^
+    102|  })
+    103|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 85 passed (86)
+   Start at  10:32:12
+   Duration  22.02s (transform 8.02s, setup 60ms, import 40.96s, tests 15.20s, environment 2ms)
+

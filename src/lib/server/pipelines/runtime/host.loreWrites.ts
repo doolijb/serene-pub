@@ -22,7 +22,7 @@ import {
 import { RELATIONSHIP_TEXT_LIMITS } from "$lib/shared/lorebooks/linkVocabulary"
 import type { LineReading } from "$lib/server/state/reading"
 import { ownBookOf } from "$lib/server/lorebooks/ownBook"
-import { HostScopeError, forPeople } from "./host.types"
+import { HostScopeError, forPeople, peopleSentenceOf } from "./host.types"
 
 /**
  * One end of a lore link, as a spec can hand it over.
@@ -399,7 +399,9 @@ async function sessionLoreWriteTo(
  */
 async function ownBookDaysCounted(
 	db: Db,
-	sessionId: number
+	sessionId: number,
+	/** The session's reading as `sessionReadingOf` gives it, when the caller holds it; absent reads it. */
+	givenReading?: import("$lib/server/state/reading").LineReading | null
 ): Promise<{
 	dating: import("$lib/server/state/reading").StoryDating | null
 	now: import("$lib/server/state/storyTime").StoryNow | null
@@ -407,7 +409,7 @@ async function ownBookDaysCounted(
 	const { sessionReadingOf, writeDatingAt } = await import("$lib/server/state/reading")
 	const { sessionStoryNowOf, bookCalendarOf } = await import("$lib/server/state/storyTime")
 	const { compareDates, formatDate } = await import("$lib/shared/lorebooks/storyDate")
-	const reading = await sessionReadingOf(db, sessionId)
+	const reading = givenReading !== undefined ? givenReading : await sessionReadingOf(db, sessionId)
 	if (!reading || reading.holderBookId == null) return null
 	if (reading.timelineOff) return { dating: null, now: null }
 	const ownDay = await writeDatingAt(db, {
@@ -420,7 +422,7 @@ async function ownBookDaysCounted(
 	const loreDay = await writeDatingAt(db, reading)
 	const dating =
 		ownDay && (!loreDay || compareDates(ownDay.date, loreDay.date) > 0) ? ownDay : loreDay
-	let now = await sessionStoryNowOf(db, sessionId)
+	let now = await sessionStoryNowOf(db, sessionId, reading)
 	if (
 		ownDay &&
 		(!now ||
@@ -552,7 +554,11 @@ async function historyDateOf(
  * 🚧 Whether a history day on the `book` route is the notes' to take: the
  * notes hold a day for that date, or the session's scenes end by themselves
  * and rule C would refuse the day on the line (a pending line fork's own
- * fork date, else `historyDayOwnerRefusal`). Takes the notes' advisory lock
+ * fork date, as `sessionForkDateFor` answers it and `ensureSessionLine`
+ * uses it: no date on a book with no timeline, so the notes take the day; a
+ * date, so the notes take a day on or before it; none to be had, so the day is
+ * not the notes' and the write is refused as every write is; else
+ * `historyDayOwnerRefusal`). Takes the notes' advisory lock
  * (after the lorebook's); call on the write's transaction handle, before the
  * line forks.
  */
@@ -578,17 +584,13 @@ async function historyDayInNotes(
 	)
 	if (waiting) return true
 	if (!a.scenesEndByThemselves) return false
-	const { forkDateOf } = await import("$lib/shared/lorebooks/lineReading")
 	const { compareDates, dayOnly } = await import("$lib/shared/lorebooks/storyDate")
 	if (await pendingLineFork(tx, a.sessionId, a.lorebookId)) {
-		const m = a.line.reading.moment
-		const forkDate = forkDateOf({
-			id: 0,
-			forkYear: m?.year ?? null,
-			forkMonth: m?.month ?? null,
-			forkDay: m?.day ?? null
-		})
-		return forkDate === null || compareDates(dayOnly(a.date), forkDate) <= 0
+		const { sessionForkDateFor } = await import("$lib/server/state/storyTime")
+		const fork = await sessionForkDateFor(tx, a.sessionId)
+		if (fork.cause === "undated") return true
+		if (fork.cause === "asks") return false
+		return compareDates(dayOnly(a.date), fork.date) <= 0
 	}
 	try {
 		return (
@@ -618,11 +620,12 @@ async function historyDayInNotes(
 async function forkedLoreLine(
 	tx: Db,
 	sessionId: number,
-	target: { route: "book" | "own-book"; lorebookId: number; line: LoreWriteLine }
+	target: { route: "book" | "own-book"; lorebookId: number; line: LoreWriteLine },
+	saidTo?: number | null
 ): Promise<LoreWriteLine> {
 	if (target.route !== "book") return target.line
 	const { ensureSessionLine } = await import("$lib/server/lorebooks/sessionLine")
-	await ensureSessionLine(tx, sessionId)
+	await ensureSessionLine(tx, sessionId, saidTo)
 	return loreWriteLineOf(tx, sessionId, target.lorebookId)
 }
 
@@ -942,6 +945,8 @@ async function noteEntryKnowledgeWrite(
 	db: Db,
 	a: {
 		sessionId: number
+		/** The person who hears a refusal to date the session's first line. */
+		saidTo?: number | null
 		nodeKey: string
 		member: unknown
 		entry: unknown
@@ -967,7 +972,7 @@ async function noteEntryKnowledgeWrite(
 			return await run()
 		} catch (err) {
 			if (err instanceof Error && !(err instanceof HostScopeError))
-				throw new HostScopeError(`${nodeKey}: ${err.message}`)
+				throw forPeople(new HostScopeError(`${nodeKey}: ${err.message}`), peopleSentenceOf(err))
 			throw err
 		}
 	}
@@ -1010,7 +1015,7 @@ async function noteEntryKnowledgeWrite(
 			const line =
 				inNotes && notes
 					? notes.line
-					: await forkedLoreLine(tx, sessionId, target)
+					: await forkedLoreLine(tx, sessionId, target, a.saidTo)
 			const entryId =
 				notesEntry !== null
 					? notesEntry

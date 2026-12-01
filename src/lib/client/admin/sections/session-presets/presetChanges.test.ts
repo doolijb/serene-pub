@@ -12,12 +12,18 @@ import {
 	conditionOf,
 	conditionWords,
 	dropKey,
+	effectiveGroupsOf,
 	effectiveOf,
 	forSave,
+	inWords,
+	orderMembers,
 	pickedOf,
+	placeInGroup,
 	restoreKey,
 	setCadenceOptions,
 	setField,
+	setGroupCadenceOptions,
+	setGroupField,
 	type Reg
 } from "./presetChanges"
 
@@ -107,5 +113,79 @@ describe("a when, built from derived properties (A5)", () => {
 		expect(conditionWords(w, props)).toBe("the world · weather is not storm")
 		expect(conditionWords(undefined, props)).toBe("Always")
 		expect(conditionWords({ all: [w, w] }, props)).toBe("A condition this editor cannot show")
+	})
+
+	test("an `in` condition reads in words, events by display name", () => {
+		const when = { in: ["core:event/message-respond@1", "core:event/message-offered@1"], on: "event.asked" }
+		const words = conditionWords(when, props)
+		expect(words).toMatch(/^event · asked is one of /)
+		expect(words).not.toContain("core:event/")
+		expect(words).not.toContain("{")
+		expect(inWords({ equals: 1, on: "x" }, props)).toBeNull()
+	})
+})
+
+describe("a preset's routine groups", () => {
+	const CADENCE = everyNTurns({ n: 3 })
+	const GENRE_GROUPS = [{ key: "sweeps", cadence: CADENCE, label: "Sweeps", run: "sequential" }]
+
+	test("tidy keeps routine groups; a save always states them whole", () => {
+		expect(forSave({})).toEqual({ groups: [], changeGroups: [] })
+		const c = setGroupField({}, "sweeps", "allowStacking", true)
+		expect(c).toEqual({ changeGroups: [{ key: "sweeps", allowStacking: true }] })
+		expect(forSave(c)).toEqual({ groups: [], changeGroups: [{ key: "sweeps", allowStacking: true }] })
+		const own = { groups: [{ key: "mine", cadence: CADENCE }] }
+		expect(forSave(own)).toEqual({ groups: own.groups, changeGroups: [] })
+	})
+
+	test("placing a routine sets its group, and clearing removes the change", () => {
+		const c = placeInGroup({}, SWEEP_KEY, "sweeps")
+		expect(c).toEqual({ change: [{ key: SWEEP_KEY, group: "sweeps" }] })
+		expect(effectiveOf(DEFAULTS, c).find((r) => r.key === SWEEP_KEY)?.group).toBe("sweeps")
+		expect(placeInGroup(c, SWEEP_KEY, undefined)).toEqual({})
+	})
+
+	test("each routine group is marked where it stands", () => {
+		const own = { key: "mine", cadence: CADENCE }
+		expect(effectiveGroupsOf(GENRE_GROUPS, {}).map((g) => g.standing)).toEqual(["genre"])
+		expect(effectiveGroupsOf(GENRE_GROUPS, { changeGroups: [{ key: "sweeps", run: "parallel" }] })[0]).toMatchObject({
+			standing: "changed",
+			run: "parallel"
+		})
+		expect(effectiveGroupsOf(GENRE_GROUPS, { groups: [{ ...GENRE_GROUPS[0]!, label: "Mine" }] })[0]).toMatchObject({
+			standing: "changed",
+			origin: "preset"
+		})
+		const both = effectiveGroupsOf(GENRE_GROUPS, { groups: [own] })
+		expect(both.map((g) => [g.key, g.standing])).toEqual([
+			["mine", "preset"],
+			["sweeps", "genre"]
+		])
+	})
+
+	test("a field is the preset's own declaration's, else a change of the genre's routine group", () => {
+		const own = { groups: [{ key: "mine", cadence: CADENCE }] }
+		expect(setGroupField(own, "mine", "run", "parallel").groups).toEqual([{ key: "mine", cadence: CADENCE, run: "parallel" }])
+		expect(setGroupField(own, "mine", "run", "parallel").changeGroups).toBeUndefined()
+		const changed = setGroupField({}, "sweeps", "caps", { maxRunsInRow: 2 })
+		expect(changed.changeGroups).toEqual([{ key: "sweeps", caps: { maxRunsInRow: 2 } }])
+		expect(setGroupField(changed, "sweeps", "caps", undefined)).toEqual({})
+	})
+
+	test("a routine group's cadence options: its own, or a change naming the cadence", () => {
+		const own = setGroupCadenceOptions({ groups: [{ key: "mine", cadence: CADENCE }] }, { key: "mine", cadence: CADENCE }, { n: 9 })
+		expect(own.groups).toEqual([{ key: "mine", cadence: { id: CADENCE.id, options: { n: 9 } } }])
+		const changed = setGroupCadenceOptions({}, { key: "sweeps", cadence: CADENCE }, { n: 7 })
+		expect(changed.changeGroups).toEqual([{ key: "sweeps", cadence: { id: CADENCE.id, options: { n: 7 } } }])
+		expect(effectiveGroupsOf(GENRE_GROUPS, changed)[0]?.cadence.options).toEqual({ n: 7 })
+	})
+
+	test("members are ordered 10 apart in the order given", () => {
+		const c = orderMembers({}, ["a", "b", "c"])
+		expect(c.change).toEqual([
+			{ key: "a", order: 0 },
+			{ key: "b", order: 10 },
+			{ key: "c", order: 20 }
+		])
 	})
 })

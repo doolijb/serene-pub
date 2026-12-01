@@ -1,0 +1,1108 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+(node:1636941) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+3:19:24 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.identity.dom.test.svelte.ts:172:4 This reference only captures the initial value of `held`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+(node:1637293) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1637452) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1637604) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1637749) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1637764) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1637843) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:59:11 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:81:9 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:141:6 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:143:6 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:159:6 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:160:6 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:166:12 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:166:26 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:166:54 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:179:9 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:192:11 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:217:18 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:231:18 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:245:18 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:19:57 PM [vite-plugin-svelte] src/lib/client/components/frames/widgetWire.oneMessage.dom.test.svelte.ts:262:6 This reference only captures the initial value of `msgs`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+(node:1638501) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1638550) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+3:20:07 PM [vite-plugin-svelte] src/lib/client/components/connections/QuantPicker.svelte:184:0 Non-interactive element `<section>` should not be assigned mouse or keyboard event listeners
+https://svelte.dev/e/a11y_no_noninteractive_element_interactions
+(node:1638674) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1638749) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1638806) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1638971) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+3:20:19 PM [vite-plugin-svelte] src/lib/client/components/modals/NewNameModal.svelte:48:22 This reference only captures the initial value of `checkboxChecked`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+(node:1639050) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1639113) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1639247) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1639402) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1639426) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1639482) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1639529) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1639624) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1639722) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1639777) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1639953) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1640196) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1640341) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1640442) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1640863) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1640967) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+3:21:23 PM [vite-plugin-svelte] src/lib/client/components/modals/SummarizeLoreModal.svelte:141:56 This reference only captures the initial value of `initialLoreType`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+GET http://localhost:3000/plugin-ui/acme.worlds/ui/view.html 404 (Not Found)
+GET http://localhost:3000/plugin-ui/acme.worlds/ui/view.html 404 (Not Found)
+GET http://localhost:3000/plugin-ui/acme.worlds/ui/view.html 404 (Not Found)
+GET http://localhost:3000/plugin-ui/acme.worlds/ui/view.html 404 (Not Found)
+(node:1641581) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1641671) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1642082) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1642105) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1642419) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+3:22:03 PM [vite-plugin-svelte] src/lib/client/lorebooks/time/beginningDecayRow.dom.test.svelte.ts:276:11 This reference only captures the initial value of `open`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+(node:1643265) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+3:22:22 PM [vite-plugin-svelte] src/lib/client/components/pipelines/RunProgressCard.svelte:324:3 Screenreaders already announce `<img>` elements as an image
+https://svelte.dev/e/a11y_img_redundant_alt
+(node:1643783) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+3:22:50 PM [vite-plugin-svelte] src/lib/client/lorebooks/bookTimelineProbe.svelte:5:1 This reference only captures the initial value of `out`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+tar: Removing leading `/' from member names
+stdout | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+Using PGlite database at: /tmp/serene-pub-guide-grounding-int-test-gbGsuX/data/serene-pub.db
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/runtime/guideGrounding.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+ ❯ |int| src/lib/server/pipelines/runtime/guideGrounding.int.test.ts (5 tests | 1 failed) 13696ms
+     × 'how do I write a plugin' retrieves the SDK's your-first-plugin guide, and the prompt carries its excerpt and path 1625ms
+tar: Removing leading `/' from member names
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-poP4QO/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/config/panel/groups.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stdout | src/lib/server/pipelines/config/panel/groups.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/pipelines/config/panel/groups.int.test.ts (19 tests | 1 failed) 27060ms
+     × gives no two groups of one spec the same heading, and no two steps of one group the same heading 4189ms
+stderr | src/lib/server/utils/replyRoad.int.test.ts > review lands on the save, when somebody turns it on (R-21 (3)) > nothing is gated by default; enabled on save, the run parks after the placeholder and a reject settles it
+[generationStatus] generation failed: ComposedError: The reply could not be generated. An administrator can see the details.
+    at Object.finish (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/liveRow.ts:514:19)
+    at Object.onRunEnd (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1229:5)
+    at run (/home/jody/github/serene-pub-sdk/sdk/src/executor.ts:2718:4)
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1113:18)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:608:10)
+    at runTurnUnderHold (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:1911:18)
+    at withTurnHold (/home/jody/github/serene-pub/src/lib/server/indexing/turnHold.ts:141:10)
+    at runReply (/home/jody/github/serene-pub/src/lib/server/utils/runReply.ts:567:13)
+    at reply (/home/jody/github/serene-pub/src/lib/server/utils/replyRoad.int.test.ts:228:9)
+    at /home/jody/github/serene-pub/src/lib/server/utils/replyRoad.int.test.ts:1225:20 {
+  connection: undefined
+}
+
+stdout | src/lib/server/utils/replyRoad.int.test.ts
+Using PGlite database at: /tmp/serene-pub-reply-road-int-test-DPeXua/data/serene-pub.db
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/utils/replyRoad.int.test.ts
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+ ❯ |int| src/lib/server/utils/replyRoad.int.test.ts (20 tests | 1 failed) 19485ms
+     × nothing is gated by default; enabled on save, the run parks after the placeholder and a reject settles it 352ms
+tar: Removing leading `/' from member names
+tar: Removing leading `/' from member names
+tar: Removing leading `/' from member names
+tar: Removing leading `/' from member names
+stdout | src/lib/server/sockets/state.hiddenStats.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-hidden-stats-Dr4iwL/data/serene-pub.db
+
+stdout | src/lib/server/sockets/state.hiddenStats.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/state.hiddenStats.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/state.hiddenStats.int.test.ts (15 tests | 3 failed) 13583ms
+     × carded seat: off by default, on by request, off again 748ms
+       × carded seat, view on: set is written, proposals are listed and decided, configure stays the owner's 393ms
+     × the seater, showing both seats, gives the hidden thing at once 419ms
+tar: Removing leading `/' from member names
+Warning: could not read /tmp/serene-pub-lock-test-FNl7DS/data/meta.json to refresh the database lock; skipping this refresh.
+3:52:38 PM [vite] (ssr) warning: invalid import "./${m}". A file extension must be included in the static part of the import. For example: import(`./foo/${bar}.js`).
+  Plugin: vite:dynamic-import-vars
+  File: /home/jody/github/serene-pub/src/lib/server/sockets/sessions.notesGuestAccess.int.test.ts
+timeless copy: 2998 ms
+stdout | src/lib/server/sessions/actingRights.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-cv-time-acting-rights-w3L2W0/data/serene-pub.db
+
+stdout | src/lib/server/sessions/actingRights.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sessions/actingRights.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sessions/actingRights.int.test.ts (5 tests | 1 failed) 1046ms
+     × the guest who seated it reads 'own'; another player-role guest 'other' 138ms
+ ❯ |unit| src/lib/server/pipelines/boot/paramsSlotWiring.test.ts (11 tests | 2 failed) 37ms
+     × no shipped spec leaves a declared slot unwired 4ms
+     × names the node when `params: slot.params()` is removed 26ms
+(node:1709911) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+Using PGlite database at: /tmp/serene-pub-vitest-JeQDpF/data/serene-pub.db
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+Migrations applied.
+
+stdout | src/lib/server/utils/summarizer/availableSceneCast.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |unit| src/lib/server/utils/summarizer/availableSceneCast.test.ts (25 tests | 1 failed) 11303ms
+     × a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's 7764ms
+stdout | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > delivers the caller's own reply and scans nothing when nobody wants the lists
+Socket connected: s1 for user 1
+
+stderr | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > delivers the caller's own reply and scans nothing when nobody wants the lists
+Error handling event scenes:create: Error: Lorebook not found.
+    at assertOwnedBook (/home/jody/github/serene-pub/src/lib/server/utils/ownedBook.ts:87:19)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/scenes.ts:364:20
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at runHandler (/home/jody/github/serene-pub/src/lib/server/sockets/runHandler.ts:100:18)
+    at async Promise.all (index 0)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:448:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > builds each list once for a socket that declared its key
+Socket connected: s1 for user 1
+
+stderr | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > builds each list once for a socket that declared its key
+Error handling event scenes:create: Error: Lorebook not found.
+    at assertOwnedBook (/home/jody/github/serene-pub/src/lib/server/utils/ownedBook.ts:87:19)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/scenes.ts:364:20
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at runHandler (/home/jody/github/serene-pub/src/lib/server/sockets/runHandler.ts:100:18)
+    at async Promise.all (index 0)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:467:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > both list payloads name the session they are about
+Socket connected: s1 for user 1
+
+stderr | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > both list payloads name the session they are about
+Error handling event scenes:create: Error: Lorebook not found.
+    at assertOwnedBook (/home/jody/github/serene-pub/src/lib/server/utils/ownedBook.ts:87:19)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/scenes.ts:364:20
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at runHandler (/home/jody/github/serene-pub/src/lib/server/sockets/runHandler.ts:100:18)
+    at async Promise.all (index 0)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:491:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > wants one list and not the other: only that one is scanned
+Socket connected: s1 for user 1
+
+stderr | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > wants one list and not the other: only that one is scanned
+Error handling event scenes:create: Error: Lorebook not found.
+    at assertOwnedBook (/home/jody/github/serene-pub/src/lib/server/utils/ownedBook.ts:87:19)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/scenes.ts:364:20
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at runHandler (/home/jody/github/serene-pub/src/lib/server/sockets/runHandler.ts:100:18)
+    at async Promise.all (index 0)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:516:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > builds each list ONCE for two interested tabs, and reaches both
+Socket connected: s1 for user 1
+Socket connected: s2 for user 1
+
+stderr | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > builds each list ONCE for two interested tabs, and reaches both
+Error handling event scenes:create: Error: Lorebook not found.
+    at assertOwnedBook (/home/jody/github/serene-pub/src/lib/server/utils/ownedBook.ts:87:19)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/scenes.ts:364:20
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at runHandler (/home/jody/github/serene-pub/src/lib/server/sockets/runHandler.ts:100:18)
+    at async Promise.all (index 0)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:529:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > narrativeGraph:applyProposal — the graph list cascade > does not re-count the book when nobody wants the list
+Socket connected: s1 for user 1
+
+stderr | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > narrativeGraph:applyProposal — the graph list cascade > does not re-count the book when nobody wants the list
+Error handling event narrativeGraph:applyProposal: ApplyRefusal [Error]: That lorebook was not found. Nothing was changed.
+    at refuseApply (/home/jody/github/serene-pub/src/lib/server/sockets/narrativeGraph.apply.ts:191:8)
+    at p (/home/jody/github/serene-pub/src/lib/server/sockets/narrativeGraph.apply.ts:600:4)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at runHandler (/home/jody/github/serene-pub/src/lib/server/sockets/runHandler.ts:100:18)
+    at async Promise.all (index 0)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:596:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > narrativeGraph:applyProposal — the graph list cascade > counts once, and delivers the list, for a socket that declared it
+Socket connected: s1 for user 1
+
+stderr | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > narrativeGraph:applyProposal — the graph list cascade > counts once, and delivers the list, for a socket that declared it
+Error handling event narrativeGraph:applyProposal: ApplyRefusal [Error]: That lorebook was not found. Nothing was changed.
+    at refuseApply (/home/jody/github/serene-pub/src/lib/server/sockets/narrativeGraph.apply.ts:191:8)
+    at p (/home/jody/github/serene-pub/src/lib/server/sockets/narrativeGraph.apply.ts:600:4)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at runHandler (/home/jody/github/serene-pub/src/lib/server/sockets/runHandler.ts:100:18)
+    at async Promise.all (index 0)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:618:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > the scope fields the gate reads > a build log entry names the book the build was asked for
+Socket connected: s1 for user 1
+
+stderr | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > the scope fields the gate reads > a build log entry names the book the build was asked for
+Error handling event narrativeGraph:build: Error: Lorebook not found.
+    at assertOwnedBook (/home/jody/github/serene-pub/src/lib/server/utils/ownedBook.ts:87:19)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at buildGraph (/home/jody/github/serene-pub/src/lib/server/sockets/narrativeGraph.build.ts:147:19)
+    at narrativeGraphBuildHandler.lorebookId (/home/jody/github/serene-pub/src/lib/server/sockets/narrativeGraph.build.ts:104:11)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at runHandler (/home/jody/github/serene-pub/src/lib/server/sockets/runHandler.ts:100:18)
+    at async Promise.all (index 0)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:808:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/sessionAdjacent.interestGate.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-cxQ5ZV/data/serene-pub.db
+
+ ❯ |unit| src/lib/server/sockets/sessionAdjacent.interestGate.test.ts (16 tests | 8 failed) 68ms
+     × delivers the caller's own reply and scans nothing when nobody wants the lists 10ms
+     × builds each list once for a socket that declared its key 3ms
+     × both list payloads name the session they are about 1ms
+     × wants one list and not the other: only that one is scanned 1ms
+     × builds each list ONCE for two interested tabs, and reaches both 1ms
+     × does not re-count the book when nobody wants the list 2ms
+     × counts once, and delivers the list, for a socket that declared it 1ms
+     × a build log entry names the book the build was asked for 2ms
+✘ [ERROR] 'fs' is not available to plugins — the sandbox withholds OS/IO by design. Use the SDK's ctx (ctx.storage, ctx.fetch) instead. [plugin sp-capability-guard]
+
+    <stdin>:1:19:
+      1 │ const fs = require("fs"); module.exports = { hooks: {} };
+        ╵                    ~~~~
+
+4:17:28 PM [vite-plugin-svelte] src/lib/client/components/connections/QuantPicker.svelte:184:0 Non-interactive element `<section>` should not be assigned mouse or keyboard event listeners
+https://svelte.dev/e/a11y_no_noninteractive_element_interactions
+(node:1718442) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1719130) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1720890) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1721562) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ |unit| src/lib/server/characters/frozenColumns.guard.test.ts (5 tests | 1 failed) 10ms
+     × no frozen column is touched outside the versions module and the lift 3ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/server/characters/frozenColumns.guard.test.ts > frozen character-version columns > no frozen column is touched outside the versions module and the lift
+AssertionError: frozen column access: expected [ …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "src/lib/server/sessions/guestSeats.ts:444 characters.name read",
++   "src/lib/server/sessions/guestSeats.ts:445 characters.nickname read",
++   "src/lib/server/sessions/guestSeats.ts:476 characters.name read",
++   "src/lib/server/sessions/guestSeats.ts:477 characters.nickname read",
++ ]
+
+ ❯ src/lib/server/characters/frozenColumns.guard.test.ts:318:39
+    316|    .filter((f) => !ALLOWED.some((a) => matches(a, f)))
+    317|    .map((f) => `${f.file}:${f.line} ${f.table}.${f.column} ${f.kind}`)
+    318|   expect(bad, "frozen column access").toEqual([])
+       |                                       ^
+    319|  })
+    320|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  |unit| src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > delivers the caller's own reply and scans nothing when nobody wants the lists
+AssertionError: expected [ 'select:lorebooks' ] to include 'insert'
+ ❯ src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:451:24
+    449|
+    450|   // The write ran and the caller's own reply reached it, per socket.
+    451|   expect(seam.queries).toContain("insert")
+       |                        ^
+    452|   expect(events(h)).toEqual(["scenes:create"])
+    453|   expect(h.emits[0].target).toBe("s1")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL  |unit| src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > builds each list once for a socket that declared its key
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:470:24
+    468|
+    469|   // One scan each — the list, then the captured message ids.
+    470|   expect(sceneScans()).toBe(2)
+       |                        ^
+    471|   // The cascades first, in the order this handler has always sent the…
+    472|   // then the reply.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  |unit| src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > both list payloads name the session they are about
+TypeError: Cannot read properties of undefined (reading 'data')
+ ❯ src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:499:15
+    497|   const list = h.emits.find((e) => e.event === "scenes:list")!
+    498|   const ids = h.emits.find((e) => e.event === "scenes:scenedMessageIds…
+    499|   expect(list.data.sessionId).toBe(1)
+       |               ^
+    500|   expect(ids.data.sessionId).toBe(1)
+    501|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  |unit| src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > wants one list and not the other: only that one is scanned
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:518:24
+    516|   await owner.fire("scenes:create", NEW_SCENE)
+    517|
+    518|   expect(sceneScans()).toBe(1)
+       |                        ^
+    519|   expect(events(h)).toEqual(["scenes:list", "scenes:create"])
+    520|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  |unit| src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > scenes:create — the two session cascades > builds each list ONCE for two interested tabs, and reaches both
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:531:24
+    529|   await one.fire("scenes:create", NEW_SCENE)
+    530|
+    531|   expect(sceneScans()).toBe(1)
+       |                        ^
+    532|   expect(
+    533|    h.emits
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL  |unit| src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > narrativeGraph:applyProposal — the graph list cascade > does not re-count the book when nobody wants the list
+AssertionError: expected [ 'select:lorebooks' ] to include 'update'
+ ❯ src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:600:24
+    598|   // The apply itself ran, and its own reply — an ungated event in this
+    599|   // slice — went out as the room emit it has always been.
+    600|   expect(seam.queries).toContain("update")
+       |                        ^
+    601|   expect(events(h)).toContain("narrativeGraph:applyProposal")
+    602|   // The counting reads behind the list did not happen at all: no scene
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+ FAIL  |unit| src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > narrativeGraph:applyProposal — the graph list cascade > counts once, and delivers the list, for a socket that declared it
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:623:34
+    621|   // flags, and every line's direct history entries (`buildGraphList`,
+    622|   // per-line counts) — beside the apply's own world-lore screen.
+    623|   expect(reads("select:scenes")).toBe(1)
+       |                                  ^
+    624|   expect(reads("select:lorebook_entries")).toBe(2)
+    625|   const list = h.emits.find((e) => e.event === "narrativeGraph:list")!
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯
+
+ FAIL  |unit| src/lib/server/sockets/sessionAdjacent.interestGate.test.ts > the scope fields the gate reads > a build log entry names the book the build was asked for
+TypeError: Cannot read properties of undefined (reading 'data')
+ ❯ src/lib/server/sockets/sessionAdjacent.interestGate.test.ts:820:17
+    818|   // layer adds the book, which is the shape the gate reads.
+    819|   expect(buildSeam.entry).not.toHaveProperty("lorebookId")
+    820|   expect(logged.data).toEqual({ ...buildSeam.entry, lorebookId: 1 })
+       |                 ^
+    821|  })
+    822| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/19]⎯
+
+ FAIL  |unit| src/lib/server/pipelines/boot/paramsSlotWiring.test.ts > every declared slot is named by the spec that uses it > no shipped spec leaves a declared slot unwired
+AssertionError: a node type declares this slot, `config/panel/declarations.ts` renders a control for it, and `resolveInput` resolves only the config keys a spec named — so the value a person sets is stored and never read. Wire it (`params: slot.params()`), or delete the declaration.: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "core:spec/speak-message@1.0.0 node \"spoken.words.speak\" (core:oracle/speak@1) declares a connection slot the spec never wires — the control renders and does nothing.",
++   "core:spec/speak-message@1.0.0 node \"spoken.words.speak\" (core:oracle/speak@1) declares a sampling slot the spec never wires — the control renders and does nothing.",
++ ]
+
+ ❯ src/lib/server/pipelines/boot/paramsSlotWiring.test.ts:402:5
+    400|     "and never read. Wire it (`" +
+    401|     "params: slot.params()`), or delete the declaration."
+    402|   ).toEqual([])
+       |     ^
+    403|  })
+    404|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯
+
+ FAIL  |unit| src/lib/server/pipelines/boot/paramsSlotWiring.test.ts > the check fails when a slot goes unwired > names the node when `params: slot.params()` is removed
+AssertionError: expected [ …(3) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    "core:spec/story-respond node \"gather.history.read\" slot \"params\"",
++   "core:spec/speak-message node \"spoken.words.speak\" slot \"connection\"",
++   "core:spec/speak-message node \"spoken.words.speak\" slot \"sampling\"",
+  ]
+
+ ❯ src/lib/server/pipelines/boot/paramsSlotWiring.test.ts:600:5
+    598|   expect(
+    599|    broken.findings.filter((f) => !LEDGER.has(f.key)).map((f) => f.key)
+    600|   ).toEqual([
+       |     ^
+    601|    'core:spec/story-respond node "gather.history.read" slot "params"'
+    602|   ])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯
+
+ FAIL  |unit| src/lib/server/utils/summarizer/availableSceneCast.test.ts > buildSceneCastList > a player seat is merged in like a character seat: its member's own nickname is an alias beside the card's
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/server/utils/summarizer/availableSceneCast.test.ts:266:2
+    264|  // ★pT-1 (owner, 2026-11-05): "Everything in session is cast -> active
+    265|  // card" -- a player seat is a priority entry under its member's own …
+    266|  test("a player seat is merged in like a character seat: its member's …
+       |  ^
+    267|   const user = await createTestUser(testDb, "cast-player-seat-user")
+    268|   const lorebook = await makeLorebook(user.id)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯
+
+ FAIL  |int| src/lib/server/sessions/actingRights.int.test.ts > the hand-edit judge follows the seater for a character nobody plays > the guest who seated it reads 'own'; another player-role guest 'other'
+AssertionError: expected { cause: 'not-theirs', …(1) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "cause": "not-theirs",
+  "sentence": "Gideon is the session owner's card, so only they change its sheet.",
+}
+
+ ❯ src/lib/server/sessions/actingRights.int.test.ts:322:27
+    320|     act: "set"
+    321|    })
+    322|   expect(await ask(g.id)).toBeNull()
+       |                           ^
+    323|   expect((await ask(h.id))?.cause).toBe("not-theirs")
+    324|   // The card's owner is the session's owner, who may always change it.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯
+
+ FAIL  |int| src/lib/server/utils/replyRoad.int.test.ts > review lands on the save, when somebody turns it on (R-21 (3)) > nothing is gated by default; enabled on save, the run parks after the placeholder and a reject settles it
+AssertionError: expected 'The reply could not be generated. An …' to match /rejected at review/
+
+- Expected:
+/rejected at review/
+
++ Received:
+"The reply could not be generated. An administrator can see the details."
+
+ ❯ src/lib/server/utils/replyRoad.int.test.ts:1234:41
+    1232|    expect(row!.isGenerating).toBe(false)
+    1233|    expect(row!.generationStage).toBeNull()
+    1234|    expect((row!.error as any)?.message).toMatch(/rejected at review/)
+       |                                         ^
+    1235|   } finally {
+    1236|    for (const r of gate.pendingReviewsFor(userId))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯
+
+ FAIL  |int| src/lib/server/sockets/state.hiddenStats.int.test.ts > Show hidden stats — the seater reads their own AI seat's holder-only values > carded seat: off by default, on by request, off again
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Vera is the session owner's card, so only they change its sheet.",
++ ]
+
+ ❯ src/lib/server/sockets/state.hiddenStats.int.test.ts:289:25
+    287|     value: 3
+    288|    })
+    289|    expect(wrote.errors).toEqual([])
+       |                         ^
+    290|    expect(secretOf(wrote.res.state, m.id)).toBe(want)
+    291|    // The ledger is a read too: it never throws for the viewer showing…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯
+
+ FAIL  |int| src/lib/server/sockets/state.hiddenStats.int.test.ts > Show hidden stats — the seater reads their own AI seat's holder-only values > while shown, the seater also edits and answers (★s4-fb-3) > carded seat, view on: set is written, proposals are listed and decided, configure stays the owner's
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Vera is the session owner's card, so only they change its sheet.",
++ ]
+
+ ❯ src/lib/server/sockets/state.hiddenStats.int.test.ts:390:24
+    388|
+    389|     const set = await call("stateSet", w.g.id, ask(w, m, 5))
+    390|     expect(set.errors).toEqual([])
+       |                        ^
+    391|     expect(secretOf(set.res.state, m.id)).toBe(5)
+    392|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯
+
+ FAIL  |int| src/lib/server/sockets/state.hiddenStats.int.test.ts > giving from a shown seat's holder-only list (★s4-fb-3, lead 2026-11-10) > the seater, showing both seats, gives the hidden thing at once
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Vera is the session owner's card, so only they change its sheet.",
++ ]
+
+ ❯ src/lib/server/sockets/state.hiddenStats.int.test.ts:528:22
+    526|   await showBoth(w, w.g.id, true)
+    527|   const res = await give(w, w.g.id)
+    528|   expect(res.errors).toEqual([])
+       |                      ^
+    529|   expect(res.res.given).toBe("direct")
+    530|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/guideGrounding.int.test.ts > a guide turn with the docs compiled > 'how do I write a plugin' retrieves the SDK's your-first-plugin guide, and the prompt carries its excerpt and path
+AssertionError: ["/docs/sdk/guides/plugin-permissions#widget-writes","/docs/sdk/guides/plugin-permissions#events","/docs/sdk/guides/plugin-permissions#kind-outlet","/docs/genres#genres-from-plugins","/docs/sdk/guides/rulesets#shipping-a-ruleset-in-a-plugin-package","/docs/pipelines#for-plugin-authors"]: expected undefined to be defined
+ ❯ src/lib/server/pipelines/runtime/guideGrounding.int.test.ts:206:67
+    204|    String(h.payload?.link).startsWith("/docs/sdk/guides/your-first-plu…
+    205|   )
+    206|   expect(first, JSON.stringify(hits.map((h) => h.payload?.link))).toBe…
+       |                                                                   ^
+    207|
+    208|   // On the wire: framed as the only documentation, with the path and
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/groups.int.test.ts > every shipped spec reads without two headings alike > gives no two groups of one spec the same heading, and no two steps of one group the same heading
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "core:spec/assistant-memory › (one group): two steps headed \"What to look for, and what is kept · due\"",
++   "core:spec/story-sweep › (one group): two steps headed \"What to look for, and what is kept · due\"",
++ ]
+
+ ❯ src/lib/server/pipelines/config/panel/groups.int.test.ts:408:19
+    406|      clashes.push(`${slug} › ${g.heading ?? "(one group)"}: two steps …
+    407|   }
+    408|   expect(clashes).toEqual([])
+       |                   ^
+    409|  }, 120_000)
+    410|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯
+
+
+ Test Files  9 failed | 2620 passed | 2 skipped (2631)
+      Tests  19 failed | 27663 passed | 18 skipped | 4 todo (27704)
+   Start at  15:19:09
+   Duration  3687.40s (transform 90.57s, setup 14.03s, import 2522.03s, tests 8094.95s, environment 42.67s)
+

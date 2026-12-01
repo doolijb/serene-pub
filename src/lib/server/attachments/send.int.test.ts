@@ -318,6 +318,62 @@ describe("send with attachments (PGlite integration)", () => {
 	)
 
 	test(
+		"a refusal that quotes a model's words carries the people sentence; the plain verdicts carry none",
+		async () => {
+			const user = await makeUser()
+			const session = await makeSession(user.id)
+			const pdf = await trayItem(user.id, session.id, {
+				bytes: Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"),
+				filename: "map.pdf"
+			})
+			const { commitTraySend } = await import("./send")
+			const { NO_READING_CALLS, KIND_PLURAL } = await import("./readers")
+			const { TrayRefusal } = await import("./tray")
+			const readersWith = (reason: string) =>
+				({
+					kinds: { image: { allowed: true }, text: { allowed: true }, pdf: { allowed: false, reason } },
+					calls: [],
+					accepts: { image: [], text: [], pdf: [] },
+					limits: { filesPerMessage: 10, bytesPerKind: { image: 1, text: 1, pdf: 1 } }
+				}) as any
+			const refusal = async (reason: string) =>
+				commitTraySend(db as any, {
+					userId: user.id,
+					sessionId: session.id,
+					trayItemIds: [pdf.id],
+					message: { sessionId: session.id, role: "user", content: "x" } as any,
+					readers: readersWith(reason)
+				}).then(
+					() => undefined,
+					(e: unknown) => e as InstanceType<typeof TrayRefusal>
+				)
+			const quoted = await refusal("Model gpt-x on Connection A has no vision.")
+			expect(quoted).toBeInstanceOf(TrayRefusal)
+			expect(quoted!.namesPlumbing).toBe(true)
+			expect(quoted!.message).toBe("Model gpt-x on Connection A has no vision.")
+			expect(quoted!.peopleSentence).toBe(
+				`This session can't read ${KIND_PLURAL.pdf} right now. Remove them and try again.`
+			)
+			expect(quoted!.peopleSentence).toBe("This session can't read PDFs right now. Remove them and try again.")
+			// Through the surface a person reads: the sentence for a member, with no connection or model named.
+			const { notePeopleHalt, takePeopleSentence } = await import("$lib/server/pipelines/runtime/host.types")
+			const { receiptHaltFor } = await import("$lib/server/pipelines/runtime/haltExplanation")
+			notePeopleHalt("surface-8", quoted!.message, quoted!.peopleSentence!)
+			const stamped = takePeopleSentence("surface-8", quoted!.message)
+			const receipt = { outcome: "err", nodes: [], haltReason: quoted!.message, meta: { peopleSentence: stamped } } as never
+			const asMember = receiptHaltFor({ isAdmin: false }, "action", receipt, quoted!.message)
+			expect(asMember).toBe("This session can't read PDFs right now. Remove them and try again.")
+			expect(asMember).not.toContain("Connection A")
+			expect(receiptHaltFor({ isAdmin: true }, "action", receipt, quoted!.message)).toBe(asMember)
+			expect((receipt as { haltReason: string }).haltReason).toBe("Model gpt-x on Connection A has no vision.")
+			const plain = await refusal(NO_READING_CALLS("pdf"))
+			expect(plain!.namesPlumbing).toBe(false)
+			expect(plain!.peopleSentence).toBeUndefined()
+		},
+		T
+	)
+
+	test(
 		"another person's tray item, a malformed id or a still-uploading item is refused whole",
 		async () => {
 			const owner = await makeUser()

@@ -1,0 +1,25 @@
+# BRIEF sh-1 — remember which card a shared copy came from — 2026-11-18
+
+Supervisor lane (one worker at a time; it has a migration). Read `.claude/guides/multi-agent.md` and `plans/briefs/BRIEF-r4-common.md` first. Runs after `core-4` and `sdk-5` have finished. Report: `plans/REPORT-sh-1-2026-11-18.md`.
+
+Ruling (owner, 2026-11-18, SH1): "Store the source and stop offering a card that guest already copied into this session" — "One nullable field. The copy still has no link the sharer can reach through; the field is only used to hide the offer and refuse a second copy."
+
+- Column `lorebook_bindings.copied_from_character_id` (`copiedFromCharacterId`), nullable integer, foreign key to `characters.id` with `on delete set null`, beside `created_by` (`src/lib/server/db/schema.ts` ~1610). Declaration comment says what it is not: not `character_id`; never read for content, never joined to show the sharer anything. Then `npm run db:generate` → `0171` (generated; check its index exceeds 0170 and that it contains only this column).
+- `src/lib/server/cast/sharedCardCopy.ts` `copySharedCard` (63–113): write the column; inside the existing advisory lock refuse when the session's own lorebook already has a member with `created_by = userId` and `copied_from_character_id = cardId`. The refusal is a sentence for people ("You already brought ‹name› into this session.").
+- `src/lib/server/sockets/sessions.update.ts` ~212–218: the same refusal before any write. One card picked twice in one save (as a character and as a player seat) is refused the same way; the test near `sockets/sessions.sharedCardSeat.int.test.ts` 505 changes accordingly.
+- Offer: the server sends the caller's already-copied card ids for this session on the response that already carries the guest's seat data (neighbour: `castToTakeOf`, `sessions/guestSeats.ts` ~132; find the exact response); `src/lib/shared/sockets/types.ts` gains the field; `src/lib/client/components/sessionForms/EditSessionForm.svelte` ~1032 (`sharedToOffer`) filters on it. A scoped event keeps its scope key.
+- `src/lib/server/lorebooks/tableRegistry.ts` 506–514 (duplicate / clone / session-start copy): null the new column where `createdBy` is nulled.
+- Removing the copy from the cast frees the card to be copied again (the check is by row). Existing copies stay null and are not back-filled: say so in `docs/characters.md`.
+- Verify and report: Back / Forward / branch never clone bindings by another path; `characters/frozenColumns.guard.test.ts` and any guard enumerating foreign keys to `characters`.
+- Tests: extend `sockets/sessions.sharedCardSeat.int.test.ts`, `cast/createdBy.int.test.ts`, `editSessionSharedCards.dom.test.svelte.ts`; new migration test in the style of `db/entryLocks0169.int.test.ts` (column exists; a second boot changes nothing).
+- Docs: `docs/characters.md`, `docs/sessions.md`; NOMENCLATURE §19 row and §25 line.
+- Out of scope: any link the sharer can see; back-fill; the composer.
+
+Done means: the tests above green under the shared lock; `tsc` 0; `npm run check` 0 errors.
+
+## Cold review corrections (2026-11-18) — these rule over the text above
+1. **No client writes the column.** `sockets/lorebooks.ts` is added to Files owned: `lorebooks:createBinding` (dropped keys at 2513–2515, insert at 2636) and `lorebooks:updateBinding` (2804–2806, `.set` at 2938) drop `copiedFromCharacterId` beside `createdBy` / `castMemberLock`; one forged-payload test each. `buildLorebookBindingList` (2014–2018) strips it from the rows it sends: the column is never read by a client.
+2. **Branches.** A branch reads its parent's notes members through `ancestorBooks` (`sessions/seats.ts` 118–124, 350, 517); nothing is cloned. The refusal and the offer filter check the same set of books a session's seats resolve against (its own notes plus the ancestor notes up to each mark), using the existing helper, not a new walk. Test: in a branch, a guest who already holds the copy is not offered the card and cannot copy it again.
+3. **The refusal lives in `cast/sharedCardCopy.ts`** beside `sharedCardRefusal`, with its sentence added to `SHARED_CARD_REFUSALS`; the socket calls it. `sockets/sessions.update.ts` never reads `characters.name` (`characters/frozenColumns.guard.test.ts` 22–25).
+4. **The screen does not offer what the server refuses.** `EditSessionForm.svelte` `sharedOfKind` (203–206) / `addSharedPick` (208) hide a card picked in either picker; a case in `editSessionSharedCards.dom.test.svelte.ts`. Rulings: "A player seat is never refused and never merged into a character seat" (owner, 2026-11-05) is about a member already in the session; each shared pick is a new copy, so SH1 (2026-11-18) governs it.
+5. **References.** The one-card-as-both-kinds case is a NEW test (`sessions.sharedCardSeat.int.test.ts` 500–520 uses two cards and stays). The NOMENCLATURE row goes in §9 beside "seat from a shared card" (~455) and the cast member lock rows (~412), plus §25. The second sentence quoted under the ruling ("One nullable field. The copy still has no link the sharer can reach through…") is the text of the option the owner picked, not the owner's own words.

@@ -20,6 +20,8 @@ const { socket, asks, state } = vi.hoisted(() => ({
 	state: {
 		counts: undefined as any,
 		refuse: false,
+		/** The `forksDated` an update replies with, when set. */
+		forks: undefined as undefined | { dated: number; left: number },
 		/** How a lorebooks:duplicate settles. */
 		dup: "ok" as "ok" | "refuse" | "other" | "hang"
 	}
@@ -56,7 +58,10 @@ vi.mock("$lib/client/utils/awaitReply", () => ({
 			}
 		if (o.event === "lorebooks:update") {
 			if (state.refuse) throw new Error("Only the owner can do that.")
-			return { requestId: o.params.requestId }
+			return {
+				requestId: o.params.requestId,
+				...(state.forks ? { forksDated: state.forks } : {})
+			}
 		}
 		if (o.event === "lorebooks:duplicate") {
 			if (state.dup === "hang" || state.dup === "other") {
@@ -84,6 +89,7 @@ afterEach(() => {
 	asks.length = 0
 	state.counts = undefined
 	state.refuse = false
+	state.forks = undefined
 	state.dup = "ok"
 	document.body.innerHTML = ""
 })
@@ -140,6 +146,31 @@ describe("Timeline card", () => {
 		expect(updates()[0].params.timelineEnabled).toBe(true)
 		expect(updates()[0].params.lorebook).toEqual({ id: 7 })
 		expect(has("[data-lore-book-timeline-confirm]")).toBe(false)
+	})
+
+	const forksText = () =>
+		document.querySelector("[data-lore-book-timeline-forks]")?.textContent?.replace(/\s+/g, " ").trim() ?? null
+	test("switching on says how many lines were given a date", async () => {
+		state.forks = { dated: 3, left: 0 }
+		await card({ timelineEnabled: false })
+		flip()
+		await settle()
+		expect(forksText()).toBe("3 lines were given the date they start.")
+	})
+	test("switching on says the singulars, and what could not be dated", async () => {
+		state.forks = { dated: 1, left: 1 }
+		await card({ timelineEnabled: false })
+		flip()
+		await settle()
+		expect(forksText()).toBe(
+			"1 line was given the date it starts. 1 could not be dated: nothing on it is dated yet."
+		)
+	})
+	test("switching on with no field in the reply says nothing", async () => {
+		await card({ timelineEnabled: false })
+		flip()
+		await settle()
+		expect(forksText()).toBeNull()
 	})
 
 	test("off with nothing dated saves at once", async () => {
@@ -334,7 +365,7 @@ describe("Timeline card", () => {
 		document.body.innerHTML = ""
 		await openPrompt({ lineCount: 2 })
 		expect(q("[data-lore-book-timeline-line]")?.textContent?.trim()).toBe(
-			"The copy is made from the line main."
+			"The copy is made from the line Main."
 		)
 		unmount(app!)
 		app = null

@@ -191,15 +191,21 @@ const pickPreset = async (id: number) => {
 	host.querySelector<HTMLButtonElement>(`[data-preset-card="${id}"] [role="radio"]`)!.click()
 	await settle()
 }
+/** Year and Day are number inputs; Month is the calendar's Select, picked by its number (0 = No month). */
 const typeIn = async (label: string, value: string) => {
-	const l = [...host.querySelectorAll("[data-notes-date] label")].find(
-		(x) => x.querySelector("span")?.textContent?.trim() === label
-	)!
-	const input = l.querySelector<HTMLInputElement>("input")!
+	if (label === "Month") {
+		host.querySelector<HTMLElement>("[data-notes-date] [data-scope=combobox][data-part=trigger]")!.click()
+		await settle()
+		;[...document.body.querySelectorAll<HTMLElement>("[role=option]")][Number(value)]!.click()
+		await settle()
+		return
+	}
+	const input = host.querySelector<HTMLInputElement>(`[data-notes-date] input[id$="-${label.toLowerCase()}"]`)!
 	input.value = value
 	input.dispatchEvent(new Event("input", { bubbles: true }))
 	await settle()
 }
+const dateAlert = () => host.querySelector("[data-notes-date] [role=alert]")?.textContent?.trim() ?? ""
 const created = (): any[] => requests.filter((r) => r.key === "sessions:create").map((r) => r.params)
 const startAndRead = () => {
 	startButton()!.click()
@@ -318,13 +324,16 @@ describe("Start a session › notes timeline: the sentence, help and errors", ()
 		await toggle()
 		changeButton()!.click()
 		await settle()
-		const inputs = () => [...host.querySelectorAll<HTMLInputElement>("[data-notes-date] input")]
-		expect(inputs().map((i) => i.getAttribute("aria-invalid"))).toEqual(["false", "false", "false"])
-		await typeIn("Month", "13")
-		expect(inputs().map((i) => i.getAttribute("aria-invalid"))).toEqual(["true", "true", "true"])
-		expect(host.querySelector('[data-notes-date-hint] [role="alert"]') !== null).toBe(true)
-		await typeIn("Month", "12")
-		expect(inputs().map((i) => i.getAttribute("aria-invalid"))).toEqual(["false", "false", "false"])
+		const invalid = () =>
+			[...host.querySelectorAll("[data-notes-date] [aria-invalid=true]")].map((n) => n.id.replace(/^.*-/, ""))
+		expect(invalid()).toEqual([])
+		await typeIn("Month", "2")
+		await typeIn("Day", "30")
+		expect(invalid()).toEqual(["day"])
+		expect(dateAlert().length > 0).toBe(true)
+		await typeIn("Day", "12")
+		expect(invalid()).toEqual([])
+		expect(dateAlert()).toBe("")
 	})
 	test("timelineRequired with the default pinned shows the sentence, not the switch", async () => {
 		await render({ preset: { timelineDefault: true, timelineRequired: true, defaults: { timeline: true } } })
@@ -410,14 +419,33 @@ describe("Start a session › notes timeline: what Start sends", () => {
 		await toggle()
 		changeButton()!.click()
 		await settle()
-		await typeIn("Month", "13")
+		await typeIn("Month", "2")
+		await typeIn("Day", "30")
 		expect(startButton()?.disabled).toBe(true)
 		expect(host.querySelector("#start-session-reason")?.textContent?.trim()).toBe(
 			"Choose the date the story begins on."
 		)
-		expect((host.querySelector("[data-notes-date-hint]")?.textContent ?? "").trim().length > 0).toBe(true)
-		await typeIn("Month", "12")
+		expect(dateAlert().length > 0).toBe(true)
+		await typeIn("Day", "12")
 		expect(startButton()?.disabled).toBe(false)
+	})
+	test("Change opens the field seeded with today; clearing the day asks for a month and a day", async () => {
+		await render()
+		await toggle()
+		changeButton()!.click()
+		await settle()
+		const t = today()
+		const val = (part: string) =>
+			host.querySelector<HTMLInputElement>(`[data-notes-date] input[id$="-${part}"]`)?.value
+		expect([val("year"), val("day")]).toEqual([String(t.year), String(t.day)])
+		expect(dateAlert()).toBe("")
+		expect(startButton()?.disabled).toBe(false)
+		await typeIn("Day", "")
+		expect(dateAlert()).toBe("A date here needs a month and a day.")
+		expect(startButton()?.disabled).toBe(true)
+		expect(host.querySelector("#start-session-reason")?.textContent?.trim()).toBe(
+			"Choose the date the story begins on."
+		)
 	})
 	test("an invalid date leaves the summary line without a date", async () => {
 		await render()
@@ -428,7 +456,7 @@ describe("Start a session › notes timeline: what Start sends", () => {
 		await typeIn("Month", "2")
 		await typeIn("Day", "30")
 		expect(host.querySelector("[data-testid=start-notes-date]")).toBeNull()
-		expect((host.querySelector("[data-notes-date-hint]")?.textContent ?? "").trim().length > 0).toBe(true)
+		expect(dateAlert().length > 0).toBe(true)
 		await typeIn("Day", "12")
 		expect(host.querySelector("[data-testid=start-notes-date]")?.textContent).toContain("begins on")
 	})

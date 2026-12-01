@@ -92,4 +92,49 @@ describe("Speaking as", () => {
 		].map((o) => o.textContent?.trim())
 		expect(options).toEqual(["Orla", "Tobin", "Old"])
 	})
+
+	async function listed(sessionPersonas: unknown[]) {
+		app = mount(ViewPage, {
+			target: document.body,
+			context: new Map<string, unknown>([
+				["userCtx", { user: { id: 2, isAdmin: false } }],
+				["systemSettingsCtx", { settings: { isAccountsEnabled: true } }]
+			])
+		})
+		flushSync()
+		listeners.get("sessions:get#7")!({
+			session: {
+				id: 7,
+				userId: 1,
+				name: "The crawl",
+				sessionMessages: [],
+				sessionCharacters: [],
+				sessionPersonas,
+				tags: []
+			},
+			pagination: { total: 0, hasMore: false }
+		})
+		await tick()
+		flushSync()
+		return [...document.querySelectorAll("#a11y-session-speaking-as option")].map((o) => o.textContent?.trim())
+	}
+
+	test("a named card-less seat is listed beside a carded one", async () => {
+		expect(
+			await listed([
+				{ id: 1, personaId: 11, userId: 2, persona: { id: 11, name: "Tobin", userId: 2 } },
+				{ id: 5, personaId: null, userId: 2, seatName: "Maren", persona: null }
+			])
+		).toEqual(["Tobin", "Maren"])
+	})
+
+	test("a benched own seat is not listed", async () => {
+		expect(
+			await listed([
+				{ id: 1, personaId: 11, userId: 2, persona: { id: 11, name: "Tobin", userId: 2 } },
+				{ id: 2, personaId: 12, userId: 2, persona: { id: 12, name: "Orla", userId: 2 } },
+				{ id: 3, personaId: 13, userId: 2, isActive: false, persona: { id: 13, name: "Benched", userId: 2 } }
+			])
+		).toEqual(["Tobin", "Orla"])
+	})
 })

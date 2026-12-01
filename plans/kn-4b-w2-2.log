@@ -1,0 +1,43 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/runtime/host.noteEntryKnowledge.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-pi5RrS/data/serene-pub.db
+
+ ❯ |int| src/lib/server/pipelines/runtime/host.noteEntryKnowledge.int.test.ts (16 tests | 1 failed) 1691ms
+     × 1 · Full, own lorebook, was_told: in the lorebook on the session's line, dated, and the judge reads it 476ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.noteEntryKnowledge.int.test.ts > note-entry-knowledge · where it lands > 1 · Full, own lorebook, was_told: in the lorebook on the session's line, dated, and the judge reads it
+Error: file: Run 1 follows main with no fork date, so its dated history is main's. Change that day here as an amendment.
+ ❯ fileOntoHistoryDay src/lib/server/pipelines/runtime/host.ts:662:11
+    660|    // branch a `BranchRefusal`; a database fault passes through unchan…
+    661|    if (e instanceof Error && (e.constructor === Error || e instanceof …
+    662|     throw new HostScopeError(`${nodeKey}: ${e.message}`, { cause: e })
+       |           ^
+    663|    throw e
+    664|   }
+ ❯ src/lib/server/pipelines/runtime/host.ts:6638:12
+ ❯ src/lib/server/db/transactionGuard.ts:144:14
+ ❯ node_modules/@electric-sql/pglite/src/base.ts:430:23
+
+Caused by: Error: Run 1 follows main with no fork date, so its dated history is main's. Change that day here as an amendment.
+ ❯ fileOntoHistoryDay src/lib/server/pipelines/runtime/host.ts:652:23
+ ❯ src/lib/server/pipelines/runtime/host.ts:6638:12
+ ❯ src/lib/server/db/transactionGuard.ts:144:14
+ ❯ node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1616
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  13:48:20
+   Duration  6.25s (transform 2.09s, setup 13ms, import 4.44s, tests 1.69s, environment 0ms)
+

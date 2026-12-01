@@ -1,0 +1,42 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sessions/revisionDefault.int.test.ts (1 test | 1 failed) 3606ms
+     × Overwrite for everyone while nothing is stored; the person's own beats the pub's; no genre or preset enters 76ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sessions/revisionDefault.int.test.ts > onRevisionDefaultFor > Overwrite for everyone while nothing is stored; the person's own beats the pub's; no genre or preset enters
+Error: Something went wrong on the server. The server log has the details.
+ ❯ PglitePreparedQuery.queryWithCache node_modules/src/pg-core/session.ts:73:10
+ ❯ src/lib/server/sessions/revisionDefault.int.test.ts:53:3
+     51|   expect(await onRevisionDefaultFor(testDb as any, a.id)).toBe("branch…
+     52|
+     53|   await testDb.update(schema.systemSettings).set({ onRevisionDefault: …
+       |   ^
+     54|   expect(await onRevisionDefaultFor(testDb as any, a.id)).toBe("overwr…
+     55|  })
+
+Caused by: error: new row for relation "system_settings" violates check constraint "system_settings_on_revision_default_check"
+ ❯ ye.Ve node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540
+ ❯ ye.nt node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926
+ ❯ ye.parse node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678
+ ❯ pe.execProtocol node_modules/@electric-sql/pglite/dist/index.js:3:239489
+ ❯ pe.l node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911
+ ❯ node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 399, severity: 'ERROR', code: '23514', detail: 'Failing row contains (1, f, f, f, f, f, f, null, null, null, null, f, null, t, f, en, f, google, null, t, f, full, t, nonsense, 4320, 12, forever, {}, {}, f).', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'system_settings', dataType: undefined, constraint: 'system_settings_on_revision_default_check', file: 'execMain.c', routine: 'ExecConstraints' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 53 passed (54)
+   Start at  10:11:55
+   Duration  49.24s (transform 7.74s, setup 38ms, import 2.32s, tests 79.17s, environment 1ms)
+

@@ -353,6 +353,74 @@ describe("a person's message, saved through the pipeline", () => {
 		expect(await userRows(sessionId)).toHaveLength(before)
 	})
 
+	it("a line sent from a chosen seat: the second of two card-less seats, a carded seat, and the by-card send all land", async () => {
+		const { WRITE_AS_REFUSALS } = await import("$lib/server/sessions/seatName")
+		const sessionId = await makeSession("by-seat")
+		const [first, second] = await db
+			.insert(schema.sessionPersonas)
+			.values([
+				{ sessionId, userId, seatName: "Ash", position: 0 },
+				{ sessionId, userId, seatName: "Birch", position: 1 }
+			])
+			.returning()
+		const [carded] = await db
+			.insert(schema.sessionPersonas)
+			.values({ sessionId, userId, personaId, position: 2 })
+			.returning()
+
+		const asSecond = await send(userId, {
+			sessionId,
+			seatRef: `player-seat:${second!.id}`,
+			content: "As Birch."
+		})
+		expect(asSecond.refused).toBeUndefined()
+		expect(asSecond.accepted).toBe(true)
+		expect((asSecond.sessionMessage.metadata as any)?.speaker).toBe(
+			`player-seat:${second!.id}`
+		)
+		expect(first!.id).not.toBe(second!.id)
+		await settle()
+
+		const asCarded = await send(userId, {
+			sessionId,
+			seatRef: `player-seat:${carded!.id}`,
+			content: "As Bram, by seat."
+		})
+		expect(asCarded.refused).toBeUndefined()
+		expect(asCarded.sessionMessage.personaId).toBe(personaId)
+		await settle()
+
+		const byCard = await send(userId, {
+			sessionId,
+			personaId,
+			content: "As Bram, by card."
+		})
+		expect(byCard.refused).toBeUndefined()
+		expect(byCard.sessionMessage.personaId).toBe(personaId)
+		await settle()
+
+		// The host holds the same rule: a seat of another person is refused,
+		// with the door bypassed, and nothing is written.
+		const [others] = await db
+			.insert(schema.sessionPersonas)
+			.values({ sessionId, userId: otherUserId, seatName: "Cedar", position: 3 })
+			.returning()
+		const before = (await userRows(sessionId)).length
+		const { offerMessage } = await import("$lib/server/sessions/offerMessage")
+		const offered = await offerMessage(db as never, {
+			sessionId,
+			userId,
+			speaker: `player-seat:${others!.id}`,
+			channel: "main",
+			text: "As Cedar?",
+			trayItemIds: [],
+			replyTo: null
+		})
+		expect("refused" in offered).toBe(true)
+		expect(JSON.stringify(offered)).toContain(WRITE_AS_REFUSALS.notYours)
+		expect(await userRows(sessionId)).toHaveLength(before)
+	})
+
 	it("a genre's own save wins — and when it refuses, the person reads the sentence and nothing is written", async () => {
 		const { compile, spec } = await import("@serene-pub/sdk")
 		const C = await import("@serene-pub/contracts")

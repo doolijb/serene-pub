@@ -102,6 +102,15 @@ describe("answerSessionRuns", () => {
 		expect(bare.triggerFamily).toBeNull()
 	})
 
+	test("a skip, a pause and a note carry their routineKind; every other row carries none", () => {
+		for (const kind of ["skipped", "paused", "remarked"] as const)
+			expect(sessionRunOf(row({ routineKind: kind }), null).routineKind).toBe(kind)
+		for (const kind of ["ran", "failed", "stopped", null, undefined] as const) {
+			const out = sessionRunOf(row({ routineKind: kind }), null)
+			expect("routineKind" in out).toBe(false)
+		}
+	})
+
 	test("promptMessageId needs context debugging and a line with debugMeta", async () => {
 		const runs = [
 			row({

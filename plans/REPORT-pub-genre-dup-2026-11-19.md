@@ -1,0 +1,14 @@
+# REPORT pub-genre-dup — a genre made on this pub gets its registrations twice — 2026-11-19
+
+Saved by the lead from the worker's hand-back. Brief `plans/briefs/BRIEF-pub-genre-dup.md`. **Stopped after the findings; nothing changed.** From reading the code; no probe was run.
+
+1. **Rows.** `createPubGenre` (`pubGenres.ts` 462–491) writes rows of origin `pub` at genre scope for each copied pipeline (key embeds the copied slug) plus core's default save. The next boot registers the pub genre (`plugins/index.ts` 329; `registerPubGenre` spreads the source declaration, `defaults` included: `pubGenres.ts` 116–124) and `project.ts` 106–115 writes the source's declared defaults as origin `genre` (keys embed the source's slugs). Doubled: every trigger whose pipeline was copied (with `scope: all`: turn order options, reply, create, actions, routines). Not doubled: core's default save (same key). With `scope: create` only the create pipeline is doubled; reply and the rest exist only as `genre` rows pointing at the source's pipelines.
+2. **Runtime.** `mergeLayers` (`resolve.ts` 286–299) merges genre-scope rows of any origin; dedup is by key; the keys differ, so both survive. Ordinary events: both registrations are handed to `whenHolds` (`resolve.ts` ~722): this reads as a reply or a save run twice (unverified by a run). Turn order: `oneToRun` (580–585) returns the first row marked default, by `order` then key text: an accident which.
+3. **Since when.** Not from the turn-control lanes: `v0.6.0-pr-8` has the same spread, the same `replaceRows(..., ["pub"])` and the same `["genre"]` projection; since the pub-genre copy code of 2026-10-13 (`12c611b1`). The turn-order options and the `default` flag made it visible (ten options, two defaults).
+4. **Which set is the truth: nothing decides it.** `pubGenres.ts:466` "Origin `pub`: the boot's projection leaves them be."; `project.ts` header "Rows an administrator added at genre scope (another origin) are left alone."; `docs/genres.md:79` the copy "registers them in the new genre's defaults"; NOMENCLATURE 2980 says nothing about registrations.
+
+**Readings.** (A) the `pub` rows are the truth: the `genre` projection stops for pub genres and the next boot removes those rows; a `scope: create` copy would lose reply and the other uncopied triggers unless create also writes rows for them. (B) the source's declared defaults are the truth: the copied, editable pipelines would not run. A stored `turn_order_option` never corresponds between the two sets (the key embeds a slug): it falls to the default under either.
+
+**Worker's ★:** (A), with a pub genre's registrations derived once at create: each trigger gets the copy where one was made, otherwise the source's pipeline.
+
+Owed: a probe that shows whether a copied genre really runs its reply twice on pr-8's shape (rulings page PGN1).

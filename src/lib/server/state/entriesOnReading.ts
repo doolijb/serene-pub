@@ -28,7 +28,7 @@
  * (plan A25).
  */
 
-import { and, asc, eq, inArray, isNotNull, isNull, or, type SQL } from "drizzle-orm"
+import { and, asc, eq, exists, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import {
 	entryAsOf,
@@ -90,7 +90,9 @@ export function entryOnLineSql(reading: EntryReading): SQL {
  * one query. `entryIds` narrows it; an empty list reads nothing. A session's
  * reading of an attached lorebook (`reading.holderBookId`) also reads the
  * held amendments its own book keeps on the lorebook's entries — never any
- * other session's, and never on a reading without a holder.
+ * other session's, and never on a reading without a holder. A held amendment
+ * the book keeps on one of its own entries (a session's notes changing their
+ * own entry) is read with or without a holder.
  *
  * Only the chain's amendments are loaded (`onLineSql`); which of them have
  * happened by the moment, and in what order, is `entryAt`'s — the shared
@@ -128,7 +130,22 @@ export async function entryOverlaysFor(
 					),
 					holder != null && holder !== lorebookId
 						? and(eq(a.lorebookId, holder), isNotNull(a.base))
-						: undefined
+						: undefined,
+					and(
+						eq(a.lorebookId, lorebookId),
+						isNotNull(a.base),
+						exists(
+							db
+								.select({ one: sql`1` })
+								.from(schema.lorebookEntries)
+								.where(
+									and(
+										eq(schema.lorebookEntries.id, a.entryId),
+										eq(schema.lorebookEntries.lorebookId, lorebookId)
+									)
+								)
+						)
+					)
 				),
 				entryIds ? inArray(a.entryId, [...entryIds]) : undefined
 			)

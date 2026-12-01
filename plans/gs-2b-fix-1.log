@@ -1,0 +1,96 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/server/sockets/sessions.guestEditSession.int.test.ts > a guest's Save changes nothing it does not own > a guest's order for existing seats, characters and personas, moves none; the owner's reorder lands
+[sessionEvents] dispatch for core:event/member-added@1 failed: ReferenceError: Cannot access 'automaticSeedKeys' before initialization
+    at isAutomaticRow (/home/jody/github/serene-pub/src/lib/server/pipelines/config/variableLayoutsView.ts:255:2)
+    at isAutomatic (/home/jody/github/serene-pub/src/lib/server/pipelines/config/world.ts:1298:21)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at onceDefault (/home/jody/github/serene-pub/src/lib/server/pipelines/config/world.ts:1309:20)
+    at applyPipelineLayer (/home/jody/github/serene-pub/src/lib/server/pipelines/config/world.ts:1407:18)
+    at buildWorld (/home/jody/github/serene-pub/src/lib/server/pipelines/config/world.ts:289:20)
+    at narratorNameFor (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/host.helpers.ts:268:16)
+    at readSessionCast (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/host.read.sessionCast.ts:469:30)
+    at Object.host.read (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/host.ts:7541:11)
+    at readCast (/home/jody/github/serene-pub/src/lib/server/sessions/settings.ts:309:15)
+
+stderr | src/lib/server/sockets/sessions.guestEditSession.int.test.ts > a guest's Save changes nothing it does not own > a guest's order for existing seats, characters and personas, moves none; the owner's reorder lands
+Error updating session: Error: Access denied. You can only add characters you own.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.update.ts:848:13
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at call (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.guestEditSession.int.test.ts:127:14)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.guestEditSession.int.test.ts:330:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/sessions.guestEditSession.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-guesteditsession-MVtsjE/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.guestEditSession.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.guestEditSession.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.guestEditSession.int.test.ts (6 tests | 2 failed) 11023ms
+     × every dropped field leaves the session row, the tags and the switches as they were 77ms
+     × a guest's order for existing seats, characters and personas, moves none; the owner's reorder lands 153ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.guestEditSession.int.test.ts > a guest's Save changes nothing it does not own > every dropped field leaves the session row, the tags and the switches as they were
+AssertionError: expected { id: 6, name: 'Original name', …(43) } to deeply equal { id: 6, name: 'Original name', …(43) }
+
+- Expected
++ Received
+
+@@ -13,11 +13,11 @@
+    "drafts": {},
+    "genreFields": {},
+    "genreId": "core:genre/story",
+    "id": 6,
+    "isFavorite": false,
+-   "isGroup": true,
++   "isGroup": false,
+    "laneReads": null,
+    "lastInteractionAt": null,
+    "lineOnFirstWrite": false,
+    "lorebookBranchId": null,
+    "lorebookId": null,
+
+ ❯ src/lib/server/sockets/sessions.guestEditSession.int.test.ts:285:26
+    283|   })
+    284|   expect(await seatsOf(t.sessionId)).toContain(mine.id)
+    285|   expect(await stored()).toEqual(before)
+       |                          ^
+    286|   expect(await tagCount(t.sessionId)).toBe(0)
+    287|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.guestEditSession.int.test.ts > a guest's Save changes nothing it does not own > a guest's order for existing seats, characters and personas, moves none; the owner's reorder lands
+Error: Access denied. You can only add characters you own.
+ ❯ src/lib/server/sockets/sessions.update.ts:848:13
+    846|      )
+    847|      if (ownedCharacterIds.size !== characterIdsToAdd.length) {
+    848|       throw new Error(
+       |             ^
+    849|        "Access denied. You can only add characters you own."
+    850|       )
+ ❯ Object.handler src/lib/server/sockets/refusable.ts:56:12
+ ❯ call src/lib/server/sockets/sessions.guestEditSession.int.test.ts:127:14
+ ❯ src/lib/server/sockets/sessions.guestEditSession.int.test.ts:330:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  02:11:37
+   Duration  11.56s (transform 3.56s, setup 12ms, import 419ms, tests 11.02s, environment 0ms)
+

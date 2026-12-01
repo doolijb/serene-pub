@@ -19,7 +19,9 @@
  * ## When it asks
  *
  * On the FIRST consumer's `connect` (not every one), and on an explicit
- * `refresh()`: the Overview page calls it each time it opens, and the Admin
+ * `refresh()`: the Overview page calls it each time it opens (the one asker
+ * that passes `recheck`, so the server re-checks the connections that fill a
+ * loadout; no other asker does), and the Admin
  * view on every change of section and once a minute while it is open and
  * visible, so a fix clears its row without a visit to Overview.
  *
@@ -115,8 +117,12 @@ class AdminHealth {
 		}
 	}
 
-	/** Ask again. A no-op until an admin consumer has connected. */
-	refresh(): void {
+	/**
+	 * Ask again. A no-op until an admin consumer has connected. `recheck` is
+	 * for the Overview page's own open alone: it asks the server to re-check
+	 * the connections that fill a loadout.
+	 */
+	refresh(opts: { recheck?: boolean } = {}): void {
 		if (!this.#isAdmin) return
 		// One request in flight at a time: a fresh one supersedes the last.
 		// Each request has its OWN handler, because the registry dedupes by
@@ -131,7 +137,11 @@ class AdminHealth {
 			release?.()
 			if (this.#pending === release) this.#pending = null
 		}
-		release = requestWithInterest("admin:overview", {}, onReply)
+		release = requestWithInterest(
+			"admin:overview",
+			opts.recheck ? { recheck: true } : {},
+			onReply
+		)
 		this.#pending = release
 	}
 }

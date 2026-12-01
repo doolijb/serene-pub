@@ -92,6 +92,11 @@ export interface RecordOptions {
 	historyEntryId?: number | null
 	/** Ledger narration for the whole recording. */
 	note?: string | null
+	/**
+	 * The person who caused the recording, who hears a refusal to date the
+	 * session's first line. Absent (a system path) reads as someone else.
+	 */
+	userId?: number | null
 }
 
 export interface RecordReport {
@@ -315,7 +320,7 @@ export async function recordToTimeline(
 						route === "book" && into.lorebookId === lorebookId
 							? {
 									...into.common,
-									branchId: await ensureSessionLine(tx, sessionId)
+									branchId: await ensureSessionLine(tx, sessionId, opts.userId)
 								}
 							: into.common
 					await tx.insert(schema.attributeValues).values({

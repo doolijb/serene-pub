@@ -1,0 +1,98 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/config/panel/ganged.int.test.ts > one switch per pipeline > every shipped pipeline with two or more such reads shows exactly one, in the home step's Advanced
+ganged: core:spec/story-respond -> World lore
+
+stdout | src/lib/server/pipelines/config/panel/ganged.int.test.ts > one switch per pipeline > every shipped pipeline with two or more such reads shows exactly one, in the home step's Advanced
+ganged: core:spec/story-look -> Lorebook triggers
+
+stdout | src/lib/server/pipelines/config/panel/ganged.int.test.ts > one switch per pipeline > every shipped pipeline with two or more such reads shows exactly one, in the home step's Advanced
+ganged: core:spec/lair-reply -> World lore
+
+stdout | src/lib/server/pipelines/config/panel/ganged.int.test.ts > one switch per pipeline > every shipped pipeline with two or more such reads shows exactly one, in the home step's Advanced
+ganged: core:spec/lair-file-current-room -> Rooms
+
+stdout | src/lib/server/pipelines/config/panel/ganged.int.test.ts > one switch per pipeline > every shipped pipeline with two or more such reads shows exactly one, in the home step's Advanced
+ganged: core:spec/lair-build-room -> World lore
+
+stdout | src/lib/server/pipelines/config/panel/ganged.int.test.ts > one switch per pipeline > every shipped pipeline with two or more such reads shows exactly one, in the home step's Advanced
+ganged: core:spec/lair-room-answer -> World lore
+
+stdout | src/lib/server/pipelines/config/panel/ganged.int.test.ts > one switch per pipeline > every shipped pipeline with two or more such reads shows exactly one, in the home step's Advanced
+ganged: core:spec/lair-file-room -> World lore
+
+stdout | src/lib/server/pipelines/config/panel/ganged.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-ganged-FsbvLg/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/panel/ganged.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/panel/ganged.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/config/panel/ganged.int.test.ts (6 tests | 3 failed) 15388ms
+     × every shipped pipeline with two or more such reads shows exactly one, in the home step's Advanced 1681ms
+     × Story's reply sits it on the world-lore lane's step 151ms
+     × shows one field for Story's reply and its write reaches every member 426ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/ganged.int.test.ts > one switch per pipeline > every shipped pipeline with two or more such reads shows exactly one, in the home step's Advanced
+AssertionError: expected '{"id":"223d269e9ba63162e9ba5b9995fddb…' not to contain 'places'
+
+Expected: "places"
+Received: "{"id":"223d269e9ba63162e9ba5b9995fddb54","label":"Only what the speaker knows","step":{"key":"b747db957439f0ea","heading":"The places"},"description":"Leaves out what the speaking character does not know, on every lore read of this pipeline.","control":"boolean","decl":{"boolean@1":{"default":true}},"authorDefault":true,"value":true,"source":"author","writable":true,"overriddenHere":false,"changed":false}"
+
+ ❯ src/lib/server/pipelines/config/panel/ganged.int.test.ts:141:44
+    139|    expect(step.key).toBe(stepKeyFor(SECRET, gang.home.nodeKey))
+    140|    // the payload names no node
+    141|    expect(JSON.stringify(speakers[0])).not.toContain(gang.home.nodeKey)
+       |                                            ^
+    142|    console.info(`ganged: ${ns.slug} -> ${step.heading}`)
+    143|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/ganged.int.test.ts > one switch per pipeline > Story's reply sits it on the world-lore lane's step
+TypeError: Cannot read properties of undefined (reading 'key')
+ ❯ src/lib/server/pipelines/config/panel/ganged.int.test.ts:164:15
+    162|   const o = await gangedOption()
+    163|   const step = v.groups.flatMap((g: any) => g.advanced).find((s: any) …
+    164|   expect(step.key).toBe(
+       |               ^
+    165|    (await import("$lib/server/pipelines/config/panel/ids")).stepKeyFor…
+    166|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/ganged.int.test.ts > the session settings form follows the same one control > shows one field for Story's reply and its write reaches every member
+AssertionError: expected [ { …(11) }, { …(11) }, …(4) ] to have a length of 1 but got 6
+
+- Expected
++ Received
+
+- 1
++ 6
+
+ ❯ src/lib/server/pipelines/config/panel/ganged.int.test.ts:267:18
+    265|    formFields(await settingsForm(db as any, session!.id, viewer)).filt…
+    266|   const before = await fieldsNow()
+    267|   expect(before).toHaveLength(1)
+       |                  ^
+    268|   expect((before[0] as any).address).toMatchObject({ kind: "pipeline",…
+    269|   expect((before[0] as any).value).toBe(true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed (6)
+   Start at  22:18:11
+   Duration  17.26s (transform 3.10s, setup 14ms, import 1.75s, tests 15.39s, environment 0ms)
+

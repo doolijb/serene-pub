@@ -1,0 +1,73 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/scenes/liveScenes.castMembers.int.test.ts (7 tests | 3 failed) 905ms
+     × is written as that member, no binding minted, and a repeat writes nothing 102ms
+     × whose card is soft-deleted still compares as the same cast 37ms
+     × writes nothing for a member that is gone, and never throws 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/scenes/liveScenes.castMembers.int.test.ts > refreshOpenSceneCast — a card-less member > is written as that member, no binding minted, and a repeat writes nothing
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/server/scenes/liveScenes.castMembers.int.test.ts:139:17
+    137|    messageId: messageIds[0]
+    138|   })
+    139|   expect(wrote).toBe(true)
+       |                 ^
+    140|   expect(await participantsOf(scene.id)).toEqual([grust.id])
+    141|   expect(await bindingCount(book.id)).toBe(before)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |int| src/lib/server/scenes/liveScenes.castMembers.int.test.ts > refreshOpenSceneCast — a card-less member > whose card is soft-deleted still compares as the same cast
+AssertionError: expected [] to deeply equal [ 3 ]
+
+- Expected
++ Received
+
+- [
+-   3,
+- ]
++ []
+
+ ❯ src/lib/server/scenes/liveScenes.castMembers.int.test.ts:182:42
+    180|   }
+    181|   await refreshOpenSceneCast(db(), args)
+    182|   expect(await participantsOf(scene.id)).toEqual([grust.id])
+       |                                          ^
+    183|   expect(await refreshOpenSceneCast(db(), args)).toBe(false)
+    184|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |int| src/lib/server/scenes/liveScenes.castMembers.int.test.ts > refreshOpenSceneCast — a stale cast_member key > writes nothing for a member that is gone, and never throws
+AssertionError: expected [] to include 'cast_member:987654'
+ ❯ src/lib/server/scenes/liveScenes.castMembers.int.test.ts:248:53
+    246|   try {
+    247|    const proposal = await readCastProposal(db(), scene as any)
+    248|    expect(proposal!.participants.map((p) => p.key)).toContain(
+       |                                                     ^
+    249|     "cast_member:987654"
+    250|    )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  3 failed | 154 passed (157)
+   Start at  14:30:06
+   Duration  14.02s (transform 8.12s, setup 86ms, import 9.30s, tests 29.86s, environment 2ms)
+

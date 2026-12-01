@@ -1,0 +1,69 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sessions/revisionDefault.int.test.ts (1 test | 1 failed) 880ms
+     × Overwrite for everyone while nothing is stored; the person's own beats the pub's; no genre or preset enters 29ms
+stderr | src/lib/server/sockets/sessions.createRulesets.int.test.ts > the form's Rules and How strict > sessions:update refuses a How strict the session's ruleset does not play, and writes nothing; one it plays is written
+Error updating session: Error: This genre plays Words only only.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.update.ts:458:13
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.createRulesets.int.test.ts:222:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/sockets/sessions.createRulesets.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-create-rulesets-WNE8gR/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.createRulesets.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.createRulesets.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.createRulesets.int.test.ts (13 tests | 1 failed) 10558ms
+     × sessions:update refuses a How strict the session's ruleset does not play, and writes nothing; one it plays is written 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sessions/revisionDefault.int.test.ts > onRevisionDefaultFor > Overwrite for everyone while nothing is stored; the person's own beats the pub's; no genre or preset enters
+AssertionError: expected 'overwrite' to be 'branch' // Object.is equality
+
+Expected: "branch"
+Received: "overwrite"
+
+ ❯ src/lib/server/sessions/revisionDefault.int.test.ts:45:59
+     43|
+     44|   await testDb.update(schema.systemSettings).set({ onRevisionDefault: …
+     45|   expect(await onRevisionDefaultFor(testDb as any, a.id)).toBe("branch…
+       |                                                           ^
+     46|   expect(await onRevisionDefaultFor(testDb as any, null)).toBe("branch…
+     47|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.createRulesets.int.test.ts > the form's Rules and How strict > sessions:update refuses a How strict the session's ruleset does not play, and writes nothing; one it plays is written
+AssertionError: expected '[{"error":"This genre plays Words onl…' to contain 'How strict must be'
+
+Expected: "How strict must be"
+Received: "[{"error":"This genre plays Words only only."},"This genre plays Words only only."]"
+
+ ❯ src/lib/server/sockets/sessions.createRulesets.int.test.ts:227:34
+    225|    })
+    226|    .catch((e: Error) => errors.push(e.message))
+    227|   expect(JSON.stringify(errors)).toContain("How strict must be")
+       |                                  ^
+    228|   expect(await rigourOf(freeform)).toBe("prose")
+    229|   const [unrenamed] = await db.select({ name: schema.sessions.name }).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 3 passed (5)
+      Tests  2 failed | 80 passed (82)
+   Start at  10:10:53
+   Duration  49.84s (transform 18.14s, setup 48ms, import 19.86s, tests 61.47s, environment 249ms)
+

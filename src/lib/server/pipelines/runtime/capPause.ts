@@ -339,7 +339,8 @@ export async function resolveCapPause(
 			lineage: run.lineage,
 			outcome: "cancelled",
 			cancelledBy: `user:${userId}`,
-			reason: `stopped at the cycle cap by the session owner — ${run.cap}`
+			reason: `stopped at the cycle cap by the session owner — ${run.cap}`,
+			peopleSentence: "The session's owner stopped this after it ran too many times in a row."
 		})
 	})
 }

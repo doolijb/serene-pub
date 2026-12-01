@@ -553,3 +553,125 @@ describe("no link back to the card", () => {
 		for (const r of rows) expect(r.parent).toBeNull()
 	})
 })
+
+describe("a second copy of the same card by the same guest is refused", () => {
+	const copyOf = (bookId: number, cardId: number) =>
+		membersOf(bookId).then((rows) =>
+			rows.filter((m) => m.copiedFromCharacterId === cardId)
+		)
+
+	test("the copy stores its card, its maker, and no card link", async () => {
+		const t = await table()
+		const s = await sharedCard(t.sharer.id, t.guest.id, "Mara")
+		await update(t.guest.id, t.sessionId, {
+			sharedCardSeats: [{ characterId: s.card.id, kind: "player" }]
+		})
+		const [m] = await membersOf(t.bookId)
+		expect(m).toMatchObject({
+			copiedFromCharacterId: s.card.id,
+			createdBy: t.guest.id,
+			characterId: null
+		})
+	})
+
+	test.each(["player", "character"] as const)(
+		"saving again with the card as a %s seat",
+		async (kind) => {
+			const t = await table()
+			const s = await sharedCard(t.sharer.id, t.guest.id, "Mara")
+			await update(t.guest.id, t.sessionId, {
+				sharedCardSeats: [{ characterId: s.card.id, kind: "player" }]
+			})
+			await refused(
+				t,
+				t.guest.id,
+				{ sharedCardSeats: [{ characterId: s.card.id, kind }] },
+				SHARED_CARD_REFUSALS.alreadyCopied("Mara")
+			)
+		}
+	)
+
+	test("one card picked as a character and as a player seat in one save", async () => {
+		const t = await table()
+		const s = await sharedCard(t.sharer.id, t.guest.id, "Mara")
+		await refused(
+			t,
+			t.guest.id,
+			{
+				sharedCardSeats: [
+					{ characterId: s.card.id, kind: "character" },
+					{ characterId: s.card.id, kind: "player" }
+				]
+			},
+			SHARED_CARD_REFUSALS.alreadyCopied("Mara")
+		)
+	})
+
+	test("removing the copy's member frees the card", async () => {
+		const t = await table()
+		const s = await sharedCard(t.sharer.id, t.guest.id, "Mara")
+		await update(t.guest.id, t.sessionId, {
+			sharedCardSeats: [{ characterId: s.card.id, kind: "player" }]
+		})
+		const [m] = await copyOf(t.bookId, s.card.id)
+		await testDb
+			.delete(schema.lorebookBindings)
+			.where(eq(schema.lorebookBindings.id, m!.id))
+		const { error } = await update(t.guest.id, t.sessionId, {
+			sharedCardSeats: [{ characterId: s.card.id, kind: "character" }]
+		})
+		expect(error).toBeNull()
+		expect(await copyOf(t.bookId, s.card.id)).toHaveLength(1)
+	})
+
+	test("a branch reads the parent's copy through its cut", async () => {
+		const t = await table()
+		const s = await sharedCard(t.sharer.id, t.guest.id, "Mara")
+		await update(t.guest.id, t.sessionId, {
+			sharedCardSeats: [{ characterId: s.card.id, kind: "player" }]
+		})
+		const [branch] = await testDb
+			.insert(schema.sessions)
+			.values({
+				userId: t.owner.id,
+				isGroup: false,
+				branchAncestry: [{ sessionId: t.sessionId, mark: 2_000_000_000 }]
+			} as any)
+			.returning()
+		await testDb
+			.insert(schema.sessionGuests)
+			.values({ sessionId: branch!.id, userId: t.guest.id, isPlayer: true })
+		const { copiedCardIdsOf } = await import("$lib/server/cast/sharedCardCopy")
+		expect(
+			await copiedCardIdsOf(testDb as any, branch!.id, t.guest.id)
+		).toEqual([s.card.id])
+		const { error } = await update(t.guest.id, branch!.id, {
+			sharedCardSeats: [{ characterId: s.card.id, kind: "player" }]
+		})
+		expect(error).toBe(SHARED_CARD_REFUSALS.alreadyCopied("Mara"))
+		expect(await copyOf(t.bookId, s.card.id)).toHaveLength(1)
+	})
+
+	test("a branch cut before the parent's copy was made does not hold it", async () => {
+		const t = await table()
+		const s = await sharedCard(t.sharer.id, t.guest.id, "Mara")
+		await update(t.guest.id, t.sessionId, {
+			sharedCardSeats: [{ characterId: s.card.id, kind: "player" }]
+		})
+		const [branch] = await testDb
+			.insert(schema.sessions)
+			.values({
+				userId: t.owner.id,
+				isGroup: false,
+				branchAncestry: [{ sessionId: t.sessionId, mark: 0 }]
+			} as any)
+			.returning()
+		await testDb
+			.insert(schema.sessionGuests)
+			.values({ sessionId: branch!.id, userId: t.guest.id, isPlayer: true })
+		const { copiedCardIdsOf } = await import("$lib/server/cast/sharedCardCopy")
+		expect(
+			await copiedCardIdsOf(testDb as any, branch!.id, t.guest.id)
+		).toEqual([])
+	})
+})

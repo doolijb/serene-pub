@@ -3,22 +3,24 @@
  * look (`core:query/scene-summary-due@1`; the name is provisional). Read-only:
  * it writes nothing and asks no model.
  *
- * One scene at most, the oldest first (smallest `closedAtMessageId`), on
- * `main`, closed, still `none`, and not decided about: its summary is blank
+ * One scene at most, the oldest first (smallest `closedAtMessageId`, across
+ * every story lane of the session), closed, still `none`, and not decided about: its summary is blank
  * and no summarize-scene spec has processed it — a summary a person saved
  * and a boundary move reset, and a review a person discarded, are never taken.
  * The one exception is a routine-saved summary that Back reset
  * (`summaryOrigin: "routine"`), which the routine may write again. It closed at
- * least `depth` rounds ago, counted by `replayStoryLane` as the scenes routine
- * counts them. Not due: any turn is taken
+ * least `depth` rounds ago, counted by `replayStoryLane` over the scene's own
+ * story lane as the scenes routine counts them (a lane holding no candidate is
+ * never replayed). Not due: any turn is taken
  * back, or (a branch) the scene is one of the copied lines' — a branch copies
  * messages, never scene rows, so a scene row on a branch is the branch's own
  * and the rule is a guard on the lines it opens over.
  *
  * ⚠ Not *Summarize all* (`scenesToSummarize`, a person's press).
  */
-import { and, asc, desc, eq, sql } from "drizzle-orm"
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
+import { laneOf } from "$lib/server/channels/storyChannels"
 import { sessionSceneContext } from "$lib/server/sessions/sceneSettings"
 
 export async function sceneSummaryDueOf(
@@ -81,6 +83,7 @@ export async function sceneSummaryDueOf(
 	const rows = await db
 		.select({
 			id: schema.scenes.id,
+			channel: schema.scenes.channel,
 			opened: schema.scenes.openedAtMessageId,
 			closed: schema.scenes.closedAtMessageId,
 			summary: schema.scenes.summary,
@@ -91,7 +94,7 @@ export async function sceneSummaryDueOf(
 		.where(
 			and(
 				eq(schema.scenes.sessionId, sessionId),
-				eq(schema.scenes.channel, "main"),
+				inArray(schema.scenes.channel, ctx.storyLanes),
 				eq(schema.scenes.summaryStatus, "none"),
 				sql`${schema.scenes.openedAtMessageId} IS NOT NULL`,
 				sql`${schema.scenes.closedAtMessageId} IS NOT NULL`
@@ -113,9 +116,16 @@ export async function sceneSummaryDueOf(
 	const { replayStoryLane } = await import(
 		"$lib/server/pipelines/routines/moments"
 	)
-	const { tally, lines } = await replayStoryLane(db, sessionId)
-	const cur = tally?.round ?? 1
+	const replays = new Map<string, Awaited<ReturnType<typeof replayStoryLane>>>()
 	for (const s of candidates) {
+		const lane = laneOf(s.channel)
+		let replay = replays.get(lane)
+		if (!replay) {
+			replay = await replayStoryLane(db, sessionId, lane)
+			replays.set(lane, replay)
+		}
+		const { tally, lines } = replay
+		const cur = tally?.round ?? 1
 		const at = s.closed!
 		const exact = lines.find((l) => l.id === at)
 		const before = exact ?? [...lines].reverse().find((l) => l.id < at)

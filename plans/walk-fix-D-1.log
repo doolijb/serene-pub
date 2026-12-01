@@ -1,0 +1,52 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/server/sockets/users.currentPassphrase.int.test.ts > users:current:setPassphrase — turn accounts on in the same press > a direct emit of the event still logs exactly one row
+Update accounts enabled error: Error: Set a passphrase before enabling user accounts
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/systemSettings.ts:354:12)
+    at runHandler (/home/jody/github/serene-pub/src/lib/server/sockets/runHandler.ts:94:18)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/users.currentPassphrase.int.test.ts:199:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/users.currentPassphrase.int.test.ts > users:current:setPassphrase — turn accounts on in the same press > a direct emit of the event still logs exactly one row
+Error handling event systemSettings:updateAccountsEnabled: Error: Set a passphrase before enabling user accounts
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/systemSettings.ts:354:12)
+    at runHandler (/home/jody/github/serene-pub/src/lib/server/sockets/runHandler.ts:94:18)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/users.currentPassphrase.int.test.ts:199:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ❯ |int| src/lib/server/sockets/users.currentPassphrase.int.test.ts (9 tests | 1 failed) 5688ms
+     × a direct emit of the event still logs exactly one row 309ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/users.currentPassphrase.int.test.ts > users:current:setPassphrase — turn accounts on in the same press > a direct emit of the event still logs exactly one row
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/lib/server/sockets/users.currentPassphrase.int.test.ts:205:31
+    203|    emitToUser
+    204|   )
+    205|   expect(await logbookRows()).toHaveLength(1)
+       |                               ^
+    206|  })
+    207|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  10:53:10
+   Duration  6.21s (transform 1.64s, setup 13ms, import 414ms, tests 5.69s, environment 0ms)
+

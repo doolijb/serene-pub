@@ -42,6 +42,7 @@ import {
 	listPrompts,
 	resolvePromptFields,
 	updatePrompt,
+	assertPipelineUsesPool,
 	deletePrompt,
 	PromptNotFoundError,
 	PromptNotUsableError
@@ -683,5 +684,98 @@ describe("deleting what you have selected", () => {
 		await expect(
 			deletePrompt(db, p.id, ignore)
 		).resolves.toBeUndefined()
+	})
+})
+
+describe("filing a prompt under a pipeline", () => {
+	const filed = async (id: number) =>
+		(
+			await db
+				.select()
+				.from(schema.pipelinePrompts)
+				.where(eq(schema.pipelinePrompts.id, id))
+		)[0].createdForSpecId
+
+	it("sets and clears the pipeline on an owned prompt", async () => {
+		const p = await createPrompt(db, {
+			...pool,
+			name: "Filed by the administrator",
+			fields: { systemPrompt: "x" }
+		})
+		await updatePrompt(db, p.id, { createdForSpecId: specId })
+		expect(await filed(p.id)).toBe(specId)
+		await updatePrompt(db, p.id, { createdForSpecId: null })
+		expect(await filed(p.id)).toBeNull()
+	})
+
+	it("refuses a pipeline with no step that uses the pool", async () => {
+		const p = await createPrompt(db, {
+			...pool,
+			name: "Filed nowhere",
+			fields: { systemPrompt: "x" }
+		})
+		const [other] = await db
+			.select()
+			.from(schema.pipelineSpecs)
+			.where(ne(schema.pipelineSpecs.id, specId))
+		let found: { id: number; name: string } | undefined
+		for (const spec of await db.select().from(schema.pipelineSpecs)) {
+			try {
+				await assertPipelineUsesPool(db, spec.id, pool.nodeDefinitionId, pool.slot)
+			} catch {
+				found = spec
+				break
+			}
+		}
+		expect(other).toBeTruthy()
+		expect(found).toBeTruthy()
+		await expect(
+			updatePrompt(db, p.id, { createdForSpecId: found!.id })
+		).rejects.toThrow(
+			`'${found!.name}' has no step that uses this prompt, so it could never offer it. Pick a pipeline from the list.`
+		)
+		expect(await filed(p.id)).toBeNull()
+		await expect(
+			updatePrompt(db, p.id, { createdForSpecId: 999_999 })
+		).rejects.toThrow("That pipeline is not installed.")
+	})
+
+	it("does not re-check a pipeline the prompt is already filed under", async () => {
+		let dropped: { id: number } | undefined
+		for (const spec of await db.select().from(schema.pipelineSpecs)) {
+			try {
+				await assertPipelineUsesPool(db, spec.id, pool.nodeDefinitionId, pool.slot)
+			} catch {
+				dropped = spec
+				break
+			}
+		}
+		expect(dropped).toBeTruthy()
+		const p = await createPrompt(db, {
+			...pool,
+			name: "Filed under a pipeline that dropped the step",
+			fields: { systemPrompt: "x" }
+		})
+		await db
+			.update(schema.pipelinePrompts)
+			.set({ createdForSpecId: dropped!.id })
+			.where(eq(schema.pipelinePrompts.id, p.id))
+		await updatePrompt(db, p.id, { name: "Renamed in place" })
+		await updatePrompt(db, p.id, {
+			name: "Renamed again",
+			createdForSpecId: dropped!.id
+		})
+		expect(await filed(p.id)).toBe(dropped!.id)
+	})
+
+	it("never changes a shipped prompt, even for the pipeline alone", async () => {
+		const [shipped] = await db
+			.select()
+			.from(schema.pipelinePrompts)
+			.where(eq(schema.pipelinePrompts.isImmutable, true))
+			.limit(1)
+		await expect(
+			updatePrompt(db, shipped.id, { createdForSpecId: null })
+		).rejects.toBeInstanceOf(PromptNotUsableError)
 	})
 })

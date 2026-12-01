@@ -109,7 +109,9 @@ function brokenTable(dirs: BrokenDirEntry[]): string {
 <td><code>${name}</code><br><span class="muted">${
 				dir.kind === "broken"
 					? "a database that was set aside"
-					: "an attempted restore that did not open"
+					: dir.kind === "restore-failed"
+						? "an attempted restore that did not open"
+						: "the original database, kept when it moved to a newer database engine"
 			}</span></td>
 <td class="num">${formatBytes(dir.bytes)}</td>
 <td class="num">${escapeHtml(formatWhen(dir.modifiedAt))}</td>

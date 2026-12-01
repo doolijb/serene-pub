@@ -1244,6 +1244,11 @@
 			<Plus size={14} aria-hidden="true" /> Add a connection
 		</a>
 	{:else}
-		<a class="underline" href="/admin/connections/new">Add a connection</a>
+		<a
+			class="inline-flex min-h-6 items-center underline"
+			href="/admin/connections/new"
+		>
+			Add a connection
+		</a>
 	{/if}
 {/snippet}

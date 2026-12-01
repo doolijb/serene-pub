@@ -33,6 +33,16 @@
  * the run fails at once, with the stacks); `warn` logs the same sentence at
  * error level and lets the query proceed (production — the hang still names
  * its cause in the log, and nothing that would have worked is refused).
+ *
+ * A second rule rides the same wrap: **a transaction body never continues
+ * after a failed statement.** A statement that fails inside a transaction
+ * aborts it, so a body that catches the failure and carries on loses every
+ * write it made, at commit, without a word. A rejected statement on `tx`
+ * flags the transaction; a successful `rollback to savepoint` for a
+ * savepoint opened before the failure clears it (a nested transaction that
+ * fails and is caught by the outer body is the legitimate way to try a
+ * write). A body that resolves while flagged is reported by `mode`, as
+ * above. A body that rejects is not: the failure propagated.
  */
 
 import { AsyncLocalStorage } from "node:async_hooks"
@@ -140,8 +150,11 @@ export function guardTransactions(
 		try {
 			return await originalTransaction((tx) =>
 				context.run(marker, async () => {
+					const watch = watchStatements(tx)
 					try {
-						return await callback(tx)
+						const result = await callback(tx)
+						if (watch.failed) reportSwallowed(watch.failed, mode)
+						return result
 					} finally {
 						// Settled — the commit or rollback that follows is PGlite's
 						// own, and anything scheduled to run after it is not a
@@ -179,6 +192,72 @@ export function guardTransactions(
 			work.end()
 		}
 	}
+}
+
+/** The first statement that failed inside a transaction and was not rolled back to a savepoint. */
+interface FailedStatement {
+	statement: string
+	reason: string
+	/** Position in the transaction's statement order; savepoints opened earlier can undo it. */
+	at: number
+}
+
+const SAVEPOINT = /^\s*savepoint\s+("?[\w$]+"?)/i
+const RELEASE = /^\s*release\s+(?:savepoint\s+)?("?[\w$]+"?)/i
+const ROLLBACK_TO = /^\s*rollback\s+(?:work\s+|transaction\s+)?to\s+(?:savepoint\s+)?("?[\w$]+"?)/i
+
+/**
+ * After a statement fails inside a transaction, Postgres refuses every later
+ * statement until a rollback to a savepoint opened before the failure; a body
+ * that catches the failure and carries on loses its writes at commit. Every
+ * statement Drizzle issues in a transaction passes through the transaction
+ * handle's `query` or `exec`, so those two are the narrowest point: a
+ * rejection is recorded, a successful rollback to an earlier savepoint (a
+ * caught nested transaction) clears it. PGlite's own `tx.sql` tagged template
+ * and `tx.rollback()` do not pass through them and are not watched: server
+ * code reaches the transaction through Drizzle only.
+ */
+function watchStatements(tx: any): { failed?: FailedStatement } {
+	const state: { failed?: FailedStatement } = {}
+	const savepoints = new Map<string, number>()
+	let order = 0
+	const track = (original: (...args: any[]) => Promise<any>) =>
+		async (...args: any[]) => {
+			const statement = typeof args[0] === "string" ? args[0] : ""
+			const at = ++order
+			try {
+				const result = await original(...args)
+				const opened = SAVEPOINT.exec(statement)?.[1]
+				if (opened) savepoints.set(opened, at)
+				const released = RELEASE.exec(statement)?.[1]
+				if (released) savepoints.delete(released)
+				const back = ROLLBACK_TO.exec(statement)?.[1]
+				if (back && state.failed && (savepoints.get(back) ?? Infinity) < state.failed.at)
+					state.failed = undefined
+				return result
+			} catch (e) {
+				state.failed ??= {
+					statement,
+					reason: e instanceof Error ? e.message : String(e),
+					at
+				}
+				throw e
+			}
+		}
+	if (typeof tx?.query === "function") tx.query = track(tx.query.bind(tx))
+	if (typeof tx?.exec === "function") tx.exec = track(tx.exec.bind(tx))
+	return state
+}
+
+function reportSwallowed(failed: FailedStatement, mode: TransactionGuardMode): void {
+	const message =
+		`The transaction body continued after a failed statement: ` +
+		`"${failed.statement.slice(0, 120)}" failed with "${failed.reason}". ` +
+		`The transaction is aborted, so everything it wrote is lost at commit. ` +
+		`Let the failure propagate, or wrap the statement in a nested ` +
+		`\`tx.transaction\` (a savepoint) before catching it.`
+	if (mode === "throw") throw new Error(`[db] ${message}`)
+	console.error(`[db] ${message}`)
 }
 
 /** What is in flight on a guarded client: queries, statements and whole transactions. */

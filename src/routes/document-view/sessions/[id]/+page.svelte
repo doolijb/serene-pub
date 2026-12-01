@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { withoutShared } from "$lib/shared/utils/sharedRows"
+	import { ownPlayerSeats } from "$lib/shared/sessions/playerSeat"
+	import { seatRefOf } from "$lib/client/components/sessionPage/projections/seatIdentity"
 	import { castNameOf } from "$lib/client/components/sessionPage/projections/characters"
 	import { onMount, getContext, untrack } from "svelte"
 	import { page } from "$app/state"
@@ -62,17 +64,13 @@
 			(cp) => (cp.userId ?? cp.persona?.userId) === userCtx.user?.id
 		)
 	)
-	let selectedPersonaId: number | null = $state(null)
-	let currentUserPersona = $derived.by(() => {
-		if (!userPersonasInSession.length) return undefined
-		if (selectedPersonaId) {
-			const found = userPersonasInSession.find(
-				(cp) => cp.personaId === selectedPersonaId
-			)
-			if (found) return found
-		}
-		return userPersonasInSession[0]
-	})
+	// Every seat the viewer writes as, carded or card-less; the choice is by
+	// the seat's participant reference and lasts while the page is open.
+	let ownSeats = $derived(ownPlayerSeats(session?.sessionPersonas, userCtx.user?.id))
+	let selectedSeatRef: string | null = $state(null)
+	let currentSeat = $derived(
+		ownSeats.find((s) => seatRefOf(s, "player") === selectedSeatRef) ?? ownSeats[0] ?? null
+	)
 	let showAddPersonaCTA = $derived(
 		isGuest && userPersonasInSession.length === 0
 	)
@@ -204,10 +202,13 @@
 
 	function send() {
 		if (!newMessage.trim()) return
-		const personaId =
-			currentUserPersona?.personaId ||
-			session?.sessionPersonas?.[0]?.personaId
-		if (!personaId) {
+		const ref = currentSeat ? seatRefOf(currentSeat, "player") : null
+		// Only a seat reference is sent as one; a card's reference is `personaId`'s to carry.
+		const seatRef = ref?.startsWith("player-seat:") ? ref : null
+		const personaId = currentSeat
+			? (currentSeat.personaId ?? null)
+			: (session?.sessionPersonas?.[0]?.personaId ?? null)
+		if (!currentSeat && !personaId) {
 			error = "No persona selected for this session."
 			announce(error)
 			return
@@ -216,6 +217,7 @@
 		socket.emit("sessionMessages:sendPersonaMessage", {
 			sessionId,
 			personaId,
+			...(seatRef ? { seatRef } : {}),
 			content: newMessage
 		})
 		newMessage = ""
@@ -249,6 +251,14 @@
 		}>
 	}
 	let turnOrder = $state<TurnOrderView | null>(null)
+	/** Why nothing starts by itself — only the session's owner is sent it; a push that does not carry it leaves it as it was. */
+	let standstill = $state<Sockets.Sessions.TurnOrder.Push["standstill"]>(null)
+	const STANDSTILL_WORDS = {
+		"no-turn-order": "This genre sets no turn order. Pick who speaks, or press Continue.",
+		"no-auto-advance": "This genre sets no Auto-advance, so nothing starts by itself. Press Continue.",
+		"no-extent":
+			"Auto-advance is on, but this genre does not say how far it runs, so nothing starts by itself. Press Continue."
+	} as const
 	const HEAD = "head"
 	const NARRATOR = "narrator"
 	let fireTurnFrom: string = $state("")
@@ -294,6 +304,7 @@
 	$effect(() => {
 		if (!Number.isFinite(sessionId)) return
 		turnOrder = null
+		standstill = null
 		socket.emit("sessions:view", { sessionId })
 	})
 
@@ -304,6 +315,7 @@
 			order: Array.isArray(t?.order) ? t!.order : [],
 			candidates: Array.isArray(t?.candidates) ? t!.candidates : []
 		}
+		if ("standstill" in msg) standstill = msg.standstill ?? null
 	}
 	function handleFireTurnError(msg: Sockets.Sessions.FireTurn.Response) {
 		if (msg.sessionId !== sessionId || !msg.error) return
@@ -877,15 +889,16 @@
 			</div>
 		</div>
 	{:else}
-		{#if userPersonasInSession.length > 1}
+		{#if ownSeats.length > 1}
 			<div class="a11y-field">
 				<label for="a11y-session-speaking-as">Speaking as</label>
 				<select
 					id="a11y-session-speaking-as"
-					bind:value={selectedPersonaId}
+					value={currentSeat ? seatRefOf(currentSeat, "player") : null}
+					onchange={(e) => (selectedSeatRef = e.currentTarget.value)}
 				>
-					{#each userPersonasInSession as cp (cp.personaId)}
-						<option value={cp.personaId}>{cp.seatName?.trim() || cp.persona?.name}</option>
+					{#each ownSeats as cp (seatRefOf(cp, "player"))}
+						<option value={seatRefOf(cp, "player")}>{cp.seatName?.trim() || cp.persona?.name}</option>
 					{/each}
 				</select>
 			</div>
@@ -928,10 +941,15 @@
 					{:else if headName}
 						It is {headName}'s turn to write. Pick someone to reply
 						instead.
+					{:else if standstill === "no-turn-order"}
+						{STANDSTILL_WORDS["no-turn-order"]}
 					{:else}
 						Nothing is prepared yet. Pick someone to reply.
 					{/if}
 				</p>
+				{#if headName && (standstill === "no-auto-advance" || standstill === "no-extent")}
+					<p class="a11y-hint">{STANDSTILL_WORDS[standstill]}</p>
+				{/if}
 				<div class="a11y-inline-add">
 					<select
 						id="a11y-session-fire-turn"

@@ -6,6 +6,10 @@
  * a change row of origin `routine-state` that says nothing else — the
  * routine's runtime, never a choice anybody made.
  *
+ * A declared routine group's state lives on its session row in
+ * `routine_groups` (`groupCadenceStateOf`, `saveGroupCadenceState`); a routine
+ * with no declared group keeps its state on its own registration row, as above.
+ *
  * Stored as `{ cadence, at }`: the cadence's own state (`CadenceState`, the
  * SDK's due-function owns its shape) and when it was written. Read through
  * an in-memory copy per session, so a cadence that is not due costs no read
@@ -21,6 +25,7 @@ import { cadenceClock, type CadenceRef, type CadenceState } from "@serene-pub/sd
 import * as schema from "$lib/server/db/schema"
 import { processStartedAt } from "$lib/server/pipelines/routines/runs"
 import { registrationScopeWhere, scopeColumns } from "$lib/server/pipelines/registrations/rows"
+import { routineGroupScopeWhere, saveGroupState } from "$lib/server/pipelines/registrations/groupRows"
 
 /** The origin of a session row that holds only a routine's runtime state. */
 export const ROUTINE_STATE_ORIGIN = "routine-state"
@@ -119,8 +124,58 @@ export async function saveCadenceState(db: Db, sessionId: number, key: string, s
 	}
 }
 
-/** Forget a session's remembered states (a test; a session deleted) — the rows stay. */
+const GROUP_KEY = Symbol.for("serene-pub.routineGroupCadenceStates")
+const groupStates = ((globalThis as Record<symbol, unknown>)[GROUP_KEY] ??= new Map<number, Map<string, CadenceState>>()) as Map<
+	number,
+	Map<string, CadenceState>
+>
+
+/** The cadence state of one routine group in one session — on the group's session row. `rows` (the groups resolution's rows) spares the read. */
+export async function groupCadenceStateOf(
+	db: Db,
+	sessionId: number,
+	groupKey: string,
+	ref: CadenceRef,
+	rows?: ReadonlyArray<{ scopeKind: string; key: string; state?: unknown }>
+): Promise<CadenceState> {
+	const memo = groupStates.get(sessionId)?.get(groupKey)
+	if (memo !== undefined) return memo
+	let stored: unknown = rows?.find((r) => r.scopeKind === "session" && r.key === groupKey)?.state
+	if (stored === undefined && !rows) {
+		const [row] = await db
+			.select({ state: schema.routineGroups.state })
+			.from(schema.routineGroups)
+			.where(and(routineGroupScopeWhere({ kind: "session", sessionId }), eq(schema.routineGroups.key, groupKey)))
+			.limit(1)
+		stored = row?.state
+	}
+	const state = cadenceStateFromStored(stored, ref)
+	let perSession = groupStates.get(sessionId)
+	if (!perSession) groupStates.set(sessionId, (perSession = new Map()))
+	perSession.set(groupKey, state)
+	return state
+}
+
+/** Keep a routine group's new cadence state: in memory, and on its session row. Never throws. */
+export async function saveGroupCadenceState(db: Db, sessionId: number, groupKey: string, state: CadenceState): Promise<void> {
+	let perSession = groupStates.get(sessionId)
+	if (!perSession) groupStates.set(sessionId, (perSession = new Map()))
+	perSession.set(groupKey, state)
+	const value = { cadence: { ...state }, at: Date.now() } satisfies StoredRoutineState
+	try {
+		await saveGroupState(db, sessionId, groupKey, value, ROUTINE_STATE_ORIGIN)
+	} catch (err) {
+		console.warn(`[routines] the cadence state of group ${groupKey} in session ${sessionId} was not stored:`, err)
+	}
+}
+
+/** Forget a session's remembered states, routines' and groups' (a test; a session deleted) — the rows stay. */
 export function forgetCadenceStates(sessionId?: number): void {
-	if (sessionId === undefined) states.clear()
-	else states.delete(sessionId)
+	if (sessionId === undefined) {
+		states.clear()
+		groupStates.clear()
+	} else {
+		states.delete(sessionId)
+		groupStates.delete(sessionId)
+	}
 }

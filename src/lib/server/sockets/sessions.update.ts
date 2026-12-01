@@ -20,6 +20,7 @@ import {
 } from "$lib/server/sessions/seats"
 import {
 	copySharedCard,
+	alreadyCopiedRefusal,
 	sharedCardRefusal
 } from "$lib/server/cast/sharedCardCopy"
 import { sessionGenreOf } from "$lib/server/sessions/annexFields"
@@ -209,10 +210,19 @@ async function seatPreflight(
 	// 🚧 Seats from shared cards: each is a copy made on a card shared with the
 	// caller, so it is checked before any write. No watcher check, as an
 	// own-card add has none.
+	const picked = new Set<number>()
 	for (const entry of dedupedSharedCardSeats(params)) {
 		const refusal = await sharedCardRefusal(d, entry.characterId, userId)
 		if (refusal) return refusal
 		if (switches && !switches.bringOwn) return GUEST_SEAT_SENTENCES.bringOwnOff
+		const copied = await alreadyCopiedRefusal(d, {
+			sessionId,
+			cardId: entry.characterId,
+			userId,
+			pickedAgain: picked.has(entry.characterId)
+		})
+		if (copied) return copied
+		picked.add(entry.characterId)
 		if (entry.kind === "character") characterAdds++
 		else personaAdds++
 	}
@@ -795,6 +805,14 @@ export const sessionsUpdateHandler: Handler<
 							},
 							io: socket.io
 						})
+						// A genre field can move why nothing starts by itself (Auto-advance, its extent): the owner's turn frame states it again, whoever saved.
+						if (changed.includes("genreFields"))
+							try {
+								const { sendOwnerTurnStandstill } = await import("$lib/server/sessions/turnOrderPush")
+								await sendOwnerTurnStandstill(socket.io, params.session.id!)
+							} catch (err) {
+								console.warn("[sessions:update] the standstill was not restated:", err)
+							}
 						// 🚧 An owner's setting change is an interaction (R11,
 						// R21), and a clock they moved is a session moment
 						// (PLAN-layering D7, lane 6) — once, from where it stood.
@@ -931,12 +949,14 @@ export const sessionsUpdateHandler: Handler<
 								? {
 										sessionId,
 										playerSeatId: w.playerSeatId,
+										askerUserId: userId,
 										seen: w.seen
 									}
 								: {
 										sessionId,
 										characterSeatId: w.characterSeatId,
 										toUserId: w.toUserId,
+										askerUserId: userId,
 										seen: w.seen
 									}
 						)

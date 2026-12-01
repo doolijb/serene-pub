@@ -1,6 +1,6 @@
 /**
  * 🚧 The **speak effect** (`core:oracle/speak@1`, seam S3) — a line's speech
- * cues in, one audio file out. The speech twin of `dispatchImage`, and
+ * cues in, one audio file per voice group out. The speech twin of `dispatchImage`, and
  * deliberately its shape: the binding hands over ids and gets a `MediaRef`
  * back; the connection, its URL and its key never leave this file.
  *
@@ -9,9 +9,11 @@
  *                     `renderDirection` (prose steering, only where the model takes it)
  *                     `resolveVoice`    (by cue kind: see resolveVoiceCore)
  *                     `synthesizeSpeech` (one call; split at the service's input limit)
- *        ─ `joinAudio` (WAV: sample-exact with `gapMs` between groups)
- *        ─ `storeGeneratedMedia` (`meta.spoken`, owner = the session's owner)
- *        ─ `files.transcript` = the spoken text.
+ *        ─ per group: `joinAudio` the group's pieces into the group's file (WAV:
+ *                     sample-exact); pieces that cannot be joined are each a file
+ *        ─ `gapMs` of trailing silence on each group's last file but the last group's (WAV)
+ *        ─ `storeGeneratedMedia` per file (`meta.spoken`, owner = the session's owner)
+ *        ─ `files.transcript` = the file's spoken text.
  *
  * ## Failure posture
  * Throws a `SpeechDispatchError` (a `ComposedError`: the sentence names no
@@ -52,7 +54,7 @@ import {
 import type { SpeechRequest } from "$lib/server/adapters/actions"
 import type { RunArtifact } from "$lib/server/pipelines/runtime/receipts"
 import type { SpeechTargetOk } from "$lib/server/speech/speechTarget"
-import { joinAudio, splitForLimit, type AudioPart, trimWav, speechBudgetMs } from "$lib/server/pipelines/speech/audio"
+import { joinAudio, splitForLimit, type AudioPart, trimWav, speechBudgetMs, withTrailingSilence } from "$lib/server/pipelines/speech/audio"
 import { inflectionLabelOf } from "$lib/server/pipelines/speech/cueLines"
 import { NEUTRAL_INFLECTION_LABEL } from "@serene-pub/sdk"
 
@@ -111,11 +113,17 @@ export interface SpeakPlan {
 		connection?: PlanConnection | null
 	}>
 	format: string | null
+	/** How a group's pieces were joined inside its file (`single`: no join was made). */
 	joined: "concatenated" | "mp3" | "single" | "first-only" | null
+	/** How many files the line was stored as (one per voice/inflection group, more where a group's pieces could not be joined). */
+	files: number
 }
 
 export interface SpeakResult {
+	/** The first file of the line. */
 	audio: MediaRef | null
+	/** Every file of the line, in play order. */
+	media: MediaRef[]
 	cueMap: CueMap
 	spokenAs: SpokenAs | null
 	meta: SpokenMeta | null
@@ -132,6 +140,7 @@ const EMPTY_MAP: CueMap = { source: "none", spans: [] }
 
 export const emptySpeakResult = (notes: string[] = [], isAborted = false): SpeakResult => ({
 	audio: null,
+	media: [],
 	cueMap: EMPTY_MAP,
 	spokenAs: null,
 	meta: null,
@@ -288,16 +297,25 @@ export function mergeTinyGroups(groups: SpokenGroup[]): SpokenGroup[] {
 export function cueMapOf(
 	groups: ReadonlyArray<Pick<SpokenGroup, "indexes"> & Partial<Pick<SpokenGroup, "cues">>>,
 	spans: ReadonlyArray<{ startMs: number; endMs: number }>,
-	source: "concatenated" | "none"
+	source: "concatenated" | "none",
+	/** Per group: which file of the line the span sits in; 0 and absent write nothing. */
+	assetIndexes?: ReadonlyArray<number | undefined>
 ): CueMap {
 	if (source === "none") return EMPTY_MAP
 	const out: CueSpan[] = []
 	groups.forEach((g, i) => {
 		const span = spans[i]
 		if (!span) return
+		const assetIndex = assetIndexes?.[i]
 		g.indexes.forEach((cue, k) => {
 			const text = g.cues?.[k]?.text?.trim()
-			out.push({ cue, startMs: span.startMs, endMs: span.endMs, ...(text ? { text } : {}) })
+			out.push({
+				cue,
+				startMs: span.startMs,
+				endMs: span.endMs,
+				...(text ? { text } : {}),
+				...(assetIndex ? { assetIndex } : {})
+			})
 		})
 	})
 	return { source: "concatenated", spans: out }
@@ -676,7 +694,7 @@ export async function dispatchSpeech(db: Db, call: SpeakCall): Promise<SpeakResu
 	if (callCount > 1 && groupFormats.some((f) => !f)) {
 		const bad = planned.find((_, i) => !groupFormats[i])!
 		notes.push(
-			`the model returns ${bad.target.formats?.join("/") ?? "an unknown format"}, which cannot be joined; only the first part is kept`
+			`the model returns ${bad.target.formats?.join("/") ?? "an unknown format"}, which cannot be joined; each part is kept as its own file`
 		)
 	}
 	// Two loadouts on one model are one model to the listener: the note counts models.
@@ -706,7 +724,8 @@ export async function dispatchSpeech(db: Db, call: SpeakCall): Promise<SpeakResu
 			connection: planLabel(p.target.connection)
 		})),
 		format,
-		joined: null
+		joined: null,
+		files: 0
 	}
 	call.onPlan?.(plan)
 
@@ -717,7 +736,7 @@ export async function dispatchSpeech(db: Db, call: SpeakCall): Promise<SpeakResu
 		if (!a) adapters.set(t, (a = new t.mod.Adapter(t.connection)))
 		return a
 	}
-	const parts: Array<AudioPart & { group: number; durationMs?: number }> = []
+	const parts: Array<AudioPart & { group: number; text: string; durationMs?: number }> = []
 	const applied = new Set<string>()
 	const ignored = new Set<string>()
 	const voices: string[] = []
@@ -786,96 +805,139 @@ export async function dispatchSpeech(db: Db, call: SpeakCall): Promise<SpeakResu
 				bytes: pieceBytes,
 				mime: item.mime,
 				group: g,
+				text: piece,
 				...(pieceDuration !== undefined ? { durationMs: pieceDuration } : {})
 			})
 		}
 	}
 	if (isAborted || !parts.length) return { ...emptySpeakResult(notes, true), plan }
 
-	// Join: no gap inside a group's pieces, `gapMs` between groups.
-	const gapMs = Math.min(2000, Math.max(0, finite(call.gapMs) ?? 200))
-	const gaps = parts.map((part, i) => (i > 0 && part.group !== parts[i - 1]!.group ? gapMs : 0))
-	const joined = joinAudio(parts, gaps)
-	let bytes: Buffer
-	let mime: string
-	let spans: Array<{ startMs: number; endMs: number }>
-	let source: "concatenated" | "none"
-	let spokenGroups: Planned[] = planned
-	let durationMs: number | undefined
-	if (joined) {
-		bytes = joined.bytes
-		mime = joined.mime
-		source = joined.source
-		durationMs = joined.durationMs ?? undefined
-		// `joinAudio` spans are per PART; fold the pieces of one group into the group's span.
-		spans = []
-		parts.forEach((part, i) => {
-			const s = joined.spans[i]
-			if (!s) return
-			const cur = spans[part.group]
-			spans[part.group] = cur ? { startMs: cur.startMs, endMs: s.endMs } : { ...s }
-		})
-		if (joined.resampled)
-			notes.push(`resampled ${joined.resampled.parts} part${joined.resampled.parts === 1 ? "" : "s"} to ${joined.resampled.toRate} Hz`)
-		plan.joined = parts.length === 1 ? "single" : joined.source === "concatenated" ? "concatenated" : "mp3"
-	} else {
-		// Not joinable: keep the first group's audio and say so, rather than losing the line silently.
-		const firstGroup = parts[0]!.group
-		const keep = parts.filter((p) => p.group === firstGroup)
-		const again = joinAudio(keep, keep.map(() => 0)) ?? {
-			bytes: keep[0]!.bytes,
-			mime: keep[0]!.mime,
-			durationMs: null,
-			spans: [],
-			source: "none" as const
+	// One file per voice/inflection group, in order. A group's pieces are joined inside
+	// its file (no gap); pieces that cannot be joined are each their own file.
+	interface Lined {
+		bytes: Buffer
+		mime: string
+		/** The whole file's length, any trailing silence included. */
+		durationMs: number | undefined
+		/** Index into `planned`. */
+		group: number
+		text: string
+		/** The speech's own length, before any trailing silence; absent when unknown. */
+		speechMs: number | undefined
+		/** True when the group's pieces are spread over several files: its cues get no span. */
+		spread: boolean
+	}
+	const files: Lined[] = []
+	const joinKinds = new Set<string>()
+	for (let g = 0; g < planned.length; g++) {
+		const groupParts = parts.filter((p) => p.group === g)
+		if (!groupParts.length) continue
+		const joined = joinAudio(groupParts, groupParts.map(() => 0))
+		if (joined) {
+			files.push({
+				bytes: joined.bytes,
+				mime: joined.mime,
+				durationMs: joined.durationMs ?? undefined,
+				group: g,
+				text: planned[g]!.text,
+				speechMs: joined.spans.length ? joined.spans[joined.spans.length - 1]!.endMs : undefined,
+				spread: false
+			})
+			if (joined.resampled)
+				notes.push(`resampled ${joined.resampled.parts} part${joined.resampled.parts === 1 ? "" : "s"} to ${joined.resampled.toRate} Hz`)
+			if (groupParts.length > 1) joinKinds.add(joined.source === "concatenated" ? "concatenated" : "mp3")
+		} else {
+			for (const piece of groupParts) {
+				const own = joinAudio([piece], [0])!
+				files.push({
+					bytes: own.bytes,
+					mime: own.mime,
+					durationMs: own.durationMs ?? undefined,
+					group: g,
+					text: piece.text,
+					speechMs: own.spans.length ? own.spans[0]!.endMs : undefined,
+					spread: true
+				})
+			}
 		}
-		bytes = again.bytes
-		mime = again.mime
-		source = again.source
-		durationMs = again.durationMs ?? undefined
-		spans = again.spans.length ? [again.spans.reduce((a, s) => ({ startMs: a.startMs, endMs: s.endMs }), { startMs: 0, endMs: 0 })] : []
-		spokenGroups = planned.filter((_, g) => g === firstGroup)
-		notes.push("the audio of the later parts could not be joined and was not kept")
-		plan.joined = "first-only"
+	}
+	plan.joined = joinKinds.has("concatenated") ? "concatenated" : joinKinds.has("mp3") ? "mp3" : "single"
+
+	// The pause: `gapMs` of silence after each group's last file, every group but the last.
+	const gapMs = Math.min(2000, Math.max(0, finite(call.gapMs) ?? 200))
+	if (gapMs > 0) {
+		const lastGroup = planned.length - 1
+		let noted = false
+		files.forEach((f, i) => {
+			const isGroupEnd = files[i + 1]?.group !== f.group
+			if (!isGroupEnd || f.group === lastGroup) return
+			const padded = withTrailingSilence(f.bytes, gapMs)
+			if (padded) {
+				f.bytes = padded.bytes
+				f.durationMs = padded.durationMs
+			} else if (!noted) {
+				noted = true
+				notes.push(`the pause between parts was not added: the model returns ${f.mime}`)
+			}
+		})
 	}
 
-	const spokenText = spokenGroups.map((p) => p.text).join(" ")
-	const [ref] = await storeGeneratedMedia(
-		db,
-		[
+	// Stored one at a time, so a file the store skips (empty bytes) drops out with its spans.
+	const owner = (await sessionOwner(db, sessionId)) ?? call.userId ?? null
+	const stored: Array<{ ref: MediaRef; lined: Lined }> = []
+	for (const lined of files) {
+		const [ref] = await storeGeneratedMedia(
+			db,
+			[
+				{
+					kind: "audio",
+					mime: lined.mime,
+					base64: lined.bytes.toString("base64"),
+					...(lined.durationMs !== undefined ? { durationMs: lined.durationMs } : {}),
+					meta: { spoken: true }
+				}
+			],
 			{
-				kind: "audio",
-				mime,
-				base64: bytes.toString("base64"),
-				...(durationMs !== undefined ? { durationMs } : {}),
-				meta: { spoken: true }
+				userId: owner,
+				sessionId,
+				runId: call.runId ?? null,
+				step: call.nodeKey ?? null
 			}
-		],
-		{
-			userId: (await sessionOwner(db, sessionId)) ?? call.userId ?? null,
-			sessionId,
-			runId: call.runId ?? null,
-			step: call.nodeKey ?? null
-		}
-	)
-	if (!ref) return { ...emptySpeakResult([...notes, "the audio could not be stored"]), plan }
+		)
+		if (ref) stored.push({ ref, lined })
+	}
+	if (!stored.length) return { ...emptySpeakResult([...notes, "the audio could not be stored"]), plan }
+	plan.files = stored.length
 
-	// The words spoken, cached on the file: a spoken line can be searched and
+	// The words spoken, cached on each file: a spoken line can be searched and
 	// read back to a model that cannot hear (`files.transcript`).
-	const [file] = await db
-		.update(schema.files)
-		.set({ transcript: spokenText })
-		.where(eq(schema.files.uuid, ref.uuid))
-		.returning({ id: schema.files.id })
-	if (file && call.artifacts)
-		call.artifacts.push({
-			kind: "file",
-			entityId: file.id,
-			action: "created",
-			nodeKey: call.nodeKey ?? null
-		})
+	for (const { ref, lined } of stored) {
+		const [file] = await db
+			.update(schema.files)
+			.set({ transcript: lined.text })
+			.where(eq(schema.files.uuid, ref.uuid))
+			.returning({ id: schema.files.id })
+		if (file && call.artifacts)
+			call.artifacts.push({
+				kind: "file",
+				entityId: file.id,
+				action: "created",
+				nodeKey: call.nodeKey ?? null
+			})
+	}
 
-	const cueMap = cueMapOf(spokenGroups.map((p) => p.group), spans, source)
+	// A group's cues share the group's span inside ITS file.
+	const spanned = stored.flatMap(({ lined }, i) =>
+		!lined.spread && lined.speechMs !== undefined
+			? [{ group: planned[lined.group]!.group, span: { startMs: 0, endMs: lined.speechMs }, assetIndex: i }]
+			: []
+	)
+	const cueMap = cueMapOf(
+		spanned.map((s) => s.group),
+		spanned.map((s) => s.span),
+		spanned.length ? "concatenated" : "none",
+		spanned.map((s) => s.assetIndex)
+	)
 	const lineLabel = planned.map((p) => p.group.inflection).find((l): l is string => !!l) ?? null
 	const spokenAs: SpokenAs = {
 		voice: spokenAsFirst?.voice ?? "",
@@ -893,8 +955,10 @@ export async function dispatchSpeech(db: Db, call: SpeakCall): Promise<SpeakResu
 		template: templateIdOf(call.template, sessionTemplateId),
 		at: new Date().toISOString()
 	}
+	const media = stored.map((s) => s.ref)
 	return {
-		audio: ref,
+		audio: media[0] ?? null,
+		media,
 		cueMap,
 		spokenAs,
 		meta,

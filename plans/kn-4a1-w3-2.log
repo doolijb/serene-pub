@@ -1,0 +1,40 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/lorebooks/bulkEditBar.dom.test.svelte.ts (25 tests | 1 failed) 202ms
+     × axe finds no violations with the dialog open 41ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/lorebooks/bulkEditBar.dom.test.svelte.ts > mark not common knowledge > axe finds no violations with the dialog open
+AssertionError: expected [ 'aria-hidden-focus' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "aria-hidden-focus",
++ ]
+
+ ❯ src/lib/client/lorebooks/bulkEditBar.dom.test.svelte.ts:585:46
+    583|    rules: { "color-contrast": { enabled: false } }
+    584|   })
+    585|   expect(result.violations.map((v) => v.id)).toEqual([])
+       |                                              ^
+    586|  })
+    587| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 71 passed (72)
+   Start at  14:18:12
+   Duration  8.71s (transform 14.56s, setup 71ms, import 23.09s, tests 562ms, environment 489ms)
+

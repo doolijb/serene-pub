@@ -1,0 +1,8 @@
+src/lib/server/sockets/sessions.update.ts(833,7): error TS1128: Declaration or statement expected.
+src/lib/server/sockets/sessions.update.ts(836,5): error TS1128: Declaration or statement expected.
+src/lib/server/sockets/sessions.update.ts(836,6): error TS1128: Declaration or statement expected.
+src/lib/server/sockets/sessions.update.ts(1383,3): error TS1128: Declaration or statement expected.
+src/lib/server/sockets/sessions.update.ts(1383,5): error TS1005: 'try' expected.
+src/lib/server/sockets/sessions.update.ts(1387,2): error TS1128: Declaration or statement expected.
+src/lib/server/sockets/sessions.update.ts(1387,3): error TS1128: Declaration or statement expected.
+src/lib/server/sockets/sessions.update.ts(1389,1): error TS1128: Declaration or statement expected.

@@ -49,7 +49,7 @@ const cadenceField = (value: unknown) => ({
 	address: ADDRESS,
 	label: "Narrator's turn",
 	description:
-		"How often the narrator takes a turn of its own, after everyone else's. Each is another model call.",
+		"How often the narrator takes a turn of its own, after everyone else's. Each is one more reply to wait for.",
 	control: "enum",
 	members: [
 		{ key: "off", label: "Off" },

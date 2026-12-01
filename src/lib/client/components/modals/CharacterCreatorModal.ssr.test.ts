@@ -29,10 +29,10 @@ vi.mock("$lib/client/sockets/socketInstance", () => ({
 import CharacterCreatorModal from "./CharacterCreatorModal.svelte"
 import CharacterCreatorSteps from "./CharacterCreatorSteps.svelte"
 
-function renderOpen(idPrefix: string): string {
+function renderOpen(idPrefix: string, currentStep = 0): string {
 	return render(CharacterCreatorSteps, {
 		props: {
-			currentStep: 0,
+			currentStep,
 			characterData: {
 				name: "",
 				nickname: "",
@@ -85,7 +85,7 @@ describe("CharacterCreatorModal ids", () => {
 
 	test("🚧 a closed creator leaves no dialog in the page (PLAN-dc-after-walk2 Q3-6, #48)", () => {
 		const html = render(CharacterCreatorModal, { props: { open: false }, idPrefix: "shut" }).body
-		expect(html).not.toContain("Create Character")
+		expect(html).not.toContain("Write a character")
 		expect(html).not.toMatch(/<label[^>]*>\s*Name\*/)
 	})
 
@@ -102,9 +102,38 @@ describe("CharacterCreatorModal frame", () => {
 			props: { open: true },
 			idPrefix: "frame"
 		}).body
-		expect(html).toContain("Create Character")
+		expect(html).toContain("Write a character")
 		expect(html).toContain("Step 1 of 5: Name")
 		expect(html).not.toMatch(/<label[^>]*>\s*Name\*/)
 		expect(html).toContain('role="status"')
+	})
+})
+
+describe("CharacterCreatorModal words", () => {
+	test("the header says Write a character, or Write a persona", () => {
+		const persona = render(CharacterCreatorModal, {
+			props: { open: true, initial: { isPersona: true } as any },
+			idPrefix: "persona"
+		}).body
+		expect(persona).toContain("Write a persona")
+		expect(persona).not.toContain("Write a character")
+	})
+
+	test("step 0: no prompt badge; sentence case; sessions, never conversations", () => {
+		const html = renderOpen("words")
+		expect(html).not.toContain("This field will be visible in prompts")
+		expect(html).toContain("Example and guidelines")
+		expect(html).toContain("in sessions")
+		expect(html).toContain("and prompts instead of the full name")
+		expect(html).toContain("Nickname (optional)")
+		expect(html).not.toContain("conversation")
+	})
+
+	test("step 2: Description is optional and its example has no personality", () => {
+		const html = renderOpen("words", 2)
+		expect(html).toContain("Description (optional)")
+		expect(html).not.toContain("aria-required")
+		expect(html).not.toContain("loyal")
+		expect(html).not.toContain("This field will be visible in prompts")
 	})
 })

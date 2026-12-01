@@ -1359,6 +1359,12 @@ export type SocketEventMap = {
 		params: Sockets.Sessions.Attendance.Params
 		response: Sockets.Sessions.Attendance.Response
 	}
+	// Client → server only: whether this tab's person is playing the session
+	// (RGN11). Nothing answers it.
+	"sessions:playing": {
+		params: Sockets.Sessions.Playing.Params
+		response: never
+	}
 	// Server-pushed only: a session's list row moved (a message landed, was
 	// edited, hidden, deleted, swiped, regenerated or streamed).
 	"sessions:rowChanged": {
@@ -1647,6 +1653,10 @@ export type SocketEventMap = {
 	"sessions:messagesPage": {
 		params: Sockets.Sessions.MessagesPage.Params
 		response: Sockets.Sessions.MessagesPage.Response
+	}
+	"sessions:playedDates": {
+		params: Sockets.Sessions.PlayedDates.Params
+		response: Sockets.Sessions.PlayedDates.Response
 	}
 	"sessions:channelLanes": {
 		params: Sockets.Sessions.ChannelLanes.Params
@@ -3772,6 +3782,22 @@ export type SocketEventMap = {
 		params: Sockets.SystemSettings.UpdateStepTimeLimitsOff.Params
 		response: Sockets.SystemSettings.UpdateStepTimeLimitsOff.Response
 	}
+	"systemSettings:getOwnerSlug": {
+		params: Sockets.SystemSettings.GetOwnerSlug.Params
+		response: Sockets.SystemSettings.GetOwnerSlug.Response
+	}
+	"systemSettings:getOwnerSlug:error": {
+		params: Sockets.ErrorResponse
+		response: Sockets.ErrorResponse
+	}
+	"systemSettings:updateOwnerSlug": {
+		params: Sockets.SystemSettings.UpdateOwnerSlug.Params
+		response: Sockets.SystemSettings.UpdateOwnerSlug.Response
+	}
+	"systemSettings:updateOwnerSlug:error": {
+		params: Sockets.ErrorResponse
+		response: Sockets.ErrorResponse
+	}
 	"systemSettings:updateDefaultLanguage": {
 		params: Sockets.SystemSettings.UpdateDefaultLanguage.Params
 		response: Sockets.SystemSettings.UpdateDefaultLanguage.Response
@@ -4096,6 +4122,14 @@ export type SocketEventMap = {
 		response: Sockets.Lorebooks.Lines.Response
 	}
 	"lorebooks:lines:error": {
+		params: never
+		response: { error?: string }
+	}
+	"lorebooks:lineSpans": {
+		params: Sockets.Lorebooks.LineSpans.Params
+		response: Sockets.Lorebooks.LineSpans.Response
+	}
+	"lorebooks:lineSpans:error": {
 		params: never
 		response: { error?: string }
 	}

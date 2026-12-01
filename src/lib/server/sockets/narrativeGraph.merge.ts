@@ -43,10 +43,12 @@ import {
 	CAST_VERSION_TAG_COLUMNS,
 	insertCastMember,
 	insertCharacterVersions,
+	restoreBaseMemory,
 	writeCastVersion,
 	type CastVersionChanges
 } from "$lib/server/characters/versions"
 import { CHARACTER_PROFILE_FIELDS } from "$lib/shared/characters/profile"
+import { MEMORY_COLUMN_KEYS } from "$lib/shared/lorebooks/castMemory"
 import { deleteOwnerStats } from "$lib/server/state/lorebookState"
 import { pendingChangesFor } from "$lib/server/lorebooks/tableRegistry"
 import {
@@ -541,11 +543,10 @@ async function restoreMemberStory(
 	const col = (key: string) => all.map((r) => r[key] as number | null)
 	// One after another, not `Promise.all`: these run on the transaction's
 	// one connection either way, and sequential is what keeps it that way.
-	const branches = await stillThere(
-		tx,
-		schema.lorebookBranches,
-		col("branchId")
-	)
+	const branches = await stillThere(tx, schema.lorebookBranches, [
+		...col("branchId"),
+		...col("remembersAsOfBranchId")
+	])
 	const historyEntries = await stillThere(
 		tx,
 		schema.lorebookEntries,
@@ -622,7 +623,8 @@ async function restoreMemberStory(
 			gone(branches, row.branchId) ||
 			gone(sessions, row.sourceSessionId) ||
 			gone(messages, row.validFromMessageId),
-		historyEntryGone: (id) => gone(historyEntries, id)
+		historyEntryGone: (id) => gone(historyEntries, id),
+		memoryLineGone: (id) => gone(branches, id)
 	})
 	return skipped
 }
@@ -653,9 +655,22 @@ async function restoreCastVersions(
 		writtenBy: string
 		skip: (row: Record<string, unknown>) => boolean
 		historyEntryGone: (id: unknown) => boolean
+		/** Whether a Memory's line has been deleted since the log. */
+		memoryLineGone: (id: unknown) => boolean
 	}
 ): Promise<number> {
 	if (logged.length === 0) return 0
+	// A Memory whose line is gone moves to main (the end of the line walk: the
+	// deleted line's own parent is not recoverable); its date stays.
+	const memoryOf = (row: Record<string, unknown>) =>
+		Object.fromEntries(
+			MEMORY_COLUMN_KEYS.map((key) => [
+				key,
+				key === "remembersAsOfBranchId" && opts.memoryLineGone(row[key])
+					? null
+					: (row[key] ?? null)
+			])
+		)
 	const isBase = (row: Record<string, unknown>) =>
 		row.branchId == null &&
 		row.year == null &&
@@ -684,6 +699,12 @@ async function restoreCastVersions(
 				writtenBy: opts.writtenBy,
 				at: { branchId: null, date: null, personalPosition: null }
 			})
+		// The logged base's Memory goes onto the recreated base.
+		await restoreBaseMemory(
+			tx,
+			newBindingId,
+			memoryOf(loggedBase) as Parameters<typeof restoreBaseMemory>[2]
+		)
 	}
 
 	const others = logged.filter((row) => !(base && loggedBase && isBase(row)))
@@ -714,6 +735,7 @@ async function restoreCastVersions(
 			lorebookId: opts.lorebookId,
 			parentVersionId: parentLeft ? row.parentVersionId : null,
 			follows: parentLeft ? (row.follows ?? []) : [],
+			...memoryOf(row),
 			historyEntryId: opts.historyEntryGone(row.historyEntryId)
 				? null
 				: (row.historyEntryId ?? null)

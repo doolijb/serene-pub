@@ -327,6 +327,34 @@ describe("an Apply forks the session's line", () => {
 			await landedOnLine(w, work, await theNewLine(w))
 		})
 
+	it("a pressed Apply on a book with nothing dated refuses in words and forks nothing: the notes keep what was to be applied", async () => {
+		const w = await world()
+		const work = await branchWork(w)
+		await db
+			.update(schema.sessions)
+			.set({ storyClockYear: null, storyClockMonth: null, storyClockDay: null })
+			.where(eq(schema.sessions.id, w.branch.id))
+		const { sessionLineRefusal } = await import(
+			"$lib/server/lorebooks/sessionLine"
+		)
+		const sentence = await sessionLineRefusal(asDb(), w.branch.id, w.user.id)
+		expect(sentence).toBeTruthy()
+		const { applyOverlayItems } = await lore()
+		await expect(
+			applyOverlayItems(asDb(), { sessionId: w.branch.id, userId: w.user.id })
+		).rejects.toThrow(sentence!)
+		expect(await linesOf(w.book.id)).toHaveLength(0)
+		const row = await sessionRow(w.branch.id)
+		expect(row.lorebookBranchId).toBeNull()
+		expect(row.lineOnFirstWrite).toBe(true)
+		expect((await entryRow(work.keep.id)).lorebookId).toBe(
+			await notesOf(w.branch.id)
+		)
+		expect(await amendmentRow(work.held.id)).toMatchObject({
+			lorebookId: await notesOf(w.branch.id)
+		})
+	})
+
 	it("a line already forked by another writer is the line the Apply lands on; no second fork", async () => {
 		const w = await world()
 		const work = await branchWork(w)

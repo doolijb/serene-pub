@@ -1,6 +1,10 @@
 /** The Sessions filter box matches the shown name (s27 S2c, ★client-2). */
 import { describe, expect, test } from "vitest"
-import { sessionMatchesSearch, type SessionSearchable } from "./sessionSearch"
+import {
+	sessionMatchesSearch,
+	sessionSeatsCharacter,
+	type SessionSearchable
+} from "./sessionSearch"
 
 const session = (over: Partial<SessionSearchable> = {}): SessionSearchable => ({
 	name: "The Long Road",
@@ -74,5 +78,18 @@ describe("sessionMatchesSearch", () => {
 		for (const castNames of [undefined, null, {}])
 			expect(found(session({ castNames }), "kitty")).toBe(false)
 		expect(found({ name: "Only a name" }, "only")).toBe(true)
+	})
+})
+
+describe("sessionSeatsCharacter", () => {
+	test("found by a character seat", () => {
+		expect(sessionSeatsCharacter(session(), 3)).toBe(true)
+	})
+	test("found by a player seat", () => {
+		expect(sessionSeatsCharacter(session(), 8)).toBe(true)
+	})
+	test("not found when the id is in neither", () => {
+		expect(sessionSeatsCharacter(session(), 99)).toBe(false)
+		expect(sessionSeatsCharacter({ name: "Bare" }, 3)).toBe(false)
 	})
 })

@@ -34,6 +34,7 @@
 	import { frameInvokeVerdict } from "$lib/client/components/frames/frameActivation"
 	import { frameStateKey } from "$lib/client/components/frames/framePort"
 	import { frameVersionOf } from "$lib/client/components/frames/frameOwner"
+	import { playlistForwards } from "./audioPlaylist"
 	import { createGuardedReceiver, interactionAfter, shouldForward, summarize, TIMEUPDATE_MIN_MS } from "./receiverPolicy"
 	import {
 		acquireWorker,
@@ -274,6 +275,9 @@
 			fnFor: (handle, event) => {
 				const send = (seen?: Event) => {
 					const e = seen ?? currentEvent(event)
+					// A move between a playlist's files is the page's, not the worker's.
+					// A kept `timeupdate` is judged by the element as it is at send time.
+					if (e?.target instanceof HTMLAudioElement && !playlistForwards(e.target, event)) return
 					lastInteractionAt = interactionAfter(event, e, lastInteractionAt, Date.now())
 					postToWorker(worker, {
 						k: "fn",

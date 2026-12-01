@@ -1,0 +1,436 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] moved 10 core pipeline(s) to their new ids: core:spec/respond → core:spec/story-respond, core:spec/narrate → core:spec/story-narrate, core:spec/answer-form-chat → core:spec/story-answer-form, core:spec/answer-form-adventure → core:spec/adventure-answer-form, core:spec/answer-form-lair → core:spec/lair-answer-form, core:spec/narrate-character → core:spec/story-side-character, core:spec/generate-image → core:spec/story-generate-image, core:spec/create-guide → core:spec/guide-create, core:spec/create-chat → core:spec/story-create, core:spec/answer-form-guide → core:spec/guide-answer-form
+[pipelines] rewrote 21 stored reference(s) to the new pipeline ids
+[pipelines] named 80 shipped default config(s) "Default"
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] preset 'My chat' (#12) includes bare function keys 'narrate' — no single action declares them, so the read-side fallback serves them one release; re-save the preset naming each action by identity ('<spec slug>#<key>')
+
+stdout | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+[pipelines] folded session settings into registration values: 1 moved, 0 already set there (removed), 0 connection pick(s) never read (removed)
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/story-reckoning: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/story-sweep: no sampling config is seeded as "sampling-background", so sweep.due.sweepWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/assistant-memory: no sampling config is seeded as "sampling-background", so memory.due.memoryWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/lair-reply: no sampling config is seeded as "sampling-background", so via.turn.channel.story.pick.planned.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/lair-keeper: no sampling config is seeded as "sampling-background", so reckon.on.reckonWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/lair-scratchpad: no sampling config is seeded as "sampling-background", so notesWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/lair-file-current-room: no sampling config is seeded as "sampling-background", so described.prose.draftWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.fresh.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.planWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.story.plan.words.again.retry.replanWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-respond: no sampling config is seeded as "sampling-background", so channel.parley.editsWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.classes.classWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.sheetWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-interview: no sampling config is seeded as "sampling-background", so route.sheet.after.begin.genesisWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stderr | src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left
+[pipelines] core:spec/dungeon-crawler-goal: no sampling config is seeded as "sampling-background", so route.renew.goalWrite's Sampling slot ships unset
+
+stdout | src/lib/server/pipelines/boot/specSlugRename.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-79pwXX/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/specSlugRename.int.test.ts
+[db] previous shutdown: unknown
+
+stdout | src/lib/server/pipelines/boot/specSlugRename.int.test.ts
+Migrations applied.
+
+stdout | src/lib/server/pipelines/boot/specSlugRename.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/boot/specSlugRename.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+stdout | src/lib/server/pipelines/boot/specSlugRename.int.test.ts
+Database closed and flushed; shutdown marked clean.
+
+ ❯ |int| src/lib/server/pipelines/boot/specSlugRename.int.test.ts (7 tests | 1 failed) 12815ms
+     × boots onto the new ids, on the same rows, with nothing seeded twice 2721ms
+stdout | src/lib/server/pipelines/boot/contentAddressing.int.test.ts > specs: an edit under an unchanged semver publishes > lands as a new version row and moves the active pointer
+Using PGlite database at: /tmp/serene-pub-vitest-xLlZ7K/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/contentAddressing.int.test.ts > specs: an edit under an unchanged semver publishes > lands as a new version row and moves the active pointer
+[db] previous shutdown: unknown
+
+ ❯ |int| src/lib/server/pipelines/boot/contentAddressing.int.test.ts (9 tests | 4 failed) 8075ms
+     × lands as a new version row and moves the active pointer 5801ms
+     × retires the version it moved off, so one row per slug is published 4ms
+     × re-saving the same document is idempotent 9ms
+     × republishes tampered rows and archives what they held 388ms
+stdout | src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts
+Using PGlite database at: /tmp/serene-pub-retrieval-mode-cull-nAqbSi/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts (2 tests | 1 failed) 4760ms
+     × keeps exactly the controls that are read, and no more — declared ONCE, on the owner lane 16ms
+stdout | src/lib/server/pipelines/boot/lorebookTriggerControls.int.test.ts
+Using PGlite database at: /tmp/serene-pub-lorebook-trigger-controls-LqkzBl/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/boot/lorebookTriggerControls.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/boot/lorebookTriggerControls.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/boot/lorebookTriggerControls.int.test.ts (2 tests | 1 failed) 4680ms
+     × declares none of the four controls nothing read 15ms
+ ❯ |unit| src/lib/server/pipelines/boot/paramsSlotWiring.test.ts (11 tests | 2 failed) 52ms
+     × no shipped spec leaves a declared slot unwired 4ms
+     × names the node when `params: slot.params()` is removed 39ms
+ ❯ |unit| src/lib/server/utils/lorebookImportMapper.test.ts (140 tests | 1 failed) 28ms
+     × defaults year to 1 and month/day to null when missing 4ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/server/utils/lorebookImportMapper.test.ts > mapImportedEntry — history > defaults year to 1 and month/day to null when missing
+AssertionError: expected null to be 1 // Object.is equality
+
+- Expected:
+1
+
++ Received:
+null
+
+ ❯ src/lib/server/utils/lorebookImportMapper.test.ts:1458:23
+    1456|    0
+    1457|   )
+    1458|   expect(mapped.year).toBe(1)
+       |                       ^
+    1459|   expect(mapped.month).toBeNull()
+    1460|   expect(mapped.day).toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  |unit| src/lib/server/pipelines/boot/paramsSlotWiring.test.ts > every declared slot is named by the spec that uses it > no shipped spec leaves a declared slot unwired
+AssertionError: a node type declares this slot, `config/panel/declarations.ts` renders a control for it, and `resolveInput` resolves only the config keys a spec named — so the value a person sets is stored and never read. Wire it (`params: slot.params()`), or delete the declaration.: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "core:spec/speak-message@1.0.0 node \"spoken.words.speak\" (core:oracle/speak@1) declares a connection slot the spec never wires — the control renders and does nothing.",
++   "core:spec/speak-message@1.0.0 node \"spoken.words.speak\" (core:oracle/speak@1) declares a sampling slot the spec never wires — the control renders and does nothing.",
++ ]
+
+ ❯ src/lib/server/pipelines/boot/paramsSlotWiring.test.ts:402:5
+    400|     "and never read. Wire it (`" +
+    401|     "params: slot.params()`), or delete the declaration."
+    402|   ).toEqual([])
+       |     ^
+    403|  })
+    404|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  |unit| src/lib/server/pipelines/boot/paramsSlotWiring.test.ts > the check fails when a slot goes unwired > names the node when `params: slot.params()` is removed
+AssertionError: expected [ …(3) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    "core:spec/story-respond node \"gather.history.read\" slot \"params\"",
++   "core:spec/speak-message node \"spoken.words.speak\" slot \"connection\"",
++   "core:spec/speak-message node \"spoken.words.speak\" slot \"sampling\"",
+  ]
+
+ ❯ src/lib/server/pipelines/boot/paramsSlotWiring.test.ts:600:5
+    598|   expect(
+    599|    broken.findings.filter((f) => !LEDGER.has(f.key)).map((f) => f.key)
+    600|   ).toEqual([
+       |     ^
+    601|    'core:spec/story-respond node "gather.history.read" slot "params"'
+    602|   ])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  |int| src/lib/server/pipelines/boot/contentAddressing.int.test.ts > specs: an edit under an unchanged semver publishes > lands as a new version row and moves the active pointer
+ FAIL  |int| src/lib/server/pipelines/boot/contentAddressing.int.test.ts > specs: an edit under an unchanged semver publishes > re-saving the same document is idempotent
+ FAIL  |int| src/lib/server/pipelines/boot/contentAddressing.int.test.ts > a boot brings every shipped slug onto this build's declaration > republishes tampered rows and archives what they held
+TransactionDeadlockError: a statement was executed on the OUTER database handle while a transaction is open on it — on PGlite that waits on the transaction's own mutex forever. Use the transaction's `tx` handle for every query inside it (and pass `tx` to every helper it calls), or run this after the transaction returns.
+The query was issued at:
+    at refuse (/home/jody/github/serene-pub/src/lib/server/db/transactionGuard.ts:123:19)
+    at pe.client.exec (/home/jody/github/serene-pub/src/lib/server/db/transactionGuard.ts:174:3)
+    at pe.qe (file:///home/jody/github/serene-pub/node_modules/@electric-sql/pglite/dist/index.js:3:244021)
+    at openDatabase (/home/jody/github/serene-pub/src/lib/server/db/index.ts:476:3)
+    at runInitialisation (/home/jody/github/serene-pub/src/lib/server/db/index.ts:573:17)
+    at initialiseDatabase (/home/jody/github/serene-pub/src/lib/server/db/index.ts:541:3)
+The transaction was opened at:
+    at PgliteSession.transaction (file:///home/jody/github/serene-pub/node_modules/drizzle-orm/pglite/session.js:115:24)
+    at PgliteDatabase.transaction (file:///home/jody/github/serene-pub/node_modules/drizzle-orm/pg-core/db.js:290:25)
+    at saveDocument (/home/jody/github/serene-pub/src/lib/server/pipelines/boot/store.ts:100:25)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at /home/jody/github/serene-pub/src/lib/server/pipelines/boot/contentAddressing.int.test.ts:227:18
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+ ❯ refuse src/lib/server/db/transactionGuard.ts:123:19
+    121|   const opened = context.getStore()
+    122|   if (!opened?.open) return
+    123|   const message = sentence(what, opened)
+       |                   ^
+    124|   if (mode === "throw") throw new TransactionDeadlockError(message)
+    125|   console.error(`[db] ${message}`)
+ ❯ pe.client.exec src/lib/server/db/transactionGuard.ts:174:3
+ ❯ pe.qe node_modules/@electric-sql/pglite/src/pglite.ts:437:15
+ ❯ openDatabase src/lib/server/db/index.ts:476:3
+ ❯ runInitialisation src/lib/server/db/index.ts:573:17
+ ❯ initialiseDatabase src/lib/server/db/index.ts:541:3
+ ❯ PgliteSession.transaction node_modules/src/pglite/session.ts:174:39
+ ❯ PgliteDatabase.transaction node_modules/src/pg-core/db.ts:640:22
+ ❯ saveDocument src/lib/server/pipelines/boot/store.ts:100:25
+ ❯ src/lib/server/pipelines/boot/contentAddressing.int.test.ts:227:18
+ ❯ refuse src/lib/server/db/transactionGuard.ts:124:31
+ ❯ pe.client.exec src/lib/server/db/transactionGuard.ts:174:3
+ ❯ pe.qe node_modules/@electric-sql/pglite/src/pglite.ts:437:15
+ ❯ openDatabase src/lib/server/db/index.ts:476:3
+ ❯ runInitialisation src/lib/server/db/index.ts:573:17
+ ❯ initialiseDatabase src/lib/server/db/index.ts:541:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  |int| src/lib/server/pipelines/boot/contentAddressing.int.test.ts > specs: an edit under an unchanged semver publishes > retires the version it moved off, so one row per slug is published
+AssertionError: expected [ { id: 2, semver: '1.0.0', …(2) } ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/lib/server/pipelines/boot/contentAddressing.int.test.ts:243:16
+    241|  it("retires the version it moved off, so one row per slug is publishe…
+    242|   const rows = await versionsOf("chariot.demo:reply")
+    243|   expect(rows).toHaveLength(2)
+       |                ^
+    244|   expect(rows.map((r) => r.status)).toEqual(["retired", "published"])
+    245|   // Every reader asking for `status = 'published'` still gets one row.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  |int| src/lib/server/pipelines/boot/lorebookTriggerControls.int.test.ts > the narrator's lore node after the change > declares none of the four controls nothing read
+AssertionError: expected [ 'admitThreshold', …(16) ] to deeply equal [ 'admitThreshold', …(15) ]
+
+- Expected
++ Received
+
+@@ -5,10 +5,11 @@
+    "characterLoreShare",
+    "guaranteedMessages",
+    "historyMaxEntries",
+    "historyPriority",
+    "historyShare",
++   "knownToSpeaker",
+    "lexicalScoring",
+    "maxRecursionDepth",
+    "scanDepth",
+    "titleWeight",
+    "trigramFolding",
+
+ ❯ src/lib/server/pipelines/boot/lorebookTriggerControls.int.test.ts:88:29
+     86|   // `retrievalParamsFrom`, and `loreLexicalQuality.int.test.ts` is wh…
+     87|   // proves each one changes what a run retrieves.
+     88|   expect([...paths].sort()).toEqual([
+       |                             ^
+     89|    "admitThreshold",
+     90|    // The three bands' intents (R-7 P5; U3b review W1), namespaced
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  |int| src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts > the four retrieval query types after the cull > keeps exactly the controls that are read, and no more — declared ONCE, on the owner lane
+AssertionError: expected [ 'admitThreshold', …(10) ] to deeply equal [ 'admitThreshold', …(9) ]
+
+- Expected
++ Received
+
+@@ -1,8 +1,9 @@
+  [
+    "admitThreshold",
+    "guaranteedMessages",
++   "knownToSpeaker",
+    "lexicalScoring",
+    "maxEntries",
+    "maxRecursionDepth",
+    "priority",
+    "scanDepth",
+
+ ❯ src/lib/server/pipelines/boot/retrievalModeCull.int.test.ts:162:57
+    160|   // carries its own three alone (R-7 P5 — the shared half is the
+    161|   // owner's, the per-source half is each lane's).
+    162|   expect(await declaredParams("core:query/world-lore")).toEqual(
+       |                                                         ^
+    163|    [...LORE_PARAMS, ...LANE_OWN_PARAMS].sort()
+    164|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  |int| src/lib/server/pipelines/boot/specSlugRename.int.test.ts > an install an earlier build left > boots onto the new ids, on the same rows, with nothing seeded twice
+AssertionError: expected [] to deeply equal [ [ 3, 'contextBudget', 8.05 ] ]
+
+- Expected
++ Received
+
+- [
+-   [
+-     3,
+-     "contextBudget",
+-     8.05,
+-   ],
+- ]
++ []
+
+ ❯ src/lib/server/pipelines/boot/specSlugRename.int.test.ts:569:5
+    567|      .where(eq(schema.pipelineNodeOverrides.scopeId, sessionId))
+    568|    ).map((o) => [o.specId, o.nodeKey, o.value])
+    569|   ).toEqual([[respond, param.nodeKey, param.value + 1]])
+       |     ^
+    570|   expect(
+    571|    (
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+
+ Test Files  6 failed | 108 passed (114)
+      Tests  10 failed | 1024 passed (1034)
+   Start at  18:58:16
+   Duration  208.02s (transform 11.04s, setup 607ms, import 184.05s, tests 427.72s, environment 25ms)
+

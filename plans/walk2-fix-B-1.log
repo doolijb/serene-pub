@@ -1,0 +1,43 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/server/scenes/liveScenes.castMembers.int.test.ts > readCastProposal — a seat is keyed by its member (S4) > flip on: a carded seat who is also named shows once, by its card
+[cast] cast member 8 has no character version at all; it is left out
+
+ ❯ |int| src/lib/server/scenes/liveScenes.castMembers.int.test.ts (7 tests | 1 failed) 2642ms
+     × flip on: a carded seat who is also named shows once, by its card 41ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/scenes/liveScenes.castMembers.int.test.ts > readCastProposal — a seat is keyed by its member (S4) > flip on: a carded seat who is also named shows once, by its card
+AssertionError: expected [ 'cast_member:8' ] to deeply equal [ 'character:6' ]
+
+- Expected
++ Received
+
+  [
+-   "character:6",
++   "cast_member:8",
+  ]
+
+ ❯ src/lib/server/scenes/liveScenes.castMembers.int.test.ts:386:53
+    384|    } as any)
+    385|    const proposal = await readCastProposal(db(), scene as any)
+    386|    expect(proposal!.participants.map((p) => p.key)).toEqual([
+       |                                                     ^
+    387|     `character:${card.id}`
+    388|    ])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 34 passed (35)
+   Start at  17:47:22
+   Duration  9.99s (transform 4.61s, setup 23ms, import 3.56s, tests 10.74s, environment 0ms)
+

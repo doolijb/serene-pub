@@ -1,0 +1,74 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/pipelines/runtime/host.historyWrites.int.test.ts (20 tests | 2 failed) 4403ms
+     × a month or a day without a year is refused, and nothing is written 17ms
+     × moves its date through the socket's date checks, and refuses a date another entry holds 60ms
+ ❯ |int| src/lib/server/state/ownNotesLine.int.test.ts (15 tests | 1 failed) 3182ms
+     × with no clock a cast version on main is undated 47ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/state/ownNotesLine.int.test.ts > a session on its notes' main writes exactly as before > with no clock a cast version on main is undated
+AssertionError: expected 15 to be null
+
+- Expected:
+null
+
++ Received:
+15
+
+ ❯ src/lib/server/state/ownNotesLine.int.test.ts:445:21
+    443|    const row = await versionRow(version.id)
+    444|    expect(row.branchId).toBeNull()
+    445|    expect(row.year).toBeNull()
+       |                     ^
+    446|   },
+    447|   T
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.historyWrites.int.test.ts > create-lore-entry with the history entry type (a session whose scenes do not end by themselves) > a month or a day without a year is refused, and nothing is written
+AssertionError: expected [Function] to throw error matching /a history date needs a year/ but got 'file: the fields do not fit core:entr…'
+
+- Expected:
+/a history date needs a year/
+
++ Received:
+"file: the fields do not fit core:entry/history — 'year' is required and not set (set it in plugin settings — the plugin stays installed and listed until then, it is not broken)."
+
+ ❯ src/lib/server/pipelines/runtime/host.historyWrites.int.test.ts:209:3
+    207|   await expect(
+    208|    (await w.host()).commit!({ content: "Rain.", params: HISTORY, field…
+    209|   ).rejects.toThrow(/a history date needs a year/)
+       |   ^
+    210|   expect(await rows(w.book.id)).toHaveLength(1)
+    211|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.historyWrites.int.test.ts > under Full, a change to an attached lorebook's history entry is written in place > moves its date through the socket's date checks, and refuses a date another entry holds
+Error: change: 'entry 18' keeps its date in the lorebook, and a session's change cannot move it — change it in the lorebook.
+ ❯ version src/lib/server/pipelines/runtime/host.ts:498:12
+    496|     if (!kept.length) return false
+    497|     if (kept.some((k) => NEVER_AMENDED.has(k)))
+    498|      throw new HostScopeError(neverAmendedSentence(nodeKey, stored))
+       |            ^
+    499|     const date = writtenDate.date
+    500|     if (await beginningRefusal(tx, lorebookId, stored.id, date))
+ ❯ src/lib/server/db/transactionGuard.ts:144:14
+ ❯ node_modules/@electric-sql/pglite/src/base.ts:430:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 4 passed (6)
+      Tests  3 failed | 93 passed (96)
+   Start at  19:47:35
+   Duration  7.22s (transform 3.30s, setup 49ms, import 3.63s, tests 16.82s, environment 1ms)
+

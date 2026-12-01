@@ -153,6 +153,8 @@ const step = (over: Record<string, unknown> = {}) => ({
 	picks: [pick()],
 	...over
 })
+const ownerAnswer = (ownerSlug: string | null, suggested: string | null) =>
+	client.dispatch("systemSettings:getOwnerSlug", { ownerSlug, suggested })
 const answer = (view: Sockets.Pipelines.NamespaceDetail, steps: unknown[]) =>
 	client.dispatch("pipelines:leftoverPicks", { slug: view.slug, steps })
 
@@ -281,12 +283,14 @@ describe("the layout row", () => {
 
 	test("a no-reference refusal shows its words and an Owner slug field; sending again carries ownerSlug", async () => {
 		const view = await open()
+		ownerAnswer(null, null)
+		await settle()
 		answer(view, [step()])
 		await settle()
 		buttons("Move into the template")[0]!.click()
 		await settle()
 		const words =
-			"‘JSON’ has no reference yet, and a template names a layout by its reference. Say whose name to file it under (your owner name, for example 'acme') and it will be given one."
+			"‘JSON’ has no reference yet, and a template names a layout by its reference. Say whose name to file it under (your owner slug, for example 'acme') and it will be given one."
 		// Another view's refusal (another session) is not ours.
 		client.dispatch("pipelines:moveLeftoversIntoTemplate:error", {
 			slug: view.slug,
@@ -304,10 +308,13 @@ describe("the layout row", () => {
 		await settle()
 		expect(text()).toContain("has no reference yet")
 		const input = host.querySelector<HTMLInputElement>(
-			'input[placeholder="acme"]'
+			'input[placeholder="acme.lab"]'
 		)!
 		expect(input).not.toBeNull()
 		expect(input.closest("label")?.textContent).toContain("Owner slug")
+		expect(input.closest("label")?.textContent).toContain(
+			"Asked once and stored for the whole pub: every id made here is named under it."
+		)
 		const again = () => {
 			const b = buttons("Move into the template")
 			b[b.length - 1]!.click()
@@ -320,7 +327,7 @@ describe("the layout row", () => {
 		// Nothing typed or pressed: no problem shown yet.
 		expect(host.querySelector("[id^=owner-slug-problem]")).toBeNull()
 		await type("core")
-		expect(text()).toContain("core is Serene Pub's own")
+		expect(text()).toContain("'core' is Serene Pub's own name")
 		expect(input.getAttribute("aria-describedby")).toBe(
 			host.querySelector("[id^=owner-slug-problem]")!.id
 		)
@@ -365,7 +372,107 @@ describe("the layout row", () => {
 		})
 		await settle()
 		expect(text()).toContain("That could not be moved.")
-		expect(host.querySelector('input[placeholder="acme"]')).toBeNull()
+		expect(host.querySelector('input[placeholder="acme.lab"]')).toBeNull()
+	})
+
+	const OWNER_SENTENCES = [
+		"An owner slug is needed — every id you make lives under it.",
+		"'core' is Serene Pub's own name — choose an owner slug of your own.",
+		"The owner slug takes lowercase letters and digits, joined by single dots or hyphens.",
+		"'authored' is reserved for authored components — choose another owner slug.",
+		"'acme' is an installed plugin's name — a variable layout made here needs an owner slug no plugin uses.",
+		"This pub's owner slug is 'acme.lab': everything made here is named under it. Reopen this form to use it."
+	]
+	const ownerField = () =>
+		host.querySelector<HTMLInputElement>('input[placeholder="acme.lab"]')
+
+	test("a set pub shows its owner slug as a line, no field, and Move sends none", async () => {
+		const view = await open()
+		ownerAnswer("acme.lab", null)
+		answer(view, [step()])
+		await settle()
+		const line = host.querySelector("[data-owner-slug-line]")!
+		expect(line.textContent).toContain("acme.lab")
+		expect(line.querySelector("a")!.getAttribute("href")).toBe("/admin/general")
+		expect(ownerField()).toBeNull()
+		buttons("Move into the template")[0]!.click()
+		await settle()
+		expect(emitted("pipelines:moveLeftoversIntoTemplate")[0]!.payload).not.toHaveProperty(
+			"ownerSlug"
+		)
+	})
+
+	test("an unset pub's owner field is prefilled from the suggestion, or empty with none", async () => {
+		for (const [suggested, expected] of [
+			["acme", "acme"],
+			[null, ""]
+		] as const) {
+			const view = await open()
+			ownerAnswer(null, suggested)
+			answer(view, [step()])
+			await settle()
+			buttons("Move into the template")[0]!.click()
+			await settle()
+			client.dispatch("pipelines:moveLeftoversIntoTemplate:error", {
+				slug: view.slug,
+				code: "needs-owner-slug",
+				error: "‘JSON’ has no reference yet."
+			})
+			await settle()
+			expect(ownerField()!.value).toBe(expected)
+			unmount(app!)
+			app = null
+			host.innerHTML = ""
+		}
+	})
+
+	test("every owner-slug refusal asks for the field while the pub has none; a stored-slug one re-reads it; a name refusal does not", async () => {
+		for (const sentence of OWNER_SENTENCES) {
+			const view = await open()
+			ownerAnswer(null, "acme")
+			answer(view, [step()])
+			await settle()
+			buttons("Move into the template")[0]!.click()
+			await settle()
+			client.dispatch("pipelines:moveLeftoversIntoTemplate:error", {
+				slug: view.slug,
+				error: sentence
+			})
+			await settle()
+			expect(ownerField(), sentence).not.toBeNull()
+			unmount(app!)
+			app = null
+			host.innerHTML = ""
+		}
+		const view = await open()
+		ownerAnswer(null, "acme")
+		answer(view, [step()])
+		await settle()
+		buttons("Move into the template")[0]!.click()
+		await settle()
+		const asks = () => emitted("systemSettings:getOwnerSlug").length
+		const before = asks()
+		client.dispatch("pipelines:moveLeftoversIntoTemplate:error", {
+			slug: view.slug,
+			error: OWNER_SENTENCES[5]
+		})
+		await settle()
+		expect(asks()).toBeGreaterThan(before)
+		unmount(app!)
+		app = null
+		host.innerHTML = ""
+		const again = await open()
+		ownerAnswer(null, "acme")
+		answer(again, [step()])
+		await settle()
+		buttons("Move into the template")[0]!.click()
+		await settle()
+		client.dispatch("pipelines:moveLeftoversIntoTemplate:error", {
+			slug: again.slug,
+			error: "That could not be moved."
+		})
+		await settle()
+		expect(ownerField()).toBeNull()
 	})
 
 	test("a move that kept entries shows each why, and re-reads the view", async () => {

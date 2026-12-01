@@ -1,0 +1,26 @@
+src/lib/client/lorebooks/knowledge/bookKnowledge.dom.test.svelte.ts(70,21): error TS2322: Type '{ castMemberId: number; name: string; entryId: number; known: boolean; winner: Sockets.EntryKnowledge.Winner | null; hand: Sockets.EntryKnowledge.Hand | null; overruled?: Sockets.EntryKnowledge.Winner | ... 1 more ... | undefined; placeEntry: boolean; }' is not assignable to type 'Row'.
+  Types of property 'overruled' are incompatible.
+    Type 'Winner | null | undefined' is not assignable to type 'Winner | null'.
+      Type 'undefined' is not assignable to type 'Winner | null'.
+src/lib/client/lorebooks/knowledge/knownByList.dom.test.svelte.ts(27,2): error TS2322: Type '{ castMemberId: number; name: string; entryId: number; known: boolean; winner: Sockets.EntryKnowledge.Winner | null; hand: Sockets.EntryKnowledge.Hand | null; overruled?: Sockets.EntryKnowledge.Winner | ... 1 more ... | undefined; placeEntry: boolean; }' is not assignable to type 'Row'.
+  Types of property 'overruled' are incompatible.
+    Type 'Winner | null | undefined' is not assignable to type 'Winner | null'.
+      Type 'undefined' is not assignable to type 'Winner | null'.
+src/lib/client/lorebooks/knowledge/knownByTab.dom.test.svelte.ts(83,2): error TS2322: Type '{ castMemberId: number; name: string; entryId: number; known: boolean; winner: Sockets.EntryKnowledge.Winner | null; hand: Sockets.EntryKnowledge.Hand | null; overruled?: Sockets.EntryKnowledge.Winner | ... 1 more ... | undefined; placeEntry: boolean; }' is not assignable to type 'Row'.
+  Types of property 'overruled' are incompatible.
+    Type 'Winner | null | undefined' is not assignable to type 'Winner | null'.
+      Type 'undefined' is not assignable to type 'Winner | null'.
+src/lib/client/lorebooks/knowledge/knownByWords.test.ts(10,2): error TS2322: Type '{ castMemberId: number; name: string; entryId: number; known: boolean; winner: Sockets.EntryKnowledge.Winner | null; hand: Sockets.EntryKnowledge.Hand | null; overruled?: Sockets.EntryKnowledge.Winner | ... 1 more ... | undefined; placeEntry: boolean; }' is not assignable to type 'Row'.
+  Types of property 'overruled' are incompatible.
+    Type 'Winner | null | undefined' is not assignable to type 'Winner | null'.
+      Type 'undefined' is not assignable to type 'Winner | null'.
+src/lib/client/lorebooks/knowledge/knowsPool.dom.test.svelte.ts(26,65): error TS2322: Type '{ castMemberId: number; name: string; entryId: number; known: boolean; winner: Sockets.EntryKnowledge.Winner | null; hand: Sockets.EntryKnowledge.Hand | null; overruled?: Sockets.EntryKnowledge.Winner | ... 1 more ... | undefined; placeEntry: boolean; }' is not assignable to type 'Row'.
+  Types of property 'overruled' are incompatible.
+    Type 'Winner | null | undefined' is not assignable to type 'Winner | null'.
+      Type 'undefined' is not assignable to type 'Winner | null'.
+src/lib/client/lorebooks/knowledge/knowsPool.test.ts(7,65): error TS2322: Type '{ castMemberId: number; name: string; entryId: number; known: boolean; winner: Sockets.EntryKnowledge.Winner | null; hand: Sockets.EntryKnowledge.Hand | null; overruled?: Sockets.EntryKnowledge.Winner | ... 1 more ... | undefined; placeEntry: boolean; }' is not assignable to type 'Row'.
+  Types of property 'overruled' are incompatible.
+    Type 'Winner | null | undefined' is not assignable to type 'Winner | null'.
+      Type 'undefined' is not assignable to type 'Winner | null'.
+src/lib/server/lorebooks/entryKnowledge.ts(770,13): error TS2345: Argument of type '{ castMemberId: number; name: string; entryId: number; known: boolean; winner: { tieId: number; kind: "was_told" | "knows" | "has_been_there" | "kept_from" | null; relationshipType: string; hand: boolean; date: { ...; } | null; } | null; hand: "knows" | ... 1 more ... | null; placeEntry: boolean; }' is not assignable to parameter of type 'Row'.
+  Property 'overruled' is missing in type '{ castMemberId: number; name: string; entryId: number; known: boolean; winner: { tieId: number; kind: "was_told" | "knows" | "has_been_there" | "kept_from" | null; relationshipType: string; hand: boolean; date: { ...; } | null; } | null; hand: "knows" | ... 1 more ... | null; placeEntry: boolean; }' but required in type 'Row'.

@@ -568,6 +568,26 @@ describe("the management view is admin-only", () => {
 		expect(res.spec.versions[0].canonicalHash).toBeTruthy()
 		expect(res.spec.versions[0].nodeCount).toBeGreaterThan(0)
 	})
+
+	test("the page's name reads in words when the stored name is the id's last segment", async () => {
+		const { pipelinesDetail } = await import("./pipelines")
+		const [row] = await testDb
+			.select()
+			.from(schema.pipelineSpecs)
+			.where(eq(schema.pipelineSpecs.slug, STORY_RESPOND_SPEC_ID))
+		const tail = STORY_RESPOND_SPEC_ID.split("/").pop()!
+		await testDb.update(schema.pipelineSpecs).set({ name: tail }).where(eq(schema.pipelineSpecs.id, row.id))
+		try {
+			const res: any = await pipelinesDetail.handler(
+				socketFor(admin.id, true),
+				{ slug: STORY_RESPOND_SPEC_ID },
+				noopEmit
+			)
+			expect(res.spec.name).toBe(tail.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()))
+		} finally {
+			await testDb.update(schema.pipelineSpecs).set({ name: row.name }).where(eq(schema.pipelineSpecs.id, row.id))
+		}
+	})
 })
 
 describe("run receipts are an administrator's (R55)", () => {

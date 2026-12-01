@@ -1,0 +1,38 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts (13 tests | 1 failed) 466ms
+     × a pipeline setting saved in the settings rows makes each Pipelines card re-read its view 48ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts > Edit Session — advanced controls on the Settings tab > a pipeline setting saved in the settings rows makes each Pipelines card re-read its view
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:404:120
+    402|   const req = emitted.filter(([e]) => e === "sessions:updateSetting").…
+    403|   deliver("sessions:updateSetting", { requestId: req.requestId, form })
+    404|   expect(emitted.slice(before).filter(([e, d]) => e === "pipelines:get…
+       |                                                                                                                        ^
+    405|  })
+    406|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 16 passed (17)
+   Start at  10:33:57
+   Duration  8.85s (transform 11.19s, setup 30ms, import 15.58s, tests 543ms, environment 225ms)
+

@@ -11,6 +11,35 @@ detached, output in `<dataDir>/logs/server.log`), shows the tray, opens the clie
 or browser), and applies a staged update when Node exits with `APPLY` + `READY.json` in the update
 staging dir. Quit = `POST /api/launcher/shutdown`; it never SIGKILLs Node.
 
+Start-up status: on every plain start, tray **Start**/**Restart** and the exit-76 restart the client opens
+once, at the server's first health answer (the server then serves its start-up status page at `/`, which
+refreshes into the app); an in-app update start and an attach keep `openAfter`'s 8 s grace. The tray status
+line follows health's `startupStep` (*Starting: ‹label›*, the engine step's `detail` in the tooltip;
+plain *Starting…* from a server that sends none) and `attention` (*Needs attention: the database move
+stopped*). During the start gate the status line is fed by `GateOptions.OnHealth` (no second request
+stream); after it, `supervisor.watchHealth` asks health every 500 ms while starting and every 5 s while
+ready (loopback, one short request at a time, nothing while stopped or updating), and applies an answer only
+to the process still owned and only to a line health owns. **Show progress** (tray) is offered only while
+starting and while an update is gated (`Status.CanRollBack`, set by the machine's `update.Gating` notice, never
+by comparing text). `tray.Publish` keeps the latest status for a tray that comes up late; the tooltip is cut to
+Windows' 127 UTF-16 units.
+
+Update start and roll back: the update machine's gate feeds `GateOptions.OnHealth` into
+`supervisor.onUpdateHealth`, which (1) names the step on the status line while Roll back now is offered
+(*Finishing update: ‹step›*) and (2) opens the default client at the first answer **only** when
+`openAtUpdateStart` says the person has none: `apply()` closed at least one launcher window, or the old
+server's last known `clients` was 0, and the launcher is not about to replace itself
+(`Machine.WillHandOver`, known before the spawn: the new launcher's attach `openAfter` opens it then).
+Otherwise `openAfter` (8 s grace) runs after ready, since the tab that started the update reconnects by
+itself. A client opened at the first answer skips `openAfter`; after a roll back that closed it
+(`modeAfterUpdateAttempt`) the old app opens one at its first answer. `rollback()` says why
+(*Rolling back: closing the window…*) and closes the launcher's windows before it moves the swap unit, spends
+APPLY, then journals the phase `rolling-back` before its first move. A move that fails leaves `previous/`,
+the journal and the swap unit as they are, returns `ActRollbackPending` (status line = `Result.Text`, nothing
+started) and the next start (`resume`) finishes both moves and never starts the new version. A launcher that
+does not know `rolling-back` deletes SWAP.json and applies nothing (APPLY is already gone): it deletes no file,
+but it starts whatever the app folder holds.
+
 ## Layout
 
 | Path | What |

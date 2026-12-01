@@ -1,5 +1,6 @@
 import * as dbConfig from "./drizzle.config"
 import { PGlite } from "@electric-sql/pglite"
+import { engine18OpenOptions } from "./engineConversion/engines"
 
 const GLOBAL_PGLITE_KEY = Symbol.for("serene-pub.db")
 
@@ -22,7 +23,7 @@ export async function startPg(): Promise<{
 		}
 
 		// Create the PGlite instance
-		const pglite = new PGlite(dbConfig.dbPath)
+		const pglite = new PGlite(dbConfig.dbPath, engine18OpenOptions())
 
 		// Check if this is the first initialization
 		// PGlite creates the database file automatically, so we check if it's new

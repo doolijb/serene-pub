@@ -86,13 +86,18 @@ const norm = (t: string | null | undefined) => (t ?? "").replace(/\s+/g, " ")
 const BODY = () => norm(document.body.textContent)
 
 /** Session owned by user 1; viewer 2 is a guest. Kit is the guest's card, Orla is user 3's; Pip is user 3's persona; seat 13 (Cy) is the guest's, seat 12 (Bo) user 3's. */
-async function openForm(viewerId: number, initialTab?: "settings") {
+async function openForm(
+	viewerId: number,
+	initialTab?: "settings",
+	isAdmin = false,
+	messagingEnabled = true
+) {
 	app = mount(EditSessionForm, {
 		target: document.body,
 		props: { editSessionId: 7, showEditSessionForm: true, initialTab },
 		context: new Map<string, unknown>([
-			["userCtx", { user: { id: viewerId, isAdmin: false } }],
-			["systemSettingsCtx", { settings: { isAccountsEnabled: true } }]
+			["userCtx", { user: { id: viewerId, isAdmin } }],
+			["systemSettingsCtx", { settings: { isAccountsEnabled: true, messagingEnabled } }]
 		])
 	})
 	flushSync()
@@ -253,16 +258,37 @@ describe("Edit Session — a guest has the participants view and nothing else", 
 		expect(BODY()).toContain("Kit Your character")
 	})
 
-	test("a guest's form never asks users:list; the owner's does", async () => {
+	const asksUsersList = () => emitted.filter(([e]) => e === "users:list")
+	const addGuestsButton = () =>
+		[...document.querySelectorAll("button")].find((b) =>
+			b.textContent?.includes("Add guests")
+		)
+
+	test("a guest's form never asks users:list", async () => {
 		await openForm(2)
-		expect(emitted.filter(([e]) => e === "users:list")).toHaveLength(0)
-		unmount(app!)
-		app = null
-		listeners.clear()
-		emitted.length = 0
-		document.body.innerHTML = ""
+		expect(asksUsersList()).toHaveLength(0)
+	})
+
+	const asksPeople = () => emitted.filter(([e]) => e === "conversations:people")
+
+	test("a member who owns the session, Messages on, sees Add guests and picks from conversations:people, never users:list", async () => {
 		await openForm(1)
-		expect(emitted.filter(([e]) => e === "users:list").length).toBeGreaterThan(0)
+		expect(addGuestsButton()).toBeDefined()
+		expect(asksUsersList()).toHaveLength(0)
+		expect(asksPeople().length).toBeGreaterThan(0)
+	})
+
+	test("a member who owns the session, Messages off, sees no Add guests and asks for no roster", async () => {
+		await openForm(1, undefined, false, false)
+		expect(addGuestsButton()).toBeUndefined()
+		expect(asksUsersList()).toHaveLength(0)
+		expect(asksPeople()).toHaveLength(0)
+	})
+
+	test("an administrator who owns the session asks users:list and sees Add guests, Messages on or off", async () => {
+		await openForm(1, undefined, true, false)
+		expect(asksUsersList().length).toBeGreaterThan(0)
+		expect(addGuestsButton()).toBeDefined()
 	})
 
 	test("an opener naming Settings still lands on the participants content", async () => {
@@ -322,7 +348,7 @@ describe("Edit Session — the owner's form is unchanged", () => {
 	})
 
 	test("every tab, the Name field and Add guests", async () => {
-		await openForm(1)
+		await openForm(1, undefined, true)
 		const tabs = [...document.querySelectorAll('[role="tab"]')].map((t) =>
 			norm(t.textContent).trim()
 		)

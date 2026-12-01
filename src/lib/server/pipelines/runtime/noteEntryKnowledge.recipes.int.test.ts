@@ -318,7 +318,7 @@ async function world(kind: Kind, genreId?: string) {
 			isGroup: true,
 			name: `Run ${suffix}`,
 			lorebookId: book!.id,
-			...(fork ? { lorebookBranchId: fork.id, lineOnFirstWrite: true } : {}),
+			...(fork ? { lorebookBranchId: fork.id, lineOnFirstWrite: true, storyClockYear: 9 } : {}),
 			...(genreId ? { genreId } : {})
 		} as never)
 		.returning()

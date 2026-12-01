@@ -98,6 +98,7 @@ import {
 	type SceneBoundaryDeps
 } from "./sceneBoundaries"
 import { answerSwitchPersona, type SwitchPersonaDeps } from "./switchPersona"
+import { answerWriteAs, type WriteAsDeps } from "./writeAs"
 import { answerViewAvatar } from "./viewAvatar"
 import { answerViewImage, type ViewImageDeps } from "./viewImage"
 import {
@@ -276,6 +277,7 @@ export interface WidgetRequestDeps {
 	channels(): SendDeps["channels"]
 	setChannel: SendDeps["setChannel"]
 	switchPersona: SwitchPersonaDeps["switchPersona"]
+	writeAs: WriteAsDeps["writeAs"]
 	send: SendDeps["send"]
 	composerTray(): AttachmentRequestDeps
 	fireTurn: FireTurnDeps["fireTurn"]
@@ -493,6 +495,9 @@ export const WIDGET_REQUEST_ANSWERS: {
 	},
 	"switch-persona": (p, _from, d) => {
 		answerSwitchPersona(p, d)
+	},
+	"write-as": (p, _from, d) => {
+		answerWriteAs(p, d)
 	},
 	"add-persona": (p, _from, d) => {
 		answerAddPersona(p, d)

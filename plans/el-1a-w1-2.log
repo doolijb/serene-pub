@@ -1,0 +1,268 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > export, then import as a new book
+
+=== export -> import as a new book: 75 difference(s) ===
+lorebooks @book: coverMediaId a="file:50ec5226eb3c" b=null
+lorebooks @book: loreWriteMode a="review" b="full"
+lorebooks @book: kind a="starter_kit" b="book"
+lorebooks @book: annex a={"tavern-rumours":{"heard":2}} b={}
+lorebooks @book: annexAudiences a={"tavern-rumours":{"heard":["Maren"]}} b={}
+lorebooks @book: annexVersions a={"tavern-rumours":3} b={}
+lorebook_branches @branch:North road: missing in b
+lorebook_branches @branch:Ambush: missing in b
+lorebook_bindings @member:Maren: aliases a=["the smith","Maren"] b=["Maren"]
+lorebook_bindings @member:Maren: description a="Broad-shouldered, soot to the elbow." b=null
+lorebook_bindings @member:Maren: personality a="Gruff and kind." b=null
+lorebook_bindings @member:Maren: scenario a="Hammers out the king's orders." b=null
+lorebook_bindings @member:Maren: retold a={"description":true,"personality":true,"scenario":true} b={}
+lorebook_bindings @member:Hooded figure: castMemberLock a=true b=false
+lorebook_bindings @member:The Crow: missing in b
+lorebook_bindings @member:Rook: extra in b
+lorebook_entries @entry:core:entry/world-lore:Ambush camp@North road: missing in b
+lorebook_entries @entry:core:entry/history:The road splits and the king r@North road: missing in b
+lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: entryLock a=true b=false
+lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: position a=5 b=4
+lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: derivedFrom a={"compendium":"test:compendium/rumours@1","piece":"dragon","version":"1.0"} b=null
+lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: extraJson a={"note":"heard at the tavern"} b={"note":"heard at the tavern","selectiveLogic":3}
+lorebook_entries @entry:core:entry/history:@main: extra in b
+lorebook_entry_vectors @vector:entry:core:entry/world-lore:Dragon rumour@main/core:vec/default@1#0: missing in b
+lorebook_entry_vectors @vector:entry:core:entry/world-lore:Dragon rumour@main/core:vec/default@1#1: missing in b
+entry_annotations @annotation:entry:core:entry/world-lore:Dragon rumour@main/entry:entry:core:entry/location:The Tavern@main/Tavern: missing in b
+entry_annotations @annotation:entry:core:entry/world-lore:Dragon rumour@main/character:3/Maren: missing in b
+entry_annotations @annotation:entry:core:entry/world-lore:Dragon rumour@main/cast_member:member:The Crow/Rook: missing in b
+lore_redlines @redline:entry:core:entry/location:The Tavern@main/save/saved by hand: missing in b
+scenes @scene:The open scene@main: historyEntryId a=null b="entry:core:entry/history:@main"
+scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null
+scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null
+scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null
+scenes @scene:The ambush@North road: missing in b
+scene_characters @sceneCast:scene:The meeting@main/member:The Crow/participant: missing in b
+scene_characters @sceneCast:scene:The ambush@North road/member:Maren/participant: missing in b
+scene_characters @sceneCast:scene:The ambush@North road/member:The Crow/participant: missing in b
+scene_characters @sceneCast:scene:The ambush@North road/member:Hooded figure/mentioned: missing in b
+scene_characters @sceneCast:scene:The meeting@main/member:Rook/participant: extra in b
+narrative_relationships @link:member:Hooded figure->member:Maren:follows@North road~entry:core:entry/history:The road splits and the king r@North road: missing in b
+narrative_relationships @link:member:Maren->member:The Crow:trusts@main~entry:core:entry/history:The city was founded on the ri@main: missing in b
+narrative_relationships @link:member:Maren->member:Rook:trusts@main~entry:core:entry/history:The city was founded on the ri@main: extra in b
+entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b
+entry_amendments @amend:entry:core:entry/world-lore:City of Ash@main#1200-3-1@North road: missing in b
+entry_amendments @amend:entry:core:entry/location:The Tavern@main#1202-3-4@main: missing in b
+cast_amendments @castAmendment:member:The Crow#1200-3-1@North road: missing in b
+character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b="user:3"
+character_versions @version:member:Maren@main#-----/p-: aliases a=["the smith","Maren"] b=["Maren"]
+character_versions @version:member:Maren@main#-----/p-: description a="Broad-shouldered, soot to the elbow." b=null
+character_versions @version:member:Maren@main#-----/p-: personality a="Gruff and kind." b=null
+character_versions @version:member:Maren@main#-----/p-: scenario a="Hammers out the king's orders." b=null
+character_versions @version:member:Maren@main#-----/p-: follows a=["exampleDialogues","greetings","faceMediaId","timbre","postHistoryInstructions","creatorNotes","strokes","likeness","extensions"] b=["description","personality","scenario","exampleDialogues","greetings","faceMediaId","timbre","postHistoryInstructions","creatorNotes","strokes","likeness","extensions"]
+character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b="user:3"
+character_versions @version:member:Maren@North road#1200-3-1/p1: missing in b
+character_versions @version:member:The Crow@main#-----/p-: missing in b
+character_versions @version:member:Maren@main#1202-1-5/p2: missing in b
+character_versions @version:member:Maren@main#1199-6-1/p1: missing in b
+character_versions @version:member:Rook@main#-----/p-: extra in b
+cast_presences @presence:member:Maren@main#1200----: missing in b
+cast_presences @presence:member:The Crow@North road#1200-2-3: missing in b
+sprite_sets @spriteSet:member:The Crow/winter: missing in b
+sprite_sets @spriteSet:member:The Crow/summer: missing in b
+sprites @sprite:spriteSet:member:The Crow/winter/joy/file:02b1a20dfc39: missing in b
+sprites @sprite:spriteSet:member:The Crow/winter/grim/file:239cc70c5976: missing in b
+sprites @sprite:spriteSet:member:The Crow/summer/joy/file:1040f6641fdb: missing in b
+cast_member_files @gallery:member:The Crow/file:0536810516de: missing in b
+cast_member_files @gallery:member:The Crow/file:a6bde98bc4ba: missing in b
+lorebook_tags @tag:fantasy: missing in b
+dismissed_duplicate_pairs @dismissed:member:Hooded figure|member:Maren: missing in b
+binding_suggestions @suggestion:open:the ferryman: missing in b
+binding_merge_logs @mergeLog:member:Hooded figure/Gone: missing in b
+attribute_configs @attribute_configs:member:The Crow/core:slot/mana@1@North road: missing in b
+attribute_values @attribute_values:member:The Crow/core:slot/mana@1@North road: missing in b
+owner_sheets @owner_sheets:member:Maren/test:sheet/round-trip@1@main: missing in b
+owner_sheets @owner_sheets:entry:core:entry/location:The Tavern@main/test:sheet/round-trip@1@main: missing in b
+
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > overwrite
+
+=== overwrite (main line, against the snapshot taken right after the export): 54 difference(s) ===
+lorebook_bindings @member:Maren: aliases a=["the smith","Maren"] b=["Maren"]
+lorebook_bindings @member:Maren: description a="Broad-shouldered, soot to the elbow." b=null
+lorebook_bindings @member:Maren: personality a="Gruff and kind." b=null
+lorebook_bindings @member:Maren: scenario a="Hammers out the king's orders." b=null
+lorebook_bindings @member:Maren: retold a={"description":true,"personality":true,"scenario":true} b={}
+lorebook_bindings @member:Hooded figure: castMemberLock a=true b=false
+lorebook_bindings @member:The Crow: missing in b
+lorebook_bindings @member:Rook: extra in b
+lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: entryLock a=true b=false
+lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: position a=5 b=4
+lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: derivedFrom a={"compendium":"test:compendium/rumours@1","piece":"dragon","version":"1.0"} b=null
+lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: extraJson a={"note":"heard at the tavern"} b={"note":"heard at the tavern","selectiveLogic":3}
+lorebook_entries @entry:core:entry/history:@main: extra in b
+lorebook_entry_vectors @vector:entry:core:entry/world-lore:Dragon rumour@main/core:vec/default@1#0: missing in b
+lorebook_entry_vectors @vector:entry:core:entry/world-lore:Dragon rumour@main/core:vec/default@1#1: missing in b
+entry_annotations @annotation:entry:core:entry/world-lore:Dragon rumour@main/entry:entry:core:entry/location:The Tavern@main/Tavern: missing in b
+entry_annotations @annotation:entry:core:entry/world-lore:Dragon rumour@main/character:5/Maren: missing in b
+entry_annotations @annotation:entry:core:entry/world-lore:Dragon rumour@main/cast_member:member:The Crow/Rook: missing in b
+lore_redlines @redline:entry:core:entry/location:The Tavern@main/save/saved by hand: missing in b
+scenes @scene:The open scene@main: historyEntryId a=null b="entry:core:entry/history:@main"
+scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null
+scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null
+scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null
+scene_characters @sceneCast:scene:The meeting@main/member:The Crow/participant: missing in b
+scene_characters @sceneCast:scene:The meeting@main/member:Rook/participant: extra in b
+narrative_relationships @link:member:Maren->member:The Crow:trusts@main~entry:core:entry/history:The city was founded on the ri@main: missing in b
+narrative_relationships @link:member:Maren->member:Rook:trusts@main~entry:core:entry/history:The city was founded on the ri@main: extra in b
+entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b
+entry_amendments @amend:entry:core:entry/location:The Tavern@main#1202-3-4@main: missing in b
+character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b="user:5"
+character_versions @version:member:Maren@main#-----/p-: aliases a=["the smith","Maren"] b=["Maren"]
+character_versions @version:member:Maren@main#-----/p-: description a="Broad-shouldered, soot to the elbow." b=null
+character_versions @version:member:Maren@main#-----/p-: personality a="Gruff and kind." b=null
+character_versions @version:member:Maren@main#-----/p-: scenario a="Hammers out the king's orders." b=null
+character_versions @version:member:Maren@main#-----/p-: follows a=["exampleDialogues","greetings","faceMediaId","timbre","postHistoryInstructions","creatorNotes","strokes","likeness","extensions"] b=["description","personality","scenario","exampleDialogues","greetings","faceMediaId","timbre","postHistoryInstructions","creatorNotes","strokes","likeness","extensions"]
+character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b="user:5"
+character_versions @version:member:The Crow@main#-----/p-: missing in b
+character_versions @version:member:Maren@main#1202-1-5/p2: missing in b
+character_versions @version:member:Maren@main#1199-6-1/p1: missing in b
+character_versions @version:member:Rook@main#-----/p-: extra in b
+cast_presences @presence:member:Maren@main#1200----: missing in b
+sprite_sets @spriteSet:member:The Crow/winter: missing in b
+sprite_sets @spriteSet:member:The Crow/summer: missing in b
+sprites @sprite:spriteSet:member:The Crow/winter/joy/file:02b1a20dfc39: missing in b
+sprites @sprite:spriteSet:member:The Crow/winter/grim/file:239cc70c5976: missing in b
+sprites @sprite:spriteSet:member:The Crow/summer/joy/file:1040f6641fdb: missing in b
+cast_member_files @gallery:member:The Crow/file:0536810516de: missing in b
+cast_member_files @gallery:member:The Crow/file:a6bde98bc4ba: missing in b
+dismissed_duplicate_pairs @dismissed:member:Hooded figure|member:Maren: missing in b
+binding_suggestions @suggestion:open:the ferryman: missing in b
+binding_merge_logs @mergeLog:member:Hooded figure/Gone: missing in b
+binding_merge_logs @mergeLog:-/Gone: extra in b
+owner_sheets @owner_sheets:member:Maren/test:sheet/round-trip@1@main: missing in b
+owner_sheets @owner_sheets:entry:core:entry/location:The Tavern@main/test:sheet/round-trip@1@main: missing in b
+
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > old file
+
+=== old file (format 2, 2026-11-16) imported by a fresh user, against a fresh base seed: 23 difference(s) ===
+lorebooks @book: coverMediaId a="file:50ec5226eb3c" b=null
+lorebooks @book: loreWriteMode a="review" b="full"
+lorebook_branches @branch:North road: missing in b
+lorebook_bindings @member:Maren: aliases a=["the smith"] b=[]
+lorebook_bindings @member:Hooded figure: castMemberLock a=true b=false
+lorebook_entries @entry:core:entry/world-lore:Ambush camp@North road: missing in b
+lorebook_entries @entry:core:entry/item:Kingsblade@main: provenance a="model" b="human"
+lorebook_entries @entry:core:entry/history:The road splits and the king r@North road: missing in b
+lorebook_entries @entry:core:entry/history:@main: extra in b
+scenes @scene:The open scene@main: historyEntryId a=null b="entry:core:entry/history:@main"
+scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null
+scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null
+scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null
+scene_characters @sceneCast:scene:The meeting@main/member:Hooded figure/mentioned: ordinal a=1 b=0
+narrative_relationships @link:member:Hooded figure->member:Maren:follows@North road~entry:core:entry/history:The road splits and the king r@North road: missing in b
+entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b
+entry_amendments @amend:entry:core:entry/world-lore:City of Ash@main#1200-3-1@North road: missing in b
+character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b="user:6"
+character_versions @version:member:Maren@main#-----/p-: aliases a=["the smith"] b=[]
+character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b="user:6"
+character_versions @version:member:Maren@North road#1200-3-1/p1: missing in b
+cast_presences @presence:member:Maren@main#1200----: missing in b
+lorebook_tags @tag:fantasy: missing in b
+
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-JbwsBC/data/serene-pub.db
+
+ ❯ |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts (9 tests | 3 failed) 3039ms
+     × export, then import as a new book 351ms
+     × overwrite 313ms
+     × old file 143ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > export, then import as a new book
+AssertionError: expected { unlisted: [ …(2) ], stale: [] } to deeply equal { unlisted: [], stale: [] }
+
+- Expected
++ Received
+
+  {
+    "stale": [],
+-   "unlisted": [],
++   "unlisted": [
++     "lorebook_bindings @member:Hooded figure: castMemberLock a=true b=false",
++     "lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: entryLock a=true b=false",
++   ],
+  }
+
+ ❯ expectOnlyAllowed src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2470:30
+    2468|   .filter((a) => !diff.some((d) => a.match.test(d)))
+    2469|   .map((a) => String(a.match))
+    2470|  expect({ unlisted, stale }).toEqual({ unlisted: [], stale: [] })
+       |                              ^
+    2471| }
+    2472|
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2803:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > overwrite
+AssertionError: expected { unlisted: [ …(2) ], stale: [] } to deeply equal { unlisted: [], stale: [] }
+
+- Expected
++ Received
+
+  {
+    "stale": [],
+-   "unlisted": [],
++   "unlisted": [
++     "lorebook_bindings @member:Hooded figure: castMemberLock a=true b=false",
++     "lorebook_entries @entry:core:entry/world-lore:Dragon rumour@main: entryLock a=true b=false",
++   ],
+  }
+
+ ❯ expectOnlyAllowed src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2470:30
+    2468|   .filter((a) => !diff.some((d) => a.match.test(d)))
+    2469|   .map((a) => String(a.match))
+    2470|  expect({ unlisted, stale }).toEqual({ unlisted: [], stale: [] })
+       |                              ^
+    2471| }
+    2472|
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2883:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > old file
+AssertionError: expected { …(2) } to deeply equal { unlisted: [], stale: [] }
+
+- Expected
++ Received
+
+  {
+    "stale": [],
+-   "unlisted": [],
++   "unlisted": [
++     "lorebook_bindings @member:Hooded figure: castMemberLock a=true b=false",
++   ],
+  }
+
+ ❯ expectOnlyAllowed src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2470:30
+    2468|   .filter((a) => !diff.some((d) => a.match.test(d)))
+    2469|   .map((a) => String(a.match))
+    2470|  expect({ unlisted, stale }).toEqual({ unlisted: [], stale: [] })
+       |                              ^
+    2471| }
+    2472|
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:2913:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 7 passed (10)
+   Start at  18:39:10
+   Duration  7.29s (transform 2.91s, setup 21ms, import 4.56s, tests 4.91s, environment 0ms)
+

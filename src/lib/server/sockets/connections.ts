@@ -836,6 +836,14 @@ export const connectionsUpdate: Handler<
 		const payloadModel =
 			"model" in editable ? (editable.model as string | null) : undefined
 		delete (updateData as any).model
+		// A different type or address is another server: the last model listing
+		// (and its error) belongs to the old one, so the stamp is cleared here
+		// and the next sync of any kind, forced or not, lists the new address.
+		if (
+			("type" in editable && editable.type !== stored?.type) ||
+			("baseUrl" in editable && editable.baseUrl !== stored?.baseUrl)
+		)
+			(updateData as any).modelsSyncedAt = null
 		// The address and the type are half of the embedding identity
 		// (`api::<baseUrl>::<model>`), so an edit to the starred connection can
 		// move the star as surely as pressing it: the consequence runs around
@@ -1137,7 +1145,12 @@ export const connectionsDelete: Handler<
 			where: (c, { eq }) => eq(c.id, params.id),
 			columns: { type: true, name: true }
 		})
-		if (doomed && onnxModalityOf(doomed.type)) {
+		// A delete that matched nothing never answers as a success.
+		if (!doomed) {
+			emitToUser("error", { error: "Connection not found." })
+			throw new Error("Connection not found.")
+		}
+		if (onnxModalityOf(doomed.type)) {
 			// No `connections:delete:error` event type exists; "error" is
 			// the one the admin check above uses.
 			const error = `"${doomed.name}" comes with Serene Pub and can't be deleted. To free space, use Delete from disk on one of its models instead.`
@@ -2510,6 +2523,76 @@ export const connectionsImportModels: Handler<
 	}
 }
 
+async function broadcastModelSync(
+	results: Sockets.Connections.SyncModels.Result[],
+	emitToUser: (event: string, data: any) => void
+) {
+	// Every open model view re-reads from this; the index re-reads from
+	// the list. Both broadcast rather than answered, because the tab that
+	// asked is not the only one showing them.
+	for (const r of results)
+		await emitToUser("connections:models", () =>
+			connectionModelsView(r.connectionId)
+		)
+	if (results.length) {
+		await emitToUser("connections:list", () => buildConnectionsList())
+		// A restated modality can leave a default unable to do its job, and
+		// an open Admin → Defaults marks it from its own list; built only
+		// while that page holds the key.
+		await emitToUser("connectionDefaults:list", () =>
+			buildConnectionDefaultsList()
+		)
+	}
+}
+
+/**
+ * A forced model sync under a per-user budget, then the broadcast every open
+ * model view, the index and Defaults read from. The one body behind
+ * `connections:syncModels` and the Overview's re-check. Returns null, having
+ * synced nothing, when the user is over that budget.
+ *
+ * Each caller names its own budget: the sidebar forces a sync after every
+ * save, and a shared budget lets one control lock another (a few saves
+ * locking Refresh, a few Overview opens refusing a save's sync). Per user, so
+ * one admin cannot spend another's.
+ */
+async function forcedModelSyncAndBroadcast(
+	budgetKey: string,
+	emitToUser: (event: string, data: any) => void,
+	run: () => Promise<Sockets.Connections.SyncModels.Result[]>
+): Promise<Sockets.Connections.SyncModels.Result[] | null> {
+	if (loginRateLimit.isRateLimited(budgetKey)) return null
+	loginRateLimit.recordFailedAttempt(budgetKey)
+	const results = await run()
+	await broadcastModelSync(results, emitToUser)
+	return results
+}
+
+/**
+ * The connections that fill a loadout, force-synced: what opening the admin
+ * Overview re-checks. A connection that does not answer is a result (its
+ * sync error), never a thrown error; over the budget does nothing.
+ */
+export async function recheckLoadoutConnections(
+	userId: number,
+	emitToUser: (event: string, data: any) => void,
+	connectionIds: number[]
+): Promise<void> {
+	if (!connectionIds.length) return
+	const budgetKey = `${userId}:admin:overviewRecheck`
+	await forcedModelSyncAndBroadcast(budgetKey, emitToUser, async () => {
+		const settled = await Promise.allSettled(
+			connectionIds.map((id) =>
+				syncConnectionModelsById(db, id, { force: true })
+			)
+		)
+		const out: Sockets.Connections.SyncModels.Result[] = []
+		for (const s of settled)
+			if (s.status === "fulfilled" && s.value) out.push(s.value.result)
+		return out
+	})
+}
+
 /**
  * Reconcile one endpoint's models — or every endpoint's — against what the
  * service lists. See `modelSync.ts` for the rule.
@@ -2538,39 +2621,25 @@ export const connectionsSyncModels: Handler<
 		}
 		if (!socket.user!.isAdmin) return fail(MODEL_DENIED)
 		const force = !!params?.force
-		if (force) {
-			// Its own budget, apart from `connections:refreshModels`: the
-			// sidebar forces a sync after every save, and sharing the refresh
-			// budget let a few saves in a row lock the Refresh button (and the
-			// other way about). Per user, so one admin cannot spend another's.
-			const rateLimitKey = `${socket.user!.id}:connections:syncModels`
-			if (loginRateLimit.isRateLimited(rateLimitKey))
-				return fail("Rate limited. Please wait a moment and try again.")
-			loginRateLimit.recordFailedAttempt(rateLimitKey)
+		const run = async () => {
+			if (params?.id != null) {
+				const one = await syncConnectionModelsById(db, params.id, {
+					force
+				})
+				return one ? [one.result] : []
+			}
+			return syncManyConnectionModels(db, { force })
 		}
-		let results: Sockets.Connections.SyncModels.Result[]
-		if (params?.id != null) {
-			const one = await syncConnectionModelsById(db, params.id, { force })
-			results = one ? [one.result] : []
-		} else {
-			results = await syncManyConnectionModels(db, { force })
-		}
-		// Every open model view re-reads from this; the index re-reads from
-		// the list. Both broadcast rather than answered, because the tab that
-		// asked is not the only one showing them.
-		for (const r of results)
-			await emitToUser("connections:models", () =>
-				connectionModelsView(r.connectionId)
-			)
-		if (results.length) {
-			await emitToUser("connections:list", () => buildConnectionsList())
-			// A restated modality can leave a default unable to do its job, and
-			// an open Admin → Defaults marks it from its own list; built only
-			// while that page holds the key.
-			await emitToUser("connectionDefaults:list", () =>
-				buildConnectionDefaultsList()
-			)
-		}
+		const results = force
+			? await forcedModelSyncAndBroadcast(
+					`${socket.user!.id}:connections:syncModels`,
+					emitToUser,
+					run
+				)
+			: await run()
+		if (!results)
+			return fail("Rate limited. Please wait a moment and try again.")
+		if (!force) await broadcastModelSync(results, emitToUser)
 		const res: Sockets.Connections.SyncModels.Response = { results }
 		emitToUser("connections:syncModels", res)
 		return res

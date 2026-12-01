@@ -1,0 +1,400 @@
+diff -r plans/fnd-2e-snap/base2/editSessionAdvanced.dom.test.svelte.ts__Edit_Session_advanced_controls_on_the_Settings_tab_flipping_the_switch_redraws_in_place_controls_appear_the_line_goes.html plans/fnd-2e-snap/step6/editSessionAdvanced.dom.test.svelte.ts__Edit_Session_advanced_controls_on_the_Settings_tab_flipping_the_switch_redraws_in_place_controls_appear_the_line_goes.html
+127c127
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionAdvanced.dom.test.svelte.ts__Edit_Session_advanced_controls_on_the_Settings_tab_guest_off_not_admin_no_session_pipelines_no_line.html plans/fnd-2e-snap/step6/editSessionAdvanced.dom.test.svelte.ts__Edit_Session_advanced_controls_on_the_Settings_tab_guest_off_not_admin_no_session_pipelines_no_line.html
+128c128
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3" disabled="">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base" disabled="">
+diff -r plans/fnd-2e-snap/base2/editSessionAdvanced.dom.test.svelte.ts__Edit_Session_advanced_controls_on_the_Settings_tab_guest_off_with_session_pipelines_one_line.html plans/fnd-2e-snap/step6/editSessionAdvanced.dom.test.svelte.ts__Edit_Session_advanced_controls_on_the_Settings_tab_guest_off_with_session_pipelines_one_line.html
+128c128
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3" disabled="">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base" disabled="">
+diff -r plans/fnd-2e-snap/base2/editSessionAdvanced.dom.test.svelte.ts__Edit_Session_advanced_controls_on_the_Settings_tab_owner_off_the_how-it-works_controls_are_gone_the_reading_is_read-only_one_line_says_so.html plans/fnd-2e-snap/step6/editSessionAdvanced.dom.test.svelte.ts__Edit_Session_advanced_controls_on_the_Settings_tab_owner_off_the_how-it-works_controls_are_gone_the_reading_is_read-only_one_line_says_so.html
+127c127
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionAdvanced.dom.test.svelte.ts__Edit_Session_advanced_controls_on_the_Settings_tab_owner_on_every_one_renders_the_reading_is_editable_no_line.html plans/fnd-2e-snap/step6/editSessionAdvanced.dom.test.svelte.ts__Edit_Session_advanced_controls_on_the_Settings_tab_owner_on_every_one_renders_the_reading_is_editable_no_line.html
+127c127
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionAdvanced.dom.test.svelte.ts__Edit_Session_the_reading_read-only_guest_off_the_owner_chooses_a_generic_branch_nothing_asked.html plans/fnd-2e-snap/step6/editSessionAdvanced.dom.test.svelte.ts__Edit_Session_the_reading_read-only_guest_off_the_owner_chooses_a_generic_branch_nothing_asked.html
+128c128
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3" disabled="">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base" disabled="">
+diff -r plans/fnd-2e-snap/base2/editSessionAdvanced.dom.test.svelte.ts__Edit_Session_the_reading_read-only_owner_off_says_how_to_change_it_names_the_branch_spells_the_clock_by_the_calendar.html plans/fnd-2e-snap/step6/editSessionAdvanced.dom.test.svelte.ts__Edit_Session_the_reading_read-only_owner_off_says_how_to_change_it_names_the_branch_spells_the_clock_by_the_calendar.html
+127c127
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_an_unsaved_row_has_no_Bench_and_keeps_Ready_to_add_and_its_X.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_an_unsaved_row_has_no_Bench_and_keeps_Ready_to_add_and_its_X.html
+492c492
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Bench_Bench_and_Bring_back_are_real_buttons_reachable_and_moving_focus_from_the_keyboard.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Bench_Bench_and_Bring_back_are_real_buttons_reachable_and_moving_focus_from_the_keyboard.html
+418c418
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Bench_benching_a_character_seat_moves_it_to_Benched_waits_for_Save_and_keeps_its_id_in_the_update.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Bench_benching_a_character_seat_moves_it_to_Benched_waits_for_Save_and_keeps_its_id_in_the_update.html
+406c406
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Bench_benching_a_member_seat_moves_it_to_Benched_waits_for_Save_and_keeps_its_id_in_the_update.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Bench_benching_a_member_seat_moves_it_to_Benched_waits_for_Save_and_keeps_its_id_in_the_update.html
+410c410
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Bench_benching_a_persona_seat_moves_it_to_Benched_waits_for_Save_and_keeps_its_id_in_the_update.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Bench_benching_a_persona_seat_moves_it_to_Benched_waits_for_Save_and_keeps_its_id_in_the_update.html
+406c406
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Bench_benching_a_player_seat_moves_it_to_Benched_waits_for_Save_and_keeps_its_id_in_the_update.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Bench_benching_a_player_seat_moves_it_to_Benched_waits_for_Save_and_keeps_its_id_in_the_update.html
+408c408
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Bench_the_Benched_section_lists_its_two_zones_and_the_intro.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Bench_the_Benched_section_lists_its_two_zones_and_the_intro.html
+419c419
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Bring_back_bringing_back_a_benched_character_seat_puts_it_last_in_its_seated_list_and_writes_enabled_true_on_Save.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Bring_back_bringing_back_a_benched_character_seat_puts_it_last_in_its_seated_list_and_writes_enabled_true_on_Save.html
+444c444
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Bring_back_bringing_back_a_benched_member_seat_puts_it_last_in_its_seated_list_and_writes_enabled_true_on_Save.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Bring_back_bringing_back_a_benched_member_seat_puts_it_last_in_its_seated_list_and_writes_enabled_true_on_Save.html
+424c424
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Bring_back_bringing_back_a_benched_persona_seat_puts_it_last_in_its_seated_list_and_writes_enabled_true_on_Save.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Bring_back_bringing_back_a_benched_persona_seat_puts_it_last_in_its_seated_list_and_writes_enabled_true_on_Save.html
+444c444
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Bring_back_bringing_back_a_benched_player_seat_puts_it_last_in_its_seated_list_and_writes_enabled_true_on_Save.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Bring_back_bringing_back_a_benched_player_seat_puts_it_last_in_its_seated_list_and_writes_enabled_true_on_Save.html
+426c426
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_fallen_seats_a_benched_persona_seat_marked_fellInStory_shows_the_Skull.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_fallen_seats_a_benched_persona_seat_marked_fellInStory_shows_the_Skull.html
+375c375
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_fallen_seats_a_character_marked_fellInStory_and_a_player_seat_followed_by_a_newer_one_show_the_Skull.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_fallen_seats_a_character_marked_fellInStory_and_a_player_seat_followed_by_a_newer_one_show_the_Skull.html
+341c341
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_fallen_seats_a_fallen_player_seat_shows_the_note_too_with_no_link_without_a_cast_member.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_fallen_seats_a_fallen_player_seat_shows_the_note_too_with_no_link_without_a_cast_member.html
+338c338
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_fallen_seats_bringing_one_back_says_it_comes_back_as_it_is_with_a_link_to_its_cast_member.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_fallen_seats_bringing_one_back_says_it_comes_back_as_it_is_with_a_link_to_its_cast_member.html
+368c368
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_fallen_seats_no_book_no_link.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_fallen_seats_no_book_no_link.html
+367c367
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_fallen_seats_putting_it_back_on_the_bench_takes_the_note_away.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_fallen_seats_putting_it_back_on_the_bench_takes_the_note_away.html
+340c340
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_a_benched_carded_seat_offers_Reassign_Remove_only_with_no_lines.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_a_benched_carded_seat_offers_Reassign_Remove_only_with_no_lines.html
+419c419
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_a_benched_carded_seat_with_lines_offers_only_Reassign.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_a_benched_carded_seat_with_lines_offers_only_Reassign.html
+382c382
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_a_benched_carded_seat_with_no_lines_offers_both.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_a_benched_carded_seat_with_no_lines_offers_both.html
+382c382
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_a_benched_persona_offers_Reassign_a_benched_card-less_seat_has_no_Reassign.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_a_benched_persona_offers_Reassign_a_benched_card-less_seat_has_no_Reassign.html
+393c393
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_a_benched_player_seat_with_no_lines_offers_Reassign_and_Remove.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_a_benched_player_seat_with_no_lines_offers_Reassign_and_Remove.html
+376c376
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_a_fallen_benched_seat_has_no_Reassign_only_Remove_when_it_has_no_lines.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_a_fallen_benched_seat_has_no_Reassign_only_Remove_when_it_has_no_lines.html
+393c393
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_a_seated_seat_offers_neither_and_a_seat_benched_only_in_the_draft_neither.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_a_seated_seat_offers_neither_and_a_seat_benched_only_in_the_draft_neither.html
+369c369
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_removing_a_benched_seat_with_no_lines_drops_its_id_from_the_update.html plans/fnd-2e-snap/step6/editSessionBench.dom.test.svelte.ts__Edit_Session_Reassign_and_Remove_removing_a_benched_seat_with_no_lines_drops_its_id_from_the_update.html
+332c332
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionCastMembers.dom.test.svelte.ts__Edit_Session_card-less_character_seats_a_benched_seat_with_no_lines_removes_after_asking_and_the_set_goes_empty.html plans/fnd-2e-snap/step6/editSessionCastMembers.dom.test.svelte.ts__Edit_Session_card-less_character_seats_a_benched_seat_with_no_lines_removes_after_asking_and_the_set_goes_empty.html
+136c136
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionCastMembers.dom.test.svelte.ts__Edit_Session_card-less_character_seats_a_saved_seat_in_play_has_no_Remove.html plans/fnd-2e-snap/step6/editSessionCastMembers.dom.test.svelte.ts__Edit_Session_card-less_character_seats_a_saved_seat_in_play_has_no_Remove.html
+157c157
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionCastMembers.dom.test.svelte.ts__Edit_Session_card-less_character_seats_the_seat_lists_by_its_member_s_name_and_an_untouched_Save_leaves_castMemberIds_out.html plans/fnd-2e-snap/step6/editSessionCastMembers.dom.test.svelte.ts__Edit_Session_card-less_character_seats_the_seat_lists_by_its_member_s_name_and_an_untouched_Save_leaves_castMemberIds_out.html
+157c157
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionCastMembers.dom.test.svelte.ts__Edit_Session_members_of_the_session_s_lorebook_an_attached_lorebook_is_still_the_one_asked.html plans/fnd-2e-snap/step6/editSessionCastMembers.dom.test.svelte.ts__Edit_Session_members_of_the_session_s_lorebook_an_attached_lorebook_is_still_the_one_asked.html
+157c157
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionCastMembers.dom.test.svelte.ts__Edit_Session_members_of_the_session_s_lorebook_a_session_whose_lorebook_is_its_own_notes_reads_those_notes_members.html plans/fnd-2e-snap/step6/editSessionCastMembers.dom.test.svelte.ts__Edit_Session_members_of_the_session_s_lorebook_a_session_whose_lorebook_is_its_own_notes_reads_those_notes_members.html
+157c157
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionCastMembers.dom.test.svelte.ts__Edit_Session_members_of_the_session_s_lorebook_removed_rows_not_in_the_cast_are_shown_nowhere_with_no_Reassign.html plans/fnd-2e-snap/step6/editSessionCastMembers.dom.test.svelte.ts__Edit_Session_members_of_the_session_s_lorebook_removed_rows_not_in_the_cast_are_shown_nowhere_with_no_Reassign.html
+157c157
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionClockMoveBack.dom.test.svelte.ts__Edit_Session_Save_with_the_story_clock_moved_back_a_moved_clock_asks_the_server_first_and_saves_nothing_yet.html plans/fnd-2e-snap/step6/editSessionClockMoveBack.dom.test.svelte.ts__Edit_Session_Save_with_the_story_clock_moved_back_a_moved_clock_asks_the_server_first_and_saves_nothing_yet.html
+232c232
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionClockMoveBack.dom.test.svelte.ts__Edit_Session_Save_with_the_story_clock_moved_back_a_notice_shows_the_question_Confirm_saves_with_confirmClockMoveBack_and_a_branch_is_opened.html plans/fnd-2e-snap/step6/editSessionClockMoveBack.dom.test.svelte.ts__Edit_Session_Save_with_the_story_clock_moved_back_a_notice_shows_the_question_Confirm_saves_with_confirmClockMoveBack_and_a_branch_is_opened.html
+232c232
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionClockMoveBack.dom.test.svelte.ts__Edit_Session_Save_with_the_story_clock_moved_back_a_null_notice_saves_as_ever_without_the_flag_another_request_s_reply_is_ignored.html plans/fnd-2e-snap/step6/editSessionClockMoveBack.dom.test.svelte.ts__Edit_Session_Save_with_the_story_clock_moved_back_a_null_notice_saves_as_ever_without_the_flag_another_request_s_reply_is_ignored.html
+232c232
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionClockMoveBack.dom.test.svelte.ts__Edit_Session_Save_with_the_story_clock_moved_back_an_unmoved_clock_saves_directly_with_no_pre-check.html plans/fnd-2e-snap/step6/editSessionClockMoveBack.dom.test.svelte.ts__Edit_Session_Save_with_the_story_clock_moved_back_an_unmoved_clock_saves_directly_with_no_pre-check.html
+231c231
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionClockMoveBack.dom.test.svelte.ts__Edit_Session_Save_with_the_story_clock_moved_back_Cancel_sends_nothing_and_the_form_stays_open.html plans/fnd-2e-snap/step6/editSessionClockMoveBack.dom.test.svelte.ts__Edit_Session_Save_with_the_story_clock_moved_back_Cancel_sends_nothing_and_the_form_stays_open.html
+232c232
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionGenreFields.dom.test.svelte.ts__Edit_Session_genre_fields_apply_at_once_lane_7_a_newer_note_in_the_form_the_server_re-sends_replaces_what_is_drawn.html plans/fnd-2e-snap/step6/editSessionGenreFields.dom.test.svelte.ts__Edit_Session_genre_fields_apply_at_once_lane_7_a_newer_note_in_the_form_the_server_re-sends_replaces_what_is_drawn.html
+231c231
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionGenreFields.dom.test.svelte.ts__Edit_Session_genre_fields_apply_at_once_lane_7_a_text_field_writes_at_once_never_with_Save.html plans/fnd-2e-snap/step6/editSessionGenreFields.dom.test.svelte.ts__Edit_Session_genre_fields_apply_at_once_lane_7_a_text_field_writes_at_once_never_with_Save.html
+232c232
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionGenreFields.dom.test.svelte.ts__Edit_Session_genre_fields_apply_at_once_lane_7_the_form_asks_for_the_session_s_derived_settings.html plans/fnd-2e-snap/step6/editSessionGenreFields.dom.test.svelte.ts__Edit_Session_genre_fields_apply_at_once_lane_7_the_form_asks_for_the_session_s_derived_settings.html
+231c231
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionGenreFields.dom.test.svelte.ts__Edit_Session_genre_fields_apply_at_once_lane_7_the_note_is_drawn_from_the_genre_s_declaration_and_written_whole.html plans/fnd-2e-snap/step6/editSessionGenreFields.dom.test.svelte.ts__Edit_Session_genre_fields_apply_at_once_lane_7_the_note_is_drawn_from_the_genre_s_declaration_and_written_whole.html
+231c231
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionGuestOwnNotesReading.dom.test.svelte.ts__Edit_Session_a_guest_on_a_session_s_own_notes_sees_the_Line_and_Story_clock_read-only_and_Save_sends_no_reading.html plans/fnd-2e-snap/step6/editSessionGuestOwnNotesReading.dom.test.svelte.ts__Edit_Session_a_guest_on_a_session_s_own_notes_sees_the_Line_and_Story_clock_read-only_and_Save_sends_no_reading.html
+232c232
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3" disabled="">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base" disabled="">
+diff -r plans/fnd-2e-snap/base2/editSessionHowStrict.dom.test.svelte.ts__Edit_Session_How_strict_and_the_rules_a_guest_is_asked_no_settings.html plans/fnd-2e-snap/step6/editSessionHowStrict.dom.test.svelte.ts__Edit_Session_How_strict_and_the_rules_a_guest_is_asked_no_settings.html
+96c96
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3" disabled="">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base" disabled="">
+diff -r plans/fnd-2e-snap/base2/editSessionHowStrict.dom.test.svelte.ts__Edit_Session_How_strict_and_the_rules_How_strict_is_never_sent_with_Save.html plans/fnd-2e-snap/step6/editSessionHowStrict.dom.test.svelte.ts__Edit_Session_How_strict_and_the_rules_How_strict_is_never_sent_with_Save.html
+232c232
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionHowStrict.dom.test.svelte.ts__Edit_Session_How_strict_and_the_rules_the_rules_read_as_their_name_read-only_with_why.html plans/fnd-2e-snap/step6/editSessionHowStrict.dom.test.svelte.ts__Edit_Session_How_strict_and_the_rules_the_rules_read_as_their_name_read-only_with_why.html
+231c231
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionLorebookLine.dom.test.svelte.ts__Edit_Session_the_read-only_Lorebook_line_a_book_the_asker_cannot_list_is_named_from_the_session_s_lorebookName.html plans/fnd-2e-snap/step6/editSessionLorebookLine.dom.test.svelte.ts__Edit_Session_the_read-only_Lorebook_line_a_book_the_asker_cannot_list_is_named_from_the_session_s_lorebookName.html
+231c231
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionLorebookLine.dom.test.svelte.ts__Edit_Session_the_read-only_Lorebook_line_a_guest_of_an_own-book_session_sees_Session_notes_and_no_Share.html plans/fnd-2e-snap/step6/editSessionLorebookLine.dom.test.svelte.ts__Edit_Session_the_read-only_Lorebook_line_a_guest_of_an_own-book_session_sees_Session_notes_and_no_Share.html
+232c232
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3" disabled="">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base" disabled="">
+diff -r plans/fnd-2e-snap/base2/editSessionLorebookLine.dom.test.svelte.ts__Edit_Session_the_read-only_Lorebook_line_a_guest_sees_only_the_name.html plans/fnd-2e-snap/step6/editSessionLorebookLine.dom.test.svelte.ts__Edit_Session_the_read-only_Lorebook_line_a_guest_sees_only_the_name.html
+232c232
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3" disabled="">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base" disabled="">
+diff -r plans/fnd-2e-snap/base2/editSessionLorebookLine.dom.test.svelte.ts__Edit_Session_the_read-only_Lorebook_line_an_overlay_session_names_its_book_even_one_the_picker_would_not_list.html plans/fnd-2e-snap/step6/editSessionLorebookLine.dom.test.svelte.ts__Edit_Session_the_read-only_Lorebook_line_an_overlay_session_names_its_book_even_one_the_picker_would_not_list.html
+231c231
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionLorebookLine.dom.test.svelte.ts__Edit_Session_the_read-only_Lorebook_line_an_own-book_session_says_so_offers_Share_and_has_no_picker.html plans/fnd-2e-snap/step6/editSessionLorebookLine.dom.test.svelte.ts__Edit_Session_the_read-only_Lorebook_line_an_own-book_session_says_so_offers_Share_and_has_no_picker.html
+231c231
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionOwnNotesReading.dom.test.svelte.ts__Edit_Session_Line_and_Story_clock_on_a_session_s_own_notes_a_guest_reads_the_lines_too_read-only_see_editSessionGuestOwnNotesReading_.html plans/fnd-2e-snap/step6/editSessionOwnNotesReading.dom.test.svelte.ts__Edit_Session_Line_and_Story_clock_on_a_session_s_own_notes_a_guest_reads_the_lines_too_read-only_see_editSessionGuestOwnNotesReading_.html
+232c232
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3" disabled="">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base" disabled="">
+diff -r plans/fnd-2e-snap/base2/editSessionOwnNotesReading.dom.test.svelte.ts__Edit_Session_Line_and_Story_clock_on_a_session_s_own_notes_an_attached_session_shows_its_reading_as_before.html plans/fnd-2e-snap/step6/editSessionOwnNotesReading.dom.test.svelte.ts__Edit_Session_Line_and_Story_clock_on_a_session_s_own_notes_an_attached_session_shows_its_reading_as_before.html
+231c231
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionOwnNotesReading.dom.test.svelte.ts__Edit_Session_Line_and_Story_clock_on_a_session_s_own_notes_own_notes_with_a_line_show_the_reading_and_Save_sends_the_picked_line.html plans/fnd-2e-snap/step6/editSessionOwnNotesReading.dom.test.svelte.ts__Edit_Session_Line_and_Story_clock_on_a_session_s_own_notes_own_notes_with_a_line_show_the_reading_and_Save_sends_the_picked_line.html
+232c232
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionOwnNotesReading.dom.test.svelte.ts__Edit_Session_Line_and_Story_clock_on_a_session_s_own_notes_own_notes_with_no_lines_show_no_reading.html plans/fnd-2e-snap/step6/editSessionOwnNotesReading.dom.test.svelte.ts__Edit_Session_Line_and_Story_clock_on_a_session_s_own_notes_own_notes_with_no_lines_show_no_reading.html
+231c231
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionPlayerSeats.dom.test.svelte.ts__Edit_Session_card-less_player_seats_a_guest_edits_only_their_own_seat.html plans/fnd-2e-snap/step6/editSessionPlayerSeats.dom.test.svelte.ts__Edit_Session_card-less_player_seats_a_guest_edits_only_their_own_seat.html
+174c174
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3" disabled="">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base" disabled="">
+diff -r plans/fnd-2e-snap/base2/editSessionPlayerSeats.dom.test.svelte.ts__Edit_Session_card-less_player_seats_a_rename_and_the_removal_of_an_unused_benched_seat_go_with_Save_the_seats_meet_the_persona_floor.html plans/fnd-2e-snap/step6/editSessionPlayerSeats.dom.test.svelte.ts__Edit_Session_card-less_player_seats_a_rename_and_the_removal_of_an_unused_benched_seat_go_with_Save_the_seats_meet_the_persona_floor.html
+162c162
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionPlayerSeats.dom.test.svelte.ts__Edit_Session_card-less_player_seats_the_form_loads_listing_each_seat_by_its_seat_name.html plans/fnd-2e-snap/step6/editSessionPlayerSeats.dom.test.svelte.ts__Edit_Session_card-less_player_seats_the_form_loads_listing_each_seat_by_its_seat_name.html
+185c185
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionSaveParity.dom.test.svelte.ts__Edit_Session_card_and_card-less_seats_save_alike_a_fresh_read_of_the_session_puts_both_lists_and_both_drafts_back.html plans/fnd-2e-snap/step6/editSessionSaveParity.dom.test.svelte.ts__Edit_Session_card_and_card-less_seats_save_alike_a_fresh_read_of_the_session_puts_both_lists_and_both_drafts_back.html
+207c207
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionSaveParity.dom.test.svelte.ts__Edit_Session_card_and_card-less_seats_save_alike_an_unsaved_card_row_and_an_unsaved_card-less_row_have_no_Bench_and_both_ask_before_they_go.html plans/fnd-2e-snap/step6/editSessionSaveParity.dom.test.svelte.ts__Edit_Session_card_and_card-less_seats_save_alike_an_unsaved_card_row_and_an_unsaved_card-less_row_have_no_Bench_and_both_ask_before_they_go.html
+298c298
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionSaveParity.dom.test.svelte.ts__Edit_Session_card_and_card-less_seats_save_alike_benching_a_member_alone_writes_only_the_member_never_a_card.html plans/fnd-2e-snap/step6/editSessionSaveParity.dom.test.svelte.ts__Edit_Session_card_and_card-less_seats_save_alike_benching_a_member_alone_writes_only_the_member_never_a_card.html
+202c202
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/editSessionSaveParity.dom.test.svelte.ts__Edit_Session_card_and_card-less_seats_save_alike_both_benches_are_held_until_Save_then_each_is_written_by_its_own_id.html plans/fnd-2e-snap/step6/editSessionSaveParity.dom.test.svelte.ts__Edit_Session_card_and_card-less_seats_save_alike_both_benches_are_held_until_Save_then_each_is_written_by_its_own_id.html
+189c189
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Actions_a_toggle_in_flight.html plans/fnd-2e-snap/step6/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Actions_a_toggle_in_flight.html
+127c127
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Actions_both_lists_may_add_outside_the_preset.html plans/fnd-2e-snap/step6/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Actions_both_lists_may_add_outside_the_preset.html
+127c127
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Actions_both_lists_may_not_add_outside_the_preset.html plans/fnd-2e-snap/step6/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Actions_both_lists_may_not_add_outside_the_preset.html
+127c127
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Actions_nothing_in_the_preset_one_outside.html plans/fnd-2e-snap/step6/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Actions_nothing_in_the_preset_one_outside.html
+127c127
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Tags_a_selected_tag_removed.html plans/fnd-2e-snap/step6/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Tags_a_selected_tag_removed.html
+128c128
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Tags_a_suggestion_picked.html plans/fnd-2e-snap/step6/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Tags_a_suggestion_picked.html
+128c128
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Tags_selected_tags_guest.html plans/fnd-2e-snap/step6/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Tags_selected_tags_guest.html
+128c128
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3" disabled="">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base" disabled="">
+diff -r plans/fnd-2e-snap/base2/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Tags_selected_tags_owner.html plans/fnd-2e-snap/step6/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Tags_selected_tags_owner.html
+127c127
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Tags_suggestions_open_empty_input.html plans/fnd-2e-snap/step6/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Tags_suggestions_open_empty_input.html
+127c127
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Tags_suggestions_open_while_typing.html plans/fnd-2e-snap/step6/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Tags_suggestions_open_while_typing.html
+127c127
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Visibility_guest_nothing_exposed_no_viewers.html plans/fnd-2e-snap/step6/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Visibility_guest_nothing_exposed_no_viewers.html
+128c128
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3" disabled="">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base" disabled="">
+diff -r plans/fnd-2e-snap/base2/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Visibility_owner_everything_exposed_two_viewers.html plans/fnd-2e-snap/step6/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Visibility_owner_everything_exposed_two_viewers.html
+127c127
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">
+diff -r plans/fnd-2e-snap/base2/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Visibility_participant_characters_only.html plans/fnd-2e-snap/step6/fnd-2e-render.dom.test.svelte.ts__fnd-2e_render_Visibility_participant_characters_only.html
+127c127
+< <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" class="input rounded-base" rows="3">
+---
+> <textarea id="scenario" placeholder="Describe the session scenario, setting, or context (optional)" rows="3" class="input rounded-base">

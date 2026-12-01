@@ -106,12 +106,12 @@ describe("bookReadout — what this book holds", () => {
 		])
 	})
 
-	it("says main only when the book has no branches", () => {
+	it("says Main only when the book has no branches", () => {
 		expect(lineOf("branches")).toEqual({
 			id: "branches",
 			label: "Lines",
 			count: 1,
-			detail: ["main only"]
+			detail: ["Main only"]
 		})
 	})
 
@@ -120,7 +120,7 @@ describe("bookReadout — what this book holds", () => {
 			branches: ["main", "marrow-stays", "the long winter"]
 		})
 		expect(line.count).toBe(3)
-		expect(line.detail).toEqual(["main, marrow-stays, the long winter"])
+		expect(line.detail).toEqual(["Main, marrow-stays, the long winter"])
 		expect(line.detail.join(" ")).not.toContain("not built")
 	})
 

@@ -248,8 +248,10 @@ describe("goToDate — a moment can land on a date with no row (#164)", () => {
 		expect(goToDate({ year: null, month: 1, day: 1 }, null)).toEqual({
 			problem: "A date needs a year."
 		})
+		// A day with no month is left out, never an error: the date stops at the year.
 		expect(goToDate({ year: 3, month: null, day: 4 }, null)).toEqual({
-			problem: "A day needs a month."
+			key: "Y3",
+			date: { year: 3, month: null, day: null }
 		})
 	})
 

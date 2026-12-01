@@ -1,0 +1,73 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/runtime/bindings.speakerInCast.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-vHz67b/data/serene-pub.db
+
+ ❯ |int| src/lib/server/pipelines/runtime/bindings.speakerInCast.int.test.ts (26 tests | 2 failed) 4740ms
+     × each case for the speaker's turn 365ms
+     × two of three scenes: both summaries stay though together longer than the day's own text 128ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.speakerInCast.int.test.ts > core:query/history-entries@1 with speakerInCast > each case for the speaker's turn
+AssertionError: expected { id: 2, source: 'history', …(6) } to deeply equal { id: 2, source: 'history', …(6) }
+
+- Expected
++ Received
+
+@@ -29,11 +29,11 @@
+    },
+    "pinned": true,
+    "position": 12,
+    "priority": 1,
+    "signals": {
+-     "density": 0.9647779479326186,
++     "density": 1,
+      "entityCooccurrence": 0,
+      "keyword": 0,
+      "lastRefRecency": 0,
+      "nameMatch": 0,
+      "proximity": 0,
+
+ ❯ src/lib/server/pipelines/runtime/bindings.speakerInCast.int.test.ts:491:22
+    489|    e.unresolved
+    490|   ])
+    491|    expect(r.day(id)).toEqual(plain.day(id))
+       |                      ^
+    492|   // Missed some: the day reads as the kept scenes' summary, under the…
+    493|   const mixed = r.day(e.mixed)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.speakerInCast.int.test.ts > core:query/history-entries@1 with speakerInCast > two of three scenes: both summaries stay though together longer than the day's own text
+AssertionError: expected 'First part told at length.' to be 'First part told at length.\n\nSecond …' // Object.is equality
+
+- Expected
++ Received
+
+  First part told at length.
+-
+- Second part told too.
+
+ ❯ src/lib/server/pipelines/runtime/bindings.speakerInCast.int.test.ts:578:16
+    576|   const r = await days(w)
+    577|   const text = r.day(day).payload.content as string
+    578|   expect(text).toBe("First part told at length.\n\nSecond part told to…
+       |                ^
+    579|   expect(text.length).toBeGreaterThan("Short day text.".length)
+    580|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 38 passed (40)
+   Start at  04:37:45
+   Duration  10.03s (transform 4.94s, setup 29ms, import 7.72s, tests 4.75s, environment 0ms)
+

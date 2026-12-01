@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
-import { eq } from "drizzle-orm"
+import { eq, sql } from "drizzle-orm"
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate"
 import * as schema from "$lib/server/db/schema"
 import type { TestDb } from "$lib/server/utils/testDb"
@@ -241,9 +241,11 @@ describe("install from an upload", () => {
 			].sort()
 		)
 		expect(res.files).toBe(4)
-		// Nothing refused (the bundle-less warning is the only kind allowed).
+		// Nothing refused (the bundle-less and Auto-advance warnings are the only kinds allowed: the fixture's genre declares no `autoAdvance`).
 		expect(
-			res.warnings.filter((w: string) => !/ships no sandbox bundle/.test(w))
+			res.warnings.filter(
+				(w: string) => !/ships no sandbox bundle|declares no Auto-advance/.test(w)
+			)
 		).toEqual([])
 
 		// The upload folder is gone.
@@ -418,7 +420,7 @@ describe("refusals", () => {
 		}
 	})
 
-	it("refuses to install over an owner name in-app pipelines already use", async () => {
+	it("refuses to install over an owner slug in-app pipelines already use", async () => {
 		// A spec row with no source plugin under the package's own owner name
 		// is in-app work; installing the package would take those rows over
 		// and an uninstall would delete them (the P5 same-pub edge).
@@ -426,7 +428,7 @@ describe("refusals", () => {
 		await db.insert(schema.pipelineSpecs).values({ slug: inApp, name: "Made here" })
 		try {
 			await expect(installZip(zip, `${SLUG}.zip`)).rejects.toThrow(
-				/is the owner name of a pipeline made on this pub \('demo\.unified:spec\/made-here'\)/
+				/is the owner slug of a pipeline made on this pub \('demo\.unified:spec\/made-here'\)/
 			)
 			await expect(installZip(zip, `${SLUG}.zip`)).rejects.toThrow(
 				/A package cannot install over in-app work/
@@ -438,6 +440,23 @@ describe("refusals", () => {
 			expect(still?.slug).toBe(inApp)
 		} finally {
 			await db.delete(schema.pipelineSpecs).where(eq(schema.pipelineSpecs.slug, inApp))
+		}
+	})
+
+	it("refuses to install under the pub's stored owner slug, before any row uses it", async () => {
+		// The stored slug predates the package here: set with a raw statement
+		// because the writer itself refuses a name an installed plugin holds
+		// (and this database never ran the defaults sync that seeds the row).
+		await db.execute(
+			sql`INSERT INTO system_settings (id, owner_slug) VALUES (1, ${SLUG}) ON CONFLICT (id) DO UPDATE SET owner_slug = EXCLUDED.owner_slug`
+		)
+		try {
+			await expect(installZip(zip, `${SLUG}.zip`)).rejects.toThrow(
+				`'${SLUG}' is this pub's owner slug: everything made here is named under it. ` +
+					`A package cannot install under it; change the pub's owner slug in Admin › General first.`
+			)
+		} finally {
+			await db.execute(sql`UPDATE system_settings SET owner_slug = NULL WHERE id = 1`)
 		}
 	})
 

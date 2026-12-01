@@ -6,6 +6,7 @@
  * stops a session: sessions started from a preset keep running and simply
  * reference nothing.
  */
+import { isVisible, type FieldDecl } from "@serene-pub/sdk"
 import { deletionFor, type AdminDeletion } from "$lib/client/components/admin/changelist"
 
 type Preset = Pick<
@@ -34,6 +35,20 @@ export function presetStatusWord(s: string): string {
 			available: "Available"
 		} as Record<string, string>
 	)[s] ?? s
+}
+
+type SettingRow = Pick<Sockets.SessionAdmin.PresetEditor.Setting, "key" | "declared" | "genre" | "showIf">
+
+/**
+ * The settings rows to draw: a row with a `showIf` only while the values as
+ * drawn meet it — each setting's value being this preset's draft, else the
+ * genre's, else the declared default. The rule is the SDK's `isVisible`.
+ * A hidden row keeps whatever the draft holds.
+ */
+export function visibleSettingRows<S extends SettingRow>(rows: readonly S[], draftValue: (key: string) => { value: unknown } | null): S[] {
+	const values: Record<string, unknown> = {}
+	for (const r of rows) values[r.key] = (draftValue(r.key) ?? r.genre)?.value ?? r.declared
+	return rows.filter((r) => !r.showIf || isVisible({ showIf: r.showIf } as FieldDecl, values))
 }
 
 export function presetDeletion(

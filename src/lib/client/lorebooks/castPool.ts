@@ -1,5 +1,6 @@
 import { CAST_KIND, type PoolItem } from "./poolFilter"
 import type { RetoldFlags } from "$lib/shared/lorebooks/retold"
+import type { CastMemory } from "$lib/shared/lorebooks/castMemory"
 import {
 	hasOwnNames,
 	memberShownName
@@ -74,6 +75,8 @@ export interface CastRow {
 	castVersionId?: number | null
 	/** The member's base version (undated, main, no life point): what *From the beginning* saves. */
 	baseVersionId?: number | null
+	/** The member's base version's Memory: what *From the beginning*'s Memory fold shows. Null when the member has none. */
+	baseMemory?: CastMemory | null
 	/** That version's own greetings marked for group sessions only. */
 	groupOnlyGreetings?: string[] | null
 	/** The member's base version, in column names: what they read before their first change. */

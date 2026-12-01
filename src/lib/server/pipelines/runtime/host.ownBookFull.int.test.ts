@@ -89,7 +89,7 @@ async function world(ends: boolean, opts: { fork?: boolean } = {}) {
 			isGroup: false,
 			name: `Run ${suffix}`,
 			lorebookId: book!.id,
-			...(fork ? { lorebookBranchId: fork.id, lineOnFirstWrite: true } : {})
+			...(fork ? { lorebookBranchId: fork.id, lineOnFirstWrite: true, storyClockYear: 9 } : {})
 		})
 		.returning()
 	if (ends) scenesEnd.add(session!.id)

@@ -107,13 +107,16 @@ const SESSIONS = [
 	{ id: 12, name: "No Book", genreId: GENRE, isOwner: true, lorebookId: null, messageCount: 3, updatedAt: "2026-10-02T10:00:00Z" }
 ]
 
-async function render(opts: { propose?: string; twoGenres?: boolean } = {}) {
+async function render(
+	opts: { propose?: string; twoGenres?: boolean; sessions?: unknown[] } = {}
+) {
 	host = document.createElement("div")
 	document.body.append(host)
+	const settingsCtx = $state({ settings: { showAdvancedControls: true } as Record<string, unknown> })
 	app = mount(StartSessionForm, {
 		target: host,
-		context: new Map([["userSettingsCtx", { settings: { showAdvancedControls: true } }]]),
-		props: { onCreated: () => {}, onCancel: () => {}, sessions: SESSIONS as any }
+		context: new Map([["userSettingsCtx", settingsCtx]]),
+		props: { onCreated: () => {}, onCancel: () => {}, sessions: (opts.sessions ?? SESSIONS) as any }
 	})
 	await settle()
 	const troupe = {
@@ -213,6 +216,80 @@ describe("Start a session › How it starts", () => {
 		startButton().click()
 		flushSync()
 		expect(createdParams()[0]).toMatchObject({ mode: "next-chapter", from: 11 })
+	})
+})
+
+describe("Start a session › a start that cannot apply is disabled with its reason", () => {
+	const BRANCH_WHY = "You have no Troupe sessions to branch yet."
+	const FOLLOW_WHY = "You have no Troupe sessions to follow yet."
+
+	test("with no sessions Branch and Next chapter are aria-disabled, stay in the Tab order and say why by description", async () => {
+		await render({ sessions: [] })
+		for (const [m, why] of [
+			["branch", BRANCH_WHY],
+			["next-chapter", FOLLOW_WHY]
+		] as const) {
+			expect(mode(m).disabled).toBe(false)
+			expect(mode(m).getAttribute("aria-disabled")).toBe("true")
+			const why$ = host.querySelector(`#${mode(m).getAttribute("aria-describedby")}`)!
+			expect(why$.textContent?.trim()).toBe(why)
+			expect(why$.className).toContain("text-xs")
+			expect(mode(m).textContent).not.toContain(why)
+		}
+		expect(mode("new").disabled).toBe(false)
+		expect(mode("new-world").disabled).toBe(false)
+		expect(mode("new").getAttribute("aria-disabled")).toBeNull()
+		expect(mode("new").getAttribute("aria-describedby")).toBeNull()
+	})
+
+	test("activating a disabled row does nothing", async () => {
+		await render({ sessions: [] })
+		mode("branch").click()
+		await settle()
+		expect(mode("branch").getAttribute("aria-checked")).toBe("false")
+		expect(mode("new").getAttribute("aria-checked")).toBe("true")
+	})
+
+	test("a session of another genre does not enable them", async () => {
+		await render({
+			sessions: [{ id: 21, name: "Elsewhere", genreId: OTHER, isOwner: true, updatedAt: "2026-10-01T10:00:00Z" }]
+		})
+		expect(mode("branch").getAttribute("aria-disabled")).toBe("true")
+		expect(mode("next-chapter").getAttribute("aria-disabled")).toBe("true")
+	})
+
+	test("with sessions of the genre neither is disabled", async () => {
+		await render()
+		expect(mode("branch").getAttribute("aria-disabled")).toBeNull()
+		expect(mode("next-chapter").getAttribute("aria-disabled")).toBeNull()
+		expect(host.textContent).not.toContain(BRANCH_WHY)
+	})
+
+	test("a proposed mode that is disabled stays the proposal and shows the reason", async () => {
+		// The form never changes a chosen start by itself: the session list can
+		// arrive after the form opens, and a start prefilled from a session must stand.
+		await render({ propose: "next-chapter", sessions: [] })
+		expect(mode("next-chapter").getAttribute("aria-checked")).toBe("true")
+		expect(mode("next-chapter").getAttribute("aria-disabled")).toBe("true")
+		expect(host.textContent).toContain(FOLLOW_WHY)
+	})
+})
+
+describe("Start a session › the genre star", () => {
+	test("keeps one name and says what it does in its title", async () => {
+		await render({ twoGenres: true })
+		const star = host.querySelector<HTMLButtonElement>('[data-genre-card="' + GENRE + '"] button[aria-pressed]')!
+		expect(star.getAttribute("aria-label")).toBe("Make Troupe your usual start")
+		expect(star.getAttribute("aria-pressed")).toBe("false")
+		expect(star.title).toBe("Make Troupe your usual start: it is chosen for you next time.")
+		star.click()
+		await settle()
+		const after = host.querySelector<HTMLButtonElement>('[data-genre-card="' + GENRE + '"] button[aria-pressed]')!
+		expect(after.getAttribute("aria-label")).toBe("Make Troupe your usual start")
+		expect(after.getAttribute("aria-pressed")).toBe("true")
+		expect(after.title).toBe(
+			"Troupe is your usual start: it is chosen for you each time. Press to unstar."
+		)
 	})
 })
 

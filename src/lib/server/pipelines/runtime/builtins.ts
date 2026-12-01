@@ -32,6 +32,8 @@
 import { v4 as uuidv4 } from "uuid"
 import { BUILTIN_SPEC_IDS, type BuiltInKind } from "@serene-pub/core-catalog"
 import type { Receipt } from "@serene-pub/sdk"
+import { eq } from "drizzle-orm"
+import * as schema from "$lib/server/db/schema"
 import { runSpec } from "$lib/server/pipelines/runtime/runTurn"
 import type { SessionIo } from "$lib/server/pipelines/runtime/liveRow"
 import * as runRegistry from "$lib/server/pipelines/runtime/runRegistry"
@@ -120,12 +122,22 @@ async function runActionSpec(
 	}
 ): Promise<BuiltInOutcome> {
 	const runId = request.runId ?? uuidv4()
+	// The run is about the channel of the line it acts on; no target, no channel.
+	const [targetRow] =
+		typeof request.payload.target === "number"
+			? await db
+					.select({ channel: schema.sessionMessages.channel })
+					.from(schema.sessionMessages)
+					.where(eq(schema.sessionMessages.id, request.payload.target))
+					.limit(1)
+			: []
 	const handle = runRegistry.start({
 		runId,
 		userId: request.actor,
 		sessionId: request.sessionId,
 		specId,
-		kind: "action"
+		kind: "action",
+		...(targetRow?.channel ? { aboutChannel: targetRow.channel } : {})
 	})
 	try {
 		const receipt = await runSpec({

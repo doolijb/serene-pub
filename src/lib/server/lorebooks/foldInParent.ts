@@ -41,6 +41,12 @@
  * member they sit beside, so every step that moves a reference moves theirs too. A notes member's values, configs and
  * zones are re-filed above the copy's, its sheets and scene casts re-owned, and it is deleted. An overlay's versions
  * are carried onto the copy; the overlay and its versions stay where a branch of this session still reads them.
+ *
+ * The per-step functions are exported because the subset copy (`copyNamedRows`) runs them too, on a `FoldContext` whose
+ * `subset` is true: the notes hold copies of named rows of P only and the session keeps reading P. Every step is driven
+ * by the id maps, so a row the maps lack stays as it is; `subset` guards the two arms that would otherwise treat P as
+ * gone (an owner of kind `lorebook`, the annex imprint). `repointHeldAmendments` and `repointRedlines` are the
+ * map-driven steps only that copy runs.
  */
 import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm"
 import { qualifiedSlotKey, slotKey } from "$lib/server/state/keys"
@@ -76,12 +82,14 @@ function ownerThrough(
 }
 
 /** What the fold keeps while it runs. */
-interface FoldContext {
+export interface FoldContext {
 	t: Db
 	sessionId: number
 	parentId: number
 	ownId: number
 	maps: IdMaps
+	/** The copy holds only named rows of P and the session still reads P: P's world layer and annex stay P's. */
+	subset: boolean
 	/** Rows O held before the copy: the ones whose references to P's rows are rewritten. */
 	preCopy: {
 		entries: number[]
@@ -105,7 +113,7 @@ interface FoldContext {
 }
 
 /** A member of O that folds into the copy of `from`, a member of P: a notes member holding the card of one, or a member overlay of one. */
-interface FoldedMember {
+export interface FoldedMember {
 	id: number
 	from: number
 	kind: "notes" | "overlay"
@@ -200,10 +208,19 @@ function memberProjection(
 		lorebookId: _b,
 		castVersionId: _v,
 		spriteSets,
+		memory,
 		...rest
 	} = m
 	return canon({
 		...rest,
+		// A Memory's line id is renumbered by the copy (`maps.branches`), so
+		// only its dates are compared.
+		memory: memory && {
+			...memory,
+			remembersAsOf: memory.remembersAsOf && {
+				date: memory.remembersAsOf.date
+			}
+		},
 		spriteSets: spriteSets.map(({ id: _i, ...s }) => s)
 	})
 }
@@ -531,7 +548,7 @@ function compareReads(
 // ── Step 4: the copy ────────────────────────────────────────────────────────
 
 /** Rows O holds before the copy, by table. */
-async function snapshotOwn(
+export async function snapshotOwn(
 	t: Db,
 	ownId: number
 ): Promise<FoldContext["preCopy"]> {
@@ -577,27 +594,32 @@ async function snapshotOwn(
 /**
  * The members of O that fold into the copy of a member of P (★bk-fold-3): a notes member (not an overlay) that holds a
  * card a member of P holds, and a member overlay (`overlay_of` a member of P). `released` are the ones holding a card
- * a member of P holds, which `releaseCards` lets go of before the copy.
+ * a member of P holds, which `releaseCards` lets go of before the copy. With `only` (the ids of the members of P being
+ * copied), a notes member and an overlay count only when the member of P they sit beside is in `only`; an overlay of a
+ * member that stays is left alone.
  */
-async function findFoldedMembers(
+export async function findFoldedMembers(
 	t: Db,
 	parentId: number,
-	ownId: number
+	ownId: number,
+	only?: ReadonlySet<number>
 ): Promise<{ folded: FoldedMember[]; released: number[] }> {
 	const b = schema.lorebookBindings
 	const p = alias(b, "parent_member")
-	const clashes = await t
-		.select({ id: b.id, from: p.id, overlayOf: b.overlayOf })
-		.from(b)
-		.innerJoin(p, eq(p.characterId, b.characterId))
-		.where(
-			and(
-				eq(b.lorebookId, ownId),
-				eq(p.lorebookId, parentId),
-				isNotNull(b.characterId)
+	const clashes = (
+		await t
+			.select({ id: b.id, from: p.id, overlayOf: b.overlayOf })
+			.from(b)
+			.innerJoin(p, eq(p.characterId, b.characterId))
+			.where(
+				and(
+					eq(b.lorebookId, ownId),
+					eq(p.lorebookId, parentId),
+					isNotNull(b.characterId)
+				)
 			)
-		)
-		.orderBy(asc(b.id))
+			.orderBy(asc(b.id))
+	).filter((r) => !only || only.has(r.from))
 	const inParent = new Set(
 		(
 			await t
@@ -612,7 +634,12 @@ async function findFoldedMembers(
 			.from(b)
 			.where(and(eq(b.lorebookId, ownId), isNotNull(b.overlayOf)))
 			.orderBy(asc(b.id))
-	).filter((r) => r.from != null && inParent.has(r.from))
+	).filter(
+		(r) =>
+			r.from != null &&
+			inParent.has(r.from) &&
+			(!only || only.has(r.from))
+	)
 	const folded = new Map<number, FoldedMember>()
 	for (const o of overlays)
 		folded.set(o.id, { id: o.id, from: o.from!, kind: "overlay" })
@@ -663,7 +690,10 @@ async function slotsHeldByNotes(
 }
 
 /** A member of O lets go of its card before the copy: `lorebook_bindings_character_unique` is per book and card. */
-async function releaseCards(t: Db, ids: readonly number[]): Promise<void> {
+export async function releaseCards(
+	t: Db,
+	ids: readonly number[]
+): Promise<void> {
 	if (!ids.length) return
 	await t
 		.update(schema.lorebookBindings)
@@ -860,7 +890,7 @@ async function moveCaptures(c: FoldContext): Promise<void> {
  * `example_source_id`); the rule-fed overlay in `extra_json` (entry fields, cast states, place values). A reference to
  * a scene is never moved to the duplicate of a capture, which is gone.
  */
-async function rewriteOwnRows(c: FoldContext): Promise<void> {
+export async function rewriteOwnRows(c: FoldContext): Promise<void> {
 	const { t, maps, preCopy } = c
 	const sceneTo: IdMap = new Map(
 		[...maps.scenes].filter(([k]) => !c.captured.has(k))
@@ -1112,9 +1142,11 @@ async function rewriteOwnRows(c: FoldContext): Promise<void> {
  * `pipeline_runs` and `channel_lanes`. Not mappable: an imprint or lore source of a link (relationship); the copy
  * keeps no map of link ids, so those rows keep naming P's link and its book.
  */
-async function moveSessionRows(c: FoldContext): Promise<void> {
+export async function moveSessionRows(c: FoldContext): Promise<void> {
 	const { t, maps } = c
-	const owner = (kind: string, id: number) => ownerThrough(kind, id, c)
+	// Under `subset` the session still reads P: an owner of kind `lorebook` stays P.
+	const owner = (kind: string, id: number) =>
+		c.subset && kind === "lorebook" ? id : ownerThrough(kind, id, c)
 
 	for (const table of [
 		schema.attributeValues,
@@ -1207,7 +1239,7 @@ async function moveSessionRows(c: FoldContext): Promise<void> {
 			const to = maps.amendments.get(row.subjectId)
 			if (to != null) next = { subjectId: to, lorebookId: c.ownId }
 		} else if (row.subjectKind === "annex") {
-			if (row.subjectId === c.parentId)
+			if (!c.subset && row.subjectId === c.parentId)
 				next = { subjectId: c.ownId, lorebookId: c.ownId }
 		} else if (row.subjectKind === "overlay") {
 			const field = rekeyPath(row.field)
@@ -1310,7 +1342,7 @@ async function moveSessionRows(c: FoldContext): Promise<void> {
  * are set directly through `moves` rather than re-stamped from the seats: a line spoken by a seat that has since
  * departed keeps its speaker, which a re-stamp from the live seats would lose.
  */
-async function repointMembers(c: FoldContext): Promise<SeatChange[]> {
+export async function repointMembers(c: FoldContext): Promise<SeatChange[]> {
 	const { t } = c
 	const moves = new Map(c.maps.bindings)
 	const { reseatOnto } = await import("$lib/server/sessions/seats")
@@ -1335,7 +1367,7 @@ async function repointMembers(c: FoldContext): Promise<SeatChange[]> {
  * member, never these), the dismissed duplicate pairs (a pair with the member is gone with it), merge logs
  * (`survivor_id` is set null) and carries (their owner kinds name no member row).
  */
-async function foldMembers(c: FoldContext): Promise<void> {
+export async function foldMembers(c: FoldContext): Promise<void> {
 	const { t, maps } = c
 	for (const f of c.folded) {
 		const to = maps.bindings.get(f.from)
@@ -1427,7 +1459,7 @@ async function foldMembers(c: FoldContext): Promise<void> {
  * copy of the member they sit beside, and the old rows deleted: as the chain read the notes' member before the
  * book's, the notes' changes keep the higher ids and stay on top (as `refileOwnWorldRows` does for the world).
  */
-async function refileMemberRows(c: FoldContext): Promise<void> {
+export async function refileMemberRows(c: FoldContext): Promise<void> {
 	const { t, maps } = c
 	for (const [table, ids] of [
 		[schema.attributeValues, c.memberRows.values],
@@ -1457,7 +1489,7 @@ async function refileMemberRows(c: FoldContext): Promise<void> {
  * never read and is not carried. Then each overlay goes through the owning writers when no session branched from
  * this one (`branch_ancestry` holds it); when one did, the overlay and its versions stay where it reads them.
  */
-async function carryOverlays(c: FoldContext): Promise<void> {
+export async function carryOverlays(c: FoldContext): Promise<void> {
 	const overlays = c.folded.filter((f) => f.kind === "overlay")
 	if (!overlays.length) return
 	const { t, maps } = c
@@ -1486,6 +1518,10 @@ async function carryOverlays(c: FoldContext): Promise<void> {
 			castMemberId: maps.bindings.get(row.castMemberId!)!,
 			lorebookId: c.ownId,
 			branchId: c.lineId,
+			remembersAsOfBranchId: through(
+				maps.branches,
+				row.remembersAsOfBranchId
+			),
 			historyEntryId: through(maps.entries, row.historyEntryId)
 		}))
 	)
@@ -1524,7 +1560,7 @@ async function carryOverlays(c: FoldContext): Promise<void> {
  * write order, which breaks the tie the chain broke by distance; S's own overlays are carried after (`carryOverlays`).
  * The ancestors' rows are only read, never written: they are the ancestors' own and other branches read them.
  */
-async function carryAncestorOverlays(c: FoldContext): Promise<void> {
+export async function carryAncestorOverlays(c: FoldContext): Promise<void> {
 	const { t, maps } = c
 	const { overlayChainOf, sessionCutsOf } = await import(
 		"$lib/server/state/reading"
@@ -1588,6 +1624,10 @@ async function carryAncestorOverlays(c: FoldContext): Promise<void> {
 				castMemberId: maps.bindings.get(overlayOf!)!,
 				lorebookId: c.ownId,
 				branchId: c.lineId,
+				remembersAsOfBranchId: through(
+					maps.branches,
+					row.remembersAsOfBranchId
+				),
 				sourceSessionId: c.sessionId,
 				sourceMessageId: null,
 				validFromMessageId: null,
@@ -1598,7 +1638,7 @@ async function carryAncestorOverlays(c: FoldContext): Promise<void> {
 }
 
 /** The member number of each folded notes member, read before anything moves. */
-async function notesMemberNumbers(
+export async function notesMemberNumbers(
 	t: Db,
 	folded: readonly FoldedMember[]
 ): Promise<Map<number, number>> {
@@ -1622,7 +1662,7 @@ async function notesMemberNumbers(
  * book-wide tag writer runs under the lock `lockAndRead` took on O; the copied text of P never names N's number, as
  * the copy minted fresh numbers above O's.
  */
-async function retagNotesMembers(c: FoldContext): Promise<void> {
+export async function retagNotesMembers(c: FoldContext): Promise<void> {
 	const { castTag, castTagNumber, rewriteBookCastTags } = await import(
 		"$lib/server/utils/castTags"
 	)
@@ -1640,12 +1680,89 @@ async function retagNotesMembers(c: FoldContext): Promise<void> {
 }
 
 /** A notes member is deleted once everything it held has moved; its versions go with it (the versions module has no member delete). */
-async function dropNotesMembers(c: FoldContext): Promise<void> {
+export async function dropNotesMembers(c: FoldContext): Promise<void> {
 	const ids = c.folded.filter((f) => f.kind === "notes").map((f) => f.id)
 	if (!ids.length) return
 	await c.t
 		.delete(schema.lorebookBindings)
 		.where(inArray(schema.lorebookBindings.id, ids))
+}
+
+// ── Steps the subset copy runs ──────────────────────────────────────────────
+
+/**
+ * A held amendment (`entry_amendments.base` set) is kept by the notes (`lorebook_id` = O) on another book's entry. One
+ * on an entry the maps copied names the copy: `entry_id` goes through `maps.entries` and the row keeps its id, which a
+ * redline, an imprint or Back/Forward may name. Its `history_entry_id` and the ids inside `fields`
+ * (`lorebookBindingId`, `anchorBindingId`, `parentNodeId` through `maps.bindings`; `anchorEntryId`, `historyEntryId`
+ * through `maps.entries`; `sceneId` through `maps.scenes`) go through the maps too, an id the maps lack kept: P's
+ * surviving rows stay valid. `branch_id` stays.
+ */
+export async function repointHeldAmendments(c: FoldContext): Promise<void> {
+	const { t, maps } = c
+	if (!maps.entries.size) return
+	const A = schema.entryAmendments
+	const keyed: Array<[string, IdMap]> = [
+		["lorebookBindingId", maps.bindings],
+		["anchorBindingId", maps.bindings],
+		["parentNodeId", maps.bindings],
+		["anchorEntryId", maps.entries],
+		["historyEntryId", maps.entries],
+		["sceneId", maps.scenes]
+	]
+	for (const row of await t
+		.select()
+		.from(A)
+		.where(
+			and(
+				eq(A.lorebookId, c.ownId),
+				isNotNull(A.base),
+				inArray(A.entryId, [...maps.entries.keys()])
+			)
+		)
+		.orderBy(asc(A.id))) {
+		const fields: Record<string, unknown> = { ...(row.fields ?? {}) }
+		for (const [key, map] of keyed) {
+			const v = fields[key]
+			if (typeof v === "number") fields[key] = through(map, v)
+		}
+		await t
+			.update(A)
+			.set({
+				entryId: through(maps.entries, row.entryId)!,
+				historyEntryId: through(maps.entries, row.historyEntryId),
+				fields
+			})
+			.where(eq(A.id, row.id))
+	}
+}
+
+/**
+ * Each `lore_redlines` row of this session (`session_id` = S) on an entry the maps copied names the copy: `entry_id`
+ * goes through `maps.entries`, and `amendment_id` through `maps.amendments`, an id the map lacks kept. A redline with no
+ * session (a hand edit inside P) is not touched: edit history never travels.
+ */
+export async function repointRedlines(c: FoldContext): Promise<void> {
+	const { t, maps } = c
+	if (!maps.entries.size) return
+	const R = schema.loreRedlines
+	for (const row of await t
+		.select({ id: R.id, entryId: R.entryId, amendmentId: R.amendmentId })
+		.from(R)
+		.where(
+			and(
+				eq(R.sessionId, c.sessionId),
+				inArray(R.entryId, [...maps.entries.keys()])
+			)
+		)
+		.orderBy(asc(R.id)))
+		await t
+			.update(R)
+			.set({
+				entryId: through(maps.entries, row.entryId),
+				amendmentId: through(maps.amendments, row.amendmentId)
+			})
+			.where(eq(R.id, row.id))
 }
 
 // ── Step 11: O's own world rows stay on top ─────────────────────────────────
@@ -1760,6 +1877,7 @@ export async function foldInParent(
 			parentId: parent.id,
 			ownId,
 			maps,
+			subset: false,
 			preCopy,
 			captured: new Set(),
 			folded,

@@ -103,7 +103,7 @@ export async function moveEntriesDownTheTree(
 		throw new Error(
 			moveDownSentence(problem, {
 				lineName: (id) =>
-					id == null ? "main" : (lineNames.get(id) ?? "that line"),
+					id == null ? "Main" : (lineNames.get(id) ?? "that line"),
 				date: (d) => formatDate(d, calendar),
 				timeline: await timelineOfBook(tx, p.lorebookId)
 			})

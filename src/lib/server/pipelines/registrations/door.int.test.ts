@@ -16,11 +16,27 @@ import fs from "fs/promises"
 import os from "os"
 import path from "path"
 import { eq } from "drizzle-orm"
-import { register, systemCron, type RegistrationDecl, type SpecDocument } from "@serene-pub/sdk"
+import {
+	afterEachDay,
+	coreEvents,
+	everyNTurns,
+	register,
+	routineGroup,
+	systemCron,
+	type RegistrationDecl,
+	type RoutineGroupDecl,
+	type SpecDocument
+} from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
-import type { TestDb } from "$lib/server/utils/testDb"
+import { createTestUser, type TestDb } from "$lib/server/utils/testDb"
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 180_000 })
+
+// The SDK's module, whole, with the routine group check counted.
+vi.mock("@serene-pub/sdk", async (importActual) => {
+	const actual = await importActual<typeof import("@serene-pub/sdk")>()
+	return { ...actual, routineGroupFindings: vi.fn(actual.routineGroupFindings) }
+})
 
 vi.mock("$lib/server/db", async () => {
 	const { createTestDb } = await import("$lib/server/utils/testDb")
@@ -108,6 +124,17 @@ describe("the door", () => {
 		expect(verdict.perDecl[0]!.length).toBeGreaterThan(0)
 	})
 
+	test("on the turn-order ask, one marked default draws no default finding; two marked are refused", async () => {
+		const { registrationDoor } = await import("./door")
+		const a = register(coreEvents.turnOrderAsked, REPLY, { label: "A", default: true }) as RegistrationDecl
+		const b = register(coreEvents.turnOrderAsked, "core:spec/chat-respond", { label: "B" }) as RegistrationDecl
+		const one = await registrationDoor(testDb as any, [a, b], { layer: "the genre's defaults", genreId: STORY })
+		expect(one.findings.filter((f) => f.law === "registration default")).toEqual([])
+		const bothMarked = register(coreEvents.turnOrderAsked, "core:spec/chat-respond", { label: "B", default: true }) as RegistrationDecl
+		const two = await registrationDoor(testDb as any, [a, bothMarked], { layer: "the genre's defaults", genreId: STORY })
+		expect(two.errors.some((f) => f.law === "registration default")).toBe(true)
+	})
+
 	test("an envoy a pipeline references is the registering genre's to declare", async () => {
 		const { envoyFindingsOf } = await import("./door")
 		const doc = {
@@ -127,6 +154,101 @@ describe("the door", () => {
 		expect(envoyFindingsOf(decl, doc, STORY, new Set(["keeper", "herald"]), "")).toEqual([])
 		// A locked document was judged against its own genre when it compiled.
 		expect(envoyFindingsOf(decl, { ...doc, input: { genre: STORY } } as never, STORY, new Set(), "")).toEqual([])
+	})
+})
+
+describe("routine groups at the door (RG1–RG2)", () => {
+	const STEP = "core:spec/story-sweep"
+	const cadence = () => everyNTurns({ n: 3 })
+	const group = (key = "g", opts: Record<string, unknown> = {}) => routineGroup(cadence(), { key, ...opts })
+	const member = (g: RoutineGroupDecl, extra: Record<string, unknown> = {}) =>
+		({ ...register(g as never, STEP), group: g.key, ...extra }) as unknown as RegistrationDecl
+	const lawsOf = async (groups: unknown[], decls: RegistrationDecl[] = [], sessionId?: number) => {
+		const { registrationDoor } = await import("./door")
+		const verdict = await registrationDoor(testDb as any, decls, {
+			layer: "the test",
+			genreId: STORY,
+			groups: groups as RoutineGroupDecl[],
+			...(sessionId != null ? { sessionId } : {})
+		})
+		return verdict.findings
+	}
+
+	test("with no groups, or an empty list, the SDK's routine group check is not called and the verdict is today's", async () => {
+		const { routineGroupFindings } = await import("@serene-pub/sdk")
+		const spy = vi.mocked(routineGroupFindings)
+		const { registrationDoor } = await import("./door")
+		const decls = [misfit()]
+		spy.mockClear()
+		const base = await registrationDoor(testDb as any, decls, { layer: "the test", genreId: STORY })
+		const empty = await registrationDoor(testDb as any, decls, { layer: "the test", genreId: STORY, groups: [] })
+		expect(spy).not.toHaveBeenCalled()
+		expect(empty.findings).toEqual(base.findings)
+		await registrationDoor(testDb as any, decls, { layer: "the test", genreId: STORY, groups: [group()] })
+		expect(spy).toHaveBeenCalledTimes(1)
+	})
+
+	test("a group that is not a routine group is a finding", async () => {
+		expect((await lawsOf([{ nope: 1 }])).map((f) => f.law)).toContain("routine group")
+	})
+
+	test("two groups with one key are a duplicate", async () => {
+		expect((await lawsOf([group("twin"), group("twin")])).map((f) => f.law)).toContain("routine group duplicate")
+	})
+
+	test("a member on an undeclared key is unknown", async () => {
+		const g = group("known")
+		const laws = (await lawsOf([g], [member(g, { group: "elsewhere" })])).map((f) => f.law)
+		expect(laws).toContain("routine group unknown")
+	})
+
+	test("a member restating `when` belongs to its group", async () => {
+		const g = group()
+		const laws = (await lawsOf([g], [member(g, { when: { on: "world.inCombat", truthy: true } })])).map((f) => f.law)
+		expect(laws).toContain("routine group member")
+	})
+
+	test("a group no routine names is a warning", async () => {
+		const found = (await lawsOf([group("lonely")])).find((f) => f.law === "routine group empty")
+		expect(found?.severity).toBe("warning")
+	})
+
+	test("a group's own fields: cadence options, caps, when, label", async () => {
+		const g = group()
+		const laws = (
+			await lawsOf([
+				{ ...g, key: "a", cadence: { ...g.cadence, options: { n: -1 } } },
+				{ ...g, key: "b", caps: { maxRunsInRow: 0 } },
+				{ ...g, key: "c", when: "not a condition" },
+				{ ...g, key: "d", label: 42 }
+			])
+		).map((f) => f.law)
+		for (const law of ["cadence options", "registration caps", "registration when", "registration label"]) expect(laws).toContain(law)
+	})
+
+	test("a story-clock cadence in a session with no lorebook is a clock finding", async () => {
+		const owner = await createTestUser(testDb as any, "door-groups-owner")
+		const [s] = await testDb.insert(schema.sessions).values({ userId: owner.id, isGroup: false, name: "No book" } as any).returning()
+		const laws = (await lawsOf([routineGroup(afterEachDay(), { key: "daily" })], [], s!.id)).map((f) => f.law)
+		expect(laws).toContain("cadence clock")
+	})
+
+	test("a refit with a genre's groups says what they find, and breaks nothing; without them it says nothing", async () => {
+		const genreId = "acme:genre/group-refit"
+		const g = group("g")
+		const { rowOfDecl } = await import("./rows")
+		const decl = register(g as never, STEP) as RegistrationDecl
+		await testDb.insert(schema.registrations).values({
+			...rowOfDecl(decl, { kind: "genre", genreId }, "genre"),
+			groupKey: "g",
+			when: { on: "world.inCombat", truthy: true }
+		} as any)
+		const { refitRegistrations, brokenReason } = await import("./fit")
+		const withGroups = await refitRegistrations(testDb as any, undefined, undefined, new Map([[genreId, [g]]]))
+		expect(withGroups.groupFindings.map((f) => f.law)).toContain("routine group member")
+		expect(withGroups.broken.map((b) => b.genreId)).not.toContain(genreId)
+		expect(brokenReason("genre", genreId, decl.key)).toBeNull()
+		expect((await refitRegistrations(testDb as any)).groupFindings).toEqual([])
 	})
 })
 

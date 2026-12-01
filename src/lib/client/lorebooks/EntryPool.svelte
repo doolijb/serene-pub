@@ -149,6 +149,26 @@
 		onReorder
 	}: Props = $props()
 
+	/** A chip is drawn when it has something to match or is pressed. */
+	let statesShown = $derived(
+		facets.readIn > 0 ||
+			filters.readIn ||
+			facets.pinned > 0 ||
+			filters.pinned ||
+			facets.off > 0 ||
+			filters.off ||
+			facets.archived > 0 ||
+			filters.archived ||
+			facets.machineWritten > 0 ||
+			filters.machineWritten
+	)
+	let libraryShown = $derived(
+		!!libraryName && (facets.library > 0 || filters.library)
+	)
+	let choresShown = $derived(
+		facets.needsKeywords > 0 || filters.needsKeywords
+	)
+
 	const poolCtx = getLorePoolCtx()
 
 	/**
@@ -198,6 +218,7 @@
 	let bulk = $state(false)
 	const checked = new SvelteSet<string>()
 	let scroller = $state<HTMLDivElement | null>(null)
+	let poolRoot = $state<HTMLDivElement | null>(null)
 
 	onMount(() => {
 		try {
@@ -378,6 +399,25 @@
 	}
 
 	/**
+	 * Releasing a pressed chip whose count is 0 removes it from the row, and
+	 * a removed focused button leaves focus on the page body. Focus goes to
+	 * the next drawn chip in the row, else the previous one, else the
+	 * Filter trigger, else the sort control.
+	 */
+	function focusAfterRelease(released: HTMLElement) {
+		const row = released.parentElement?.parentElement
+		const chips = [
+			...(row?.querySelectorAll<HTMLElement>("[data-pool-chip]") ?? [])
+		]
+		const at = chips.indexOf(released)
+		const next = chips[at + 1] ?? chips[at - 1]
+		const fallback =
+			poolRoot?.querySelector<HTMLElement>("[data-pool-filter-trigger]") ??
+			poolRoot?.querySelector<HTMLElement>('[role="combobox"]')
+		;(next ?? fallback)?.focus()
+	}
+
+	/**
 	 * Enter or Space on the row itself picks it. ⚠ Only on the row: a key
 	 * pressed on a control inside the row's box bubbles here too, and that
 	 * key belongs to the control — picking the row would swallow the
@@ -391,55 +431,67 @@
 	}
 </script>
 
-<!-- Every chip stands whatever its figure is: one counting none goes dim and
-     says so, because a chip that vanishes teaches the reader the state does
-     not exist. -->
+<!-- A chip that would match nothing is not drawn, except the one that is
+     pressed, which stays so it can be released. -->
 {#snippet chip(
 	label: string,
 	count: number,
 	active: boolean,
-	onclick: () => void
+	onclick: () => void,
+	title?: string
 )}
-	<button
-		type="button"
-		class="chip gap-1 {active
-			? 'preset-pressed'
-			: 'preset-tonal-surface'}"
-		class:opacity-60={count === 0 && !active}
-		aria-pressed={active}
-		{onclick}
-	>
-		<span>{label}</span>
-		<span class="text-xs opacity-80">{count}</span>
-	</button>
+	{#if count > 0 || active}
+		<button
+			type="button"
+			class="chip gap-1 {active
+				? 'preset-pressed'
+				: 'preset-tonal-surface'}"
+			aria-pressed={active}
+			data-pool-chip
+			{title}
+			onclick={(event) => {
+				if (active && count === 0)
+					focusAfterRelease(event.currentTarget)
+				onclick()
+			}}
+		>
+			<span>{label}</span>
+			<span class="text-xs opacity-80">{count}</span>
+		</button>
+	{/if}
 {/snippet}
 
 {#snippet filterChips()}
-	<div class="flex flex-wrap gap-1" role="group" aria-label="States">
-		{@render chip("Read in last turn", facets.readIn, filters.readIn, () =>
-			onFilters({ ...filters, readIn: !filters.readIn })
-		)}
-		{@render chip("Pinned", facets.pinned, filters.pinned, () =>
-			onFilters({ ...filters, pinned: !filters.pinned })
-		)}
-		{@render chip("Off", facets.off, filters.off, () =>
-			onFilters({ ...filters, off: !filters.off })
-		)}
-		{@render chip("Archived", facets.archived, filters.archived, () =>
-			onFilters({ ...filters, archived: !filters.archived })
-		)}
-		{@render chip(
-			"Machine-written",
-			facets.machineWritten,
-			filters.machineWritten,
-			() =>
-				onFilters({
-					...filters,
-					machineWritten: !filters.machineWritten
-				})
-		)}
-	</div>
-	{#if libraryName}
+	{#if statesShown}
+		<div class="flex flex-wrap gap-1" role="group" aria-label="States">
+			{@render chip(
+				"Read in last turn",
+				facets.readIn,
+				filters.readIn,
+				() => onFilters({ ...filters, readIn: !filters.readIn })
+			)}
+			{@render chip("Pinned", facets.pinned, filters.pinned, () =>
+				onFilters({ ...filters, pinned: !filters.pinned })
+			)}
+			{@render chip("Off", facets.off, filters.off, () =>
+				onFilters({ ...filters, off: !filters.off })
+			)}
+			{@render chip("Archived", facets.archived, filters.archived, () =>
+				onFilters({ ...filters, archived: !filters.archived })
+			)}
+			{@render chip(
+				"Machine-written",
+				facets.machineWritten,
+				filters.machineWritten,
+				() =>
+					onFilters({
+						...filters,
+						machineWritten: !filters.machineWritten
+					})
+			)}
+		</div>
+	{/if}
+	{#if libraryShown}
 		<!-- 🚧 The rules' library, under the book (§C, ruling 10): off each
 		     time the book opens; on, its pieces join the list, read only. -->
 		<div
@@ -448,26 +500,32 @@
 			aria-label="Rules library"
 			data-library-chip
 		>
-			{@render chip(libraryName, facets.library, filters.library, () =>
-				onFilters({ ...filters, library: !filters.library })
+			{@render chip(
+				`Include the ${libraryName}`,
+				facets.library,
+				filters.library,
+				() => onFilters({ ...filters, library: !filters.library }),
+				`Adds its ${facets.library} ready-made entries to this list, beside the book's own. They stay the library's until you edit a copy.`
 			)}
 		</div>
 	{/if}
-	<!-- Needs keywords is a filter (note 5): the same rule as the Loose
-	     ends queue's keyword chore, as a narrowing of this list. The queue
-	     itself opens from the rail's foot, or the scope popout in compact. -->
-	<div class="flex flex-wrap gap-1" role="group" aria-label="Chores">
-		{@render chip(
-			"Needs keywords",
-			facets.needsKeywords,
-			filters.needsKeywords,
-			() =>
-				onFilters({
-					...filters,
-					needsKeywords: !filters.needsKeywords
-				})
-		)}
-	</div>
+	{#if choresShown}
+		<!-- Needs keywords is a filter (note 5): the same rule as the Loose
+		     ends queue's keyword chore, as a narrowing of this list. The queue
+		     itself opens from the rail's foot, or the scope popout in compact. -->
+		<div class="flex flex-wrap gap-1" role="group" aria-label="Chores">
+			{@render chip(
+				"Needs keywords",
+				facets.needsKeywords,
+				filters.needsKeywords,
+				() =>
+					onFilters({
+						...filters,
+						needsKeywords: !filters.needsKeywords
+					})
+			)}
+		</div>
+	{/if}
 {/snippet}
 
 {#snippet modeToggles()}
@@ -792,7 +850,11 @@
 	{/if}
 {/snippet}
 
-<div class="flex min-h-0 flex-1 flex-col gap-3" data-lore-pool={effectiveLens}>
+<div
+	bind:this={poolRoot}
+	class="flex min-h-0 flex-1 flex-col gap-3"
+	data-lore-pool={effectiveLens}
+>
 	<div class="flex flex-col gap-2">
 		<!-- The scope is named once, on the lens line (the scope chip at
 		     compact); this line is the pool's own: its summary and New. -->
@@ -836,6 +898,7 @@
 					<Popover.Trigger
 						class="btn btn-sm preset-tonal-surface gap-1"
 						title="Filters"
+						data-pool-filter-trigger
 					>
 						<Icons.Filter size={14} aria-hidden="true" />
 						<span>Filter</span>

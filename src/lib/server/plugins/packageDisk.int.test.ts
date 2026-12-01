@@ -116,6 +116,35 @@ describe("package files on disk", () => {
 	}, 60_000)
 })
 
+describe("template exposure warnings (G7)", () => {
+	it("a genre's and a ruleset's template field that says reach owner each reach the install report once", async () => {
+		const { rulesetDocumentOf } = await import("@serene-pub/sdk")
+		const { freeformRuleset } = await import("@serene-pub/core-catalog")
+		const { installPluginPackage } = await import("./install")
+		const dir = await mkdtemp(join(tmpdir(), "sp-warn-src-"))
+		await cp(FIXTURE, dir, { recursive: true })
+		const manifestFile = join(dir, "dist/plugin/manifest.json")
+		try {
+			const m = JSON.parse(await readFile(manifestFile, "utf8"))
+			m.version = "3.0.0"
+			m.assets = {}
+			m.genres[0].shape.fields = { template: { type: "string", label: "Template", reach: "owner" } }
+			const doc = { ...rulesetDocumentOf(freeformRuleset, "1.0.0"), id: `${m.slug}:ruleset/warn@1` } as Record<string, any>
+			doc.options = {
+				...(doc.options ?? {}),
+				fields: { template: { type: "enum", label: "Template", members: [{ key: "a", label: "A" }], default: "a", reach: "owner" } }
+			}
+			m.rulesets = [doc]
+			await writeFile(manifestFile, JSON.stringify(m))
+			const report = await installPluginPackage(db, dir)
+			expect(report.warnings.filter((w) => w.startsWith(`${m.genres[0].id}`) && /template/i.test(w))).toHaveLength(1)
+			expect(report.warnings.filter((w) => w.startsWith("ruleset "))).toHaveLength(1)
+		} finally {
+			await rm(dir, { recursive: true, force: true })
+		}
+	}, 120_000)
+})
+
 describe("a build that drops a spec (2026-10-31)", () => {
 	it("retires what it no longer ships before anything is judged: no slash-name collision with its successor, the row kept and readable", async () => {
 		const { spec, compile } = await import("@serene-pub/sdk")

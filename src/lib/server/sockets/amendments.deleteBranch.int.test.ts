@@ -28,6 +28,12 @@ import {
 } from "$lib/shared/entries/types"
 import type { StoryDate } from "$lib/shared/lorebooks/storyDate"
 import type { TestDb } from "$lib/server/utils/testDb"
+import { insertCard, insertCastMember } from "$lib/server/characters/versions"
+import {
+	castMemoryColumns,
+	castMemoryOf,
+	type CastMemory
+} from "$lib/shared/lorebooks/castMemory"
 
 const heard = vi.hoisted(() => ({
 	broadcasts: [] as { sessionId: number; event: string }[],
@@ -105,6 +111,11 @@ const at = (year: number): StoryDate => ({ year, month: null, day: null })
 const asUser = (userId: number) => ({ user: { id: userId }, io: fakeIo }) as any
 const noopEmit = () => {}
 
+/**
+ * A lorebook with its timeline on. A line forked at now is a row set up
+ * directly (`fork` with no year): the fork socket refuses to make one on a
+ * dated lorebook, but such lines exist in stored data.
+ */
 async function book(tag: string) {
 	const { createTestUser } = await import("$lib/server/utils/testDb")
 	const user = await createTestUser(testDb, `delete-branch-${tag}`)
@@ -120,6 +131,13 @@ async function book(tag: string) {
 		from: number | null,
 		forkYear: number | null = null
 	) {
+		if (forkYear === null) {
+			const [row] = await testDb
+				.insert(schema.lorebookBranches)
+				.values({ lorebookId: lorebook.id, name, forkedFromBranchId: from })
+				.returning()
+			return row!.id
+		}
 		const res = await m.amendmentsForkHandler.handler(
 			asUser(user.id),
 			{
@@ -988,5 +1006,191 @@ describe("deleting a line: its places' stats and its sessions", () => {
 		expect(
 			heard.settings.find((s) => s.sessionId === stray)?.changed
 		).toEqual(["lorebookBranchId", "storyClock"])
+	}, 60_000)
+})
+
+describe("deleting a line moves the Memories on it", () => {
+	/** A member with a base, plus helpers to write Memory-bearing versions. */
+	async function cast(b: Awaited<ReturnType<typeof book>>, name: string) {
+		const { card } = await insertCard(testDb as unknown as Db, {
+			userId: b.user.id,
+			name,
+			description: "The card's description."
+		})
+		const { member, base } = await insertCastMember(testDb as unknown as Db, {
+			lorebookId: b.lorebook.id,
+			binding: `{{char:${name}}}`,
+			characterId: card.id,
+			name
+		})
+		const { id: _id, ...baseColumns } = base!
+		/** A dated version of `memberId` in `lorebookId`, with `memory`, written on `branchId`. */
+		const version = async (
+			memory: CastMemory,
+			o: {
+				year: number
+				branchId?: number | null
+				memberId?: number
+				lorebookId?: number
+			}
+		) => {
+			const [row] = await testDb
+				.insert(schema.characterVersions)
+				.values({
+					...baseColumns,
+					castMemberId: o.memberId ?? member.id,
+					lorebookId: o.lorebookId ?? b.lorebook.id,
+					year: o.year,
+					branchId: o.branchId ?? null,
+					...castMemoryColumns(memory)
+				} as any)
+				.returning()
+			return row.id
+		}
+		return { member, version }
+	}
+	const memoryOfRow = async (id: number) => {
+		const [row] = await testDb
+			.select()
+			.from(schema.characterVersions)
+			.where(eq(schema.characterVersions.id, id))
+		return row ? castMemoryOf(row) : null
+	}
+	const on = (
+		branchId: number | null,
+		year: number,
+		bar?: number
+	): CastMemory => ({
+		remembersAsOf: { branchId, date: at(year) },
+		nothingBefore: bar == null ? null : at(bar)
+	})
+	const dated = (year: number) => ({ year, month: null, day: null })
+
+	test("a Memory on the deleted line moves to the line it forked from, a later one goes back to the fork date with its bar clamped, and the count is the characters", async () => {
+		const b = await book("memory-move")
+		const parent = await b.fork("parent", null, 9)
+		const gone = await b.fork("gone", parent, 5)
+		const other = await b.fork("other", null, 3)
+
+		const verity = await cast(b, "Verity")
+		const tomas = await cast(b, "Tomas")
+		const ines = await cast(b, "Ines")
+		const kept = await cast(b, "Kept")
+
+		const atFork = await verity.version(on(gone, 5, 2), { year: 1 })
+		const early = await verity.version(on(gone, 4), { year: 2 })
+		const later = await tomas.version(on(gone, 8, 7), { year: 1 })
+		const untouchedBar = await ines.version(on(gone, 8, 3), { year: 1 })
+		const elsewhere = await kept.version(on(other, 8, 1), { year: 1 })
+		const onMain = await kept.version(on(null, 8), { year: 2 })
+		// A version written ON the deleted line goes with it and is not counted.
+		const writtenOnLine = await kept.version(on(gone, 2), {
+			year: 3,
+			branchId: gone
+		})
+		// A session's notes standing for Verity: the same character, counted once.
+		const [notes] = await testDb
+			.insert(schema.lorebooks)
+			.values({
+				name: "Session notes",
+				userId: b.user.id,
+				overlayOf: b.lorebook.id
+			} as any)
+			.returning()
+		const { member: overlay } = await insertCastMember(testDb as unknown as Db, {
+			lorebookId: notes!.id,
+			binding: "{{char:overlay}}",
+			characterId: null,
+			name: "Verity",
+			overlayOf: verity.member.id
+		} as any)
+		const overlayRow = await verity.version(on(gone, 3), {
+			year: 1,
+			memberId: overlay.id,
+			lorebookId: notes!.id
+		})
+
+		const res = await b.deleteLine(gone)
+
+		expect(res.memoryCharactersMoved).toBe(3)
+		expect(await memoryOfRow(atFork)).toEqual({
+			remembersAsOf: { branchId: parent, date: dated(5) },
+			nothingBefore: dated(2)
+		})
+		expect((await memoryOfRow(early))!.remembersAsOf).toEqual({
+			branchId: parent,
+			date: dated(4)
+		})
+		expect(await memoryOfRow(later)).toEqual({
+			remembersAsOf: { branchId: parent, date: dated(5) },
+			nothingBefore: dated(5)
+		})
+		expect(await memoryOfRow(untouchedBar)).toEqual({
+			remembersAsOf: { branchId: parent, date: dated(5) },
+			nothingBefore: dated(3)
+		})
+		expect((await memoryOfRow(overlayRow))!.remembersAsOf).toEqual({
+			branchId: parent,
+			date: dated(3)
+		})
+		expect(await memoryOfRow(elsewhere)).toEqual(on(other, 8, 1))
+		expect(await memoryOfRow(onMain)).toEqual(on(null, 8))
+		expect(await memoryOfRow(writtenOnLine)).toBeNull()
+	}, 60_000)
+
+	test("a root fork's Memory moves to main (null)", async () => {
+		const b = await book("memory-root")
+		const root = await b.fork("root", null, 6)
+		const verity = await cast(b, "Verity")
+		const row = await verity.version(on(root, 9, 4), { year: 1 })
+
+		const res = await b.deleteLine(root)
+
+		expect(res.memoryCharactersMoved).toBe(1)
+		expect(await memoryOfRow(row)).toEqual({
+			remembersAsOf: { branchId: null, date: dated(6) },
+			nothingBefore: dated(4)
+		})
+	}, 60_000)
+
+	test("a retired version naming the line moves too, but a character whose only such version is retired is not counted", async () => {
+		const b = await book("memory-retired")
+		const parent = await b.fork("parent", null, 9)
+		const gone = await b.fork("gone", parent, 5)
+		const retire = (id: number) =>
+			testDb
+				.update(schema.characterVersions)
+				.set({ retiredOrder: 1_000_000 + id })
+				.where(eq(schema.characterVersions.id, id))
+
+		const verity = await cast(b, "Verity")
+		const tomas = await cast(b, "Tomas")
+		const onlyRetired = await tomas.version(on(gone, 4), { year: 1 })
+		await retire(onlyRetired)
+		const retiredToo = await verity.version(on(gone, 3), { year: 1 })
+		await retire(retiredToo)
+		const selectable = await verity.version(on(gone, 4), { year: 2 })
+
+		const res = await b.deleteLine(gone)
+
+		expect(res.memoryCharactersMoved).toBe(1)
+		expect((await memoryOfRow(onlyRetired))!.remembersAsOf).toEqual({
+			branchId: parent,
+			date: dated(4)
+		})
+		expect((await memoryOfRow(retiredToo))!.remembersAsOf).toEqual({
+			branchId: parent,
+			date: dated(3)
+		})
+		expect((await memoryOfRow(selectable))!.remembersAsOf).toEqual({
+			branchId: parent,
+			date: dated(4)
+		})
+	}, 60_000)
+
+	test("a delete with no Memory on the line answers zero", async () => {
+		const b = await book("memory-none")
+		const line = await b.fork("line", null, 6)
+		expect((await b.deleteLine(line)).memoryCharactersMoved).toBe(0)
 	}, 60_000)
 })

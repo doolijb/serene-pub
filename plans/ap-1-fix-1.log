@@ -1,0 +1,35 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+(node:1422248) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ |dom| src/lib/client/lorebooks/lorebooksWorkspace.sessionNotes.dom.test.ts (6 tests | 2 failed) 272ms
+     × Share to the attached book is offered only when it is the viewer's own (owner) 28ms
+     × Share to the attached book is offered only when it is the viewer's own (shared) 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/lorebooks/lorebooksWorkspace.sessionNotes.dom.test.ts > the Session notes section > Share to the attached book is offered only when it is the viewer's own (owner)
+ FAIL  |dom| src/lib/client/lorebooks/lorebooksWorkspace.sessionNotes.dom.test.ts > the Session notes section > Share to the attached book is offered only when it is the viewer's own (shared)
+TypeError: Cannot read properties of undefined (reading 'click')
+ ❯ src/lib/client/lorebooks/lorebooksWorkspace.sessionNotes.dom.test.ts:200:13
+    198|     ?.closest("#loreSessionNotes")
+    199|     ?.querySelector<HTMLButtonElement>("button[aria-haspopup]")
+    200|    trigger!.click()
+       |             ^
+    201|    await settle()
+    202|    expect(text().includes("Share to Real book")).toBe(offered)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  2 failed | 31 passed (33)
+   Start at  13:20:45
+   Duration  18.70s (transform 22.68s, setup 46ms, import 33.82s, tests 8.17s, environment 250ms)
+

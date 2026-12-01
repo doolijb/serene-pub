@@ -1,0 +1,15 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+Warning: could not read /tmp/serene-pub-lock-test-wJt6YW/data/meta.json to refresh the database lock; skipping this refresh.
+
+ Test Files  87 passed (87)
+      Tests  574 passed | 9 skipped (583)
+   Start at  09:25:27
+   Duration  110.51s (transform 7.14s, setup 527ms, import 31.97s, tests 291.72s, environment 19ms)
+

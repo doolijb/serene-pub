@@ -22,23 +22,33 @@ export async function rowsAt(db: Db, scope: RegistrationScope): Promise<Registra
 		.orderBy(schema.registrations.id)) as RegistrationRow[]
 }
 
+/** Stringify with object keys sorted at every depth; arrays keep their order. */
+const sortedJson = (v: unknown): string =>
+	JSON.stringify(v ?? null, (_k, x) =>
+		x && typeof x === "object" && !Array.isArray(x)
+			? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+			: x
+	)
+
 const comparable = (r: Partial<RegistrationInsert>) =>
 	JSON.stringify([
 		r.key,
 		r.triggerFamily ?? null,
 		r.triggerRef ?? null,
-		r.cadenceOptions ?? null,
+		sortedJson(r.cadenceOptions),
 		r.specSlug ?? null,
-		r.when ?? null,
-		r.values ?? null,
+		sortedJson(r.when),
+		sortedJson(r.values),
 		r.order ?? null,
 		r.mode ?? null,
 		r.allowStacking ?? null,
 		r.minAge ?? null,
-		r.caps ?? null,
+		sortedJson(r.caps),
 		!!r.dropped,
+		!!r.isDefault,
+		r.groupKey ?? null,
 		r.origin,
-		r.label ?? null
+		sortedJson(r.label)
 	])
 
 /**

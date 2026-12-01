@@ -9,11 +9,12 @@ import { afterAll, beforeAll, describe, expect, test, vi } from "vitest"
 import fs from "fs/promises"
 import os from "os"
 import path from "path"
-import { eq } from "drizzle-orm"
+import { eq, sql } from "drizzle-orm"
 import { getVariable } from "@serene-pub/sdk"
 import { variableLayoutCalls } from "@serene-pub/sdk/template-check"
 import * as schema from "$lib/server/db/schema"
 import type { TestDb } from "$lib/server/utils/testDb"
+import { readOwnerSlug } from "$lib/server/admin/ownerSlug"
 import { stepKeyFor } from "$lib/server/pipelines/config/panel/ids"
 import { STORY_RESPOND_SPEC_ID } from "$lib/server/pipelines/boot/bootstrap"
 
@@ -514,6 +515,8 @@ describe("pipelines:moveLeftoversIntoTemplate", () => {
 	}, 60_000)
 
 	test("on the pub's own copy: refused without an owner slug when a row needs a reference", async () => {
+		// The earlier tests' references stored `acme`; a pub that has none is asked.
+		await db.execute(sql`UPDATE system_settings SET owner_slug = NULL WHERE id = 1`)
 		const { createContextTemplate } = await import(
 			"$lib/server/pipelines/entities/contextTemplates"
 		)
@@ -569,6 +572,8 @@ describe("pipelines:moveLeftoversIntoTemplate", () => {
 			}
 		)
 		expect(res.error).toBeUndefined()
+		// The first store ran inside the move's transaction and landed with it.
+		expect(await readOwnerSlug(db as any)).toBe("acme")
 		expect(rec.last("pipelines:moveLeftoversIntoTemplate")).toEqual(res)
 		expect(res.templateId).toBe(copyId)
 		expect(res.stamped).toEqual([

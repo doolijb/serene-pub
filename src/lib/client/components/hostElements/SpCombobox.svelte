@@ -3,6 +3,7 @@
 	 * `sp-combobox` — host-owned: a pick holds without a write-back. Options
 	 * come from its `sp-option` children; `input` carries `{ query }` as the
 	 * person types, `change` carries `{ value }`. A written `value` sets it.
+	 * `trigger-label` names the open button for a screen reader.
 	 */
 	import { Combobox, Portal, useListCollection } from "@skeletonlabs/skeleton-svelte"
 	import { flag, portalScope, type SpElementProps } from "./spElement.svelte"
@@ -14,6 +15,12 @@
 		void writes.value
 		selected = attrs.value ? [attrs.value] : []
 	})
+	// The trigger's accessible name: `trigger-label` when given, else one made
+	// from the field's own label; with neither, the library's default stands.
+	const triggerName = $derived(
+		attrs["trigger-label"] ||
+			(attrs.label ? `Show options for ${attrs.label}` : undefined)
+	)
 	const scope = $derived(portalScope(host))
 	const options = $derived(
 		items
@@ -56,7 +63,7 @@
 	<Combobox.Control class="sp-combobox-control">
 		<!-- Named even without a label: the placeholder, else the role alone would be all a reader hears. -->
 		<Combobox.Input aria-label={attrs.label ? undefined : (attrs.placeholder ?? "Choose")} />
-		<Combobox.Trigger />
+		<Combobox.Trigger aria-label={triggerName} />
 	</Combobox.Control>
 	<Portal>
 		<Combobox.Positioner class="z-[1000]!" {...scope}>

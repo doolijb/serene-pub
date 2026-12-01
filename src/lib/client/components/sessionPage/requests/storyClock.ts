@@ -75,7 +75,8 @@ export function storyClockV1(reading: Partial<Reading>): StoryClockV1 {
 		own: !!own,
 		linePresent,
 		linePresentLabel: linePresent ? formatDate(linePresent, calendar) : "",
-		behind: !!(own && linePresent && compareDates(own, linePresent) < 0)
+		behind: !!(own && linePresent && compareDates(own, linePresent) < 0),
+		...(calendar ? { months: calendar.months.map((m) => m.name) } : {})
 	}
 }
 

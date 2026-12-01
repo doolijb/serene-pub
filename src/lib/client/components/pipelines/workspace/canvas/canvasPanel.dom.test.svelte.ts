@@ -52,6 +52,7 @@ const previous = { id: 5, semver: "1.0.0", status: "retired", canonicalHash: "aa
 
 const props = () => ({
 	slug: STORY_RESPOND_SPEC_ID,
+	name: "Reply",
 	versions: [{ ...version, publishedAt: null, nodeCount: doc.nodes.length }, previous],
 	graph: {
 		nodes: doc.nodes.map((n: any) => ({
@@ -266,6 +267,133 @@ describe("CanvasPanel editor", async () => {
 		expect(lastEmitted("pipelines:draft:put")).toBeUndefined()
 	})
 
+	test("the copy's label starts from the name of the pipeline being copied", async () => {
+		app = mount(CanvasPanel, { target: document.body, props: { ...props(), name: "Narrate" } as any })
+		flushSync()
+		deliverDocument()
+		listeners.get("pipelines:draft:get")!({ slug: STORY_RESPOND_SPEC_ID, draft: null, shipped: true })
+		flushSync()
+		;(document.querySelector('button[title^="A shipped pipeline"]') as HTMLButtonElement).click()
+		flushSync()
+		expect((document.querySelector('input[placeholder="Narrate (copy)"]') as HTMLInputElement).value).toBe("Narrate (copy)")
+	})
+
+	/** The server's answer about the pub's owner slug: set, or unset with what it suggests. */
+	const deliverOwner = (ownerSlug: string | null, suggested: string | null = null) => {
+		listeners.get("systemSettings:getOwnerSlug")!({ ownerSlug, suggested })
+		flushSync()
+	}
+	const openCopyDialog = (owner: string | null = null, suggested: string | null = null) => {
+		app = mount(CanvasPanel, { target: document.body, props: props() as any })
+		flushSync()
+		deliverOwner(owner, suggested)
+		deliverDocument()
+		listeners.get("pipelines:draft:get")!({ slug: STORY_RESPOND_SPEC_ID, draft: null, shipped: true })
+		flushSync()
+		;(document.querySelector('button[title^="A shipped pipeline"]') as HTMLButtonElement).click()
+		flushSync()
+	}
+	const typeInto = (el: HTMLInputElement, value: string) => {
+		el.value = value
+		el.dispatchEvent(new Event("input", { bubbles: true }))
+		flushSync()
+	}
+	const fillFork = (owner: string) => {
+		typeInto(document.querySelector('input[placeholder="acme.lab"]') as HTMLInputElement, owner)
+		typeInto(document.querySelector('input[placeholder="Reply (copy)"]') as HTMLInputElement, "My reply")
+	}
+
+	test("the copy dialog says why the owner slug core is refused", async () => {
+		openCopyDialog()
+		fillFork("core")
+		const field = document.querySelector('input[placeholder="acme.lab"]') as HTMLInputElement
+		expect(field.getAttribute("aria-invalid")).toBe("true")
+		const alert = document.querySelector("#fork-owner-error")
+		expect(alert?.getAttribute("role")).toBe("alert")
+		expect(alert?.textContent).toBe("'core' is Serene Pub's own name — choose an owner slug of your own.")
+		expect(field.getAttribute("aria-describedby")).toContain("fork-owner-error")
+	})
+
+	test("the copy dialog, pub set: a line in place of the owner field, the id preview uses it, and Copy sends no owner", async () => {
+		openCopyDialog("acme.lab")
+		expect(document.querySelector('input[placeholder="acme.lab"]')).toBeNull()
+		const line = document.querySelector("[data-owner-slug-line]")!
+		expect(line.textContent).toContain("acme.lab")
+		expect(line.querySelector("a")!.getAttribute("href")).toBe("/admin/general")
+		typeInto(document.querySelector('input[placeholder="reply"]') as HTMLInputElement, "mine")
+		typeInto(document.querySelector('input[placeholder="Reply (copy)"]') as HTMLInputElement, "My reply")
+		expect(document.body.textContent).toContain("acme.lab:spec/mine")
+		const copy = Array.from(document.querySelectorAll("button")).find((b) => /Copy and open it/.test(b.textContent ?? "")) as HTMLButtonElement
+		copy.click()
+		await settle()
+		const fork = emitted.filter(([e]) => e === "pipelines:fork").at(-1)![1]
+		expect(fork.name).toBe("mine")
+		expect("ownerSlug" in fork).toBe(false)
+	})
+
+	test("the copy dialog, pub unset: the owner field is prefilled from the suggestion, or empty with none", async () => {
+		openCopyDialog(null, "acme")
+		expect((document.querySelector('input[placeholder="acme.lab"]') as HTMLInputElement).value).toBe("acme")
+		expect(document.querySelector("[data-owner-slug-line]")).toBeNull()
+		unmount(app!)
+		app = null
+		document.body.innerHTML = ""
+		openCopyDialog(null, null)
+		expect((document.querySelector('input[placeholder="acme.lab"]') as HTMLInputElement).value).toBe("")
+	})
+
+	test("every owner-slug refusal lands on the owner field while it is shown; with the line shown it is a form error", async () => {
+		const sentences = [
+			"An owner slug is needed — every id you make lives under it.",
+			"'core' is Serene Pub's own name — choose an owner slug of your own.",
+			"The owner slug takes lowercase letters and digits, joined by single dots or hyphens.",
+			"'authored' is reserved for authored components — choose another owner slug.",
+			"'acme.plug' is an installed plugin's name — a pipeline made here needs an owner slug no plugin uses.",
+			"This pub's owner slug is 'acme.lab': everything made here is named under it. Reopen this form to use it."
+		]
+		const copyButton = () => Array.from(document.querySelectorAll("button")).find((b) => /Copy and open it/.test(b.textContent ?? "")) as HTMLButtonElement
+		for (const sentence of sentences) {
+			openCopyDialog(null, "acme.plug")
+			typeInto(document.querySelector('input[placeholder="Reply (copy)"]') as HTMLInputElement, "My reply")
+			copyButton().click()
+			await settle()
+			listeners.get("pipelines:fork:error")!({ error: sentence })
+			await settle()
+			expect(document.querySelector("#fork-owner-error")?.textContent, sentence).toBe(sentence)
+			unmount(app!)
+			app = null
+			document.body.innerHTML = ""
+		}
+		openCopyDialog("acme.lab")
+		typeInto(document.querySelector('input[placeholder="Reply (copy)"]') as HTMLInputElement, "My reply")
+		copyButton().click()
+		await settle()
+		listeners.get("pipelines:fork:error")!({ error: sentences[5] })
+		await settle()
+		expect(document.querySelector("#fork-owner-error")).toBeNull()
+		expect(document.querySelector('[role="alert"]')?.textContent).toBe(sentences[5])
+	})
+
+	test("the copy dialog shows the server's refusal of an installed plugin's id beside the field", async () => {
+		openCopyDialog(null, null)
+		fillFork("acme.plug")
+		expect(document.querySelector("#fork-owner-error")).toBeNull()
+		const copy = Array.from(document.querySelectorAll("button")).find((b) => /Copy and open it/.test(b.textContent ?? "")) as HTMLButtonElement
+		expect(copy.disabled).toBe(false)
+		copy.click()
+		await settle()
+		const sentence = "'acme.plug' is an installed plugin's name — a pipeline made here needs an owner slug no plugin uses."
+		listeners.get("pipelines:fork:error")!({ error: sentence })
+		await settle()
+		const field = document.querySelector('input[placeholder="acme.lab"]') as HTMLInputElement
+		expect(field.getAttribute("aria-invalid")).toBe("true")
+		expect(document.querySelector("#fork-owner-error")?.textContent).toBe(sentence)
+		expect(document.querySelectorAll('[role="alert"]').length).toBe(1)
+		typeInto(field, "acme.mine")
+		expect(document.querySelector("#fork-owner-error")).toBeNull()
+		expect(field.getAttribute("aria-invalid")).toBe("false")
+	})
+
 	test("adding a step from the catalogue inserts after the selection and selects it", async () => {
 		app = mount(CanvasPanel, { target: document.body, props: props() as any })
 		flushSync()
@@ -365,6 +493,7 @@ describe("CanvasPanel composite steps", () => {
 		own.id = "acme.lab:spec/reply"
 		app = mount(CanvasPanel, { target: document.body, props: ownProps as any })
 		flushSync()
+		listeners.get("systemSettings:getOwnerSlug")!({ ownerSlug: "acme.lab", suggested: null })
 		listeners.get("pipelines:document")!({ document: own, version })
 		flushSync()
 		listeners.get("pipelines:draft:get")!({ slug: "acme.lab:spec/reply", draft: null, shipped: false })

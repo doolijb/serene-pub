@@ -37,7 +37,7 @@
 	let open = $state(false)
 
 	let lineName = $derived(
-		branches.find((b) => b.id === branchId)?.name ?? "main"
+		branches.find((b) => b.id === branchId)?.name ?? "Main"
 	)
 	/** Two of someone is the interesting case, so the sentence leads with it. */
 	let summary = $derived(worldRosterLine(inhabitants))

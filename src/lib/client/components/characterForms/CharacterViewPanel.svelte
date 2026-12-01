@@ -56,6 +56,8 @@
 		getContext("systemSettingsCtx")
 
 	let character = $state<ViewedCharacter | null>(null)
+	/** Why nobody can change this card (a provided card), from the server; else null. */
+	let readOnlyReason = $state<string | null>(null)
 	let isLoading = $state(true)
 
 	// The id check stays as belt and braces: the interest key below already
@@ -64,6 +66,7 @@
 	function handleCharactersGet(msg: Sockets.Characters.Get.Response) {
 		if (msg.character?.id === characterId) {
 			character = msg.character
+			readOnlyReason = msg.readOnly?.reason ?? null
 			isLoading = false
 		}
 	}
@@ -125,6 +128,8 @@
 	let canShare = $derived(
 		!!character?.isOwner && !!systemSettingsCtx?.settings?.isAccountsEnabled
 	)
+	/** The owner's controls: absent for a card nobody may change. */
+	let canChange = $derived(!!character?.isOwner && !readOnlyReason)
 	let sharing = $state(false)
 	let copyPending = $state(false)
 
@@ -349,8 +354,25 @@
 			chips={libraryChips.length || tags.length > 0
 				? heroChips
 				: undefined}
-			actions={character.isOwner ? heroActions : undefined}
+			actions={canChange ? heroActions : undefined}
 		/>
+		{#if readOnlyReason}
+			<div
+				class="bg-surface-200-800 flex flex-wrap items-center gap-2 rounded px-3 py-2 text-sm"
+				data-read-only-card
+			>
+				<span class="min-w-0 flex-1">{readOnlyReason}</span>
+				<button
+					type="button"
+					class="btn btn-sm preset-tonal"
+					disabled={copyPending}
+					onclick={handleCopy}
+				>
+					<Icons.Copy size={16} aria-hidden="true" />
+					Copy to my characters
+				</button>
+			</div>
+		{/if}
 		{#if castMembers.length > 0}
 			<div class="-mt-1 px-1">
 				<CastLine members={castMembers} onChanged={() => castAsk++} />
@@ -580,7 +602,7 @@
 				<EntityGalleryTab
 					owner={{ characterId: character.id }}
 					entityName={character.nickname || character.name}
-					isOwner={!!character.isOwner}
+					isOwner={canChange}
 					currentAvatarMediaId={character.avatarMediaId ?? null}
 				/>
 			</div>
@@ -598,7 +620,7 @@
 					<SpritesTab
 						owner={{ characterId: character.id }}
 						characterName={character.nickname || character.name}
-						isOwner={!!character.isOwner}
+						isOwner={canChange}
 					/>
 				{/if}
 			</div>

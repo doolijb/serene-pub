@@ -202,6 +202,15 @@ beforeAll(async () => {
 	ownerId = (await createTestUser(db, "dc-w100-owner")).id
 	guestId = (await createTestUser(db, "dc-w100-guest")).id
 
+	// A pub where a member may add guests: accounts and Messages on.
+	await db
+		.insert(schema.systemSettings)
+		.values({ id: 1, isAccountsEnabled: true, messagingEnabled: true })
+		.onConflictDoUpdate({
+			target: schema.systemSettings.id,
+			set: { isAccountsEnabled: true, messagingEnabled: true }
+		})
+
 	const [textConn] = await db
 		.insert(schema.connections)
 		// An OpenAI-compatible endpoint: the chat wire, the walk's (P0-1).

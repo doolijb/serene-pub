@@ -1,0 +1,73 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/state/storyStart.int.test.ts (14 tests | 1 failed) 998ms
+     × latest: a cast member's dated version 7ms
+stdout | src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-dungeon-crawler-4CSAR9/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts (26 tests | 1 failed) 247822ms
+     × a book with only a dated Beginning: the create pipeline's 08:00 wins over where the story starts 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/state/storyStart.int.test.ts > storyStartOf > latest: a cast member's dated version
+Error: Something went wrong on the server. The server log has the details.
+ ❯ PglitePreparedQuery.queryWithCache node_modules/src/pg-core/session.ts:73:10
+ ❯ src/lib/server/state/storyStart.int.test.ts:169:4
+    167|   const m = await f.member()
+    168|   for (const year of [3, 8])
+    169|    await testDb.insert(schema.characterVersions).values({
+       |    ^
+    170|     castMemberId: m.id,
+    171|     lorebookId: f.lorebook.id,
+
+Caused by: error: null value in column "write_order" of relation "character_versions" violates not-null constraint
+ ❯ ye.Ve node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:17540
+ ❯ ye.nt node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:14926
+ ❯ ye.parse node_modules/@electric-sql/pglite/dist/chunk-EADU5A67.js:1:13678
+ ❯ pe.execProtocol node_modules/@electric-sql/pglite/dist/index.js:3:239489
+ ❯ pe.l node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:1911
+ ❯ node_modules/@electric-sql/pglite/dist/chunk-A7RFOIQ7.js:8:2539
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 512, severity: 'ERROR', code: '23502', detail: 'Failing row contains (2, null, 2, null, null, null, 8, null, 3, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {}, null, null, null, null, [], {}, null, null, [], null, null, null, null, {}, active, normal, {}, 2026-11-16 23:28:13.983, 2026-11-16 23:28:13.983).', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'character_versions', dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecConstraints' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts > the tavern (create) > a book with only a dated Beginning: the create pipeline's 08:00 wins over where the story starts
+AssertionError: This session does not fit 'Dungeon Crawler': this genre has no lorebook attachment — the session has one.: expected 'This session does not fit \'Dungeon C…' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"This session does not fit 'Dungeon Crawler': this genre has no lorebook attachment — the session has one."
+
+ ❯ createSession src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts:314:33
+    312|   emit
+    313|  )
+    314|  expect(res?.error, res?.error).toBeUndefined()
+       |                                 ^
+    315|  await settle()
+    316|  return res.session.id as number
+ ❯ src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts:494:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 3 passed (5)
+      Tests  2 failed | 73 passed (75)
+   Start at  15:27:55
+   Duration  248.38s (transform 11.05s, setup 44ms, import 1.93s, tests 282.54s, environment 1ms)
+

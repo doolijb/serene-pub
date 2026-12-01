@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 import {
 	allocateZone,
+	boxOverflowOf,
 	cssTrackOf,
 	floorOf,
 	type ZonePanelIn
@@ -230,5 +231,23 @@ describe("an empty Fit panel (want 0)", () => {
 		expect(pxOf(r, "turn")).toBe(0)
 		expect(pxOf(r, "composer")).toBe(80)
 		expect(pxOf(r, "m")).toBe(520)
+	})
+})
+
+describe("boxOverflowOf — the allocator alone decides the scrollbar", () => {
+	test("maps scrolls to the overflow mode, never auto", () => {
+		expect(boxOverflowOf(false)).toBe("hidden")
+		expect(boxOverflowOf(true)).toBe("scroll")
+	})
+	test("a Fit panel that holds its want is hidden, a squeezed one scroll", () => {
+		const out = allocateZone({
+			columnPx: 300,
+			gapPx: 0,
+			panels: [
+				{ key: "a", height: "fit", priority: "high", wantPx: 150, floorPx: 120 },
+				{ key: "b", height: "fit", priority: "low", wantPx: 400, floorPx: 120 }
+			]
+		})!
+		expect(out.map((o) => boxOverflowOf(o.scrolls))).toEqual(["hidden", "scroll"])
 	})
 })

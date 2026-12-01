@@ -30,6 +30,7 @@ const ids: Record<string, number> = {}
 
 beforeAll(async () => {
 	db = (await import("$lib/server/db")).db as unknown as TestDb
+	await db.insert(schema.systemSettings).values({ id: 1 }).onConflictDoNothing()
 	const { bootstrapPipelines } = await import(
 		"$lib/server/pipelines/boot/bootstrap"
 	)

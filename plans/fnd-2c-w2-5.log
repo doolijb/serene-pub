@@ -1,0 +1,487 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/sessions.lairWalk.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-lair-walk-PDbjKh/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.lairWalk.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.lairWalk.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.lairWalk.int.test.ts (18 tests | 18 skipped) 4245ms
+stdout | src/lib/server/sockets/sessions.retake.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-retake-TcsmNa/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.retake.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.retake.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.retake.int.test.ts (14 tests | 14 skipped) 4353ms
+stdout | src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-dungeon-crawler-Evv79Q/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts (25 tests | 25 skipped) 4818ms
+stdout | src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts
+Using PGlite database at: /tmp/serene-pub-genre-fields-merge-int-test-HnTlrk/data/serene-pub.db
+
+ ❯ |int| src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts (4 tests | 4 skipped) 942ms
+stdout | src/lib/server/sockets/sessions.storyEmptyCast.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-story-empty-cast-aYGzoE/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.storyEmptyCast.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.storyEmptyCast.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.storyEmptyCast.int.test.ts (2 tests | 2 skipped) 1387ms
+stdout | src/lib/server/sockets/sessions.rowWrites.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-row-writes-BoTE19/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.rowWrites.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.rowWrites.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.rowWrites.int.test.ts (4 tests | 4 skipped) 1401ms
+stdout | src/lib/server/sockets/sessions.dungeonCrawlerPersona.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-dc-persona-gLwSEE/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.dungeonCrawlerPersona.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.dungeonCrawlerPersona.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.dungeonCrawlerPersona.int.test.ts (3 tests | 3 skipped) 1378ms
+stdout | src/lib/server/sockets/sessions.createRulesets.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-create-rulesets-ItVdfl/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.createRulesets.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.createRulesets.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.createRulesets.int.test.ts (11 tests | 11 skipped) 1386ms
+stdout | src/lib/server/sockets/sessions.rulesIncompatible.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-rules-incompatible-AkoNKL/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.rulesIncompatible.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.rulesIncompatible.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.rulesIncompatible.int.test.ts (9 tests | 9 skipped) 1395ms
+stdout | src/lib/server/sockets/sessions.editedLineRerun.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-edited-line-rerun-PxDKYX/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.editedLineRerun.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.editedLineRerun.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.editedLineRerun.int.test.ts (8 tests | 8 skipped) 1387ms
+stdout | src/lib/server/sockets/sessions.clockMoveBack.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-update-clock-move-back-9BU9L4/data/serene-pub.db
+
+ ❯ |int| src/lib/server/sockets/sessions.clockMoveBack.int.test.ts (4 tests | 4 skipped) 1191ms
+stdout | src/lib/server/sockets/sessions.castFromLorebook.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-cast-from-book-42hyO6/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.castFromLorebook.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.castFromLorebook.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.castFromLorebook.int.test.ts (8 tests | 8 skipped) 1237ms
+stdout | src/lib/server/sockets/sessions.castMemberIds.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-castmemberids-LUURMA/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.castMemberIds.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.castMemberIds.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.castMemberIds.int.test.ts (7 tests | 7 skipped) 1222ms
+stdout | src/lib/server/sockets/sessions.benchedSeats.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-benchedSeats-sockets-HEA8px/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.benchedSeats.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.benchedSeats.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.benchedSeats.int.test.ts (12 tests | 12 skipped) 1245ms
+stdout | src/lib/server/sockets/sessions.seatEvents.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-seatevents-ocnqYu/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.seatEvents.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.seatEvents.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.seatEvents.int.test.ts (11 tests | 11 skipped) 1272ms
+stdout | src/lib/server/sockets/sessions.participantRemoval.int.test.ts
+Using PGlite database at: /tmp/serene-pub-participant-removal-int-test-Ni9VvI/data/serene-pub.db
+
+ ❯ |int| src/lib/server/sockets/sessions.participantRemoval.int.test.ts (13 tests | 13 skipped) 1202ms
+stdout | src/lib/server/sockets/sessions.actions.int.test.ts
+Using PGlite database at: /tmp/serene-pub-actions-int-test-4HEoBF/data/serene-pub.db
+
+ ❯ |int| src/lib/server/sockets/sessions.actions.int.test.ts (42 tests | 42 skipped) 1240ms
+stdout | src/lib/server/sockets/sessions.seatCast.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-seat-cast-7YjhWD/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.seatCast.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.seatCast.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.seatCast.int.test.ts (16 tests | 16 skipped) 1014ms
+stdout | src/lib/server/sockets/sessions.updateKeepsTags.int.test.ts
+Using PGlite database at: /tmp/serene-pub-update-keeps-tags-int-test-g09I6h/data/serene-pub.db
+
+ ❯ |int| src/lib/server/sockets/sessions.updateKeepsTags.int.test.ts (1 test | 1 skipped) 946ms
+stdout | src/lib/server/pipelines/runtime/allPipelines.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-EFUhpH/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/runtime/allPipelines.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/runtime/allPipelines.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/runtime/allPipelines.int.test.ts (5 tests | 5 skipped) 218ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 20 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.actions.int.test.ts [ src/lib/server/sockets/sessions.actions.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.actions.int.test.ts:142:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.benchedSeats.int.test.ts [ src/lib/server/sockets/sessions.benchedSeats.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.benchedSeats.int.test.ts:66:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.castFromLorebook.int.test.ts [ src/lib/server/sockets/sessions.castFromLorebook.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.castFromLorebook.int.test.ts:158:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.castMemberIds.int.test.ts [ src/lib/server/sockets/sessions.castMemberIds.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.castMemberIds.int.test.ts:98:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.clockMoveBack.int.test.ts [ src/lib/server/sockets/sessions.clockMoveBack.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.clockMoveBack.int.test.ts:37:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.createRulesets.int.test.ts [ src/lib/server/sockets/sessions.createRulesets.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.createRulesets.int.test.ts:64:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts [ src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.dungeonCrawler.int.test.ts:255:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.dungeonCrawlerPersona.int.test.ts [ src/lib/server/sockets/sessions.dungeonCrawlerPersona.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.dungeonCrawlerPersona.int.test.ts:75:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.editedLineRerun.int.test.ts [ src/lib/server/sockets/sessions.editedLineRerun.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.editedLineRerun.int.test.ts:106:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts [ src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.genreFieldsMerge.int.test.ts:33:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.lairWalk.int.test.ts [ src/lib/server/sockets/sessions.lairWalk.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.lairWalk.int.test.ts:268:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.participantRemoval.int.test.ts [ src/lib/server/sockets/sessions.participantRemoval.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.participantRemoval.int.test.ts:54:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.retake.int.test.ts [ src/lib/server/sockets/sessions.retake.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.retake.int.test.ts:184:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.rowWrites.int.test.ts [ src/lib/server/sockets/sessions.rowWrites.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.rowWrites.int.test.ts:31:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.rulesIncompatible.int.test.ts [ src/lib/server/sockets/sessions.rulesIncompatible.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.rulesIncompatible.int.test.ts:103:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.seatCast.int.test.ts [ src/lib/server/sockets/sessions.seatCast.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.seatCast.int.test.ts:142:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.seatEvents.int.test.ts [ src/lib/server/sockets/sessions.seatEvents.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.seatEvents.int.test.ts:66:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.storyEmptyCast.int.test.ts [ src/lib/server/sockets/sessions.storyEmptyCast.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.storyEmptyCast.int.test.ts:59:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/20]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.updateKeepsTags.int.test.ts [ src/lib/server/sockets/sessions.updateKeepsTags.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/sockets/sessions.updateKeepsTags.int.test.ts:33:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/20]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/allPipelines.int.test.ts [ src/lib/server/pipelines/runtime/allPipelines.int.test.ts ]
+Error: core's node bindings do not fit the types this build declares:
+ · core binds a handler to core:query/unknown-entries@1, which no type in this build declares. A binding key is a string literal the compiler never checks against the contracts — so a renamed or deleted type leaves the binding behind, and the node halts with "no binding registered" pointing at the wrong file.
+ ❯ assertCoreBindingsCompatible src/lib/server/pipelines/boot/bindingCompat.ts:134:8
+    132|  const findings = checkCoreBindings()
+    133|  if (!findings.length) return
+    134|  throw new Error(
+       |        ^
+    135|   `core's node bindings do not fit the types this build declares:\n · …
+    136|    findings.join("\n · ")
+ ❯ bootstrapPipelines src/lib/server/pipelines/boot/bootstrap.ts:236:3
+ ❯ src/lib/server/pipelines/runtime/allPipelines.int.test.ts:48:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/20]⎯
+
+
+ Test Files  20 failed | 14 passed (34)
+      Tests  70 passed | 217 skipped (287)
+   Start at  10:25:27
+   Duration  24.70s (transform 8.24s, setup 221ms, import 18.08s, tests 46.90s, environment 8ms)
+

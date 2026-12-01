@@ -304,14 +304,15 @@
 		onViewLorebook?.(lorebookId)
 	})
 	/**
-	 * The book's own name, when the payload joined it. `sessions:get` carries
-	 * `lorebookId` and no lorebook row, so today this is null and the card is
-	 * the action alone.
+	 * The name of the book the session reads. `sessions:get` carries it as
+	 * `lorebookName` for every reader: the book's name, or the session-notes
+	 * label when the book has no name.
 	 */
-	let lorebookName = $derived((session as any)?.lorebook?.name ?? null)
+	let lorebookName = $derived((session as { lorebookName?: string } | null)?.lorebookName ?? null)
 	/**
 	 * 🚧 pr-6 (R-p): the attached book's name for Share's two verbs. The
-	 * session payload joins no lorebook row, so it is read off the session's
+	 * session payload's `lorebookName` falls back to the notes label for an
+	 * unnamed book, so the attached name is read off the session's
 	 * own-book row (`lorebooks:sessionNotes`, its `attached`), the owner's only.
 	 */
 	let attachedName = $state<string | null>(null)

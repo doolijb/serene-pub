@@ -10,7 +10,10 @@ import { entryDeclaration } from "$lib/server/entries/declarations"
 import { answeringRows, keyTerms } from "$lib/shared/lorebooks/describingRow"
 import { namesName } from "@serene-pub/sdk"
 import { HISTORY_TYPE_ID } from "$lib/shared/entries/types"
-import { HostScopeError } from "$lib/server/pipelines/runtime/host.types"
+import { HostScopeError, forPeople } from "$lib/server/pipelines/runtime/host.types"
+import { beforeBar } from "$lib/server/sessions/speakerMemory"
+import type { LineReading } from "$lib/server/state/reading"
+import type { StoryDate } from "$lib/shared/lorebooks/storyDate"
 
 const fold = (s: string): string => s.trim().toLowerCase()
 
@@ -107,8 +110,11 @@ export async function resolveBind(
 			.where(eq(schema.lorebookBindings.id, memberId))
 			.limit(1)
 		if (row && (row.lorebookId === at.lorebookId || row.lorebookId === also?.lorebookId)) return row.id
-		throw new HostScopeError(
-			`${nodeKey}: ${row?.name || `cast member ${memberId}`} is not in this book's cast, so there is nobody to file this under — add them to the cast, or leave bind off.`
+		throw forPeople(
+			new HostScopeError(
+				`${nodeKey}: ${row?.name || `cast member ${memberId}`} is not in this book's cast, so there is nobody to file this under — add them to the cast, or leave bind off.`
+			),
+			notInCast(row?.name)
 		)
 	}
 	const parsed = typeof bind === "string" ? /^character:([1-9][0-9]*)$/.exec(bind.trim()) : null
@@ -140,9 +146,17 @@ export async function resolveBind(
 		if (other) return other.id
 	}
 	const character = (await cardsNow(tx, [characterId])).get(characterId)
-	throw new HostScopeError(
-		`${nodeKey}: ${character?.name ?? `character ${characterId}`} is not in this book's cast, so there is nobody to file this under — add them to the cast, or leave bind off.`
+	throw forPeople(
+		new HostScopeError(
+			`${nodeKey}: ${character?.name ?? `character ${characterId}`} is not in this book's cast, so there is nobody to file this under — add them to the cast, or leave bind off.`
+		),
+		notInCast(character?.name)
 	)
+}
+
+/** The people sentence for a character missing from the cast; a raw id never reaches a person. */
+function notInCast(name: string | null | undefined): string {
+	return `${name || "This character"} is not in this lorebook's cast. Add them to the cast first.`
 }
 
 /** How a name was found among the entries a write may change. */
@@ -293,6 +307,23 @@ export async function entriesNamedIn(
 		leaveOut?: ReadonlySet<number>
 		onLeftOut?: (entryIds: number[]) => void
 		onHistoryLeftOut?: (count: number) => void
+		/** The session's reading when the caller already holds it; absent, it is read here. */
+		sessionReading?: LineReading | null
+		/**
+		 * The speaker's Memory (`sessions/speakerMemory.ts`): the book the
+		 * session's reading is of is read at `reading` when given (else the
+		 * session's), and a History day dated before `nothingBefore` is
+		 * neither returned nor spent on; how many the bar left out is reported
+		 * to `onBarLeftOut`. A History day this session lived (`lived`, entry
+		 * ids) is named whatever `reading` cuts, read at the session's reading;
+		 * `nothingBefore` still applies to it.
+		 */
+		speakerMemory?: {
+			reading: LineReading | null
+			nothingBefore: StoryDate | null
+			lived?: readonly number[]
+			onBarLeftOut?: (count: number) => void
+		}
 	}
 ): Promise<NamedEntry[]> {
 	if (opts.maxEntries <= 0) return []
@@ -311,7 +342,10 @@ export async function entriesNamedIn(
 	)
 	const { toEntryRow } = await import("$lib/server/utils/lorebookEntries")
 	const books = await lorebooksReadBy(db, { id: sessionId, lorebookId: session.lorebookId ?? null })
-	const reading = await sessionReadingOf(db, sessionId)
+	const reading =
+		opts.sessionReading !== undefined
+			? opts.sessionReading
+			: await sessionReadingOf(db, sessionId)
 	// The listing rule: the book the session's reading is of at that reading, the
 	// other (its own notes beside an attached lorebook) at its head.
 	const order = [books.ownBookId, books.attachedId].filter((id): id is number => id != null)
@@ -320,20 +354,46 @@ export async function entriesNamedIn(
 	const out: NamedEntry[] = []
 	const leftOutNamed: number[] = []
 	let historyLeft = 0
+	let barLeft = 0
+	const bar = opts.speakerMemory?.nothingBefore ?? null
 	const done = () => {
 		opts.onLeftOut?.(leftOutNamed)
 		opts.onHistoryLeftOut?.(historyLeft)
+		opts.speakerMemory?.onBarLeftOut?.(barLeft)
 	}
 	for (const bookId of order) {
-		const at = bookId === reading?.lorebookId ? (reading ?? MAIN_HEAD) : MAIN_HEAD
-		const seen = (await entriesAsRead(db, bookId, at, "session", opts.typeIds)).filter((e) => {
+		const at =
+			bookId === reading?.lorebookId
+				? (opts.speakerMemory?.reading ?? reading ?? MAIN_HEAD)
+				: MAIN_HEAD
+		const visibleAt = (e: { unseen: unknown; typeId: string }) => {
 			if (e.unseen) return false
 			if (reading?.timelineOff === true && e.typeId === HISTORY_TYPE_ID) {
 				historyLeft++
 				return false
 			}
 			return true
-		})
+		}
+		const seen = (await entriesAsRead(db, bookId, at, "session", opts.typeIds)).filter(visibleAt)
+		// The History days this session lived stay named whatever the Memory's reading cuts: read at the session's reading.
+		const lived = opts.speakerMemory?.lived ?? []
+		const sessionOwn = new Set<number>()
+		if (reading && opts.speakerMemory?.reading && lived.length && bookId === reading.lorebookId) {
+			const have = new Set(seen.map((e) => e.entryId))
+			const extra = (await entriesAsRead(db, bookId, reading, "session", opts.typeIds)).filter(
+				(e) =>
+					e.typeId === HISTORY_TYPE_ID &&
+					lived.includes(e.entryId) &&
+					!have.has(e.entryId) &&
+					visibleAt(e)
+			)
+			for (const e of extra) {
+				seen.push(e)
+				sessionOwn.add(e.entryId)
+			}
+			// The listing is in entry order (`entriesAsRead`): a lived day takes its place in it.
+			if (extra.length) seen.sort((a, b) => a.entryId - b.entryId)
+		}
 		if (!seen.length) continue
 		// The names are looked for on the listing alone; an entry's text is read only once a line names it.
 		const marks = await db
@@ -373,15 +433,40 @@ export async function entriesNamedIn(
 			.from(schema.lorebookEntries)
 			.where(and(eq(schema.lorebookEntries.lorebookId, bookId), inArray(schema.lorebookEntries.id, ids)))
 		const stored = new Map(rows.map((r) => [r.id, r]))
-		const overlays = await entryOverlaysFor(db, bookId, at, ids)
+		const memoryIds = ids.filter((id) => !sessionOwn.has(id))
+		const memoryOverlays = memoryIds.length ? await entryOverlaysFor(db, bookId, at, memoryIds) : null
+		const livedIds = ids.filter((id) => sessionOwn.has(id))
+		const livedOverlays =
+			livedIds.length && reading ? await entryOverlaysFor(db, bookId, reading, livedIds) : null
 		for (const entry of named) {
+			const lives = sessionOwn.has(entry.entryId) && reading
+			const overlays = (lives ? livedOverlays : memoryOverlays) ?? memoryOverlays ?? livedOverlays!
+			const readAt = lives ? reading : at
 			if (out.length >= opts.maxEntries) {
 				done()
 				return out
 			}
 			const row = stored.get(entry.entryId)
 			if (!row) continue
-			const read = entryAt(toEntryRow(row), overlays, at)
+			const read = entryAt(toEntryRow(row), overlays, readAt)
+			if (bar && entry.typeId === HISTORY_TYPE_ID) {
+				const when = read as { year?: unknown; month?: unknown; day?: unknown }
+				if (
+					beforeBar(
+						typeof when.year === "number"
+							? {
+									year: when.year,
+									month: typeof when.month === "number" ? when.month : null,
+									day: typeof when.day === "number" ? when.day : null
+								}
+							: null,
+						bar
+					)
+				) {
+					barLeft++
+					continue
+				}
+			}
 			const content = typeof read.content === "string" ? read.content : ""
 			if (left !== null) {
 				const cost = count(`${entry.name}\n${content}`)

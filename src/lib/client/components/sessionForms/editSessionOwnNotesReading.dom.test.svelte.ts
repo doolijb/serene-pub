@@ -189,20 +189,26 @@ describe("Edit Session — Line and Story clock on a session's own notes", () =>
 		await answerLines(OWN)
 		expect(reading()).not.toBeNull()
 		expect(hasLineAndClock()).toBe(true)
-		const input = reading()!.querySelector(
-			"input[role='combobox']"
-		) as HTMLInputElement
-		input.focus()
-		input.click()
-		flushSync()
-		await tick()
-		const option = [...document.querySelectorAll("[role='option']")].find(
-			(o) => o.textContent?.includes("Storm")
-		) as HTMLElement
-		expect(option).toBeTruthy()
+		const pressButton = async (label: string) => {
+			;(
+				[...document.querySelectorAll("button")].find(
+					(b) => b.textContent?.trim() === label
+				) as HTMLButtonElement
+			).click()
+			flushSync()
+			await tick()
+			await new Promise((r) => setTimeout(r, 0))
+			flushSync()
+		}
+		await pressButton("Pick a line and date")
+		const option = [
+			...document.querySelectorAll('[data-testid="line-row"]')
+		].find((o) => o.textContent?.includes("Storm")) as HTMLElement
+		expect(option !== undefined).toBe(true)
 		option.click()
 		flushSync()
 		await tick()
+		await pressButton("Follow the line's present")
 		;(
 			[...document.querySelectorAll("button")].find(
 				(b) => b.textContent?.trim() === "Save"

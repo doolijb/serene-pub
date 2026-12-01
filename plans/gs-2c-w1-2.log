@@ -1,0 +1,84 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sockets/entries.redlines.int.test.ts (13 tests | 1 failed) 1549ms
+     × names the session to a viewer who may open it, hides it from one who may not, and survives a delete 39ms
+ ❯ |int| src/lib/server/sockets/sessions.applyLists.int.test.ts (6 tests | 1 failed) 1722ms
+     × appliesItself is true only under Full for the owner's own session (a property of the session, the same for every member) 58ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/entries.redlines.int.test.ts > entries:redlines > names the session to a viewer who may open it, hides it from one who may not, and survives a delete
+Error: Entry not found or access denied.
+ ❯ entryAndBook src/lib/server/sockets/redlines.ts:70:9
+     68|   .where(eq(schema.lorebookEntries.id, entryId as number))
+     69|  if (!row || !(await findOwnedBook(db, userId, row.lorebookId)))
+     70|   throw new Error(NOT_YOURS)
+       |         ^
+     71|  return row
+     72| }
+ ❯ buildRedlines src/lib/server/sockets/redlines.ts:171:16
+ ❯ entryRedlinesHandler.entryId src/lib/server/sockets/redlines.ts:245:15
+ ❯ Object.handler src/lib/server/sockets/refusable.ts:56:12
+ ❯ src/lib/server/sockets/entries.redlines.int.test.ts:305:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.applyLists.int.test.ts > the two lists: who reads, who presses > appliesItself is true only under Full for the owner's own session (a property of the session, the same for every member)
+AssertionError: expected { sessionId: 3, items: [ …(3) ], …(2) } to deeply equal { sessionId: 3, items: [], …(2) }
+
+- Expected
++ Received
+
+  {
+    "appliesItself": false,
+-   "items": [],
+-   "mayApply": false,
++   "items": [
++     {
++       "entryId": 5,
++       "kind": "entry",
++       "sourceMessageId": 5,
++       "title": "Note 5-0",
++       "typeId": "core:entry/world-lore",
++     },
++     {
++       "entryId": 6,
++       "kind": "entry",
++       "sourceMessageId": 6,
++       "title": "Note 5-1",
++       "typeId": "core:entry/world-lore",
++     },
++     {
++       "entryId": 7,
++       "kind": "entry",
++       "sourceMessageId": 7,
++       "title": "Note 5-2",
++       "typeId": "core:entry/world-lore",
++     },
++   ],
++   "mayApply": true,
+    "sessionId": 3,
+  }
+
+ ❯ src/lib/server/sockets/sessions.applyLists.int.test.ts:277:47
+    275|   )
+    276|   // The lorebook's owner in the session as a guest has no access to t…
+    277|   expect(JSON.parse(JSON.stringify(asGuest))).toEqual({
+       |                                               ^
+    278|    sessionId: w.session.id,
+    279|    items: [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 39 passed (41)
+      Tests  2 failed | 386 passed (388)
+   Start at  02:23:31
+   Duration  28.89s (transform 7.59s, setup 235ms, import 16.02s, tests 65.02s, environment 9ms)
+

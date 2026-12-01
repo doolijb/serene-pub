@@ -1,0 +1,8 @@
+[unknown-entries story baseline] sha256=7be63a35b29178c73aa424981205a5d0ecfbede6d7b1450a05e34c457616e7c5 statements=2823 (second world 7be63a35b29178c73aa424981205a5d0ecfbede6d7b1450a05e34c457616e7c5, 2097)
+[unknown-entries lair baseline] sha256=cb880fdda079607b4f5b3db4e10fb82f09a0e61f23dcd1de5db68251d26be593 statements=4683 (second world cb880fdda079607b4f5b3db4e10fb82f09a0e61f23dcd1de5db68251d26be593, 4679)
+[kn-2 story c] sha256=c76f308b76e92c3df6cd4f992526698c8d5993acdc226d942bc92c02f496db9c statements=2805
+[kn-2 story d] sha256=8fb15ce7d8aefc8d84e1d682013829daa9c6404a8e8e7d8fd0ea17ffa4896af4 statements=2554
+[kn-2 story e] sha256=7be63a35b29178c73aa424981205a5d0ecfbede6d7b1450a05e34c457616e7c5 statements=2412
+[kn-2 lair c] sha256=cf9badf5803884ee3d6990619aa07b8bf67e1ab27c7d6fcdb8e66cd82f039aed statements=4679
+[kn-2 lair d] sha256=7a95f0ef371ef34cae48c6eccf863a5b2568ec6d72982a0b8047f9597bd99ae2 statements=3806
+[kn-2 lair e] sha256=cb880fdda079607b4f5b3db4e10fb82f09a0e61f23dcd1de5db68251d26be593 statements=4692

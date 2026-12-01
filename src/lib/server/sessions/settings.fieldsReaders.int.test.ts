@@ -87,7 +87,9 @@ const FROZEN: Record<string, { keeps: boolean | undefined; speech: unknown }> = 
 	"guide/overrides": { keeps: undefined, speech: PLAY },
 	"chat/plain": { keeps: undefined, speech: OFF },
 	"chat/overrides": { keeps: undefined, speech: OFF },
-	"story/preset": { keeps: false, speech: MADE },
+	// Story names no `turnKeeping` proviso: a preset value under a key the genre
+	// does not name is not the rule (a genre that names none has none).
+	"story/preset": { keeps: undefined, speech: MADE },
 	"crawler/preset": { keeps: false, speech: MADE },
 	"story/deleted-preset": { keeps: undefined, speech: PLAY },
 	"unknown-genre": { keeps: undefined, speech: OFF },

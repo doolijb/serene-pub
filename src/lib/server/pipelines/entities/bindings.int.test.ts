@@ -21,6 +21,12 @@ import { and, eq } from "drizzle-orm"
 import { createTestDb, type TestDb } from "$lib/server/utils/testDb"
 import * as schema from "$lib/server/db/schema"
 import type { NodeSwap } from "@serene-pub/sdk"
+import {
+	SWAP_TARGET_NODE,
+	SWAP_TARGET_OFFERED,
+	SWAP_TARGET_SPEC,
+	swapTargetSpec
+} from "./swapTarget.fixture"
 
 class FakeAdapter {
 	injected: any
@@ -308,11 +314,25 @@ describe("bindings (19 §3; plans/31 V2)", () => {
 })
 
 describe("the session-scope rebind (PLAN-turn-order §4.7, R28, R29)", () => {
-	// Chat's own turn-order spec (R27): the session under test is a chat session.
-	const TURN_ORDER = "core:spec/story-turn-order"
-	// Chat's strategy sits behind its model path (M4): the key comes from the
-	// table in the app, spelled here.
-	const STRATEGY = "decide.rules.strategy"
+	// No core node offers swaps: the generic machinery is tested on a test-only
+	// pipeline whose `strategy` node does, registered by the session's genre.
+	const TURN_ORDER = SWAP_TARGET_SPEC
+	const STRATEGY = SWAP_TARGET_NODE
+
+	beforeAll(async () => {
+		const { saveDocument } = await import("$lib/server/pipelines/boot/store")
+		await saveDocument(db, swapTargetSpec(), { publish: true })
+		const { eventRegistration, rowOfDecl } = await import("$lib/server/pipelines/registrations/rows")
+		await db
+			.insert(schema.registrations)
+			.values(
+				rowOfDecl(
+					eventRegistration("core:event/message-completed@1", SWAP_TARGET_SPEC),
+					{ kind: "genre", genreId: STANDARD },
+					"genre"
+				) as any
+			)
+	})
 
 	it("writes a session-scope rebind of the turn-order spec's `strategy` node", async () => {
 		const { setSessionNodeRebind } = await import(
@@ -381,14 +401,7 @@ describe("the session-scope rebind (PLAN-turn-order §4.7, R28, R29)", () => {
 			nodeKey: STRATEGY,
 			specVersionId: spec.activeVersionId!
 		})
-		expect(offered.map((o) => o.definitionId)).toEqual([
-			"core:task/turn-round-robin@1",
-			"core:task/turn-user-split@1",
-			"core:task/turn-random@1",
-			"core:task/turn-scripted@1",
-			"core:task/turn-manual@1",
-			"core:task/turn-narrator@1"
-		])
+		expect(offered.map((o) => o.definitionId)).toEqual([...SWAP_TARGET_OFFERED])
 	})
 
 	it("refuses a definition the node does not offer", async () => {
@@ -504,19 +517,7 @@ describe("the session-scope rebind (PLAN-turn-order §4.7, R28, R29)", () => {
 			"$lib/server/pipelines/entities/bindings"
 		)
 		const { saveDocument } = await import("$lib/server/pipelines/boot/store")
-		const { turnOrderSpec, storyGenre } = await import("@serene-pub/core-catalog")
-		const C = await import("@serene-pub/contracts")
-		await saveDocument(
-			db,
-			turnOrderSpec({
-				id: "acme.rp:spec/chat-turn-order-alt",
-				genre: storyGenre,
-				events: ["core:event/message-completed@1"],
-				strategy: C.turnRoundRobin,
-				swaps: [C.turnRandom]
-			}),
-			{ publish: true }
-		)
+		await saveDocument(db, swapTargetSpec("acme.rp:spec/chat-turn-order-alt"), { publish: true })
 		const rebind = () =>
 			setSessionNodeRebind(db, {
 				sessionId,

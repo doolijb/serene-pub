@@ -51,3 +51,34 @@ Migration (generated): the table and three columns, nullable or defaulted, no da
 4. **The boot pass carries out RN3 exactly.** For a declared group, the group takes the first member's effective values field by field (`cadence_options`, `allow_stacking`, `caps`, a `trigger_ref` swap, `when`); where the first member has no row the declaration stands, and a later member's differing values are dropped. One routine-log line per affected session says so. A member's stored `when` is moved or cleared, never left behind. The idempotence test also counts `pipeline_runs` rows (a second boot writes no second line).
 5. **Reach of the setting:** the session's owner, in the Routines card, with or without Show advanced controls, and only where an effective group is on the system clock (P3: the owner changes it; to let a world keep moving unattended; without it nothing runs between sends).
 6. Citation drift: `GenreDefaults` is at `sdk/src/genres.ts` 1319–1322; `runtime/runTurn.ts:1116` is inside `runSpecOnce` (693), so `writeAfter` travels on `SpecRunRequest`.
+
+## After the rg-1a cold review (2026-11-20)
+- `src/lib/server/pipelines/registrations/door.ts` belongs to **rg-1b**: it calls the SDK's new group-wide findings function (rg-1a adds it; `registrationFindings` stays per registration) in its whole-list pass and admits its laws.
+- A routine placed into a group by a preset change keeps its own trigger and key; the group's cadence governs when it fires (lead's reading; ★ for the owner).
+- rg-1a brief: `plans/briefs/BRIEF-rg-1a.md`.
+
+## After rg-1b (2026-11-20)
+- **rg-1f may not start until the routine log reads the fold's line as a note** (owner: RGN3, the third kind in the published `RoutineLogEntryV1.kind`). Today the kind `remarked` has a writer (`routines/run.ts`, `boot/routineGroupFold.ts`) and no reader: such a line reads as "failed". No pub can fold before rg-1f declares a group.
+- rg-1c: `routine_groups.state` through `groupRows.ts`; a cache for `sessionRoutineGroups` before any hot path; writers for `sessions.routine_group_runs` and `idle_run_minutes`; the reader of the note kind once RGN3 is answered.
+- rg-1e: the door judges preset and session scopes against their effective groups (only the boot refit passes groups today).
+- rg-1e also owns: **an administrator's change to a shipped preset's declared group.** Today one row per (scope, key) and the SDK lets a preset's `groups` declaration replace the group after `changeGroups`, so an admin change at that preset cannot win. Until rg-1e the fold leaves such a preset alone (the admin member row keeps its values; nothing is lost). Design in rg-1e: where the admin's change is stored and that it layers after the preset's declaration (the app may pass it with the session changes to `effectiveRoutineGroups`' third parameter; no SDK change needed if so).
+
+## After the rg-1c cold review (2026-11-20)
+- **Keep running (2.8), all of it, moves to rg-1e** (the `capsOf` session layer, the origin mark on `RoutineFiringEntry` / `fromRoutine` / `RoutineRunFact`, the Off sentence, the control): enforcing Off before the control exists would stop plugin and pub-made system-clock routines with no way back. No shipped setup registers a system-clock routine. Off is its own check before `capsOf` (`lower()` reads null as no limit); a child run that outlives its routine run reads as send-started (`routineRunOf`): state the limit in the docs.
+- **The run limit's reach is with the owner (RGN4).** Today only system-clock firings are counted, one count per session. §3's "what changes for a player" said "with the default 12 nothing shipped trips it": false for an every-turn routine under a full auto-advance chain (13 firings). rg-1c builds per-group counting with today's reach; extending it to send-started firings waits for RGN4.
+- A member still carrying `caps` / `allowStacking` / `when` inside a declared group: the first member in declared order that carries the field gives the group's value (RN3 at runtime), until rg-1e.
+
+## After rg-1d cold review (2026-11-20)
+
+- **A limit the plan did not state: state changes are not ordered side by side.** The SDK's write gate orders write-class outlets only; a routine that applies state itself (a reckoning's Apply / Propose, `core:task/set-state@1`) writes through a task, outside the gate. rg-1d builds the guarantee for outlets, documents the limit, and the question whether state should be ordered (an SDK change: a task declares a write effect) is with the owner as RGN5.
+- Model calls overlap only where the LLM lane for the host is wider than 1 (a local server's default is 1): Side by side gives no speed-up on a default local install, and the docs say so.
+- Stop stays per run, as in a sequential group; no firing-wide Stop is built (nobody ruled one).
+- rg-1c scope review: Run now on a member follows the group's Allow stacking (★4 in `REPORT-rg-1c`).
+
+## Rulings 2026-11-20 (owner, rulings page; quoted)
+
+- **RGN1** — the extra published SDK names: "Use them as written".
+- **RGN2** — a preset's group with a genre's key replaces it whole; a preset may change a group's cadence, limits and order; a placed routine keeps its id, a group cannot be removed by a preset: "All three as built". Unblocks rg-1e.
+- **RGN3** — "Add a third kind to the published shape, named as proposed, and use the sentence as written" (`remarked`). Unblocks rg-1f.
+- **RGN4** — "Count only routines on the system clock, as today, but per group". As rg-1c built it; nothing to change.
+- **RGN5** — "Keep it as a stated limit: two routines that both change state belong in a group that runs one after another". No SDK change; INTEGRATING §1i, the docs and the group's setting say it; the door may later warn (catalogue lane).

@@ -23,13 +23,16 @@
  * harness was: it binds no recompute, so the send's own half — the row and
  * the refusal — runs the real handler, and the listener's half — a prepared
  * entry firing the reply on the entry's channel — is driven through the same
- * auto-advance listener a wired genre's `turn-order-changed` fires.
+ * auto-advance listener a wired genre's `turn-order-changed` fires. The
+ * fixture declares Auto-advance on with extent `next`, because core supplies
+ * no default (programme 2.3).
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
 import fs from "fs/promises"
 import os from "os"
 import path from "path"
 import * as schema from "$lib/server/db/schema"
+import { AUTO_ADVANCE_FIELD } from "@serene-pub/core-catalog"
 import type { TestDb } from "$lib/server/utils/testDb"
 
 let testDb: TestDb
@@ -88,6 +91,15 @@ beforeAll(async () => {
 		sessionShape: {
 			composer: "text",
 			voice: "character",
+			fields: {
+				autoAdvance: AUTO_ADVANCE_FIELD,
+				autoAdvanceRuns: {
+					type: "enum",
+					label: { en: "Auto-advance runs" },
+					of: ["next", "round"],
+					default: "next"
+				}
+			},
 			channels: [
 				"main",
 				{ slug: "manuscript", role: "folio", voice: "none" }

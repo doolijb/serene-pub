@@ -1,0 +1,64 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/pipelines/runtime/host.entryLock.int.test.ts (7 tests | 3 failed) 4811ms
+     × by id: nothing written, the note names it, no paragraph note, no throw 30ms
+     × by name: nothing written, the note names it, no paragraph note, no throw 23ms
+     × by name, shown nothing (appended): nothing written, the note names it, no paragraph note, no throw 25ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.entryLock.int.test.ts > create-lore-entry whose match finds a locked entry > by id: nothing written, the note names it, no paragraph note, no throw
+ FAIL  |int| src/lib/server/pipelines/runtime/host.entryLock.int.test.ts > create-lore-entry whose match finds a locked entry > by name: nothing written, the note names it, no paragraph note, no throw
+ FAIL  |int| src/lib/server/pipelines/runtime/host.entryLock.int.test.ts > create-lore-entry whose match finds a locked entry > by name, shown nothing (appended): nothing written, the note names it, no paragraph note, no throw
+AssertionError: expected [ { id: 2, lorebookId: 4, …(11) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "base": {
++       "content": {
++         "v": "The Vault, as written.",
++       },
++     },
++     "branchId": null,
++     "createdAt": 2026-11-18T02:50:37.640Z,
++     "day": null,
++     "entryId": 3,
++     "fields": {
++       "content": "Sealed.",
++     },
++     "historyEntryId": null,
++     "id": 2,
++     "lorebookId": 4,
++     "month": null,
++     "sourceMessageId": null,
++     "updatedAt": 2026-11-18T02:50:37.640Z,
++     "year": null,
++   },
++ ]
+
+ ❯ src/lib/server/pipelines/runtime/host.entryLock.int.test.ts:132:30
+    130|   expect((out.notes as string[]).some((x) => x.includes("as a new para…
+    131|   expect(await stored(vault.id)).toEqual(before)
+    132|   expect(await amendments()).toEqual([])
+       |                              ^
+    133|  })
+    134| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+   Start at  18:50:32
+   Duration  5.30s (transform 2.16s, setup 13ms, import 374ms, tests 4.81s, environment 0ms)
+

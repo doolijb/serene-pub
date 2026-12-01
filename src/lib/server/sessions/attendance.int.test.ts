@@ -276,4 +276,83 @@ describe("sessions:attendance (PGlite integration)", () => {
 			])
 		]).toEqual([4, 12])
 	})
+
+	test("the frame says realTimeRoutines only for a session with a system-clock routine, and a warm answer reads nothing", async () => {
+		await (await import("$lib/server/db/defaults")).sync()
+		await (await import("$lib/server/pipelines/boot/bootstrap")).bootstrapPipelines(testDb as never)
+		const { sessionAttendanceFrame } = await import("./attendance")
+		const resolve = await import("$lib/server/pipelines/registrations/resolve")
+		const { io } = fakeIo()
+		const owner = await makeUser("rt-owner")
+		const plain = await makeSession(owner.id)
+		const spy = vi.spyOn(resolve, "effectiveRegistrations")
+		try {
+			const first = await sessionAttendanceFrame(testDb as never, io, plain.id)
+			expect(first).not.toBeNull()
+			expect("realTimeRoutines" in first!).toBe(false)
+			const read = spy.mock.calls.length
+			expect(read).toBeGreaterThan(0)
+			// A second push of the same frame, the cache warm: no registration read.
+			await sessionAttendanceFrame(testDb as never, io, plain.id)
+			expect(spy.mock.calls.length).toBe(read)
+
+			// A routine on the system clock: the frame carries the flag.
+			const { register, systemCron } = await import("@serene-pub/sdk")
+			const { STORY_SWEEP_SPEC_ID } = await import("@serene-pub/core-catalog")
+			const { rowOfDecl } = await import("$lib/server/pipelines/registrations/rows")
+			const { upsertRow } = await import("$lib/server/pipelines/registrations/write")
+			const decl = register(systemCron({ every: 5, unit: "minutes" }), STORY_SWEEP_SPEC_ID)
+			await upsertRow(testDb as never, rowOfDecl(decl, { kind: "session", sessionId: plain.id }, "admin"))
+			resolve.invalidateRegistrations()
+			const withRoutine = await sessionAttendanceFrame(testDb as never, io, plain.id)
+			expect(withRoutine!.realTimeRoutines).toBe(true)
+			const afterRead = spy.mock.calls.length
+			await sessionAttendanceFrame(testDb as never, io, plain.id)
+			expect(spy.mock.calls.length).toBe(afterRead)
+			// A change of registrations: the answer is read again.
+			resolve.invalidateRegistrations()
+			await sessionAttendanceFrame(testDb as never, io, plain.id)
+			expect(spy.mock.calls.length).toBeGreaterThan(afterRead)
+		} finally {
+			spy.mockRestore()
+		}
+	}, 180_000)
+
+	test("the frame's realTimeRoutines is true exactly for the sessions the system tick wakes", async () => {
+		await (await import("$lib/server/db/defaults")).sync()
+		await (await import("$lib/server/pipelines/boot/bootstrap")).bootstrapPipelines(testDb as never)
+		const { sessionAttendanceFrame } = await import("./attendance")
+		const resolve = await import("$lib/server/pipelines/registrations/resolve")
+		const { wakesOnSystemTick } = await import("$lib/server/pipelines/routines/tick")
+		const { declaredGroupsOf, routineUnitsOf, wakeableUnits } = await import(
+			"$lib/server/pipelines/routines/evaluate"
+		)
+		const sdk = await import("@serene-pub/sdk")
+		const { STORY_SWEEP_SPEC_ID } = await import("@serene-pub/core-catalog")
+		const { rowOfDecl } = await import("$lib/server/pipelines/registrations/rows")
+		const { upsertRow } = await import("$lib/server/pipelines/registrations/write")
+		const { io } = fakeIo()
+		const owner = await makeUser("rt-table-owner")
+		const cases: Array<{ name: string; cadence: ReturnType<typeof sdk.systemCron> | null; wakes?: boolean }> = [
+			{ name: "no routine", cadence: null, wakes: false },
+			{ name: "system cron", cadence: sdk.systemCron({ every: 5, unit: "minutes" }), wakes: true },
+			{ name: "timeline cron", cadence: sdk.timelineCron({ every: 1, unit: "days" }), wakes: false },
+			{ name: "after each scene", cadence: sdk.afterEachScene(), wakes: false },
+			{ name: "when idle", cadence: sdk.whenIdle({ minutes: 15 }) }
+		]
+		for (const c of cases) {
+			const session = await makeSession(owner.id)
+			if (c.cadence) {
+				const decl = sdk.register(c.cadence, STORY_SWEEP_SPEC_ID)
+				await upsertRow(testDb as never, rowOfDecl(decl, { kind: "session", sessionId: session.id }, "admin"))
+			}
+			resolve.invalidateRegistrations()
+			const resolved = await resolve.effectiveRegistrations(testDb as never, session.id)
+			const groups = await declaredGroupsOf(testDb as never, resolved!)
+			const tickWakes = wakesOnSystemTick(wakeableUnits(routineUnitsOf(resolved!.effective, groups?.groups)))
+			if (c.wakes !== undefined) expect(tickWakes, c.name).toBe(c.wakes)
+			const frame = await sessionAttendanceFrame(testDb as never, io, session.id)
+			expect("realTimeRoutines" in frame! && frame!.realTimeRoutines === true, c.name).toBe(tickWakes)
+		}
+	}, 180_000)
 })

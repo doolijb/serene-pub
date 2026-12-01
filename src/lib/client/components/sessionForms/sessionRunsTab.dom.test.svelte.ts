@@ -154,4 +154,33 @@ describe("Session detail, Runs tab", () => {
 		button("Inspect")!.click()
 		expect(inspectorOpen).toHaveBeenCalledWith("r1")
 	})
+
+	test("a routine line has no outcome mark, no warning colour, no Steps and no duration", async () => {
+		await mountPanel(true)
+		;([...document.querySelectorAll('[role="tab"]')].find(
+			(t) => t.textContent?.trim() === "Runs"
+		) as HTMLElement).click()
+		flushSync()
+		await tick()
+		listeners.get("pipelines:runs")!({
+			sessionId: 12,
+			runs: [
+				{ ...run("p1", "stopped"), routineKind: "paused", haltReason: "nobody has this session open" },
+				run("r1", "ok")
+			]
+		})
+		flushSync()
+		await tick()
+		const [routine, ran] = [...document.querySelectorAll("li")].filter((l) =>
+			l.textContent?.includes("slug-")
+		)
+		expect(routine.hasAttribute("data-outcome")).toBe(false)
+		expect(routine.querySelector("[data-run-outcome]")!.className.includes("warning")).toBe(false)
+		expect(routine.textContent).not.toContain("Steps")
+		expect(routine.textContent).not.toContain("820 ms")
+		expect(routine.textContent).toContain("Inspect")
+		expect(ran.getAttribute("data-outcome")).toBe("ok")
+		expect(ran.textContent).toContain("Steps")
+		expect(ran.textContent).toContain("820 ms")
+	})
 })

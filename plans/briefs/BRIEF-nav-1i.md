@@ -1,0 +1,44 @@
+# BRIEF nav-1i — leftover undated forks are re-checked at every start-up (NV14) — 2026-11-23
+
+REWRITTEN WHOLE after NV14. The earlier text (dating during play, a helper at the write sites) is withdrawn: no write site gains anything.
+
+> **Corrections after the cold review (2026-11-23). These win over the text below.**
+> 1. **Rule (b)'s date is not a calendar step.** D = the latest *storable* date strictly earlier than E (the fork's earliest own dated row) in `compareDates` order, where a missing month or day counts as 0 (`sdk:storyTime.ts` `compareStoryTimes` ~199–207): E = (y, m, d>1) → (y, m, d−1); E = (y, m, 1) → the month-only (y, m); E month-only (y, m>1) → month-only (y, m−1); E month-only (y, 1) → year-only (y); E year-only (y) → year-only (y−1). No calendar helper is called (`advanceStoryTime` refuses to step back from day 1 on a free-form book, the default: ~737–751). Only a D outside the stored range is left. "The same day" is wrong: ownership is strictly after the fork date (`lineReading.ts` 333–340).
+> 2. **`blocked` for rule (b) is recomputed against D**: blocked only when the parent line holds an unstorable row dated after D (`compareDates(read.blocked, D) > 0`), the same test rule (a) uses (`forkDatesPass.ts` 98). The fork's own unstorable rows never block (a line is never cut from itself, `lineReading.ts` 79–80); they are skipped when finding E.
+> 3. **No false sentence.** A fork rule (b) leaves (D out of range) is counted with `blocked`, whose log sentence is already true for it. Check what the switch-on reply shows for `blocked` (`client/lorebooks/time/TimelineCard.svelte` ~254–256, `shared/sockets/types.ts` ~9133–9136): if "nothing on them is dated yet" would be shown for such a fork, make the smallest edit that keeps it true and list the sentence under ★.
+> 4. **Item 3 wording:** `plannedForkDates` computes every answer from the state before the pass (91–100); do not add a re-read per level. The two chain tests stand; state what each fork gets.
+> 5. **Dating changes who owns a history day** (the fork owns the days after D: `scenes/historyEntryOfDate.ts` ~196, `sockets/entries.ts` ~2243, `client/lorebooks/looseEnds.ts` ~219). Reads stay equal; say this write-path effect in the report and cover it with one test (after dating, a history write on the fork's first day lands on the fork).
+> 6. **The marker:** a task with no `doneMarker` simply runs (`startup/index.ts` ~772–779); the stored `fork-dates` key stays, unread. Update the comments at `forkDatesPass.ts` 155–157 and `startup/index.ts` 525–531, the pinning test `forkDatesPass.boot.int.test.ts` ~270, and say what the throw at `forkDatesPass.ts` ~201 now does each boot.
+> 7. **Cost for a book whose forks stay left** (a book with a fork and nothing dated keeps its timeline on, so the boot select picks it every boot): assert and report its statement count per boot. Do not restructure the select; report the number under ★.
+> 8. Not built, reported to the owner by the lead: where a person sees that a fork was dated at start-up (P1). Server log and docs only in this lane.
+
+One `lane-worker`. App lane; no SDK change, no migration, no new setting, no UI. Paths under `src/lib/server/` unless marked. Find symbols by name; re-verify every line cited. Return the full report in your final message (you cannot write report files).
+
+**Read first:** `plans/briefs/BRIEF-r4-common.md`; `lorebooks/forkDatesPass.ts` (whole, 203 lines); `startup/index.ts` ~500–540 (the `fork-dates` boot task and its `doneMarker`); `sockets/lorebooks.ts` ~1175–1195 (the timeline switch-on call); `state/storyTime.ts` (`forkAtNowWithBlocksOf`, `forkDateFor`, `datedRowsOf`); `shared/lorebooks/lineReading.ts` (`rowReadsOnLine`, `historyOwnerStep` ~333–340, the cut by fork date ~280, ~371–375); `lorebooks/forkDatesPass.int.test.ts` (the reads-equal harness) and `forkDatesPass.provided.int.test.ts`; `plans/REPORT-nav-1g-b-2026-11-20.md`, `plans/REPORT-nav-1h-2026-11-21.md`; NOMENCLATURE §1 and rows *line*, *fork*, *fork date*; `docs/lorebook-time.md` (the forks section, ~262).
+
+**Rulings (owner, quoted):**
+- NV11 (2026-11-21): "Date it the moment its line first gains something dated".
+- NV14 (2026-11-23), told that undated forks can no longer be created (a closed leftover set) and that "the moment" costs a read on every dated write for good: "Given that, check again at every start-up instead". The option's words: "The closed set of leftover forks is re-checked each start and when a timeline is switched on, using the pass already built. No write pays anything. A leftover fork may stay undated until the next start; it reads as it does today until then. The fork's own rows are included in that check, as you asked."
+- Standing: story dates never default to 1-1-1 and no date is made up; `compareDates` is the one ordering key; nobody writes a provided lorebook (a fork's date lives in `lorebook_branches`, which the provided sync treats as play: tested in nav-1h); inside a transaction only `tx`; a setup that has not enabled a feature pays nothing; 0.6 is in users' hands (a second boot changes nothing).
+
+## Facts (verify)
+- The boot task `fork-dates` is one-shot: `doneMarker: "fork-dates"` skips it once it has run clean. `dateDatelessForksAtBoot` starts with ONE select (lorebooks keeping a timeline that hold a fork with `fork_year is null`); with none, nothing else runs.
+- `plannedForkDates` uses the parent line only (rule (a)): the date a fork made now from its parent would get. A fork whose parent line holds nothing dated and has no present is left (`date: null`).
+- A fork with no fork date reads every dated row of the lines it came from; a line's own rows are never cut by its own fork date; a line owns a day only AFTER its fork date.
+
+## Build
+1. **Every start.** The `fork-dates` task runs at every boot, not once: remove the one-shot marker (keep the task's name, order after `timeline-switch`, and "never `failsHealth`"). An install that already wrote the marker must run it again from the next boot on: say how the marker mechanism treats a task that no longer names one, and test it. Cost on an install with no undated fork: the one select, nothing else: assert the statement count.
+2. **Rule (b): the fork's own rows.** Only where rule (a) gives nothing (parent line holds nothing dated and has no present; NOT where it is `blocked`): if the fork's OWN line holds dated rows (the same row kinds `forkAtNowWithBlocksOf` weighs, restricted to rows written on the fork itself), the fork is dated **the day before its earliest own dated row**, so it owns every day it wrote. Write the reads-equal argument in the report from `lineReading.ts` (the fork's own sessions, sibling forks, the parent, descendant forks read the same rows the instant after dating as before), and prove it in the existing harness. Cases where no date can be expressed are LEFT, counted and logged like today's `left`, never guessed: the earliest own row has a year only or a month only (define "the day before" with the book's calendar helpers; if the calendar cannot step back from that date, leave it); a date out of the stored range or off the calendar; the step back would cross the calendar's first day. List each left case under ★.
+3. **Children after parents** stays: a fork of an undated fork is planned after its parent in the same pass, and sees the parent's new date (rule (a) then applies to it). Test a two-level chain where only the grandchild holds dated rows, and one where only the middle fork does.
+4. **Switch-on** (`sockets/lorebooks.ts`) uses the same function, so it gains rule (b) with no edit there; test it.
+5. **Log lines**: the existing sentences; one more only if rule (b) dated something (say "from its own first dated day"). No toast, no socket event, no stored reason.
+6. **Docs, same change:** `docs/lorebook-time.md`: a leftover fork with no date is checked at every start and when the timeline is switched on; it takes its date from the line it left, or failing that from the day before the first dated thing written on it; until then it reads as before. NOMENCLATURE *fork date* row and §25 if a sentence there says "once".
+
+## Not this lane
+Any write-site check; Back; a stored cause; UI; the drawing; the provided sync; anything of `forkDateFor` for NEW forks.
+
+## Tests (under the lock, per `BRIEF-r4-common.md`)
+`lorebooks/forkDatesPass*.test.ts` extended: rule (b) each case above incl. left cases; rule (a) unchanged (existing fixtures green untouched); a provided lorebook; second boot changes nothing and costs one select; an install with the old marker runs the pass again; the boot-task registry test if one pins markers. `tsc`.
+
+## Report
+Per item file:line; the reads-equal argument; statement counts; ★ list (rule (b)'s date rule, every left case, the log sentence, the doc sentence); deviations; Noticed, not done; open.

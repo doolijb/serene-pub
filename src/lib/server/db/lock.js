@@ -830,6 +830,7 @@ export async function checkDatabaseLock(options) {
  * @property {() => void} start Take the lock and keep refreshing it.
  * @property {() => void} stop Drop the timer and release the lock, if it is ours.
  * @property {() => boolean} isHolding
+ * @property {(ms: number) => void} setLockLength Set the length later writes record; while running, write the lock at once with it.
  */
 
 /**
@@ -843,10 +844,11 @@ export function createLockHeartbeat(options) {
 		metaPath,
 		dataDir,
 		label = "app",
-		lockLength = DEFAULT_LOCK_LENGTH,
+		lockLength: initialLockLength = DEFAULT_LOCK_LENGTH,
 		interval = LOCK_HEARTBEAT_INTERVAL,
 		log = console
 	} = options
+	let lockLength = initialLockLength
 
 	/** @type {LockIdentity | null} */
 	let cached = null
@@ -961,9 +963,55 @@ export function createLockHeartbeat(options) {
 		}, interval)
 	}
 
-	return {
-		isHolding: () => holding,
-		start,
-		stop
+	/** @param {number} ms */
+	function setLockLength(ms) {
+		lockLength = ms
+		if (timer) write()
 	}
+
+	/** @type {LockHeartbeat} */
+	const heartbeat = {
+		isHolding: () => holding,
+		start() {
+			if (!timer) {
+				runningHeartbeats.set(path.resolve(metaPath), {
+					owner: heartbeat,
+					getLockLength: () => lockLength,
+					setLockLength
+				})
+			}
+			start()
+		},
+		stop() {
+			const key = path.resolve(metaPath)
+			if (runningHeartbeats.get(key)?.owner === heartbeat) {
+				runningHeartbeats.delete(key)
+			}
+			stop()
+		},
+		setLockLength
+	}
+	return heartbeat
+}
+
+/**
+ * The heartbeats running in this process, by resolved `meta.json` path.
+ *
+ * @type {Map<string, { owner: LockHeartbeat, getLockLength: () => number, setLockLength: (ms: number) => void }>}
+ */
+const runningHeartbeats = new Map()
+
+/**
+ * Sets the lock length of the heartbeat this process runs for `metaPath`, writing the lock at once. Returns the length it replaced, or null when this process runs no heartbeat for that file (the CLI: its lock is held by the check-db-lock wrapper, another process).
+ *
+ * @param {string} metaPath
+ * @param {number} ms
+ * @returns {number | null}
+ */
+export function setRunningLockLength(metaPath, ms) {
+	const running = runningHeartbeats.get(path.resolve(metaPath))
+	if (!running) return null
+	const replaced = running.getLockLength()
+	running.setLockLength(ms)
+	return replaced
 }

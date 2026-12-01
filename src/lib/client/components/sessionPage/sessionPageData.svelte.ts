@@ -9,6 +9,12 @@
  */
 import { STANDARD_GENRE_ID } from "$lib/shared/sessions/standardGenre"
 import { getContext, onDestroy, onMount, untrack } from "svelte"
+import { PLAYING_EVENT } from "$lib/shared/sessions/playing"
+import {
+	reportsPlaying,
+	startPlayingReports,
+	type PlayingReports
+} from "$lib/client/components/sessionPage/playingReports"
 import { runProgress } from "$lib/client/stores/runProgress.svelte"
 import type { RunProgress } from "$lib/shared/sockets/progress"
 import { createPendingReplies } from "$lib/client/components/sessionPage/pendingReply.svelte"
@@ -58,8 +64,9 @@ import {
 	benchedOnly,
 	BENCHED_ONLY_GUEST,
 	BENCHED_ONLY_OWNER,
-	ownCardlessPlayerSeats
+	ownPlayerSeats
 } from "$lib/shared/sessions/playerSeat"
+import { seatRefOf } from "$lib/client/components/sessionPage/projections/seatIdentity"
 import { storedGuestSeatSwitches } from "$lib/shared/sessions/guestSeats"
 import {
 	resolvePlayerLabel,
@@ -130,6 +137,24 @@ export function createSessionPageData(d: SessionPageDataDeps) {
 		null
 	)
 
+	/** The page reports whether its person is playing only while the server says this session has real-time routines. */
+	const reportingPlaying = $derived(reportsPlaying(attendance, sessionId))
+	let playingReports: PlayingReports | null = null
+	$effect(() => {
+		if (!reportingPlaying || !sessionId) return
+		const id = sessionId
+		untrack(() => {
+			playingReports = startPlayingReports({
+				sessionId: id,
+				emit: (r) => socket.emit(PLAYING_EVENT, r)
+			})
+		})
+		return () => {
+			playingReports?.stop()
+			playingReports = null
+		}
+	})
+
 	$effect(() => {
 		const content = newMessage
 		if (!sessionId || loadedSessionId === null || !content.trim()) return
@@ -140,9 +165,7 @@ export function createSessionPageData(d: SessionPageDataDeps) {
 		// chunk replacing `session` — which would tell the room this person
 		// is typing for as long as a reply streams with text in the box.
 		const personaId = untrack(
-			() =>
-				currentUserPersona?.personaId ||
-				session?.sessionPersonas?.[0]?.personaId
+			() => currentUserPersona?.personaId
 		)
 		if (personaId) socket.emit("sessions:typing", { sessionId, personaId })
 	})
@@ -512,7 +535,7 @@ export function createSessionPageData(d: SessionPageDataDeps) {
 	let genreName: string | null = $derived(genreRow?.name ?? null)
 
 	/** 🚧 Back · Forward · Regenerate (RF fix 5, pr-6 D8): the strip's state, computed ONCE — the dossier and the header read this. */
-	const rewind: RewindState | null = $derived(rewindOf(record, rows))
+	const rewind: RewindState | null = $derived(rewindOf(record, rows, composerChannel))
 
 	// Whether the viewer is a guest (not the session owner). Read through
 	// the owner id alone: `session` is reassigned on every streamed chunk,
@@ -524,14 +547,27 @@ export function createSessionPageData(d: SessionPageDataDeps) {
 			: false
 	)
 
+	/** 🚧 Every seat the viewer writes as here, carded or card-less, by position (`ownPlayerSeats`). */
+	let ownSeats = $derived(ownPlayerSeats(session?.sessionPersonas, userCtx.user?.id))
+
+	// The seat the viewer chose to write as, by its participant reference
+	// (`player-seat:<id>`); null means the first of `ownSeats`. Page state only.
+	let selectedSeatRef = $state<string | null>(null)
+
+	/** 🚧 The seat the viewer writes from: the one they chose, else their first. */
+	let currentSeat = $derived(
+		ownSeats.find((s) => seatRefOf(s, "player") === selectedSeatRef) ??
+			ownSeats[0] ??
+			null
+	)
+
 	/**
-	 * 🚧 The viewer's own named card-less player seat, when they have one
-	 * (`ownCardlessPlayerSeats`, first by position): a line they send with
-	 * no persona is sent from it — the server stamps `player-seat:<id>`.
+	 * 🚧 The named card-less player seat the viewer writes from, when their
+	 * current seat is one (`currentSeat`): a line they send is sent from it —
+	 * the server stamps `player-seat:<id>`.
 	 */
 	let ownCardlessSeat = $derived(
-		ownCardlessPlayerSeats(session?.sessionPersonas, userCtx.user?.id)[0] ??
-			null
+		currentSeat && currentSeat.personaId == null ? currentSeat : null
 	)
 
 	/**
@@ -607,31 +643,27 @@ export function createSessionPageData(d: SessionPageDataDeps) {
 		)
 	})
 
-	// Manually selected persona ID — null means auto-select (first in list)
-	let selectedPersonaId = $state<number | null>(null)
-
 	// Reset selection when navigating to a different session — keyed on the
 	// id, not `session`, which a streamed chunk replaces: reading through it
 	// would reset the person's pick on every token of a reply.
 	$effect(() => {
 		const _watchSessionId = loadedSessionId
-		selectedPersonaId = null
+		selectedSeatRef = null
 	})
 
-	// Get the current user's active persona in this session
-	let currentUserPersona = $derived.by(() => {
-		if (!userPersonasInSession.length) return undefined
-		if (selectedPersonaId) {
-			const found = userPersonasInSession.find(
-				(cp) => cp.personaId === selectedPersonaId
-			)
-			if (found) return found
-		}
-		return userPersonasInSession[0]
-	})
+	// The viewer's current seat's row, else their first persona row.
+	let currentUserPersona = $derived(currentSeat ?? userPersonasInSession[0])
+
+	/** Write as another of the viewer's own seats, by its participant reference. */
+	function writeAs(seatRef: string) {
+		if (!ownSeats.some((s) => seatRefOf(s, "player") === seatRef))
+			throw new Error("That seat is not one you write as here.")
+		selectedSeatRef = seatRef
+	}
 
 	function switchPersona(personaId: number) {
-		selectedPersonaId = personaId
+		const seat = ownSeats.find((s) => s.personaId === personaId)
+		if (seat) selectedSeatRef = seatRefOf(seat, "player")
 	}
 
 	/** No session yet, or a persona genre with nobody seated as one: a turn needs a persona first. */
@@ -665,8 +697,8 @@ export function createSessionPageData(d: SessionPageDataDeps) {
 	const rerunRefusals = createRerunRefusals(d.inbox)
 	/**
 	 * May the viewer rerun (swipe, retry, extend) this line — the same rule,
-	 * widened for an envoy's line in a channel lane the viewer is the member
-	 * of (ruled 2026-10-15; `canActOnMessage(…, "rerun")`).
+	 * widened for an envoy's line in a personal lane the viewer owns (ruled
+	 * 2026-10-15; `canActOnMessage(…, "rerun")`).
 	 */
 	const canRerunMessage = (msg: SelectSessionMessage): boolean =>
 		// 🚧 A rerun the server refused (a question, not a reply) stays
@@ -674,7 +706,7 @@ export function createSessionPageData(d: SessionPageDataDeps) {
 		// (`questionRowRefusal`) — 2026-10-16.
 		!rerunRefusals.isRefused(msg.id) &&
 		!(msg.metadata?.isGreeting && rowAsks(msg)) &&
-		canControlMessageAs(userCtx, isGuest, session, msg, "rerun", annexView)
+		canControlMessageAs(userCtx, isGuest, session, msg, "rerun")
 
 	/** A person speaking as themselves — named by `personLineOf`. */
 	const personLine = (msg: SelectSessionMessage) =>
@@ -961,10 +993,7 @@ export function createSessionPageData(d: SessionPageDataDeps) {
 		msg: Sockets.Sessions.UserTyping.Response
 	) {
 		if (msg.sessionId !== sessionId) return
-		const myPersonaId =
-			currentUserPersona?.personaId ||
-			session?.sessionPersonas?.[0]?.personaId
-		if (msg.personaId === myPersonaId) return
+		if (msg.personaId === currentUserPersona?.personaId) return
 		typingPersonas.set(msg.personaId, {
 			name: msg.personaName,
 			lastTypingAt: Date.now()
@@ -977,6 +1006,7 @@ export function createSessionPageData(d: SessionPageDataDeps) {
 	) {
 		if (msg.sessionId !== sessionId) return
 		attendance = msg
+		playingReports?.resend()
 	}
 
 	/** 🚧 M0 L4: the genre's autoConvert moved this session's rules as it opened; told on the one `sessions:get` reply. */
@@ -1442,6 +1472,13 @@ export function createSessionPageData(d: SessionPageDataDeps) {
 			return currentUserPersona
 		},
 		switchPersona,
+		writeAs,
+		get ownSeats() {
+			return ownSeats
+		},
+		get currentSeat() {
+			return currentSeat
+		},
 		get needsPersona() {
 			return needsPersona
 		},

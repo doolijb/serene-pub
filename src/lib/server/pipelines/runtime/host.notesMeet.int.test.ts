@@ -86,7 +86,8 @@ async function world(
 			name: `Run ${++n}`,
 			lorebookId: book!.id,
 			...(fork ? { lorebookBranchId: fork.id } : {}),
-			...(opts.pending ? { lineOnFirstWrite: true } : {})
+			// A pending fork starts at the session's day: a dated book with nothing dated refuses it (`sessionForkDateFor`).
+			...(opts.pending ? { lineOnFirstWrite: true, storyClockYear: 9 } : {})
 		})
 		.returning()
 	if (opts.ends) scenesEnd.add(session!.id)
@@ -414,7 +415,7 @@ describe("create-lore-entry's links", () => {
 })
 
 describe("where a history day lands on the book route", () => {
-	it("a session whose scenes end by themselves, fork pending, no moment: the day is written in the notes, not refused", async () => {
+	it("a session whose scenes end by themselves, fork pending, the story clock at Year 9, an earlier day: the day is written in the notes, not refused", async () => {
 		const w = await world({ ends: true, pending: true })
 		const out: any = await (
 			await hostOf(w)
@@ -562,7 +563,7 @@ describe("where a history day lands on the book route", () => {
 				historyIn("Down we went.", { year: 3, month: 2, day: 9 }),
 				CREATE
 			)
-		).rejects.toThrow(/with no fork date/)
+		).rejects.toThrow(/shares everything up to/)
 		expect(await sessionRow(w.session.id)).toMatchObject({
 			lineOnFirstWrite: true
 		})

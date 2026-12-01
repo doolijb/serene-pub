@@ -12,6 +12,11 @@ import * as schema from "$lib/server/db/schema"
 import { asc, eq, sql } from "drizzle-orm"
 import type { Handler } from "$lib/shared/events"
 import { getDefinition } from "@serene-pub/sdk"
+import {
+	OwnerSlugRefusal,
+	ownerSlugForNewItem,
+	writeOwnerSlug
+} from "$lib/server/admin/ownerSlug"
 
 type Emit = (event: string, data: any) => void
 
@@ -117,12 +122,29 @@ export const pipelinesCompositeSave: Handler<
 				event,
 				`'${slug}' is not a composite step id: use owner:composite/name, lower case, with dots or dashes between words.`
 			)
-		if (slug.split(":")[0] === "core")
-			return refuse(
-				emitToUser,
-				event,
-				"The 'core' owner belongs to Serene Pub; pick an owner of your own."
-			)
+		// A slug already stored is a re-save and keeps its owner; a new one
+		// takes the pub's owner slug, stored with it the first time.
+		const [existing] = await db
+			.select({ id: schema.pipelineComposites.id })
+			.from(schema.pipelineComposites)
+			.where(eq(schema.pipelineComposites.slug, slug))
+			.limit(1)
+		let firstOwner: string | null = null
+		if (!existing) {
+			const ownerSegment = slug.split(":")[0]
+			try {
+				const resolved = await ownerSlugForNewItem(
+					db,
+					ownerSegment,
+					"a composite step"
+				)
+				if (resolved?.firstStore) firstOwner = resolved.ownerSlug
+			} catch (e) {
+				if (e instanceof OwnerSlugRefusal)
+					return refuse(emitToUser, event, e.message)
+				throw e
+			}
+		}
 		if (!label)
 			return refuse(emitToUser, event, "Give the composite step a label.")
 		const problem = documentProblem(params.document)
@@ -145,6 +167,7 @@ export const pipelinesCompositeSave: Handler<
 			document: document as unknown as Record<string, any>,
 			nodeCount: document.nodes.length
 		}
+		if (firstOwner) await writeOwnerSlug(db, firstOwner, "first")
 		const [row] = await db
 			.insert(schema.pipelineComposites)
 			.values(values)

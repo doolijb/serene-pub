@@ -28,6 +28,8 @@ import {
 	timedOutNotice,
 	wireView,
 	routineLineOf,
+	routineLineWords,
+	isRoutineLineNotARun,
 	startedByOf,
 	type InspectedRun,
 	type NodeRow,
@@ -1283,7 +1285,10 @@ describe("routine lines", () => {
 			}
 		}
 	} as InspectedRun
-	const skipped = (reason: string, kind: "skipped" | "paused" = "skipped") =>
+	const skipped = (
+		reason: string,
+		kind: "skipped" | "paused" | "remarked" = "skipped"
+	) =>
 		({
 			...adventure,
 			outcome: "halt",
@@ -1314,8 +1319,30 @@ describe("routine lines", () => {
 		expect(routineLineOf(skipped("Skipped: already waiting").receipt)?.kind).toBe("skipped")
 	})
 
+	it("a note the pub wrote is a remarked line, never a run", () => {
+		const sentence =
+			"“Scene boundaries” and “Scene summaries” now run together, with the settings of “Scene boundaries”."
+		const note = skipped(sentence, "remarked")
+		const line = routineLineOf(note.receipt)
+		expect(line?.kind).toBe("remarked")
+		expect(line?.kind).not.toBe("ran")
+		expect(line?.said).toBeNull()
+		expect(verdict(note)).toBe(sentence)
+		expect(startedByOf(note.receipt)).toBe("schedule")
+	})
+
 	it("any other run has no routine line, and keeps its trigger source", () => {
 		expect(routineLineOf(adventure.receipt)).toBeNull()
 		expect(startedByOf({ triggerSource: "user" })).toBe("user")
+	})
+
+	it("a skip, a pause and a note are not runs; a failure and a stop are", () => {
+		for (const kind of ["skipped", "paused", "remarked"] as const)
+			expect(isRoutineLineNotARun(kind)).toBe(true)
+		for (const kind of ["ran", "failed", "stopped", null, undefined] as const)
+			expect(isRoutineLineNotARun(kind)).toBe(false)
+		expect(routineLineWords("skipped")).toBe("routine skipped")
+		expect(routineLineWords("paused")).toBe("routine paused")
+		expect(routineLineWords("remarked")).toBe("routine note")
 	})
 })

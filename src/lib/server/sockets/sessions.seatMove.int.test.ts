@@ -749,6 +749,10 @@ describe("what stays as it was", () => {
 			speaker: `player-seat:${s.seat.id}`
 		})
 		expect((await move(t.owner.id, t, s.seat.id)).error).toBeNull()
+		// The move queues a turn-order run on the session; it has to land before
+		// the first snapshot, or the snapshot races it.
+		const { sessionEventsIdle } = await import("$lib/server/pipelines/runtime/sessionEvents")
+		await sessionEventsIdle(t.sessionId)
 		const before = await snapshot(t.sessionId)
 		const { seatKeys } = await import("$lib/server/sessions/seatKeys")
 		const { seatMembers } = await import("$lib/server/sessions/seatMembers")

@@ -63,7 +63,7 @@ let upgraded: Awaited<ReturnType<typeof runUpgradeTasks>>
 const passes: Record<string, unknown> = {}
 
 beforeAll(async () => {
-	placeFixture("tiny")
+	await placeFixture("tiny")
 	db = await bootFixture()
 	upgraded = await runUpgradeTasks(db)
 	// The boot passes, in `startupTasks` order.

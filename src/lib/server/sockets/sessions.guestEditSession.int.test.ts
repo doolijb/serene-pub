@@ -13,6 +13,11 @@ import { eq } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import type { TestDb } from "$lib/server/utils/testDb"
 import { releaseDataDir } from "$lib/server/utils/testDb"
+import {
+	SWAP_TARGET_NODE,
+	SWAP_TARGET_SPEC,
+	swapTargetSpec
+} from "$lib/server/pipelines/entities/swapTarget.fixture"
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 180_000 })
 
@@ -161,6 +166,21 @@ describe("sessions:pipelineCards is the owner's", () => {
 		await testDb
 			.insert(schema.sessionGuests)
 			.values({ sessionId: t.sessionId, userId: admin.id, isPlayer: false })
+		// No core node offers swaps, so the owner's card comes from the
+		// test-only pipeline whose `strategy` node does, registered on Message
+		// completed for this session alone.
+		const { saveDocument } = await import("$lib/server/pipelines/boot/store")
+		await saveDocument(testDb as any, swapTargetSpec(), { publish: true })
+		const { eventRegistration, rowOfDecl } = await import(
+			"$lib/server/pipelines/registrations/rows"
+		)
+		await testDb.insert(schema.registrations).values(
+			rowOfDecl(
+				eventRegistration("core:event/message-completed@1", SWAP_TARGET_SPEC),
+				{ kind: "session", sessionId: t.sessionId },
+				"session"
+			) as any
+		)
 		const { listSessionPipelineCards } = await import(
 			"$lib/server/pipelines/entities/bindings"
 		)
@@ -177,7 +197,11 @@ describe("sessions:pipelineCards is the owner's", () => {
 		expect(owner.cards).toEqual(
 			wire(await listSessionPipelineCards(testDb as any, t.sessionId))
 		)
-		expect(owner.cards.length).toBeGreaterThan(0)
+		const swappable = owner.cards.find(
+			(c: any) => c.spec === SWAP_TARGET_SPEC && c.nodeKey === SWAP_TARGET_NODE
+		)
+		expect(swappable).toBeTruthy()
+		expect(swappable.options.length).toBeGreaterThan(1)
 	})
 })
 

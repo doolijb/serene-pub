@@ -6,7 +6,7 @@
  * types filters.
  */
 import { afterEach, beforeAll, describe, expect, test } from "vitest"
-import { flushSync } from "svelte"
+import { flushSync, mount, unmount } from "svelte"
 import { makeSpElementClass } from "./spElement.svelte"
 import SpCombobox from "./SpCombobox.svelte"
 
@@ -65,5 +65,30 @@ describe("sp-combobox options", () => {
 		await tick()
 		flushSync()
 		expect(offered()).toEqual(["Name"])
+	})
+})
+
+describe("sp-combobox trigger name", () => {
+	const trigger = () => document.querySelector('button[data-part="trigger"]') as HTMLButtonElement
+
+	test("with a label, the trigger is named from it, never Toggle suggestions", async () => {
+		await combobox("lastRead")
+		expect(trigger().getAttribute("aria-label")).toBe("Show options for Sort")
+	})
+
+	test("a written trigger-label names it", async () => {
+		const mounted = mount(SpCombobox, {
+			target: document.body,
+			props: {
+				attrs: { label: "Sort", "trigger-label": "Choose a sort" },
+				writes: {},
+				emit: () => {},
+				items: [],
+				host: document.body
+			}
+		})
+		flushSync()
+		expect(trigger().getAttribute("aria-label")).toBe("Choose a sort")
+		unmount(mounted)
 	})
 })

@@ -13,6 +13,7 @@
  * 4. **Deleting a member asks about their private lore** (ruling 4): kept
  *    lore becomes unassigned, and unassigned lore is narrator-visible.
  */
+import { v4 as uuid } from "uuid"
 import type { TypedSocket } from "$lib/client/sockets/typedSocket"
 import { awaitReply } from "$lib/client/utils/awaitReply"
 import { interestKey } from "$lib/shared/sockets/interest"
@@ -162,12 +163,26 @@ export function updateCastAmendment(
 	socket: Pick<TypedSocket, "emit">,
 	params: Sockets.Amendments.Update.Params
 ): Promise<Sockets.Amendments.Update.Response> {
+	// A Memory save is refused in words the fold shows in place: its refusal
+	// carries this id, which keeps the catch-all toast quiet.
+	const memoryOnly =
+		params.memory !== undefined &&
+		params.fields === undefined &&
+		params.year === undefined &&
+		params.month === undefined &&
+		params.day === undefined
+	const requestId = params.memory ? uuid() : undefined
 	return awaitReply({
 		socket,
 		event: "amendments:update",
-		params,
+		params: requestId ? { ...params, requestId } : params,
 		replyKey: interestKey("amendments:list", params.lorebookId),
 		errorEvent: "amendments:update:error",
+		matchError: requestId
+			? (data) =>
+					(data as { requestId?: string } | undefined)?.requestId ===
+					requestId
+			: undefined,
 		// 🚧
 		fallbackError: "The version could not be saved.",
 		match: (data) => {
@@ -175,7 +190,9 @@ export function updateCastAmendment(
 			if (list.lorebookId !== params.lorebookId) return false
 			if (list.laterVersions === undefined) return false
 			const row = (list.cast ?? []).find((a) => a.id === params.id)
-			if (!row) return false
+			// A member's base version is no row of the list: its Memory save is
+			// answered by the list carrying `laterVersions` alone.
+			if (!row) return memoryOnly
 			if (params.year !== undefined && row.year !== params.year)
 				return false
 			if (

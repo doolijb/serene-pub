@@ -1,0 +1,5 @@
+src/lib/server/pipelines/testing/fixtures.ts(179,2): error TS2322: Type '{ id: number; lorebookId: number; name: string | null; selectiveLogic: string | null; anchorEntryId: number | null; branchId: number | null; matchMode: string | null; useRegex: boolean | null; ... 21 more ...; secondaryKeys: readonly string[] & string[]; }' is not assignable to type 'EntryColumns & { typeId: "core:entry/world-lore"; } & { category: string | null; priority: number; }'.
+  Type '{ id: number; lorebookId: number; name: string | null; selectiveLogic: string | null; anchorEntryId: number | null; branchId: number | null; matchMode: string | null; useRegex: boolean | null; ... 21 more ...; secondaryKeys: readonly string[] & string[]; }' is not assignable to type 'EntryColumns'.
+    Types of property 'entryLock' are incompatible.
+      Type 'boolean | undefined' is not assignable to type 'boolean'.
+        Type 'undefined' is not assignable to type 'boolean'.

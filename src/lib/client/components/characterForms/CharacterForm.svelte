@@ -171,14 +171,6 @@
 			strokes: z.array(z.any()).optional()
 		})
 		.superRefine((v, ctx) => {
-			// With strokes, the description is compiled from them: required
-			// only while the card is one text.
-			if (!v.strokes?.length && !v.description)
-				ctx.addIssue({
-					code: "custom",
-					path: ["description"],
-					message: "Description is required"
-				})
 			const languages = noteLanguageProblem({
 				creatorNotes: v.creatorNotes ?? "",
 				creatorNotesLang: v.creatorNotesLang ?? "",
@@ -958,7 +950,7 @@
 			category: characterData.category ?? "",
 			tags: characterData.tags ?? [],
 			// Strokes paused: none in the draft, so the textareas hold the
-			// stored prose and description stays required.
+			// stored prose. Only the name is required; the description may be empty.
 			strokes:
 				STROKES_ENABLED && Array.isArray(characterData.strokes)
 					? (characterData.strokes as Stroke[])
@@ -1440,7 +1432,6 @@
 							<ProseField
 								id="charDescription"
 								label="Description"
-								required
 								hint="This field will be visible in prompts"
 								rows={8}
 								bind:value={editCharacterData.description}

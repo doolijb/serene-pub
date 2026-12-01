@@ -52,8 +52,9 @@
 	import AdminField, {
 		describedBy
 	} from "$lib/client/components/admin/AdminField.svelte"
+	import { offersScenario } from "$lib/client/components/sessionForms/scenarioField"
 	import { cadenceWords } from "$lib/shared/routines/cadenceWords"
-	import { presetDeletion } from "./presetsAdmin"
+	import { presetDeletion, visibleSettingRows } from "./presetsAdmin"
 	import RegistrationPicker from "./RegistrationPicker.svelte"
 	import ConditionPicker from "./ConditionPicker.svelte"
 	import PresetVariableLayouts from "./PresetVariableLayouts.svelte"
@@ -66,13 +67,20 @@
 		addRegistration,
 		dropKey,
 		droppedOf,
+		effectiveGroupsOf,
 		effectiveOf,
 		forSave,
+		orderMembers,
+		placeInGroup,
 		restoreKey,
 		setCadenceOptions,
 		setField,
+		setGroupCadenceOptions,
+		setGroupField,
 		tidy,
 		type Changes,
+		type EffectiveGroup,
+		type GroupField,
 		type Reg
 	} from "./presetChanges"
 
@@ -88,6 +96,8 @@
 	type Setting = Sockets.SessionAdmin.PresetEditor.Setting
 	type Prop = Sockets.Sessions.ConditionProps.Prop
 	type Candidate = Sockets.SessionAdmin.RegistrationCandidates.Candidate
+	type CadenceOption =
+		Sockets.SessionAdmin.PresetEditor.Catalogue["cadences"][number]["options"][string]
 
 	let presets: Row[] = $state([])
 	let editor = $state<Editor | null>(null)
@@ -109,6 +119,8 @@
 	/* The creation pre-fill (23 §9) — the keys the new-session form reads. */
 	let defName = $state("")
 	let defScenario = $state("")
+	/** The scenario text as loaded; the field stays while it is non-empty. */
+	let loadedScenario = $state("")
 	let defTags = $state("")
 	/** Everything else the pre-fill holds, carried through untouched. */
 	let defExtra = $state<Record<string, unknown>>({})
@@ -159,6 +171,7 @@
 		>
 		defName = typeof d.name === "string" ? d.name : ""
 		defScenario = typeof d.scenario === "string" ? d.scenario : ""
+		loadedScenario = defScenario
 		defTags = Array.isArray(d.tags)
 			? d.tags
 					.filter((t): t is string => typeof t === "string")
@@ -210,6 +223,11 @@
 	const genreDefaults = $derived((editor?.defaults ?? []) as Reg[])
 	const effective = $derived(effectiveOf(genreDefaults, changes))
 	const dropped = $derived(droppedOf(genreDefaults, changes))
+	/** The genre's routine groups, and what a session on this preset would have. */
+	const genreGroups = $derived(
+		(editor?.defaultGroups ?? []) as unknown as Record<string, unknown>[]
+	)
+	const routineGroups = $derived(effectiveGroupsOf(genreGroups, changes))
 	const catalogue = $derived(
 		editor?.catalogue ?? { events: [], actions: [], cadences: [] }
 	)
@@ -345,6 +363,115 @@
 		)
 	}
 
+	/* ── routine groups ─────────────────────────────────────────────── */
+
+	type Standing = Reg & { standing?: "genre" | "changed" | "preset" }
+	type RoutineItem =
+		| { kind: "routine"; id: string; r: Standing }
+		| {
+				kind: "group"
+				id: string
+				group: EffectiveGroup
+				members: Standing[]
+		  }
+
+	const groupName = (g: EffectiveGroup) =>
+		typeof g.label === "string" && g.label ? g.label : g.key
+
+	/**
+	 * The Routines as drawn: a routine in an effective routine group sits in
+	 * that group's block (its routines by `order`, then key), at the first
+	 * member's place; every other routine stands alone.
+	 */
+	function routineItems(rows: readonly Standing[]): RoutineItem[] {
+		const out: RoutineItem[] = []
+		const placed = new Set<string>()
+		for (const r of rows) {
+			const group = routineGroups.find((x) => x.key === r.group)
+			if (!group) {
+				out.push({ kind: "routine", id: r.key, r })
+				continue
+			}
+			if (placed.has(group.key)) continue
+			placed.add(group.key)
+			const members = rows
+				.filter((m) => m.group === group.key)
+				.sort(
+					(a, b) =>
+						(a.order ?? 0) - (b.order ?? 0) ||
+						(a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
+				)
+			out.push({ kind: "group", id: `group:${group.key}`, group, members })
+		}
+		return out
+	}
+
+	/** Set a routine group's Allow stacking or run, as a change only where it differs from the genre's. */
+	function setGroupOwn(
+		g: EffectiveGroup,
+		field: GroupField,
+		v: unknown,
+		fallback: unknown
+	) {
+		const base = genreGroups.find((d) => d.key === g.key)
+		const own = (changes.groups ?? []).some(
+			(x) => (x as { key?: unknown }).key === g.key
+		)
+		const baseValue = base ? (base[field] ?? fallback) : fallback
+		edit(
+			setGroupField(
+				changes,
+				g.key,
+				field,
+				!own && JSON.stringify(v) === JSON.stringify(baseValue)
+					? undefined
+					: v
+			)
+		)
+	}
+
+	function setGroupCap(
+		g: EffectiveGroup,
+		key: "idleTimeoutMinutes" | "maxRunsInRow",
+		input: HTMLInputElement
+	) {
+		const n = input.valueAsNumber
+		const caps = { ...(g.caps ?? {}) } as Record<string, number>
+		if (Number.isNaN(n)) delete caps[key]
+		else caps[key] = Math.round(n)
+		edit(
+			setGroupField(
+				changes,
+				g.key,
+				"caps",
+				Object.keys(caps).length ? caps : undefined
+			)
+		)
+	}
+
+	function setGroupOption(g: EffectiveGroup, opt: string, value: unknown) {
+		edit(
+			setGroupCadenceOptions(changes, g, {
+				...(g.cadence.options ?? {}),
+				[opt]: value
+			})
+		)
+	}
+
+	/** Move a routine one place up (-1) or down (1) among its routine group's routines. */
+	function moveMember(members: readonly Standing[], index: number, by: -1 | 1) {
+		const keys = members.map((m) => m.key)
+		const [moved] = keys.splice(index, 1)
+		keys.splice(index + by, 0, moved!)
+		edit(orderMembers(changes, keys))
+	}
+
+	/** The routine group choices of a routine's Routine group select. */
+	const groupChoices = $derived([
+		{ value: "", label: "None" },
+		...routineGroups.map((g) => ({ value: g.key, label: groupName(g) }))
+	])
+
 	/* ── add a registration ─────────────────────────────────────────── */
 
 	let adding = $state(false)
@@ -471,6 +598,8 @@
 		if (typeof v === "object") return "Its own set of values"
 		return String(v)
 	}
+	/** The rows drawn: one with a `showIf` only while the values as drawn (this preset's draft, else the genre's, else the declared default) meet it. */
+	const drawnSettingRows = $derived(visibleSettingRows(settingRows, decisionOf))
 	const genreValue = (s: Setting) => (s.genre ? s.genre.value : s.declared)
 
 	/* ── wiring ─────────────────────────────────────────────────────── */
@@ -498,6 +627,16 @@
 			})
 	}
 	let genres = $state<Sockets.SessionAdmin.GenreRow[]>([])
+	let genreShapes = $state<
+		Sockets.Sessions.Genres.Response["genres"] | undefined
+	>()
+	/** `undefined` until the genres arrive; `null` when the preset's genre is not among them. */
+	const scenarioShape = $derived(
+		genreShapes
+			? ((genreShapes.find((g: any) => g.genreId === row?.genreId) as any)
+					?.shape ?? null)
+			: undefined
+	)
 	const genreName = (slug: string) =>
 		genres.find((g) => g.slug === slug)?.name ?? slug
 
@@ -535,7 +674,14 @@
 			interest.requestWithInterest("sessionPresets:list", {}, onPresets),
 			interest.requestWithInterest("sessionGenres:list", {}, (res) => {
 				genres = res.genres
-			})
+			}),
+			interest.requestWithInterest(
+				"sessions:genres",
+				{},
+				(res: Sockets.Sessions.Genres.Response) => {
+					genreShapes = res.genres ?? []
+				}
+			)
 		]
 		return () => {
 			for (const release of releases) release()
@@ -704,6 +850,58 @@
 		formErrors = [res.error ?? "The preset was not deleted."]
 	}
 </script>
+
+{#snippet optionFields(
+	decl: { options: Record<string, CadenceOption> } | undefined,
+	current: Record<string, unknown>,
+	set: (opt: string, value: unknown) => void
+)}
+	{#each Object.entries(decl?.options ?? {}).filter(([, o]) => o.control !== "json") as [opt, o] (opt)}
+		{#if o.control === "enum"}
+			<div class="w-36">
+				<Select
+					label={o.label}
+					options={(o.members ?? []).map((m) => ({
+						value: m.key,
+						label: m.label
+					}))}
+					value={String(current[opt] ?? o.default ?? "")}
+					onValueChange={(v) => set(opt, v)}
+				/>
+			</div>
+		{:else if o.control === "boolean"}
+			<label class="flex min-h-10 items-center gap-2 text-xs">
+				<input
+					type="checkbox"
+					class="checkbox"
+					checked={(current[opt] ?? o.default) === true}
+					onchange={(e) => set(opt, e.currentTarget.checked)}
+				/>
+				{o.label}
+			</label>
+		{:else}
+			<label class="flex flex-col gap-1 text-xs">
+				<span class="text-surface-600-400">{o.label}</span>
+				<input
+					class="input rounded-base w-28"
+					type={o.control === "integer" || o.control === "number"
+						? "number"
+						: "text"}
+					min={o.min}
+					max={o.max}
+					value={current[opt] ?? o.default ?? ""}
+					onchange={(e) =>
+						set(
+							opt,
+							o.control === "integer" || o.control === "number"
+								? e.currentTarget.valueAsNumber
+								: e.currentTarget.value
+						)}
+				/>
+			</label>
+		{/if}
+	{/each}
+{/snippet}
 
 {#snippet regLine(r: Reg & { standing?: "genre" | "changed" | "preset" })}
 	<span class="min-w-0 flex-1">
@@ -913,11 +1111,15 @@
 						/>
 					</AdminField>
 				{/if}
-				<AdminField
-					id="preset-admin-genre"
-					label="Genre"
-					value={`${genreName(row.genreId)} (${row.genreId})`}
-				/>
+				<AdminField id="preset-admin-genre" label="Genre">
+					<p
+						id="preset-admin-genre"
+						class="text-surface-950-50 min-w-0 text-sm break-words"
+						title={row.genreId}
+					>
+						{genreName(row.genreId)}
+					</p>
+				</AdminField>
 				<AdminField
 					id="preset-admin-description"
 					label="Description"
@@ -982,13 +1184,13 @@
 						</div>
 					{/if}
 				{/each}
-				{#if settingRows.some((s) => s.genre)}
+				{#if drawnSettingRows.some((s) => s.genre)}
 					<div class="flex flex-col gap-1">
 						<p class="text-surface-600-400 text-xs font-medium">
 							Settings
 						</p>
 						<ul class="flex flex-col gap-0.5 text-sm">
-							{#each settingRows.filter((s) => s.genre) as s (s.key)}
+							{#each drawnSettingRows.filter((s) => s.genre) as s (s.key)}
 								<li>
 									{s.label}:
 									<span class="font-medium">
@@ -1035,10 +1237,13 @@
 							<p class="text-surface-600-400 text-xs font-medium">
 								{g.title}
 							</p>
-							{#each g.rows as r (r.key)}
+							{#snippet registrationRow(
+								r: Standing,
+								members: Standing[] | null
+							)}
 								{@const c = cadenceOf(r)}
 								{@const decl =
-									familyOf(r) === "routine"
+									familyOf(r) === "routine" && !members
 										? cadenceDecl(c.id)
 										: undefined}
 								<div
@@ -1058,6 +1263,33 @@
 										>
 											{STANDING[r.standing ?? "genre"]}
 										</span>
+										{#if members && !readonly}
+											{@const at = members.findIndex(
+												(m) => m.key === r.key
+											)}
+											{#if at > 0}
+												<button
+													type="button"
+													class="btn btn-sm preset-tonal-surface shrink-0"
+													aria-label="Move {r.pipelineName} up"
+													title="Move up"
+													onclick={() => moveMember(members, at, -1)}
+												>
+													<Icons.ChevronUp size={16} aria-hidden="true" />
+												</button>
+											{/if}
+											{#if at < members.length - 1}
+												<button
+													type="button"
+													class="btn btn-sm preset-tonal-surface shrink-0"
+													aria-label="Move {r.pipelineName} down"
+													title="Move down"
+													onclick={() => moveMember(members, at, 1)}
+												>
+													<Icons.ChevronDown size={16} aria-hidden="true" />
+												</button>
+											{/if}
+										{/if}
 										{#if !readonly}
 											<button
 												type="button"
@@ -1098,6 +1330,24 @@
 														)}
 												/>
 											</div>
+											{#if routineGroups.length}
+												<div class="w-44">
+													<Select
+														label="Routine group"
+														accessibleName="Routine group of {r.pipelineName}"
+														options={groupChoices}
+														value={r.group ?? ""}
+														onValueChange={(v) =>
+															edit(
+																placeInGroup(
+																	changes,
+																	r.key,
+																	v || undefined
+																)
+															)}
+													/>
+												</div>
+											{/if}
 											{#each Object.entries(decl?.options ?? {}).filter(([, o]) => o.control !== "json") as [opt, o] (opt)}
 												{#if o.control === "enum"}
 													<div class="w-36">
@@ -1192,25 +1442,27 @@
 													</label>
 												{/if}
 											{/each}
-											<label
-												class="flex min-h-10 items-center gap-2 text-xs"
-											>
-												<input
-													type="checkbox"
-													class="checkbox"
-													checked={r.allowStacking ===
-														true}
-													onchange={(e) =>
-														setOwn(
-															r,
-															"allowStacking",
-															e.currentTarget
-																.checked,
-															false
-														)}
-												/>
-												Allow stacking
-											</label>
+											{#if !members}
+												<label
+													class="flex min-h-10 items-center gap-2 text-xs"
+												>
+													<input
+														type="checkbox"
+														class="checkbox"
+														checked={r.allowStacking ===
+															true}
+														onchange={(e) =>
+															setOwn(
+																r,
+																"allowStacking",
+																e.currentTarget
+																	.checked,
+																false
+															)}
+													/>
+													Allow stacking
+												</label>
+											{/if}
 											{#if decl?.clock === "system"}
 												<label
 													class="flex flex-col gap-1 text-xs"
@@ -1287,6 +1539,188 @@
 										</p>
 									{/if}
 								</div>
+							{/snippet}
+							{#snippet routineGroupBlock(
+								rg: EffectiveGroup,
+								members: Standing[]
+							)}
+								{@const rgDecl = cadenceDecl(rg.cadence.id)}
+								{@const runs = rg.run ?? "sequential"}
+								<div
+									class="rounded-base border-surface-200-800 flex flex-col gap-2 border p-3"
+									role="group"
+									aria-label={groupName(rg)}
+									data-routine-group={rg.key}
+									data-standing={rg.standing}
+								>
+									<div class="flex flex-wrap items-start gap-2">
+										<span class="min-w-0 flex-1">
+											<span class="block text-sm font-medium">
+												{groupName(rg)}
+											</span>
+											<span
+												class="text-surface-600-400 block text-xs"
+											>
+												These routines come due together and
+												count as one.
+											</span>
+											<span
+												class="text-surface-600-400 block text-xs"
+												data-testid="routine-group-when"
+											>
+												When it runs: {cadenceWords(
+													{
+														...rg.cadence,
+														name: rgDecl?.name
+													},
+													{ eventName: eventDisplayName }
+												)}
+											</span>
+										</span>
+										<span
+											class="text-meta shrink-0 rounded-full px-2 py-0.5 {rg.standing ===
+											'genre'
+												? 'border-surface-300-700 text-surface-600-400 border'
+												: 'preset-tonal-primary'}"
+										>
+											{STANDING[rg.standing]}
+										</span>
+									</div>
+									{#if readonly}
+										<p
+											class="text-surface-600-400 text-xs"
+											data-testid="routine-group-words"
+										>
+											{[
+												runs === "parallel"
+													? "Side by side"
+													: "One after another",
+												...(rg.allowStacking
+													? ["Allow stacking"]
+													: []),
+												...(rg.caps?.idleTimeoutMinutes
+													? [
+															`Idle cron timeout ${rg.caps.idleTimeoutMinutes} minutes`
+														]
+													: []),
+												...(rg.caps?.maxRunsInRow
+													? [
+															`Most cron runs in a row ${rg.caps.maxRunsInRow}`
+														]
+													: [])
+											].join(" · ")}
+										</p>
+									{:else}
+										<div class="flex flex-wrap items-end gap-3">
+											{@render optionFields(
+												rgDecl,
+												rg.cadence.options ?? {},
+												(opt, v) => setGroupOption(rg, opt, v)
+											)}
+											<label
+												class="flex min-h-10 items-center gap-2 text-xs"
+											>
+												<input
+													type="checkbox"
+													class="checkbox"
+													checked={rg.allowStacking === true}
+													onchange={(e) =>
+														setGroupOwn(
+															rg,
+															"allowStacking",
+															e.currentTarget.checked,
+															false
+														)}
+												/>
+												Allow stacking
+											</label>
+											{#if rgDecl?.clock === "system"}
+												<label class="flex flex-col gap-1 text-xs">
+													<span class="text-surface-600-400">
+														Idle cron timeout (minutes)
+													</span>
+													<input
+														class="input rounded-base w-28"
+														type="number"
+														min="5"
+														value={rg.caps
+															?.idleTimeoutMinutes ?? ""}
+														onchange={(e) =>
+															setGroupCap(
+																rg,
+																"idleTimeoutMinutes",
+																e.currentTarget
+															)}
+													/>
+												</label>
+												<label class="flex flex-col gap-1 text-xs">
+													<span class="text-surface-600-400">
+														Most cron runs in a row
+													</span>
+													<input
+														class="input rounded-base w-28"
+														type="number"
+														min="1"
+														value={rg.caps?.maxRunsInRow ?? ""}
+														onchange={(e) =>
+															setGroupCap(
+																rg,
+																"maxRunsInRow",
+																e.currentTarget
+															)}
+													/>
+												</label>
+											{/if}
+										</div>
+										<fieldset class="flex flex-col gap-1">
+											<legend class="text-surface-600-400 mb-1 text-xs">
+												Run its routines
+											</legend>
+											{#each [{ key: "sequential", label: "One after another", description: "Each routine finishes, or waits for review, before the next one starts." }, { key: "parallel", label: "Side by side", description: "All start at once, which is faster only where the model server takes more than one call at a time; what they write lands in the listed order, but two routines that both change state belong one after another." }] as m (m.key)}
+												<label
+													class="flex min-h-11 items-start gap-2 text-sm pointer-fine:min-h-0"
+												>
+													<input
+														type="radio"
+														class="radio mt-0.5"
+														name="run-{rg.key}"
+														value={m.key}
+														checked={runs === m.key}
+														onchange={() => {
+															if (runs !== m.key)
+																setGroupOwn(
+																	rg,
+																	"run",
+																	m.key,
+																	"sequential"
+																)
+														}}
+													/>
+													<span class="flex flex-col">
+														<span>{m.label}</span>
+														<span
+															class="text-surface-600-400 text-xs"
+														>
+															{m.description}
+														</span>
+													</span>
+												</label>
+											{/each}
+										</fieldset>
+									{/if}
+									<div class="flex flex-col gap-2">
+										{#each members as r (r.key)}
+											{@render registrationRow(r, members)}
+										{/each}
+									</div>
+								</div>
+							{/snippet}
+							{#each g.id === "routine" ? routineItems(g.rows) : g.rows.map((r) => ({ kind: "routine" as const, id: r.key, r })) as item (item.id)}
+								{#if item.kind === "group"}
+									{@render routineGroupBlock(item.group, item.members)}
+								{:else}
+									{@render registrationRow(item.r, null)}
+								{/if}
 							{/each}
 						</div>
 					{/if}
@@ -1515,14 +1949,14 @@
 			</AdminFieldset>
 
 			<!-- ── settings ───────────────────────────────────────────── -->
-			{#if settingRows.length}
+			{#if drawnSettingRows.length}
 				<AdminFieldset
 					id="settings"
 					title="Settings"
 					description="Each of the genre's settings: the genre's value, and this preset's own. Lock keeps sessions from changing it; Ask at start puts it on the start form."
 				>
 					<ul class="flex flex-col gap-2">
-						{#each settingRows as s (s.key)}
+						{#each drawnSettingRows as s (s.key)}
 							{@const d = decisionOf(s.key)}
 							<li
 								class="bg-surface-50-950 rounded-base flex flex-col gap-2 p-3"
@@ -1846,16 +2280,18 @@
 					/>
 				</label>
 			</div>
-			<label class="flex flex-col gap-1 text-sm">
-				<span class="font-medium">Scenario</span>
-				<textarea
-					class="textarea w-full"
-					rows={3}
-					{readonly}
-					placeholder="Left to the person creating it"
-					bind:value={defScenario}
-				></textarea>
-			</label>
+			{#if offersScenario(scenarioShape, loadedScenario)}
+				<label class="flex flex-col gap-1 text-sm">
+					<span class="font-medium">Scenario</span>
+					<textarea
+						class="textarea w-full"
+						rows={3}
+						{readonly}
+						placeholder="Left to the person creating it"
+						bind:value={defScenario}
+					></textarea>
+				</label>
+			{/if}
 			{#if Object.keys(defExtra).length}
 				<p class="text-surface-600-400 text-xs italic">
 					This preset also carries

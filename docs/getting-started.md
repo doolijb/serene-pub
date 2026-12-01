@@ -38,7 +38,7 @@ The first time you open Serene Pub, a short **setup wizard** fills the home page
 
 ### 1. Get started
 
-The first screen is headed **Welcome to Serene Pub** (just **Welcome** if someone else runs the pub). Choose your **Language**: the rest of the app is shown in the language you pick. If you haven't given the app a name to call you yet, there's also **What should we call you?**: the name the characters will see, and the name of the character you play. It's optional. What you type becomes your display name, and the quickest persona on [Who are you in the story?](#5-who-are-you-in-the-story) is named with it too. Leave it empty to go by your username. Change your display name later in **Settings › User › User profile › Display name**; that doesn't rename a persona already made, which you edit in **Characters** like any character. Then press **Get started**.
+The first screen is headed **Welcome to Serene Pub** (just **Welcome** if someone else runs the pub). Choose your **Language**: the rest of the app is shown in the language you pick. If you haven't given the app a name to call you yet, there's also **What should we call you?**: the name the characters will see, and the name of the character you play. It's optional. What you type becomes your display name, and the quickest persona on [Who are you in the story?](#5-who-are-you-in-the-story) is named with it too. Leave it empty to go by your username; the field says so, and that the character you play then starts as “You”. Change your display name later in **Settings › User › User profile › Display name**; that doesn't rename a persona already made, which you edit in **Characters** like any character. Then press **Get started**.
 
 Under every screen of the setup, **You can browse the entire documentation in the app at any time** opens these pages.
 
@@ -52,7 +52,7 @@ Leave the language on English if you're not sure; you can change it any time in 
 
 Only the person who runs the pub sees this screen. An **LLM** (large language model) is the AI that writes the replies, and this is where you connect one. [Connect a model](./connect-a-model.md) walks through this screen choice by choice, so if you haven't read it yet, do that now and come back.
 
-The short version: if a model program is already running on this computer, it's listed under **Found on this computer**: click it, pick a model and press **Use this model**. Otherwise pick one of the ways under **Or set one up** and follow along in the view that opens beside the wizard when you choose one: **Models** for KoboldCPP, run by Serene Pub, and **Connections** for an online service or Ollama.
+The short version: if a model program is already running on this computer, it's listed under **Found on this computer**: click it, pick a model (each shows its short name and its size; when Serene Pub knows how much memory this computer has, the largest model that fits is marked **Recommended**, with the reason under it) and press **Use this model**. Otherwise pick one of the ways under **Or set one up** and follow along in the view that opens beside the wizard when you choose one: **Models** for KoboldCPP, run by Serene Pub, and **Connections** for an online service or Ollama.
 
 For **An online service** or **A custom connection**, the wizard keeps a checklist of what's done and what's left: **Connection added**, **Key saved** (or _No key needed_) and **Model chosen**. Only the next step has a button: **Add a connection**, **Open** and your connection's name, or **Choose which model replies**.
 
@@ -79,9 +79,7 @@ Up to three choices. You can do any of them later; this is only where to start.
 
 ### 4. Pick a character
 
-The AI plays the character you pick here. The first card is **Nell Haverly**, marked **Comes with Serene Pub**: she keeps the Ninth Mile, a coaching inn where three roads meet. She's the easiest start, and needs nothing from the internet. Press **Pick**: the card reads **Adding…** for a moment, then she's one of your characters and chosen here, with **Change** beside her to pick another. If it says _Couldn't add this character. Try again._, press **Pick** again.
-
-Nell's card stays hidden while you have her, unchanged, among your characters; she's in **Choose a character** instead. Rename or edit her and the card comes back, ready to add a fresh copy. Her inn is a [starter lorebook](./lorebooks.md#starter-lorebooks) too, **The Ninth Mile**, for when you want the place around her.
+The AI plays the character you pick here. On a first run you have none yet, so the step offers three ways to add one, below. Whichever you use, the new character is chosen here, with **Change** beside it to pick another. To try Serene Pub without a character first, go back and press **Talk to an AI**.
 
 If you already have characters, press **Choose a character**: every one of them opens in a list, with a search box at the top. Click one and it shows on the step, with **Change** beside it to pick another. Or add one:
 
@@ -125,7 +123,7 @@ That's it: you're playing. Not happy with a reply? Hover it and press **Regenera
 
 Once you've started a session (and, if you run the pub, a model can reply), the home page stops showing the wizard. Instead it shows what you were doing:
 
-- One quiet line at the top: _Beta, pre-release 0.6.0-pr-8. Expect changes; keep backups of anything you can't lose._ (it names the version you run). The **×** puts it away in this browser until the next version. The wizard doesn't show it.
+- One quiet line at the top: _Beta, pre-release 0.6.0-pr-9. Expect changes; keep backups of anything you can't lose._ (it names the version you run). The **×** puts it away in this browser until the next version. The wizard doesn't show it.
 - A greeting, with how many sessions are waiting on your reply, an **Import a card** button and a **New session** button.
 - **Pick up where you left off**: your most recent sessions, newest first. A **Your turn** label with a gold dot marks one waiting on you; **Continue** opens it.
 - **Characters**: your characters as a list in two columns, each with its picture, its name and one line about it, ending with **New or import**. Click one to see its sessions; **All** opens the Characters view. The two icons beside **All** switch to a shelf of portrait cards and back; this browser remembers which.

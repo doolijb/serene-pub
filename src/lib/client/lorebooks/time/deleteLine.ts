@@ -15,6 +15,10 @@ export interface DeletedLine {
 	forkDate: StoryDate | null
 	/** Whether any line forked from it. */
 	hasForks: boolean
+	/** How many characters have a Memory on it (`lorebooks:lines`). */
+	memoryCharacters: number
+	/** Whether one of those Memories is dated later than the fork date. */
+	memoryLaterThanFork: boolean
 }
 
 /**
@@ -23,7 +27,7 @@ export interface DeletedLine {
  */
 export function deleteLineWarning(line: DeletedLine, spell: (date: StoryDate) => string): string[] {
 	const out = [
-		"removes everything written on it: its amendments, its own entries, its scenes, the relationships drawn on it, the placements made on it and the stats recorded on it.",
+		"removes everything written on it: its amendments, its own entries, its cast versions, its scenes, the relationships drawn on it, the placements made on it and the stats recorded on it.",
 		"A place written only on it takes all its stats with it, wherever they were recorded.",
 		"Shared entries stay."
 	]
@@ -37,6 +41,17 @@ export function deleteLineWarning(line: DeletedLine, spell: (date: StoryDate) =>
 			`Sessions played on it move to ${line.leftFrom}, the line it forked from.`,
 			`A session's story clock stays where it is, unless it is later than ${date}, where ${line.name} forked; then it goes back to ${date}.`
 		)
+	}
+	if (line.memoryCharacters > 0) {
+		out.push(
+			`${line.memoryCharacters === 1 ? "1 character whose Memory is on it will remember" : `${line.memoryCharacters} characters whose Memory is on it will remember`} as of ${line.leftFrom}, the line it forked from.`
+		)
+		if (line.forkDate !== null && line.memoryLaterThanFork) {
+			const date = spell(line.forkDate)
+			out.push(
+				`A Memory later than ${date}, where ${line.name} forked, goes back to ${date}.`
+			)
+		}
 	}
 	if (line.hasForks)
 		out.push(

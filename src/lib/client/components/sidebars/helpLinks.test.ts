@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { helpAnchorId, isExternalDocLink, resolveInViewLink } from "./helpLinks"
+import {
+	helpAnchorId,
+	isExternalDocLink,
+	isFoldedDocsGroup,
+	resolveInViewLink
+} from "./helpLinks"
 
 /**
  * The Help view's link rule.
@@ -117,5 +122,28 @@ describe("isExternalDocLink", () => {
 		expect(isExternalDocLink("#top", origin)).toBe(false)
 		expect(isExternalDocLink("./install.md", origin)).toBe(false)
 		expect(isExternalDocLink("mailto:a@b.c", origin)).toBe(false)
+	})
+})
+
+describe("isFoldedDocsGroup", () => {
+	it("folds a group of release notes only", () => {
+		expect(
+			isFoldedDocsGroup([
+				"release-notes/0.6.0-pr-7",
+				"release-notes/0.6.0-pr-6",
+				"release-notes/0.6.0-pr-3",
+				"release-notes/0.6.0-pr-1"
+			])
+		).toBe(true)
+	})
+
+	it("leaves a mixed group open", () => {
+		expect(
+			isFoldedDocsGroup(["troubleshooting", "release-notes/0.6.0-pr-7"])
+		).toBe(false)
+	})
+
+	it("leaves an empty group open", () => {
+		expect(isFoldedDocsGroup([])).toBe(false)
 	})
 })

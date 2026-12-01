@@ -1,0 +1,35 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/components/sessionForms/startSessionNotesTimeline.dom.test.svelte.ts (25 tests | 1 failed) 743ms
+     × a picked day changes the sentence 28ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/startSessionNotesTimeline.dom.test.svelte.ts > Start a session › notes timeline: the sentence, help and errors > a picked day changes the sentence
+AssertionError: expected 'The story begins on Monday, 16 Novemb…' to contain 'The story begins today,'
+
+Expected: "The story begins today,"
+Received: "The story begins on Monday, 16 November, 2026."
+
+ ❯ src/lib/client/components/sessionForms/startSessionNotesTimeline.dom.test.svelte.ts:303:22
+    301|   changeButton()!.click()
+    302|   await settle()
+    303|   expect(dateText()).toContain("The story begins today,")
+       |                      ^
+    304|   await typeIn("Year", "1999")
+    305|   await typeIn("Month", "3")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 12 passed (13)
+      Tests  1 failed | 208 passed (209)
+   Start at  20:05:30
+   Duration  30.78s (transform 24.88s, setup 95ms, import 36.75s, tests 38.48s, environment 1.19s)
+

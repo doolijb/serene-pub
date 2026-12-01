@@ -29,6 +29,7 @@ beforeAll(async () => {
 	dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "serene-pub-entries-pub-ruleset-int-test-"))
 	process.env.SERENE_PUB_DATA_DIR = dataDir
 	testDb = (await import("$lib/server/db")).db as unknown as TestDb
+	await testDb.insert(schema.systemSettings).values({ id: 1 }).onConflictDoNothing()
 }, 60_000)
 
 afterAll(async () => {

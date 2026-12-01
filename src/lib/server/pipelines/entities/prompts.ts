@@ -359,10 +359,46 @@ export async function duplicatePrompt(
 	})
 }
 
+/**
+ * Check that a pipeline has a step that chooses from this prompt pool, so a
+ * prompt filed under it could be offered there.
+ */
+export async function assertPipelineUsesPool(
+	db: Db,
+	specId: number,
+	nodeDefinitionId: string,
+	slot: string
+): Promise<void> {
+	const [spec] = await db
+		.select()
+		.from(schema.pipelineSpecs)
+		.where(eq(schema.pipelineSpecs.id, specId))
+		.limit(1)
+	if (!spec) throw new PromptNotUsableError("That pipeline is not installed.")
+	const uses =
+		spec.activeVersionId != null &&
+		(await declarations(db, spec.activeVersionId)).some(
+			(d) =>
+				d.control === "prompts-ref" &&
+				!!d.nodeDefinitionId &&
+				poolKeyFor(d.nodeDefinitionId) === poolKeyFor(nodeDefinitionId) &&
+				d.slot === slot
+		)
+	if (!uses)
+		throw new PromptNotUsableError(
+			`'${spec.name}' has no step that uses this prompt, so it could never ` +
+				`offer it. Pick a pipeline from the list.`
+		)
+}
+
 export async function updatePrompt(
 	db: Db,
 	promptId: number,
-	patch: { name?: string; fields?: Record<string, string> }
+	patch: {
+		name?: string
+		fields?: Record<string, string>
+		createdForSpecId?: number | null
+	}
 ): Promise<void> {
 	const [row] = await db
 		.select()
@@ -410,6 +446,18 @@ export async function updatePrompt(
 			)
 	}
 
+	// A pipeline id or null, and nothing else reaches the column: the patch is a socket payload.
+	if (patch.createdForSpecId !== undefined && patch.createdForSpecId !== null && !Number.isInteger(patch.createdForSpecId))
+		throw new PromptNotUsableError("Pick a pipeline from the list, or No pipeline.")
+	// A pipeline the prompt is already filed under is not re-checked: renaming a prompt never fails on a step the pipeline has since dropped.
+	if (typeof patch.createdForSpecId === "number" && patch.createdForSpecId !== row.createdForSpecId)
+		await assertPipelineUsesPool(
+			db,
+			patch.createdForSpecId,
+			row.nodeDefinitionId,
+			row.slot
+		)
+
 	// Named explicitly rather than spread, and that is load bearing: a patch is
 	// shaped by a socket payload, and `...patch` would let a client write
 	// `archivedFields` — the one column whose whole purpose is to hold text the
@@ -422,6 +470,9 @@ export async function updatePrompt(
 		.set({
 			...(patch.name !== undefined ? { name: patch.name } : {}),
 			...(patch.fields !== undefined ? { fields: patch.fields } : {}),
+			...(patch.createdForSpecId !== undefined
+				? { createdForSpecId: patch.createdForSpecId }
+				: {}),
 			updatedAt: new Date()
 		})
 		.where(eq(schema.pipelinePrompts.id, promptId))

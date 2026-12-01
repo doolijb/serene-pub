@@ -46,6 +46,12 @@ function handledWhenAskedErrorEvents(): Set<string> {
 	return new Set([...body.matchAll(/"([^"]+:error)"/g)].map((m) => m[1]!))
 }
 
+describe("the canvas copy dialog says its own refusal", () => {
+	test("pipelines:fork:error is handled whole", () => {
+		expect(handledErrorEvents().has("pipelines:fork:error")).toBe(true)
+	})
+})
+
 describe("the timeless copy's refusal is said in place only when it names its asker", () => {
 	test("lorebooks:duplicate:error is handled when asked, never whole", () => {
 		expect(

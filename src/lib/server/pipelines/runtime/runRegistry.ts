@@ -16,6 +16,7 @@
  */
 
 import type { RunKind, StatusText } from "@serene-pub/sdk"
+import { runHoldsReruns } from "$lib/shared/sessions/runsInProgress"
 
 /**
  * What a run is FOR, as the message's own Stop reads it.
@@ -116,6 +117,15 @@ export interface RunHandle {
 	/** The line (message id) whose arrival caused this run — a routine woken by a reply's line. */
 	readsMessageId?: number
 	/**
+	 * 🚧 The channel (stored string) this run is about: a reply's channel, an
+	 * action's, a line-bound run's line's. Set when the run registers, else
+	 * once from the row of the line it reads or fills. Who may hear a run's
+	 * frames reads it (`channels/lanePush.ts`), so one run is heard whole by a
+	 * person or not at all. Absent: the run is about no channel, and everyone
+	 * in the session hears it.
+	 */
+	aboutChannel?: string
+	/**
 	 * Waiting at a review gate for a person to decide. A parked run holds
 	 * nothing: it does not block re-run and remove actions. Set and cleared
 	 * only by `setParked`.
@@ -171,6 +181,11 @@ export function runSessionOf(runId: string): number | undefined {
 /** 🚧 Is this registered run line-bound (`RunHandle.lineBound`)? False when none is registered under the id. */
 export function runLineBoundOf(runId: string): boolean {
 	return runs.get(runId)?.lineBound === true
+}
+
+/** The channel a registered run is about (`RunHandle.aboutChannel`); undefined when it has none or is not registered. */
+export function runChannelOf(runId: string): string | undefined {
+	return runs.get(runId)?.aboutChannel
 }
 
 /**
@@ -279,6 +294,8 @@ export function start(args: {
 	name?: string
 	/** The line that caused the run, when one did (`RunHandle.readsMessageId`). */
 	readsMessageId?: number
+	/** The channel the run is about, when the starter knows it (`RunHandle.aboutChannel`). */
+	aboutChannel?: string
 }): RunHandle {
 	// A repeated id means a client re-sent; the older run is the stale one.
 	// Its own reason, not the user-cancel one: nobody pressed anything, and a
@@ -396,11 +413,19 @@ export function setStatus(runId: string, status: StatusText | undefined): void {
 
 /**
  * What each session's newest in-flight run is doing, for the session list:
- * one status per session, the most recently started run's. A session with no
- * run in flight, or whose runs have set no status, is absent.
+ * per session, the most recently started run's status, its id and the channel
+ * it is about (`aboutChannel`, absent when it has none), so the list can show
+ * a person who cannot read that channel the neutral words instead. A session
+ * with no run in flight, or whose runs have set no status, is absent.
  */
-export function statusesBySession(): Map<number, StatusText> {
-	const out = new Map<number, { status: StatusText; startedAt: number }>()
+export function statusesBySession(): Map<
+	number,
+	{ status: StatusText; runId: string; aboutChannel?: string; holdsDoor: boolean }
+> {
+	const out = new Map<
+		number,
+		{ status: StatusText; runId: string; aboutChannel?: string; holdsDoor: boolean; startedAt: number }
+	>()
 	for (const handle of runs.values()) {
 		if (handle.sessionId === undefined || !handle.status) continue
 		// A line-bound run (speaking a line) is shown on its line only.
@@ -409,10 +434,13 @@ export function statusesBySession(): Map<number, StatusText> {
 		if (!held || handle.startedAt > held.startedAt)
 			out.set(handle.sessionId, {
 				status: handle.status,
+				runId: handle.runId,
+				...(handle.aboutChannel !== undefined ? { aboutChannel: handle.aboutChannel } : {}),
+				holdsDoor: runHoldsReruns({ kind: handle.kind, since: handle.startedAt, parked: handle.parked }),
 				startedAt: handle.startedAt
 			})
 	}
-	return new Map([...out].map(([id, v]) => [id, v.status]))
+	return new Map([...out].map(([id, { startedAt: _at, ...v }]) => [id, v]))
 }
 
 /**

@@ -492,7 +492,41 @@ describe("the shipped variable layouts render identically in both engines", () =
 				}
 			}
 		],
-		["storyCalendar/content", { storyCalendar: { months: [{ name: "Thaw", days: 30 }] } }]
+		["storyCalendar/content", { storyCalendar: { months: [{ name: "Thaw", days: 30 }] } }],
+		[
+			"storyCalendar/content",
+			{
+				storyCalendar: {
+					months: [{ name: "Thaw", days: 30 }],
+					leap: {
+						every: 4,
+						month: 2,
+						furtherLevels: [
+							{ every: 100, addsLeapDay: false },
+							{ every: 400, addsLeapDay: true }
+						]
+					}
+				}
+			}
+		],
+		[
+			"storyCalendar/content",
+			{
+				storyCalendar: {
+					months: [{ name: "Thaw", days: 30 }],
+					leap: {
+						every: 4,
+						month: 2,
+						furtherLevels: [
+							{ every: 100, addsLeapDay: false },
+							{ every: 400, addsLeapDay: true },
+							{ every: 2000, addsLeapDay: false },
+							{ every: 4000, addsLeapDay: true }
+						]
+					}
+				}
+			}
+		]
 	]
 
 	for (const [id, variables] of cases)

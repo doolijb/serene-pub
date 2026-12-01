@@ -213,7 +213,11 @@ describe("plugins:installLocal — the projection", () => {
 		// The code half: the package ships a sandbox bundle, so nothing warns
 		// that its handlers cannot dispatch (D-6b).
 		expect(plugin.bundleSource.length).toBeGreaterThan(0)
-		expect(res.warnings ?? []).toEqual([])
+		// The fixture genre declares no Auto-advance, which the install says
+		// in a warning of its own; nothing else warns.
+		expect(
+			(res.warnings ?? []).filter((w: string) => !/Auto-advance/.test(w))
+		).toEqual([])
 		// …and the manifest names the exported function that implements the
 		// definition, which is the whole binding: core never guesses one.
 		expect((plugin.manifest as any).hooks.nodeHandlers).toEqual({

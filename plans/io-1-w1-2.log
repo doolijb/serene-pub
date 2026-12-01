@@ -1,0 +1,272 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > export, then import as a new book
+
+(re-import of the untouched export answered status=unchanged; importing the file again without its uuid)
+
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > export, then import as a new book
+
+=== export -> import as a new book: 31 difference(s) ===
+lorebooks @book: coverMediaId a="file:50ec5226eb3c" b=null
+lorebooks @book: loreWriteMode a="review" b="full"
+lorebook_branches @branch:North road: missing in b
+lorebook_bindings @member:Maren: aliases a=["the smith"] b=[]
+lorebook_entries @entry:core:entry/world-lore:City of Ash@main: position a=101 b=0
+lorebook_entries @entry:core:entry/world-lore:Smiths' district@main: position a=102 b=1
+lorebook_entries @entry:core:entry/world-lore:Old rumour@main: position a=103 b=2
+lorebook_entries @entry:core:entry/world-lore:Secret of the vault@main: position a=104 b=3
+lorebook_entries @entry:core:entry/world-lore:Ambush camp@North road: missing in b
+lorebook_entries @entry:core:entry/character-lore:Maren's past@main: position a=101 b=0
+lorebook_entries @entry:core:entry/item:Kingsblade@main: provenance a="model" b="human"
+lorebook_entries @entry:core:entry/item:Kingsblade@main: position a=101 b=0
+lorebook_entries @entry:core:entry/location:The Tavern@main: position a=101 b=0
+lorebook_entries @entry:core:entry/location:The Cellar@main: position a=102 b=1
+lorebook_entries @entry:core:entry/history:The city was founded on the ri@main: position a=101 b=0
+lorebook_entries @entry:core:entry/history:The road splits and the king r@North road: missing in b
+lorebook_entries @entry:core:entry/history:@main: extra in b
+scenes @scene:The open scene@main: historyEntryId a=null b="entry:core:entry/history:@main"
+scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null
+scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null
+scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null
+scene_characters @sceneCast:scene:The meeting@main/member:Hooded figure/mentioned: ordinal a=1 b=0
+narrative_relationships @link:member:Hooded figure->member:Maren:follows@North road~entry:core:entry/history:The road splits and the king r@North road: missing in b
+entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b
+entry_amendments @amend:entry:core:entry/world-lore:City of Ash@main#1200-3-1@North road: missing in b
+character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b="user:2"
+character_versions @version:member:Maren@main#-----/p-: aliases a=["the smith"] b=[]
+character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b="user:2"
+character_versions @version:member:Maren@North road#1200-3-1/p1: missing in b
+cast_presences @presence:member:Maren@main#1200----: missing in b
+lorebook_tags @tag:fantasy: missing in b
+
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > overwrite
+
+=== overwrite (main line, against the snapshot taken right after the export): 22 difference(s) ===
+lorebook_bindings @member:Maren: aliases a=["the smith"] b=[]
+lorebook_entries @entry:core:entry/world-lore:City of Ash@main: position a=101 b=0
+lorebook_entries @entry:core:entry/world-lore:Smiths' district@main: position a=102 b=1
+lorebook_entries @entry:core:entry/world-lore:Old rumour@main: position a=103 b=2
+lorebook_entries @entry:core:entry/world-lore:Secret of the vault@main: position a=104 b=3
+lorebook_entries @entry:core:entry/character-lore:Maren's past@main: position a=101 b=0
+lorebook_entries @entry:core:entry/item:Kingsblade@main: provenance a="model" b="human"
+lorebook_entries @entry:core:entry/item:Kingsblade@main: position a=101 b=0
+lorebook_entries @entry:core:entry/location:The Tavern@main: position a=101 b=0
+lorebook_entries @entry:core:entry/location:The Cellar@main: position a=102 b=1
+lorebook_entries @entry:core:entry/history:The city was founded on the ri@main: position a=101 b=0
+lorebook_entries @entry:core:entry/history:@main: extra in b
+scenes @scene:The open scene@main: historyEntryId a=null b="entry:core:entry/history:@main"
+scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null
+scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null
+scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null
+scene_characters @sceneCast:scene:The meeting@main/member:Hooded figure/mentioned: ordinal a=1 b=0
+entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b
+character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b="user:4"
+character_versions @version:member:Maren@main#-----/p-: aliases a=["the smith"] b=[]
+character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b="user:4"
+cast_presences @presence:member:Maren@main#1200----: missing in b
+
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > old file
+
+=== old file (format 2, 2026-11-16) imported by a fresh user, against a fresh seed: 31 difference(s) ===
+lorebooks @book: coverMediaId a="file:50ec5226eb3c" b=null
+lorebooks @book: loreWriteMode a="review" b="full"
+lorebook_branches @branch:North road: missing in b
+lorebook_bindings @member:Maren: aliases a=["the smith"] b=[]
+lorebook_entries @entry:core:entry/world-lore:City of Ash@main: position a=101 b=0
+lorebook_entries @entry:core:entry/world-lore:Smiths' district@main: position a=102 b=1
+lorebook_entries @entry:core:entry/world-lore:Old rumour@main: position a=103 b=2
+lorebook_entries @entry:core:entry/world-lore:Secret of the vault@main: position a=104 b=3
+lorebook_entries @entry:core:entry/world-lore:Ambush camp@North road: missing in b
+lorebook_entries @entry:core:entry/character-lore:Maren's past@main: position a=101 b=0
+lorebook_entries @entry:core:entry/item:Kingsblade@main: provenance a="model" b="human"
+lorebook_entries @entry:core:entry/item:Kingsblade@main: position a=101 b=0
+lorebook_entries @entry:core:entry/location:The Tavern@main: position a=101 b=0
+lorebook_entries @entry:core:entry/location:The Cellar@main: position a=102 b=1
+lorebook_entries @entry:core:entry/history:The city was founded on the ri@main: position a=101 b=0
+lorebook_entries @entry:core:entry/history:The road splits and the king r@North road: missing in b
+lorebook_entries @entry:core:entry/history:@main: extra in b
+scenes @scene:The open scene@main: historyEntryId a=null b="entry:core:entry/history:@main"
+scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null
+scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null
+scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null
+scene_characters @sceneCast:scene:The meeting@main/member:Hooded figure/mentioned: ordinal a=1 b=0
+narrative_relationships @link:member:Hooded figure->member:Maren:follows@North road~entry:core:entry/history:The road splits and the king r@North road: missing in b
+entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b
+entry_amendments @amend:entry:core:entry/world-lore:City of Ash@main#1200-3-1@North road: missing in b
+character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b="user:5"
+character_versions @version:member:Maren@main#-----/p-: aliases a=["the smith"] b=[]
+character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b="user:5"
+character_versions @version:member:Maren@North road#1200-3-1/p1: missing in b
+cast_presences @presence:member:Maren@main#1200----: missing in b
+lorebook_tags @tag:fantasy: missing in b
+
+
+stdout | src/lib/server/sockets/lorebooks.roundTrip.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-XAW2Ch/data/serene-pub.db
+
+ ❯ |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts (6 tests | 3 failed) 1921ms
+     × export, then import as a new book 1171ms
+     × overwrite 453ms
+     × old file 145ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > export, then import as a new book
+AssertionError: expected [ …(31) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "lorebooks @book: coverMediaId a=\"file:50ec5226eb3c\" b=null",
++   "lorebooks @book: loreWriteMode a=\"review\" b=\"full\"",
++   "lorebook_branches @branch:North road: missing in b",
++   "lorebook_bindings @member:Maren: aliases a=[\"the smith\"] b=[]",
++   "lorebook_entries @entry:core:entry/world-lore:City of Ash@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/world-lore:Smiths' district@main: position a=102 b=1",
++   "lorebook_entries @entry:core:entry/world-lore:Old rumour@main: position a=103 b=2",
++   "lorebook_entries @entry:core:entry/world-lore:Secret of the vault@main: position a=104 b=3",
++   "lorebook_entries @entry:core:entry/world-lore:Ambush camp@North road: missing in b",
++   "lorebook_entries @entry:core:entry/character-lore:Maren's past@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/item:Kingsblade@main: provenance a=\"model\" b=\"human\"",
++   "lorebook_entries @entry:core:entry/item:Kingsblade@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/location:The Tavern@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/location:The Cellar@main: position a=102 b=1",
++   "lorebook_entries @entry:core:entry/history:The city was founded on the ri@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/history:The road splits and the king r@North road: missing in b",
++   "lorebook_entries @entry:core:entry/history:@main: extra in b",
++   "scenes @scene:The open scene@main: historyEntryId a=null b=\"entry:core:entry/history:@main\"",
++   "scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null",
++   "scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null",
++   "scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null",
++   "scene_characters @sceneCast:scene:The meeting@main/member:Hooded figure/mentioned: ordinal a=1 b=0",
++   "narrative_relationships @link:member:Hooded figure->member:Maren:follows@North road~entry:core:entry/history:The road splits and the king r@North road: missing in b",
++   "entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b",
++   "entry_amendments @amend:entry:core:entry/world-lore:City of Ash@main#1200-3-1@North road: missing in b",
++   "character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b=\"user:2\"",
++   "character_versions @version:member:Maren@main#-----/p-: aliases a=[\"the smith\"] b=[]",
++   "character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b=\"user:2\"",
++   "character_versions @version:member:Maren@North road#1200-3-1/p1: missing in b",
++   "cast_presences @presence:member:Maren@main#1200----: missing in b",
++   "lorebook_tags @tag:fantasy: missing in b",
++ ]
+
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:1515:16
+    1513|   ]
+    1514|   log("export -> import as a new book", diff)
+    1515|   expect(diff).toEqual([])
+       |                ^
+    1516|  })
+    1517|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > overwrite
+AssertionError: expected [ …(22) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "lorebook_bindings @member:Maren: aliases a=[\"the smith\"] b=[]",
++   "lorebook_entries @entry:core:entry/world-lore:City of Ash@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/world-lore:Smiths' district@main: position a=102 b=1",
++   "lorebook_entries @entry:core:entry/world-lore:Old rumour@main: position a=103 b=2",
++   "lorebook_entries @entry:core:entry/world-lore:Secret of the vault@main: position a=104 b=3",
++   "lorebook_entries @entry:core:entry/character-lore:Maren's past@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/item:Kingsblade@main: provenance a=\"model\" b=\"human\"",
++   "lorebook_entries @entry:core:entry/item:Kingsblade@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/location:The Tavern@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/location:The Cellar@main: position a=102 b=1",
++   "lorebook_entries @entry:core:entry/history:The city was founded on the ri@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/history:@main: extra in b",
++   "scenes @scene:The open scene@main: historyEntryId a=null b=\"entry:core:entry/history:@main\"",
++   "scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null",
++   "scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null",
++   "scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null",
++   "scene_characters @sceneCast:scene:The meeting@main/member:Hooded figure/mentioned: ordinal a=1 b=0",
++   "entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b",
++   "character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b=\"user:4\"",
++   "character_versions @version:member:Maren@main#-----/p-: aliases a=[\"the smith\"] b=[]",
++   "character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b=\"user:4\"",
++   "cast_presences @presence:member:Maren@main#1200----: missing in b",
++ ]
+
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:1578:16
+    1576|   const diff = diffSnapshots(exported, after)
+    1577|   log("overwrite (main line, against the snapshot taken right after th…
+    1578|   expect(diff).toEqual([])
+       |                ^
+    1579|  })
+    1580|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.roundTrip.int.test.ts > lorebook round trip, duplicate, overwrite and old file (measurement) > old file
+AssertionError: expected [ …(31) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "lorebooks @book: coverMediaId a=\"file:50ec5226eb3c\" b=null",
++   "lorebooks @book: loreWriteMode a=\"review\" b=\"full\"",
++   "lorebook_branches @branch:North road: missing in b",
++   "lorebook_bindings @member:Maren: aliases a=[\"the smith\"] b=[]",
++   "lorebook_entries @entry:core:entry/world-lore:City of Ash@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/world-lore:Smiths' district@main: position a=102 b=1",
++   "lorebook_entries @entry:core:entry/world-lore:Old rumour@main: position a=103 b=2",
++   "lorebook_entries @entry:core:entry/world-lore:Secret of the vault@main: position a=104 b=3",
++   "lorebook_entries @entry:core:entry/world-lore:Ambush camp@North road: missing in b",
++   "lorebook_entries @entry:core:entry/character-lore:Maren's past@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/item:Kingsblade@main: provenance a=\"model\" b=\"human\"",
++   "lorebook_entries @entry:core:entry/item:Kingsblade@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/location:The Tavern@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/location:The Cellar@main: position a=102 b=1",
++   "lorebook_entries @entry:core:entry/history:The city was founded on the ri@main: position a=101 b=0",
++   "lorebook_entries @entry:core:entry/history:The road splits and the king r@North road: missing in b",
++   "lorebook_entries @entry:core:entry/history:@main: extra in b",
++   "scenes @scene:The open scene@main: historyEntryId a=null b=\"entry:core:entry/history:@main\"",
++   "scenes @scene:The open scene@main: openedStoryClockYear a=1201 b=null",
++   "scenes @scene:The open scene@main: openedStoryClockMonth a=2 b=null",
++   "scenes @scene:The open scene@main: openedStoryClockDay a=3 b=null",
++   "scene_characters @sceneCast:scene:The meeting@main/member:Hooded figure/mentioned: ordinal a=1 b=0",
++   "narrative_relationships @link:member:Hooded figure->member:Maren:follows@North road~entry:core:entry/history:The road splits and the king r@North road: missing in b",
++   "entry_amendments @amend:entry:core:entry/item:Kingsblade@main#1201-1-1@main: missing in b",
++   "entry_amendments @amend:entry:core:entry/world-lore:City of Ash@main#1200-3-1@North road: missing in b",
++   "character_versions @version:member:Maren@main#-----/p-: writtenBy a=null b=\"user:5\"",
++   "character_versions @version:member:Maren@main#-----/p-: aliases a=[\"the smith\"] b=[]",
++   "character_versions @version:member:Hooded figure@main#-----/p-: writtenBy a=null b=\"user:5\"",
++   "character_versions @version:member:Maren@North road#1200-3-1/p1: missing in b",
++   "cast_presences @presence:member:Maren@main#1200----: missing in b",
++   "lorebook_tags @tag:fantasy: missing in b",
++ ]
+
+ ❯ src/lib/server/sockets/lorebooks.roundTrip.int.test.ts:1598:16
+    1596|   ]
+    1597|   log("old file (format 2, 2026-11-16) imported by a fresh user, again…
+    1598|   expect(diff).toEqual([])
+       |                ^
+    1599|  })
+    1600| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed (6)
+   Start at  11:20:28
+   Duration  6.06s (transform 2.41s, setup 12ms, import 4.03s, tests 1.92s, environment 0ms)
+

@@ -299,13 +299,8 @@ export function pruneDist(outDir, target) {
 		}
 	}
 
-	// 17. PGlite's contrib/vector extension archives (dist/*.tar.gz, ~5 MB).
-	// One is read only when its module (`@electric-sql/pglite/contrib/<name>`
-	// or `/vector`) is imported and passed as `extensions` to new PGlite();
-	// the app opens PGlite with none (db/index.ts via drizzle, and
-	// db/recovery.ts), and core's own .tar.gz handling is dumpDataDir /
-	// loadDataDir of user archives, not these files.
-	rmMatching(path.join(nm, "@electric-sql/pglite/dist"), (name) => name.endsWith(".tar.gz"))
+	// 17. The three PGlite engines the app runs; see prunePgliteEngines.
+	prunePgliteEngines(nm)
 
 	// 18. Development-only files in every package: sourcemaps, TypeScript
 	// declarations and sources, docs, test suites. See cleanPackage() for
@@ -412,6 +407,64 @@ function keepOnlyMain(pkgDir) {
 			} else if (rel !== main && rel !== "package.json" && !NOTICE_FILE.test(entry.name)) rm(p)
 		}
 	})(pkgDir)
+}
+
+/**
+ * What a stage Worker of the engine conversion loads from each Postgres 16 alias, as paths inside the
+ * package (forward slashes). `pglite-pg16`: the CommonJS entry, which holds the
+ * engine's loader, the two files it reads beside itself, and the `pageinspect` extension
+ * archive the schema stage's table check loads. `pglite-tools-pg16`:
+ * the `pg_dump` CommonJS entry and its wasm.
+ */
+const PGLITE_ALIAS_LOADED = {
+	"pglite-pg16": ["dist/index.cjs", "dist/postgres.wasm", "dist/postgres.data", "dist/pageinspect.tar.gz"],
+	"pglite-tools-pg16": ["dist/pg_dump.cjs", "dist/pg_dump.wasm"]
+}
+
+/**
+ * Keep only `files` (package-relative, forward slashes), package.json and the
+ * notices; remove everything else in the package, its own node_modules
+ * included. Does nothing unless every listed file is there, so a renamed file
+ * leaves the package whole rather than empty.
+ */
+function keepOnlyFiles(pkgDir, files) {
+	if (!fs.existsSync(path.join(pkgDir, "package.json"))) return
+	const keep = new Set(files.map((f) => path.normalize(f)))
+	if (![...keep].every((f) => fs.existsSync(path.join(pkgDir, f)))) return
+	;(function walk(dir) {
+		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+			const p = path.join(dir, entry.name)
+			const rel = path.relative(pkgDir, p)
+			if (entry.isDirectory()) {
+				if ([...keep].some((f) => f.startsWith(rel + path.sep))) walk(p)
+				else rm(p)
+			} else if (!keep.has(rel) && rel !== "package.json" && !NOTICE_FILE.test(entry.name)) rm(p)
+		}
+	})(pkgDir)
+}
+
+/**
+ * Rule 17, shared by the desktop and Android profiles: the three PGlite
+ * engines the app runs (db/engineConversion/engines.ts). The running engine is
+ * `@electric-sql/pglite`; the engine conversion's stage Workers (also used by the old-archive restore)
+ * load two more, the aliases `pglite-pg16` (the Postgres 16 engine) and
+ * `pglite-tools-pg16` (its pg_dump).
+ *   - `@electric-sql/pglite`: the contrib/vector extension archives
+ *     (dist/*.tar.gz, ~5 MB). One is read only when its module
+ *     (`@electric-sql/pglite/contrib/<name>` or `/vector`) is imported and
+ *     passed as `extensions` to new PGlite(); the app opens PGlite with none
+ *     (db/index.ts via drizzle, and db/recovery.ts), and core's own .tar.gz
+ *     handling is dumpDataDir / loadDataDir of user archives, not these
+ *     files. The rest of the package is reached by both `import` (the server)
+ *     and `require` (the stage Workers and the restore's Worker), so it stays.
+ *   - the aliases: the parent resolves them for a stage Worker with the `require` condition
+ *     (resolveEngineEntry) and imports that one file, so each keeps only the
+ *     files that file loads at run time (PGLITE_ALIAS_LOADED), and nothing
+ *     else of the package's dist/, sources or extension archives.
+ */
+function prunePgliteEngines(nm) {
+	rmMatching(path.join(nm, "@electric-sql/pglite/dist"), (name) => name.endsWith(".tar.gz"))
+	for (const [name, files] of Object.entries(PGLITE_ALIAS_LOADED)) keepOnlyFiles(path.join(nm, name), files)
 }
 
 /** License texts and notices — the license obligations ship with the code, always. */
@@ -607,6 +660,11 @@ export function pruneAndroidAssets(assetsDir) {
 	// embedded Node 24 (small-icu) has a real Intl; nothing loads the polyfill.
 	rm(path.join(nm, "intl"))
 
+	// 3b. The PGlite engines: the same archives and alias files nothing reads
+	// (rule 17 of the desktop profile). Android's own database open uses the
+	// running engine with no extensions, exactly as on desktop.
+	prunePgliteEngines(nm)
+
 	// 4. Source maps anywhere under node_modules. Nothing on a phone reads
 	// them, and they are pure text — among the largest single categories in
 	// the unpruned APK.
@@ -717,11 +775,28 @@ export function dirSizeBytes(dir) {
 // third-party package the same size as pr-6. The same ~3.2 puts macos-x64 at
 // ~406.5 and macos-arm64 at ~404.9. 425 restores the ~18 MB margin 405 was
 // set with. windows-x64 (~349) stays under 380 and is unchanged.
+//
+// Raised for the three Unix targets, 425 -> 445, and windows-x64, 380 -> 385
+// (2026-11-24), for the second database engine. The app now runs
+// @electric-sql/pglite 0.5.15 and, for the engine conversion and the old-archive
+// restore, two Postgres 16 aliases (pglite-pg16, pglite-tools-pg16). MEASURED
+// from the three folders in node_modules, run through pruneDist on a scratch
+// payload (MiB): unpruned 25.1 + 22.0 + 1.5 = 48.6; with the rules of
+// pr-7 (sourcemaps, declarations, the main engine's archives) 17.8 + 19.3 +
+// 1.3 = 38.4; with rule 17 as it stands (the aliases keep only the files a
+// child loads) 17.8 + 13.3 + 1.2 = 32.4. The second engine therefore costs
+// 14.5 MiB pruned (23.5 unpruned; 20.5 under the pr-7 rules). Against pr-7,
+// which carried one engine (0.2.17, 13.3 pruned), the bundle grows by
+// 32.4 - 13.3 = 19.0: linux-x64 407.9 -> ~426.9, macos-x64 ~406.5 -> ~425.5,
+// macos-arm64 ~404.9 -> ~423.9, windows-x64 ~349 -> ~368. Each limit is that
+// plus the ~18 MB margin the last raise was set with (windows keeps ~17, not
+// the ~31 it had). These are estimates from the pr-7 CI bundles; the first CI
+// run after this change replaces them.
 export const SIZE_THRESHOLD_MB = {
-	"linux-x64": 425,
-	"macos-x64": 425,
-	"macos-arm64": 425,
-	"windows-x64": 380
+	"linux-x64": 445,
+	"macos-x64": 445,
+	"macos-arm64": 445,
+	"windows-x64": 385
 }
 
 // Uncompressed ceiling for the Android assets tree, checked by

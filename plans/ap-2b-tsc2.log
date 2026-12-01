@@ -1,0 +1,4 @@
+src/lib/server/scenes/liveScenes.ts(1975,47): error TS2322: Type '{ id: number; sessionId: number | null; channel: string; name: string | null; nameIsDefault: boolean; openedAtMessageId: number | null; selectedMessageIds: number[] | null; notes: { text: string; runId: string | null; messageId: number | null; at: string; }[] | null; sceneLock: boolean; }' is not assignable to type 'Pick<{ id: number; name: string | null; sessionId: number | null; lorebookId: number; createdAt: Date; updatedAt: Date; summary: string | null; embedding: number[] | null; embeddingModel: string | null; ... 23 more ...; notes: { ...; }[] | null; }, "id" | ... 5 more ... | "openedAtMessageId">'.
+  Types of property 'selectedMessageIds' are incompatible.
+    Type 'number[] | null' is not assignable to type 'number[]'.
+      Type 'null' is not assignable to type 'number[]'.

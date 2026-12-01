@@ -424,7 +424,7 @@ export function sameEverywherePlan(
 
 /** Why an inherited version blocks Same everywhere. 🚧 */
 export function blockedSentence(v: EntryVersion, lineName: string): string {
-	return `${lineName}'s version of ${formatDate(v.date!)} sets it too, so it differs by version there.`
+	return `The version of ${formatDate(v.date!)} on ${lineName} sets it too, so it differs by version there.`
 }
 
 /** Whether any line other than the entry's own reads the entry. Branches only: main never reads a branch's row. */

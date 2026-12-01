@@ -55,6 +55,32 @@ export async function sessionsReferencingFile(
 	return rows.map((r) => r.sessionId).filter((id): id is number => id != null)
 }
 
+/**
+ * The distinct channels of the messages of `sessionId` that carry a part
+ * referring to `fileId`; empty when no message of the session carries it.
+ */
+export async function channelsCarryingFile(
+	db: Db,
+	fileId: number,
+	sessionId: number
+): Promise<string[]> {
+	const rows = await db
+		.selectDistinct({ channel: schema.messages.channel })
+		.from(schema.messageParts)
+		.innerJoin(
+			schema.messages,
+			eq(schema.messages.id, schema.messageParts.messageId)
+		)
+		.where(
+			and(
+				assetIdIs(fileId),
+				inArray(schema.messageParts.type, [...ATTACHMENT_PART_TYPES]),
+				eq(schema.messages.sessionId, sessionId)
+			)
+		)
+	return rows.map((r) => r.channel)
+}
+
 /** Whether a message of `sessionId` carries a part referring to `fileId`. */
 export async function isFileReferencedInSession(
 	db: Db,

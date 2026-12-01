@@ -151,7 +151,7 @@ describe("the lines", () => {
 	test("current first, main last; the current line is disabled", async () => {
 		await draw([row(10, "Gate")])
 		const r = radios()
-		expect(r.map((x) => x.label)).toEqual(["B Here now", "A", "main"])
+		expect(r.map((x) => x.label)).toEqual(["B Here now", "A", "Main"])
 		expect(r[0].disabled).toBe(true)
 	})
 
@@ -160,13 +160,13 @@ describe("the lines", () => {
 		const r = radios()
 		expect(r[1]).toMatchObject({ disabled: false, checked: true })
 		expect(r[2].disabled).toBe(true)
-		expect(r[2].why).toBe("Gate began at Year 4; A left main at Year 3.")
+		expect(r[2].why).toBe("Gate began at Year 4; A left Main at Year 3.")
 		expect(confirmButton()!.textContent!.trim()).toBe("Move to A")
 	})
 
 	test("with the Timeline off the reason has no dates", async () => {
 		await draw([row(10, "Gate", { year: 4 })], { timeline: false })
-		expect(radios()[2].why).toBe("A left main before Gate began.")
+		expect(radios()[2].why).toBe("A left Main before Gate began.")
 	})
 
 	test("a perpetual entry reaches both; the words name what changes", async () => {
@@ -230,7 +230,7 @@ describe("several entries and a preferred line", () => {
 	test("prefer main checks main when it is reachable", async () => {
 		await draw([row(10, "Gate")], { prefer: { branchId: null } })
 		expect(radios().map((x) => x.checked)).toEqual([false, false, true])
-		expect(confirmButton()!.textContent!.trim()).toBe("Move to main")
+		expect(confirmButton()!.textContent!.trim()).toBe("Move to Main")
 	})
 	test("prefer a line with a reason falls back to the first allowed line", async () => {
 		await draw([row(10, "Gate", { year: 4 })], {

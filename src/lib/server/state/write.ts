@@ -452,12 +452,12 @@ async function bookWritePlace(
 	if (ctx.branchId !== undefined) {
 		let branchId = ctx.branchId
 		if (forks) {
-			const line = await ensureSessionLine(db, ctx.sessionId)
+			const line = await ensureSessionLine(db, ctx.sessionId, ctx.userId)
 			if (branchId === rode) branchId = line
 		}
 		return { branchId, historyEntryId: ctx.historyEntryId ?? null }
 	}
-	if (forks) await ensureSessionLine(db, ctx.sessionId)
+	if (forks) await ensureSessionLine(db, ctx.sessionId, ctx.userId)
 	const reading = await sessionReadingOf(db, ctx.sessionId)
 	if (!reading) return { branchId: null, historyEntryId: null }
 	return {

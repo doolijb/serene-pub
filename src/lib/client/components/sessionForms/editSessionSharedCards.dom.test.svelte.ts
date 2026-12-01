@@ -249,4 +249,76 @@ describe("Edit Session — a guest picks a shared card", () => {
 		expect(BODY()).not.toContain("Shared with you")
 		expect(BODY()).not.toContain("Sable")
 	})
+
+	test("a card picked in the persona picker is not listed in the Characters picker", async () => {
+		await openForm()
+		await openPicker("Add a persona")
+		button("Sable")!.click()
+		flushSync()
+		await openPicker("Add a character")
+		expect(document.querySelector('ul[aria-label="Shared characters"]')).toBeNull()
+		expect(
+			[...document.querySelectorAll("ul")].some((ul) =>
+				ul.textContent?.includes("Sable")
+			)
+		).toBe(false)
+	})
+
+	test("a card picked in the Characters picker is not listed in the persona picker", async () => {
+		await openForm()
+		await openPicker("Add a character")
+		button("Sable")!.click()
+		flushSync()
+		await openPicker("Add a persona")
+		expect(document.querySelector('ul[aria-label="Shared characters"]')).toBeNull()
+		expect(
+			[...document.querySelectorAll("ul")].some((ul) =>
+				ul.textContent?.includes("Sable")
+			)
+		).toBe(false)
+	})
+
+	test("a card already copied into the session is listed in neither picker; another shared card still is", async () => {
+		await openForm()
+		deliver("characters:list", {
+			characterList: [
+				OWN,
+				SHARED,
+				{ ...SHARED, id: 91, name: "Thorn", userId: 4 }
+			]
+		})
+		deliver("sessions:castToTake#7", {
+			sessionId: 7,
+			members: [],
+			copiedCardIds: [90]
+		})
+		await tick()
+		for (const add of ["Add a persona", "Add a character"] as const) {
+			await openPicker(add)
+			const shared = document.querySelector(
+				'ul[aria-label="Shared characters"]'
+			)
+			expect(shared?.textContent).toContain("Thorn")
+			expect(shared?.textContent).not.toContain("Sable")
+			expect(BODY()).not.toContain("Sable")
+			document.body.innerHTML = ""
+			unmount(app!)
+			app = null
+			listeners.clear()
+			await openForm()
+			deliver("characters:list", {
+				characterList: [
+					OWN,
+					SHARED,
+					{ ...SHARED, id: 91, name: "Thorn", userId: 4 }
+				]
+			})
+			deliver("sessions:castToTake#7", {
+				sessionId: 7,
+				members: [],
+				copiedCardIds: [90]
+			})
+			await tick()
+		}
+	})
 })

@@ -86,6 +86,68 @@ function getDataDirectory() {
 	return path.join(envPaths("SerenePub", { suffix: "" }).data, "data")
 }
 
+/**
+ * The Postgres major this build opens databases with. Keep equal to
+ * `RUNNING_ENGINE_MAJOR` in `src/lib/server/db/engineConversion/record.ts`
+ * (this script imports no TypeScript; `check-db-lock.int.test.ts` proves the
+ * two agree).
+ */
+const RUNNING_ENGINE_MAJOR = 18
+
+/** The commands that open the database with the app's engine and so must not meet a folder another engine made. */
+function opensDatabase(args) {
+	const text = args.join(" ")
+	if (/\bdrizzle-kit\s+(migrate|studio)\b/.test(text)) return true
+	return /\bdb-recover(\.js)?\b/.test(text) && args.includes("--backup")
+}
+
+/**
+ * Why this command must not open the folder, or null. Read-only; absent or
+ * damaged files are read as "nothing to refuse".
+ */
+function engineRefusal(dataDir) {
+	let major = null
+	try {
+		const text = fs
+			.readFileSync(
+				path.join(dataDir, "serene-pub.db", "PG_VERSION"),
+				"utf8"
+			)
+			.trim()
+		const n = Number(text)
+		if (text && Number.isInteger(n)) major = n
+	} catch {
+		// No database folder yet.
+	}
+	if (major !== null && major > RUNNING_ENGINE_MAJOR) {
+		return `This data folder's database was made by a newer database engine (Postgres ${major}), which this version of Serene Pub cannot open.`
+	}
+	if (major !== null && major < RUNNING_ENGINE_MAJOR && major !== 16) {
+		return `This data folder's database was made by an older database engine (Postgres ${major}), which this version of Serene Pub cannot open.`
+	}
+	if (major === 16) {
+		return `This data folder's database was made by an older database engine (Postgres ${major}). Start Serene Pub once so it can convert it (a development server needs SERENE_PUB_DEV_ENGINE_CONVERSION=1), then run this command again.`
+	}
+	try {
+		const meta = JSON.parse(
+			fs.readFileSync(path.join(dataDir, "meta.json"), "utf8")
+		)
+		const record = meta?.engineConversion
+		if (
+			record &&
+			typeof record === "object" &&
+			!Array.isArray(record) &&
+			typeof record.stage === "string" &&
+			record.stage !== "done"
+		) {
+			return "A database engine conversion in this data folder did not finish. Start Serene Pub so it can finish it or report what stopped it, then run this command again."
+		}
+	} catch {
+		// No meta.json, or one that cannot be read.
+	}
+	return null
+}
+
 function startLockUpdates(dataDir) {
 	// A data directory nothing has started against yet has no folder, and the
 	// heartbeat's first write used to fail with ENOENT — leaving the command
@@ -162,6 +224,15 @@ async function runWithLock() {
 
 	try {
 		const dataDir = getDataDirectory()
+
+		// Before anything is written: the lock below creates the folder.
+		if (opensDatabase(args)) {
+			const refusal = engineRefusal(dataDir)
+			if (refusal) {
+				console.error(refusal)
+				process.exit(1)
+			}
+		}
 
 		// Check for existing lock first
 		await checkForExistingLock(dataDir)

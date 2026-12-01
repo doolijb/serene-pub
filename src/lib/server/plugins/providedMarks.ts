@@ -28,7 +28,7 @@
 export interface ProvidedEntryMark {
 	/** The `lorebook_entries.id` it landed as. */
 	id: number
-	/** The row's content hash when the plugin last wrote it: a different hash now means a person edited it. */
+	/** The row's content hash when the plugin last wrote it: the row is left alone only while it still equals this; otherwise it is rewritten from the file. */
 	hash: string
 	/** The hash of the file's entry that was written: the same upstream means nothing to do. */
 	up: string
@@ -40,7 +40,7 @@ export interface ProvidedCastMark {
 	binding: number
 	/** The card (`characters.id`) bound to it when written; null for a binding with no card. */
 	character: number | null
-	/** The sha256 of what the binding and its card hold now, when the plugin last wrote it: a different one now means a person edited it. */
+	/** The sha256 of what the binding and its card held when the plugin last wrote it: the member is left alone only while it still equals this; otherwise it is rewritten from the file. */
 	hash: string
 	/** The sha256 of the file's cast member that was written: the same upstream means nothing to do. */
 	up: string
@@ -50,7 +50,7 @@ export interface ProvidedCastMark {
 export interface ProvidedStatMark {
 	/** The `attribute_values.id` it landed as. */
 	id: number
-	/** The sha256 of the row's value and note when the plugin last wrote it: a different one now means a person edited it. */
+	/** The sha256 of the row's value and note when the plugin last wrote it: the row is left alone only while it still equals this; otherwise it is rewritten from the file. */
 	hash: string
 	/** The sha256 of the file's stat value that was written: the same upstream means nothing to do. */
 	up: string
@@ -71,13 +71,11 @@ export interface ProvidedBookMark {
 	/** The stat values written, by `<owner kind>|<owner key>|<slot id>`. Absent as `cast` is. */
 	stats?: Record<string, ProvidedStatMark>
 	/**
-	 * The book's rules (its two ruleset columns) as the last import or upgrade left them: the baseline an upgrade
-	 * compares the row against, so rules a person changed since are kept and rules nobody touched follow the file.
-	 * Absent on a book imported before the file could name rules: its first upgrade reads a default as untouched.
+	 * The book's rules (its two ruleset columns) as the last import or upgrade left them: rules equal to this
+	 * baseline follow the file; any other value is rewritten from the file too. A book with no `rules` baseline
+	 * takes the file's rules.
 	 */
 	rules?: { primaryRuleset: string | null; rulesetVersion: string | null }
-	/** A newer version that was NOT written (the book's write mode is Review or Off). */
-	held?: { version: string; sha256: string; mode: "review" | "off" }
 	/** 🚧 (M2e) An administrator switched this book off: hidden from lists, pickers and attach menus, rows kept. Absent: shown. */
 	disabled?: true
 }
@@ -87,11 +85,16 @@ export interface ProvidedCharacterMark {
 	slug: string
 	version: string
 	uuid: string
+	/** The file's stable key of the cast member the card was written for (`providedBooks.ts fileCastOf`); absent on a card stamped before it was carried. */
+	key?: string
 }
 
 import { and, eq, inArray, isNull, sql, type SQL } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
-import { primerRowEditRefusal } from "$lib/shared/lorebooks/primerRow"
+import {
+	primerRowEditRefusal,
+	providedCardEditRefusal
+} from "$lib/shared/lorebooks/primerRow"
 
 const isObject = (v: unknown): v is Record<string, any> =>
 	!!v && typeof v === "object" && !Array.isArray(v)
@@ -124,7 +127,6 @@ export function markedBook(
 		(typeof m.rules.rulesetVersion === "string" || m.rules.rulesetVersion === null)
 			? { rules: { primaryRuleset: m.rules.primaryRuleset, rulesetVersion: m.rules.rulesetVersion } }
 			: {}),
-		...(isObject(m.held) ? { held: m.held as ProvidedBookMark["held"] } : {}),
 		...(m.disabled === true ? { disabled: true as const } : {})
 	}
 }
@@ -178,6 +180,51 @@ export async function primerRowEditProblem(
 	if (mark.plugin === "core") return primerRowEditRefusal(null)
 	const names = await providedOwnerNames(db, [mark.plugin])
 	return primerRowEditRefusal(names.get(mark.plugin) ?? mark.plugin)
+}
+
+/**
+ * The one decider for "a person may not change this card": the card sentence when the character is a
+ * provided card (its OWN genuine provided mark, the mark's owner present), or when the cast member is a
+ * member of a live provided lorebook (`primerRowEditProblem`'s test); else null. A member of a person's
+ * own lorebook is the person's, whatever card it links. Called at the socket doors that act for a person,
+ * never inside the character writers the syncs call. Takes the `db` (or `tx`) it is handed.
+ */
+export async function providedCardProblem(
+	db: Db,
+	target: { characterId: number } | { castMemberId: number }
+): Promise<string | null> {
+	let mark: { plugin: string } | null = null
+	if ("characterId" in target) {
+		const [card] = await db
+			.select({
+				uuid: schema.characters.uuid,
+				extensions: schema.characters.extensions
+			})
+			.from(schema.characters)
+			.where(eq(schema.characters.id, target.characterId))
+			.limit(1)
+		if (!card) return null
+		mark = markedCharacter(card.extensions, card.uuid)
+	} else {
+		const [book] = await db
+			.select({
+				uuid: schema.lorebooks.uuid,
+				extraJson: schema.lorebooks.extraJson
+			})
+			.from(schema.lorebookBindings)
+			.innerJoin(
+				schema.lorebooks,
+				eq(schema.lorebooks.id, schema.lorebookBindings.lorebookId)
+			)
+			.where(eq(schema.lorebookBindings.id, target.castMemberId))
+			.limit(1)
+		if (!book) return null
+		mark = markedBook(book.extraJson, book.uuid)
+	}
+	if (!mark || !(await providedOwnerPresent(db, mark.plugin))) return null
+	if (mark.plugin === "core") return providedCardEditRefusal(null)
+	const names = await providedOwnerNames(db, [mark.plugin])
+	return providedCardEditRefusal(names.get(mark.plugin) ?? mark.plugin)
 }
 
 /** §0-D (2026-11-04): a provided or primer book keeps its cast's own names and faces; the person's clone takes them. */
@@ -336,7 +383,8 @@ export function markedCharacter(
 		plugin: m.plugin,
 		slug: m.slug,
 		version: typeof m.version === "string" ? m.version : "",
-		uuid: m.uuid
+		uuid: m.uuid,
+		...(typeof m.key === "string" ? { key: m.key } : {})
 	}
 }
 

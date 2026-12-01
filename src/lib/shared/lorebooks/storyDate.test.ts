@@ -185,6 +185,24 @@ describe("dateValue — monotone placement for any magnitude", () => {
 		])
 			expect(dateFromValue(dateValue(date))).toEqual(date)
 	})
+
+	it("settles in bounded steps at and around every year boundary", () => {
+		for (const year of [-7, -2, 0, 3, 4, 412]) {
+			const edge = year * 10000
+			expect(dateFromValue(edge)).toEqual({ year, month: null, day: null })
+			for (const offset of [-0.5, -1e-9, 1e-9, 0.5]) {
+				const date = dateFromValue(edge + offset)
+				expect(Number.isFinite(date.year)).toBe(true)
+				// Below the edge it is the year before, at or above it the year itself.
+				expect(date.year).toBe(offset < 0 ? year - 1 : year)
+				const back = dateValue(date)
+				expect(Math.abs(back - (edge + offset))).toBeLessThan(1)
+				expect(dateFromValue(back)).toEqual(date)
+			}
+			// A remainder the float lands on the year's far edge is the next year's.
+			expect(dateFromValue(edge - 1e-12).year).toBeLessThanOrEqual(year)
+		}
+	})
 })
 
 describe("dayOnly", () => {

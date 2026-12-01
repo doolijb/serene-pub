@@ -1,8 +1,11 @@
 /**
  * An envoy's line in the asker's own channel lane (owner ruling 2026-10-15):
  * a player may swipe/retry the Planner's reply in their private Planner lane
- * (`parley:n`, by the genre's `dungeon-crawler-lanes` annex map), and only
- * there — the owner's lane and the Story (`main`) stay the owner's.
+ * (`parley:n`), and only there — the owner's lane and the Story (`main`) stay
+ * the owner's; edit, hide and delete stay the owner's everywhere.
+ * Lane membership is read from the session's lane register (`channel_lanes`)
+ * alone; the genre's annex map `dungeon-crawler-lanes` is read for nothing, so
+ * a lane named only there is nobody's.
  * `messages/permissions.ts` `canActOnMessage(…, "rerun")`.
  */
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest"
@@ -50,18 +53,14 @@ describe("rerun an envoy's line in one's own channel lane (PGlite integration)",
 			.values({
 				userId: owner.id,
 				isGroup: true,
-				genreId: "core:genre/dungeon-crawler",
-				annex: {
-					core: {
-						"dungeon-crawler-lanes": {
-							[`user:${owner.id}`]: "parley",
-							[`user:${guest.id}`]: "parley:2"
-						}
-					}
-				}
+				genreId: "core:genre/dungeon-crawler"
 			} as any)
 			.returning()
 		await testDb.insert(schema.sessionGuests).values({ sessionId: session.id, userId: guest.id })
+		const { laneFor } = await import("$lib/server/channels/lanes")
+		const ownerOpened = await laneFor(testDb as any, session.id, "parley", owner.id)
+		const guestOpened = await laneFor(testDb as any, session.id, "parley", guest.id)
+		expect(guestOpened.channel).toBe("parley:2")
 
 		const row = async (channel: string, extra: Record<string, unknown>) =>
 			(
@@ -81,8 +80,8 @@ describe("rerun an envoy's line in one's own channel lane (PGlite integration)",
 					.returning()
 			)[0]
 		const planner = { metadata: { speaker: "envoy:planner" } }
-		const guestLane = await row("parley:2", planner)
-		const ownerLane = await row("parley", planner)
+		const guestLane = await row(guestOpened.channel, planner)
+		const ownerLane = await row(ownerOpened.channel, planner)
 		const story = await row("main", { isNarratorResponse: true })
 
 		const swipe = (id: number) =>
@@ -104,5 +103,54 @@ describe("rerun an envoy's line in one's own channel lane (PGlite integration)",
 			() => {}
 		)
 		expect(del.error).toBeTruthy()
+	}, 60_000)
+
+	test("the annex map alone names nobody's lane: the guest acts on nothing, then opens a fresh lane", async () => {
+		const { createTestUser } = await import("$lib/server/utils/testDb")
+		const { canActOnMessage } = await import("$lib/server/messages/permissions")
+		const { laneFor, laneViewFor, laneViewAllows } = await import("$lib/server/channels/lanes")
+		const owner = await createTestUser(testDb, "lane-map-owner")
+		const guest = await createTestUser(testDb, "lane-map-guest")
+		const [session] = await testDb
+			.insert(schema.sessions)
+			.values({
+				userId: owner.id,
+				isGroup: true,
+				genreId: "core:genre/dungeon-crawler",
+				annex: { core: { "dungeon-crawler-lanes": { [`user:${owner.id}`]: "parley", [`user:${guest.id}`]: "parley:2" } } }
+			} as any)
+			.returning()
+		await testDb.insert(schema.sessionGuests).values({ sessionId: session.id, userId: guest.id })
+		const insert = async (channel: string, extra: Record<string, unknown>) =>
+			(
+				await testDb
+					.insert(schema.sessionMessages)
+					.values({ sessionId: session.id, role: "assistant", channel, content: "b", ...extra } as any)
+					.returning()
+			)[0]!
+		const planner = { metadata: { speaker: "envoy:planner" } }
+		const guestPlanner = await insert("parley:2", planner)
+		const guestOwn = await insert("parley:2", { role: "user", userId: guest.id })
+		const ownerPlanner = await insert("parley", planner)
+		const { eq } = await import("drizzle-orm")
+		const registerRows = () =>
+			testDb.select().from(schema.channelLanes).where(eq(schema.channelLanes.sessionId, session.id))
+		expect(await registerRows()).toEqual([])
+
+		for (const m of [guestPlanner, guestOwn, ownerPlanner]) {
+			expect(await canActOnMessage(testDb as any, m.id, guest.id)).toBe(false)
+			expect(await canActOnMessage(testDb as any, m.id, guest.id, "rerun")).toBe(false)
+		}
+		expect(await canActOnMessage(testDb as any, guestPlanner.id, owner.id)).toBe(true)
+
+		// The guest's next message opens a quiet fresh lane, past the highest lane any row was written on.
+		expect(await laneFor(testDb as any, session.id, "parley", guest.id)).toEqual({
+			channel: "parley:3",
+			lane: 3,
+			opened: true
+		})
+		const view = await laneViewFor(testDb as any, session.id, guest.id)
+		expect(laneViewAllows(view, "parley:3")).toBe(true)
+		expect(laneViewAllows(view, "parley:2")).toBe(false)
 	}, 60_000)
 })

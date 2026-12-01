@@ -31,14 +31,20 @@ import {
 	_registerPackageGenre,
 	_withdrawGenre,
 	declareHostState,
+	eventById,
 	getGenre,
 	hostStateFor,
+	registrationKeyOf,
 	sessionEvents,
+	type EffectiveRegistration,
 	type GenreDecl,
+	type RegistrationDecl,
 	type SettingsSchema,
-	type SpecDocument
+	type SpecDocument,
+	type Trigger
 } from "@serene-pub/sdk"
-import { and, asc, eq, inArray } from "drizzle-orm"
+import { and, asc, eq, inArray, isNotNull, isNull, like } from "drizzle-orm"
+import { alias } from "drizzle-orm/pg-core"
 import * as schema from "$lib/server/db/schema"
 import {
 	assertInstallSlashNamesFree,
@@ -48,10 +54,9 @@ import {
 import { reconcileConfigs } from "$lib/server/pipelines/config/named"
 import { listSessionGenres } from "$lib/server/pipelines/entities/sessionGenres"
 import { parseActionIdentity } from "$lib/shared/actions/identity"
-import { AUTHORED_OWNER_LABEL } from "$lib/shared/widgets/authoredOwner"
+import { ownerSlugForNewItem, writeOwnerSlug } from "$lib/server/admin/ownerSlug"
+import { ownerSlugProblem } from "$lib/shared/ownerSlug"
 
-/** The owner slug grammar `pipelines:fork` asks for. */
-export const OWNER_SLUG = /^[a-z0-9]+([.-][a-z0-9]+)*$/
 /** The genre's own name: lowercase words joined by single hyphens. */
 export const GENRE_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
@@ -78,6 +83,25 @@ const specTailOf = (slug: string): string => {
 	return i >= 0 ? slug.slice(i + "spec/".length) : slug.slice(slug.indexOf(":") + 1)
 }
 
+/**
+ * The slug of the copy that genre `name` under `owner` makes of the spec
+ * `sourceSlug` of genre `sourceGenre`: the source's tail, minus the source
+ * genre's name when it leads, under the new genre's name. The one rule both
+ * the copy and the boot pass that finds a genre's copies use: a copy is
+ * identified by this slug and its `derived_from` link, never by a prefix.
+ */
+export function copySlugOf(
+	owner: string,
+	name: string,
+	sourceGenre: string,
+	sourceSlug: string
+): string {
+	const sourceGenreName = genreNameOf(sourceGenre)
+	const tail = specTailOf(sourceSlug)
+	const what = tail.startsWith(`${sourceGenreName}-`) ? tail.slice(sourceGenreName.length + 1) : tail
+	return `${owner}:spec/${name}-${what}`
+}
+
 /* ── the registry ───────────────────────────────────────────────────── */
 
 /**
@@ -94,6 +118,63 @@ const pubHeld = ((globalThis as Record<symbol, unknown>)[KEY] ??= new Map<
 /** The in-app genres registered in this process, with their sources (tests, diagnostics). */
 export function pubGenreSources(): ReadonlyMap<string, string | null> {
 	return pubHeld
+}
+
+/**
+ * The pub genres a projection knew from the specs' locks before the registry
+ * above was filled (the projections that run ahead of `registerPubGenres`).
+ */
+const KNOWN_KEY = Symbol.for("serene-pub.pubGenres.known")
+const pubKnown = ((globalThis as Record<symbol, unknown>)[KNOWN_KEY] ??= new Set<string>()) as Set<string>
+
+/**
+ * Is this genre made on this pub? The one place that says so for the
+ * registration projection: a pub genre's registrations are its `pub` rows
+ * (written when it is made) and the projection writes none for it. In
+ * process, no statement: `createPubGenre` and `registerPubGenres` hold every
+ * pub genre in the registry above, and `knowPubGenres` holds the ones a
+ * projection read off the specs' locks before the registry was filled.
+ */
+export function isPubGenre(genreId: string): boolean {
+	return pubHeld.has(genreId) || pubKnown.has(genreId)
+}
+
+/** A create spec's row, as far as telling a pub genre's apart needs. */
+interface CreateSpecFacts {
+	inputGenre: string | null
+	inputEvent: string | null
+	sourcePluginId: number | null
+}
+
+/**
+ * Is this the create spec of a genre made on this pub: a create spec no
+ * package brought, whose genre is neither core's, nor a plugin's (owner an
+ * installed plugin's id), nor a transitional input type? The one rule
+ * `registerPubGenres` and `knowPubGenres` share.
+ */
+function isPubCreateSpec(r: CreateSpecFacts, installed: ReadonlySet<string>): boolean {
+	return (
+		r.inputEvent === sessionEvents.sessionCreated &&
+		!!r.inputGenre &&
+		r.sourcePluginId == null &&
+		ownerOf(r.inputGenre) !== "core" &&
+		!installed.has(ownerOf(r.inputGenre)) &&
+		!r.inputGenre.includes("@")
+	)
+}
+
+/**
+ * Hold the pub genres the given active create specs name (their locks), so
+ * `isPubGenre` answers before `registerPubGenres` has run. No statement: the
+ * caller passes rows and plugin ids it has read for its own use.
+ */
+export function knowPubGenres(
+	specs: Iterable<CreateSpecFacts>,
+	installedPluginIds: Iterable<string>
+): void {
+	const installed = new Set(installedPluginIds)
+	pubKnown.clear()
+	for (const r of specs) if (isPubCreateSpec(r, installed)) pubKnown.add(r.inputGenre!)
 }
 
 /**
@@ -138,6 +219,7 @@ export function registerPubGenre(
 
 /** Take one in-app genre back out of the registry. */
 export function withdrawPubGenre(id: string): void {
+	pubKnown.delete(id)
 	if (!pubHeld.has(id)) return
 	_withdrawGenre(id)
 	pubHeld.delete(id)
@@ -230,6 +312,47 @@ async function pluginIds(db: Db): Promise<Set<string>> {
 }
 
 /**
+ * The registrations a copy of `from` takes: the source's registrations at
+ * its genre scope except a plugin's turn order options (rows of origin
+ * `package:<id>`), which belong to the plugin and not to the genre.
+ */
+async function copiedRegistrationsOf(db: Db, from: string): Promise<EffectiveRegistration[]> {
+	const { genreRegistrations } = await import("$lib/server/pipelines/registrations/resolve")
+	const { rowsAt } = await import("$lib/server/pipelines/registrations/write")
+	const regs = await genreRegistrations(db, from)
+	const plugins = new Set(
+		(await rowsAt(db, { kind: "genre", genreId: from }))
+			.filter((r) => r.origin.startsWith("package:"))
+			.map((r) => r.key)
+	)
+	return regs.filter((r) => !plugins.has(r.key))
+}
+
+/** A trigger on the copy: an action's identity follows its spec to the spec's copy. */
+function triggerOnCopy(trigger: Trigger, slugMap: ReadonlyMap<string, string>): Trigger {
+	if (trigger.family !== "action") return trigger
+	const hash = trigger.action.lastIndexOf("#")
+	const to = slugMap.get(trigger.action.slice(0, hash))
+	return to ? { family: "action", action: `${to}${trigger.action.slice(hash)}` } : trigger
+}
+
+/**
+ * One source registration as the copy's declaration: on the copy of its
+ * pipeline where one was made (`slugMap`: source slug → copy slug), else on
+ * the source's pipeline. Default mark, order, `when`, label and values go
+ * with it.
+ */
+function registrationOnCopy(
+	r: EffectiveRegistration,
+	slugMap: ReadonlyMap<string, string>
+): RegistrationDecl {
+	const pipeline = slugMap.get(r.pipeline) ?? r.pipeline
+	const trigger = triggerOnCopy(r.trigger, slugMap)
+	const { origin: _o, changedBy: _c, ...decl } = r
+	return { ...decl, key: registrationKeyOf(trigger, pipeline), trigger, pipeline } as RegistrationDecl
+}
+
+/**
  * Whose a genre is: `core` for core's namespace; `plugin` when its create
  * spec came from a package or its owner segment is an installed plugin;
  * otherwise `pub` — made on this pub.
@@ -248,7 +371,8 @@ export async function genreOrigin(db: Db, genreId: string): Promise<GenreOrigin>
 /* ── create ─────────────────────────────────────────────────────────── */
 
 export interface CreatePubGenreParams {
-	ownerSlug: string
+	/** Absent once the pub has an owner slug; it names the genre's id until then. */
+	ownerSlug?: string
 	name: string
 	label: string
 	description?: string
@@ -310,23 +434,13 @@ export async function createPubGenre(
 	db: Db,
 	params: CreatePubGenreParams
 ): Promise<{ genreId: string }> {
-	const owner = String(params.ownerSlug ?? "").trim()
 	const name = String(params.name ?? "").trim()
 	const label = String(params.label ?? "").trim()
 	const scope = params.scope === "create" ? "create" : "all"
 
-	if (owner === "core")
-		refuse("'core' is Serene Pub's own name — choose an owner name of your own.")
-	if (!OWNER_SLUG.test(owner))
-		refuse(
-			"The owner name takes lowercase letters and digits, joined by single dots or hyphens."
-		)
-	if (owner === AUTHORED_OWNER_LABEL || owner.startsWith(`${AUTHORED_OWNER_LABEL}.`))
-		refuse(`'${AUTHORED_OWNER_LABEL}' is reserved for authored components — choose another owner name.`)
-	if ((await pluginIds(db)).has(owner))
-		refuse(
-			`'${owner}' is an installed plugin's name — a genre made here needs an owner name no plugin uses.`
-		)
+	const resolved = await ownerSlugForNewItem(db, params.ownerSlug, "a genre")
+	if (!resolved) return refuse(ownerSlugProblem("")!)
+	const owner = resolved.ownerSlug
 	if (!GENRE_NAME.test(name))
 		refuse("The genre name takes lowercase letters and digits, joined by single hyphens.")
 	if (!label) refuse("A genre needs a label people will see.")
@@ -371,15 +485,10 @@ export async function createPubGenre(
 			: [])
 	]
 
-	const sourceGenreName = genreNameOf(params.from)
 	const sourceOwner = ownerOf(params.from)
 	const slugMap = new Map<string, string>()
 	for (const r of copied) {
-		const tail = specTailOf(r.slug)
-		const what = tail.startsWith(`${sourceGenreName}-`)
-			? tail.slice(sourceGenreName.length + 1)
-			: tail
-		const newSlug = `${owner}:spec/${name}-${what}`
+		const newSlug = copySlugOf(owner, name, params.from, r.slug)
 		if ([...slugMap.values()].includes(newSlug))
 			refuse(`Two of '${params.from}''s pipelines would both be copied to '${newSlug}'.`)
 		slugMap.set(r.slug, newSlug)
@@ -408,6 +517,10 @@ export async function createPubGenre(
 		await db
 			.delete(schema.registrations)
 			.where(and(eq(schema.registrations.scopeKind, "genre"), eq(schema.registrations.scopeRef, genreId)))
+		await (await import("$lib/server/pipelines/registrations/groupRows")).clearGroupScope(db, {
+			kind: "genre",
+			genreId
+		})
 		await db
 			.delete(schema.sessionLayoutPresets)
 			.where(
@@ -418,6 +531,8 @@ export async function createPubGenre(
 			)
 		withdrawPubGenre(genreId)
 	}
+
+	if (resolved.firstStore) await writeOwnerSlug(db, owner, "first")
 
 	try {
 		// The create document first: envoy checks judge the others against
@@ -459,34 +574,33 @@ export async function createPubGenre(
 		await insertDefaultPreset(db, params.from, genreId, label, slugMap, new Set(
 			rows.filter((r) => ofSource(r)).map((r) => r.slug)
 		))
-		// 🚧 The new genre's defaults (D7): the source's registrations, each on
-		// the copy of its pipeline where one was made — an action's identity
-		// follows its spec. Origin `pub`: the boot's projection leaves them be.
+		// The new genre's registrations are its own rows, origin `pub`: every
+		// registration the source has at genre scope (a plugin's turn order
+		// options excepted), each on the copy of its pipeline where one was
+		// made and on the source's pipeline where not. The projection writes
+		// none for a pub genre (`isPubGenre`).
 		{
-			const { registrationKeyOf } = await import("@serene-pub/sdk")
 			const { rowOfDecl } = await import("$lib/server/pipelines/registrations/rows")
 			const { replaceRows } = await import("$lib/server/pipelines/registrations/write")
-			// Only what was copied — and core's save, which serves every genre:
-			// a source pipeline left behind answers for the source genre alone.
-			const kept = sourceRegs.filter(
-				(r) => slugMap.has(r.pipeline) || (r.trigger.family === "event" && isDefaultSave(r.trigger.event, r.pipeline))
+			const remapped = (await copiedRegistrationsOf(db, params.from)).map((r) =>
+				registrationOnCopy(r, slugMap)
 			)
-			const remapped = kept.map((r) => {
-				const pipeline = slugMap.get(r.pipeline) ?? r.pipeline
-				let trigger = r.trigger
-				if (trigger.family === "action") {
-					const hash = trigger.action.lastIndexOf("#")
-					const to = slugMap.get(trigger.action.slice(0, hash))
-					if (to) trigger = { family: "action", action: `${to}${trigger.action.slice(hash)}` }
-				}
-				const { origin: _o, changedBy: _c, ...decl } = r
-				return { ...decl, key: registrationKeyOf(trigger, pipeline), trigger, pipeline }
-			})
 			const scopeOf = { kind: "genre" as const, genreId }
 			await replaceRows(
 				db,
 				scopeOf,
-				remapped.map((d) => rowOfDecl(d as never, scopeOf, "pub")),
+				remapped.map((d) => rowOfDecl(d, scopeOf, "pub")),
+				["pub"]
+			)
+			// The source's effective routine groups are the copy's own rows too:
+			// nothing reads a pub genre's groups from its declaration.
+			const { genreRoutineGroupsOf, replaceGroupRows, rowOfGroupDecl } = await import(
+				"$lib/server/pipelines/registrations/groupRows"
+			)
+			await replaceGroupRows(
+				db,
+				scopeOf,
+				(await genreRoutineGroupsOf(db, params.from)).map((g) => rowOfGroupDecl(g, scopeOf, "pub")),
 				["pub"]
 			)
 		}
@@ -505,6 +619,10 @@ export async function createPubGenre(
 			...(block.shape ? { shape: block.shape } : {}),
 			...(block.events ? { events: block.events } : {})
 		})
+		// Born settled: its full set of registrations was written above, so
+		// the boot pass that settles older genres never visits it.
+		const { writeBootMarker } = await import("$lib/server/startup/bootMarkers")
+		await writeBootMarker(db, pubGenreMarkerKey(genreId))
 	} catch (e) {
 		await rollback().catch((err) =>
 			console.warn("[pubGenres] rollback after a failed create was incomplete:", err)
@@ -745,14 +863,7 @@ async function sourceGenreOf(db: Db, derivedFrom: number | null): Promise<string
  */
 export async function registerPubGenres(db: Db): Promise<string[]> {
 	const installed = await pluginIds(db)
-	const creates = (await activeSpecRows(db)).filter(
-		(r) =>
-			isCreateRow(r) &&
-			r.sourcePluginId == null &&
-			ownerOf(r.inputGenre!) !== "core" &&
-			!installed.has(ownerOf(r.inputGenre!)) &&
-			!r.inputGenre!.includes("@")
-	)
+	const creates = (await activeSpecRows(db)).filter((r) => isPubCreateSpec(r, installed))
 	const byGenre = new Map(creates.map((r) => [r.inputGenre!, r]))
 	const sources = new Map<string, string | null>()
 	for (const r of creates)
@@ -760,11 +871,13 @@ export async function registerPubGenres(db: Db): Promise<string[]> {
 
 	const refused: string[] = []
 	const done = new Set<string>()
+	const order: string[] = []
 	const visit = (id: string, path: Set<string>) => {
 		if (done.has(id) || path.has(id)) return
 		path.add(id)
 		const from = sources.get(id) ?? null
 		if (from && byGenre.has(from)) visit(from, path)
+		order.push(id)
 		const block = (byGenre.get(id)!.genre ?? {}) as Record<string, any>
 		try {
 			registerPubGenre(id, from, {
@@ -780,5 +893,290 @@ export async function registerPubGenres(db: Db): Promise<string[]> {
 		done.add(id)
 	}
 	for (const id of byGenre.keys()) visit(id, new Set())
+	if (byGenre.size > 0) await settlePubGenreRegistrations(db, order, sources)
 	return refused
+}
+
+/** The prefix of the boot marker that says one pub genre's registrations are settled. */
+export const PUB_GENRE_REGISTRATIONS_MARKER = "pub-genre-registrations"
+
+/** The boot marker of one pub genre: present once its registrations are settled. */
+export function pubGenreMarkerKey(genreId: string): string {
+	return `${PUB_GENRE_REGISTRATIONS_MARKER}:${genreId}`
+}
+
+/**
+ * Once per genre (a boot marker per genre id), a pub genre's registrations
+ * become its `pub` rows alone: what its source has at genre scope and no
+ * `pub` row holds, on a pipeline the copy did not copy, is written as a
+ * `pub` row, except an event a preset of the genre already binds its own
+ * pipeline on (a second pipeline there would run twice); every row of origin
+ * `genre` at its scope is deleted, and what pointed at one (a session's turn
+ * order option, a session's change or drop of it) is moved to the key that
+ * answers for it, or put back on the default. A `pub` row is never updated
+ * or deleted, and nothing is written on a pipeline the copy did copy.
+ * Sources first. Each genre settles in its own transaction and is marked
+ * after it: a genre whose source is unknown, or that fails, is left as it is
+ * and visited again at the next boot, and never stops the others; a genre
+ * made by `createPubGenre` is marked when it is made and never visited.
+ */
+async function settlePubGenreRegistrations(
+	db: Db,
+	order: readonly string[],
+	sources: ReadonlyMap<string, string | null>
+): Promise<void> {
+	const { readBootMarkers, writeBootMarker } = await import("$lib/server/startup/bootMarkers")
+	const settled = await readBootMarkers(db)
+	let visited = false
+	for (const id of order) {
+		if (settled[pubGenreMarkerKey(id)] !== undefined) continue
+		const from = sources.get(id) ?? null
+		if (!from) {
+			console.log(`[genres] '${id}': source unknown, registrations left as they are`)
+			continue
+		}
+		visited = true
+		try {
+			const r = await db.transaction(async (tx) => settleOne(tx as unknown as Db, id, from))
+			if (
+				r.removed ||
+				r.written ||
+				r.skipped ||
+				r.sessionsMoved ||
+				r.sessionsCleared ||
+				r.inert ||
+				r.adminRows ||
+				r.presetRows
+			)
+				console.log(
+					`[genres] '${id}': ${r.removed} duplicate registrations removed, ${r.written} written from '${from}', ` +
+						`${r.skipped} not written because a preset binds its own, ` +
+						`${r.sessionsMoved} sessions moved, ${r.sessionsCleared} sessions put back on the default, ` +
+						`${r.inert} session rows left inert, ${r.adminRows} genre changes and ${r.presetRows} preset rows left as they are`
+				)
+			await writeBootMarker(db, pubGenreMarkerKey(id))
+		} catch (e) {
+			console.warn(
+				`[genres] '${id}': registrations not settled, tried again at the next start: ${e instanceof Error ? e.message : String(e)}`
+			)
+		}
+	}
+	if (visited) {
+		const { invalidateRegistrations } = await import("$lib/server/pipelines/registrations/resolve")
+		invalidateRegistrations()
+	}
+}
+
+/**
+ * The events on which a live preset of the genre registers a pipeline of its
+ * own (a registering row, not a drop or a change). Only an event is counted:
+ * an action or a routine a preset registers has its own key, and a preset's
+ * registration of the source's own key is the one row by key — neither runs
+ * a second time beside the source's.
+ */
+async function presetClaimedEvents(tx: Db, genreId: string): Promise<Set<string>> {
+	const rows = await tx
+		.select({ event: schema.registrations.triggerRef })
+		.from(schema.registrations)
+		.innerJoin(schema.sessionPresets, eq(schema.sessionPresets.id, schema.registrations.presetId))
+		.where(
+			and(
+				eq(schema.registrations.scopeKind, "preset"),
+				eq(schema.sessionPresets.genreId, genreId),
+				isNull(schema.sessionPresets.withdrawnAt),
+				eq(schema.registrations.triggerFamily, "event"),
+				eq(schema.registrations.dropped, false),
+				isNotNull(schema.registrations.specSlug),
+				isNotNull(schema.registrations.triggerRef)
+			)
+		)
+	return new Set((rows as Array<{ event: string | null }>).map((r) => r.event!))
+}
+
+async function settleOne(tx: Db, id: string, from: string) {
+	const { rowsAt } = await import("$lib/server/pipelines/registrations/write")
+	const { rowOfDecl, triggerOfRow, genreChangeKey } = await import(
+		"$lib/server/pipelines/registrations/rows"
+	)
+	const { invalidateRegistrations } = await import("$lib/server/pipelines/registrations/resolve")
+	const scope = { kind: "genre" as const, genreId: id }
+	const out = {
+		removed: 0,
+		written: 0,
+		skipped: 0,
+		sessionsMoved: 0,
+		sessionsCleared: 0,
+		inert: 0,
+		adminRows: 0,
+		presetRows: 0
+	}
+
+	const rows = await rowsAt(tx, scope)
+	const stale = rows.filter((r) => r.origin === "genre")
+
+	// The source pipelines this genre copied, by their copies' slugs: a copy's
+	// `derived_from` is on its first version, so every version is read.
+	const copyOf = schema.pipelineSpecs
+	const copyVersion = schema.pipelineSpecVersions
+	const sourceVersion = alias(schema.pipelineSpecVersions, "source_version")
+	const sourceSpec = alias(schema.pipelineSpecs, "source_spec")
+	const origins = await tx
+		.select({ source: sourceSpec.slug, copy: copyOf.slug })
+		.from(copyOf)
+		.innerJoin(copyVersion, eq(copyVersion.specId, copyOf.id))
+		.innerJoin(sourceVersion, eq(sourceVersion.id, copyVersion.derivedFromSpecVersionId))
+		.innerJoin(sourceSpec, eq(sourceSpec.id, sourceVersion.specId))
+		.where(like(copyOf.slug, `${ownerOf(id)}:spec/${genreNameOf(id)}-%`))
+	// A spec is this genre's copy of a source spec only when its slug is the
+	// one the copy rule gives for that source spec (the prefix narrows the
+	// read; it identifies nothing) and its `derived_from` is a version of it.
+	const slugMap = new Map<string, string>()
+	for (const o of origins as Array<{ source: string; copy: string }>)
+		if (o.copy === copySlugOf(ownerOf(id), genreNameOf(id), from, o.source)) slugMap.set(o.source, o.copy)
+
+	const pubKeys = new Set(rows.filter((r) => r.origin === "pub").map((r) => r.key))
+	// An event a preset of this genre binds its own pipeline on: the source's
+	// registration there would be a second pipeline on it.
+	const claimed = await presetClaimedEvents(tx, id)
+	const defaultOn = new Set(
+		rows.filter((r) => r.origin === "pub" && r.isDefault && r.triggerRef).map((r) => r.triggerRef!)
+	)
+	const toWrite: RegistrationDecl[] = []
+	for (const reg of await copiedRegistrationsOf(tx, from)) {
+		if (slugMap.has(reg.pipeline)) continue
+		let d = registrationOnCopy(reg, slugMap)
+		if (pubKeys.has(d.key)) continue
+		if (d.trigger.family === "event") {
+			const event = d.trigger.event
+			if (eventById(event)?.runsOne === true) {
+				// An offer, not a second run: written whatever a preset binds. One
+				// option holds the genre's default mark.
+				if (d.default === true) {
+					if (defaultOn.has(event)) {
+						const { default: _unmarked, ...rest } = d
+						d = rest as RegistrationDecl
+					} else defaultOn.add(event)
+				}
+			} else if (claimed.has(event)) {
+				out.skipped++
+				continue
+			}
+		}
+		toWrite.push(d)
+		pubKeys.add(d.key)
+	}
+
+	// What each removed key becomes: itself where a `pub` row holds it,
+	// else the key of the same registration on the copy, else nothing.
+	const mapped = new Map<string, string | null>()
+	for (const r of stale) {
+		if (pubKeys.has(r.key)) {
+			mapped.set(r.key, r.key)
+			continue
+		}
+		const trigger = triggerOfRow(r)
+		let to: string | null = null
+		if (trigger && r.specSlug) {
+			const key = registrationKeyOf(
+				triggerOnCopy(trigger, slugMap),
+				slugMap.get(r.specSlug) ?? r.specSlug
+			)
+			if (pubKeys.has(key)) to = key
+		}
+		mapped.set(r.key, to)
+	}
+
+	// A scope holds one row per key: the stale rows go before a `pub` row
+	// takes one of their keys.
+	if (stale.length) {
+		await tx.delete(schema.registrations).where(
+			inArray(
+				schema.registrations.id,
+				stale.map((r) => r.id)
+			)
+		)
+		out.removed = stale.length
+	}
+	if (toWrite.length) {
+		await tx.insert(schema.registrations).values(toWrite.map((d) => rowOfDecl(d, scope, "pub")))
+		out.written = toWrite.length
+	}
+	if (!stale.length && !toWrite.length) return out
+	invalidateRegistrations()
+
+	const moved = new Map([...mapped].filter(([k, v]) => v !== k))
+	if (moved.size) {
+		const { setTurnOrderOption } = await import("$lib/server/sessions/settings")
+		const sessions = (await tx
+			.select({ id: schema.sessions.id, option: schema.sessions.turnOrderOption })
+			.from(schema.sessions)
+			.where(eq(schema.sessions.genreId, id))) as Array<{ id: number; option: string | null }>
+		for (const s of sessions) {
+			if (!s.option || !moved.has(s.option)) continue
+			const to = moved.get(s.option) ?? null
+			if (to === null) {
+				await setTurnOrderOption(tx, s.id, null)
+				out.sessionsCleared++
+				continue
+			}
+			const res = await setTurnOrderOption(tx, s.id, to)
+			if (res.error) {
+				await setTurnOrderOption(tx, s.id, null)
+				out.sessionsCleared++
+			} else out.sessionsMoved++
+		}
+
+		if (sessions.length) {
+			const own = (await tx
+				.select()
+				.from(schema.registrations)
+				.where(
+					and(
+						eq(schema.registrations.scopeKind, "session"),
+						inArray(
+							schema.registrations.sessionId,
+							sessions.map((s) => s.id)
+						)
+					)
+				)) as Array<typeof schema.registrations.$inferSelect>
+			const held = new Set(own.map((r) => `${r.sessionId}\u0000${r.key}`))
+			for (const r of own) {
+				if (!moved.has(r.key)) continue
+				const to = moved.get(r.key)
+				if (r.triggerFamily === null && to && !held.has(`${r.sessionId}\u0000${to}`)) {
+					await tx
+						.update(schema.registrations)
+						.set({ key: to })
+						.where(eq(schema.registrations.id, r.id))
+					held.add(`${r.sessionId}\u0000${to}`)
+					held.delete(`${r.sessionId}\u0000${r.key}`)
+				} else out.inert++
+			}
+		}
+
+		// Counted, never touched: an administrator's change at the genre and
+		// a preset's rows keyed on a removed key.
+		out.adminRows = rows.filter((r) => [...moved.keys()].some((k) => r.key === genreChangeKey(k))).length
+		const presets = await tx
+			.select({ id: schema.sessionPresets.id })
+			.from(schema.sessionPresets)
+			.where(eq(schema.sessionPresets.genreId, id))
+		if (presets.length) {
+			const held = await tx
+				.select({ id: schema.registrations.id })
+				.from(schema.registrations)
+				.where(
+					and(
+						eq(schema.registrations.scopeKind, "preset"),
+						inArray(
+							schema.registrations.presetId,
+							presets.map((p) => p.id)
+						),
+						inArray(schema.registrations.key, [...moved.keys()])
+					)
+				)
+			out.presetRows = held.length
+		}
+	}
+	return out
 }

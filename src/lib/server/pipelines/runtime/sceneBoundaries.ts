@@ -1,8 +1,10 @@
 /**
  * 🚧 `core:query/scene-boundaries@1` (owner ruling, 2026-11-12): where the
  * session's scenes begin, for the scenes routine (`core:spec/scene-boundaries`)
- * — the lines on `main` at least `depth` rounds old where a boundary trigger
- * fired and still holds, in line order, as `SceneBoundary[]`. The walk is
+ * — the lines on each story lane (`main`, then the genre's other story
+ * channels) at least `depth` of that lane's rounds old where a boundary
+ * trigger fired and still holds, in line order, each naming its lane
+ * (`channel`), as `SceneBoundary[]`. The walk is
  * `sceneBoundariesOf` (`scenes/boundaryWatcher.ts`); `every` is the routine's
  * own cadence (`n` rounds), read off the routine port.
  *

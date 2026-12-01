@@ -1,0 +1,59 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/server/state/lorebookStats.int.test.ts > core:query/stat-trail@1 — one stat over time > timeless: stale history-anchored points keep their order and their since filter, and carry no date
+[cast] cast member 8 has no character version at all; it is left out
+
+ ❯ |int| src/lib/server/state/lorebookStats.int.test.ts (11 tests | 1 failed) 3761ms
+     × timeless: stale history-anchored points keep their order and their since filter, and carry no date 68ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/state/lorebookStats.int.test.ts > core:query/stat-trail@1 — one stat over time > timeless: stale history-anchored points keep their order and their since filter, and carry no date
+AssertionError: expected [ { historyEntryId: 15, …(1) }, …(1) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "date": null,
++     "date": {
++       "day": null,
++       "month": 3,
++       "year": 412,
++     },
+      "historyEntryId": 15,
+    },
+    {
+-     "date": null,
++     "date": {
++       "day": null,
++       "month": 5,
++       "year": 412,
++     },
+      "historyEntryId": 16,
+    },
+  ]
+
+ ❯ src/lib/server/state/lorebookStats.int.test.ts:449:52
+    447|   expect(values(off.all.points)).toEqual(["storm", "clear"])
+    448|   expect(values(off.since.points)).toEqual(["clear"])
+    449|   expect(off.all.points.map((p: any) => p.anchor)).toEqual([
+       |                                                    ^
+    450|    { historyEntryId: h1.id, date: null },
+    451|    { historyEntryId: h2.id, date: null }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 19 passed (20)
+   Start at  22:58:04
+   Duration  10.94s (transform 4.47s, setup 26ms, import 2.83s, tests 12.76s, environment 0ms)
+

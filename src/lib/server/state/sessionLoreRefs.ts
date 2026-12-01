@@ -128,3 +128,50 @@ export async function dropSessionLoreRefs(tx: Db, lorebookId: number): Promise<v
 			.where(eq(v.id, h.id))
 	}
 }
+
+/**
+ * Point every reference this session's own layer holds to an entry in
+ * `entries` at the mapped entry instead (the entry's copy in the session's
+ * notes), inside the caller's transaction (`tx` only). A pack item or a place
+ * keeps every other field, and every other item of a list stays as it was.
+ * Returns how many stored values were rewritten.
+ */
+export async function moveSessionLoreRefs(
+	tx: Db,
+	sessionId: number,
+	entries: ReadonlyMap<number, number>
+): Promise<number> {
+	if (entries.size === 0) return 0
+	const v = schema.attributeValues
+	const rows = await tx
+		.select({ id: v.id, value: v.value })
+		.from(v)
+		.where(
+			and(
+				eq(v.sessionId, sessionId),
+				inArray(v.ownerKind, holderKinds()),
+				sql`${v.value}::text LIKE '%"entryId"%'`
+			)
+		)
+	const moved = <T>(item: T): T =>
+		isSlotLoreRef(item) && entries.has(item.entryId)
+			? { ...item, entryId: entries.get(item.entryId)! }
+			: item
+	let rewritten = 0
+	for (const row of rows) {
+		const value = row.value as { v?: unknown } & Record<string, unknown>
+		const held = Array.isArray(value?.v) ? value.v : [value?.v]
+		if (!held.some((item) => isSlotLoreRef(item) && entries.has(item.entryId))) continue
+		await tx
+			.update(v)
+			.set({
+				value: {
+					...value,
+					v: Array.isArray(value.v) ? value.v.map(moved) : moved(value.v)
+				}
+			})
+			.where(eq(v.id, row.id))
+		rewritten++
+	}
+	return rewritten
+}

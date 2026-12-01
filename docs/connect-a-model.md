@@ -55,7 +55,7 @@ You'll see settings such as **GPU layers**, sampling and prompt formats along th
 
 ### Already running Ollama, LM Studio, llama.cpp or KoboldCPP?
 
-The wizard looks for them. Anything it finds running on this computer is listed first, under **Found on this computer**, as a card naming the program, its address and how many chat models it has; the first one with a model is marked **Recommended**. Click the card, pick a model, and click **Use this model**. That's the whole setup: nothing to install and no address to type.
+The wizard looks for them. Anything it finds running on this computer is listed first, under **Found on this computer**, as a card naming the program, its address and how many chat models it has; the first one with a model is marked **Recommended**. Click the card, pick a model (each shows its short name and size; when Serene Pub knows how much memory this computer has, the largest that fits is marked **Recommended**, with why), and click **Use this model**. That's the whole setup: nothing to install and no address to type.
 
 If the card says the program is running but has no chat model loaded, load one in that program (for Ollama, **Get a model** opens it in Connections so you can pull one there), then **Check again**. Started the program after the wizard opened? **Scan again**.
 

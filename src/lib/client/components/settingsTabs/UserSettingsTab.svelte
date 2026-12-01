@@ -44,7 +44,6 @@
 	import LoreWriteModePicker from "$lib/client/components/inputs/LoreWriteModePicker.svelte"
 	import {
 		LIBRARY_WRITE_MODE_CHOICES,
-		LIBRARY_WRITE_MODE_HELP,
 		LIBRARY_WRITE_MODE_TITLE,
 		effectiveLibraryWriteMode
 	} from "$lib/shared/library/libraryWriteMode"
@@ -652,43 +651,48 @@
 		</p>
 	</SettingCard>
 
-	<!-- Lorebook writes from sessions (plan A22) -->
+	<!-- What sessions may change: ONE card, one heading and one explanation, two
+	     rows inside (STYLE-GUIDE §6.4, the card holding several settings). The rows
+	     are stacked with a gap, never divided by a rule. Lorebook writes (plan A22)
+	     and 🚧 Library write mode (M2c) keep their own headings, pickers and values. -->
 	<SettingCard
-		title="Lorebook writes from sessions"
-		titleId="user-lore-write-mode-heading"
-		helpId="user-lore-write-mode-note"
-		help="How your sessions may change the lorebooks you own; a lorebook can allow less, never more."
+		title="What sessions may change"
+		titleId="user-session-writes-heading"
+		helpId="user-session-writes-note"
+		help="How your sessions may change the lorebooks you own and add to your library; a lorebook can allow less, and a session adds to your library only when its genre or preset does."
 		layout="stack"
 	>
-		<LoreWriteModePicker
-			legend="Lorebook writes from sessions"
-			name="user-lore-write-mode"
-			value={userSettingsCtx.settings?.loreWriteMode ?? null}
-			inheritLabel={loreWriteInheritLabel}
-			inheritDescription="Follow whatever an administrator has set for everyone."
-			describedBy="user-lore-write-mode-note"
-			onValueChange={onLoreWriteModeChange}
-		/>
-	</SettingCard>
-
-	<!-- 🚧 Library write mode (M2c): what Serene or a session adds to the library. -->
-	<SettingCard
-		title={LIBRARY_WRITE_MODE_TITLE}
-		titleId="user-library-write-mode-heading"
-		helpId="user-library-write-mode-note"
-		help={LIBRARY_WRITE_MODE_HELP}
-		layout="stack"
-	>
-		<LoreWriteModePicker
-			legend={LIBRARY_WRITE_MODE_TITLE}
-			name="user-library-write-mode"
-			value={effectiveLibraryWriteMode(
-				userSettingsCtx.settings?.libraryWriteMode
-			)}
-			wording={LIBRARY_WRITE_MODE_CHOICES}
-			describedBy="user-library-write-mode-note"
-			onValueChange={onLibraryWriteModeChange}
-		/>
+		<div class="flex flex-col gap-4">
+			<div class="flex flex-col gap-2">
+				<h4 id="user-lore-write-mode-heading" class="text-sm font-medium">
+					Lorebook writes from sessions
+				</h4>
+				<LoreWriteModePicker
+					legend="Lorebook writes from sessions"
+					name="user-lore-write-mode"
+					value={userSettingsCtx.settings?.loreWriteMode ?? null}
+					inheritLabel={loreWriteInheritLabel}
+					inheritDescription="Follow whatever an administrator has set for everyone."
+					describedBy="user-session-writes-note"
+					onValueChange={onLoreWriteModeChange}
+				/>
+			</div>
+			<div class="flex flex-col gap-2">
+				<h4 id="user-library-write-mode-heading" class="text-sm font-medium">
+					{LIBRARY_WRITE_MODE_TITLE}
+				</h4>
+				<LoreWriteModePicker
+					legend={LIBRARY_WRITE_MODE_TITLE}
+					name="user-library-write-mode"
+					value={effectiveLibraryWriteMode(
+						userSettingsCtx.settings?.libraryWriteMode
+					)}
+					wording={LIBRARY_WRITE_MODE_CHOICES}
+					describedBy="user-session-writes-note"
+					onValueChange={onLibraryWriteModeChange}
+				/>
+			</div>
+		</div>
 	</SettingCard>
 
 	<!-- 🚧 Spoken lines (speech; owner ruling 2026-10-28): how audio a session

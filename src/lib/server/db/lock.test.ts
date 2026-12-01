@@ -6,9 +6,14 @@
  * only in the direction that happens to be convenient: a live owner must block,
  * and an owner we cannot vouch for must block too.
  */
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
 import { describe, expect, test } from "vitest"
 import {
 	DEFAULT_LOCK_LENGTH,
+	createLockHeartbeat,
+	readMetaFile,
 	ancestorPids,
 	describeLockHolder,
 	evaluateLock,
@@ -399,5 +404,75 @@ describe("ancestorPids", () => {
 	test("the real chain of this process includes its parent", () => {
 		const real = ancestorPids()
 		if (real !== null) expect(real[0]).toBe(process.ppid)
+	})
+})
+
+describe("createLockHeartbeat — setLockLength", () => {
+	const lengthOnDisk = (metaPath: string) => {
+		const read = readMetaFile(metaPath)
+		const held = read.ok
+			? (read.meta.lock as { lockLength: number } | undefined)
+			: undefined
+		return held ? held.lockLength : null
+	}
+
+	test("writes the new length at once and on later beats", async () => {
+		const dir = fs.mkdtempSync(
+			path.join(os.tmpdir(), "serene-pub-vitest-lock-length-")
+		)
+		const metaPath = path.join(dir, "meta.json")
+		const heartbeat = createLockHeartbeat({
+			metaPath,
+			dataDir: dir,
+			interval: 40,
+			log: { log() {}, warn() {}, error() {} }
+		})
+		try {
+			heartbeat.start()
+			expect(lengthOnDisk(metaPath)).toBe(DEFAULT_LOCK_LENGTH)
+			heartbeat.setLockLength(1_800_000)
+			expect(lengthOnDisk(metaPath)).toBe(1_800_000)
+			const first = readMetaFile(metaPath)
+			const stamp = first.ok
+				? (first.meta.lock as { timestamp: number }).timestamp
+				: 0
+			await new Promise((resolve) => setTimeout(resolve, 150))
+			const later = readMetaFile(metaPath)
+			expect(later.ok).toBe(true)
+			if (later.ok) {
+				const l = later.meta.lock as {
+					timestamp: number
+					lockLength: number
+				}
+				expect(l.lockLength).toBe(1_800_000)
+				expect(l.timestamp).toBeGreaterThanOrEqual(stamp)
+			}
+		} finally {
+			heartbeat.stop()
+			fs.rmSync(dir, { recursive: true, force: true })
+		}
+	})
+
+	test("before start it only sets the length later writes record", () => {
+		const dir = fs.mkdtempSync(
+			path.join(os.tmpdir(), "serene-pub-vitest-lock-length-")
+		)
+		const metaPath = path.join(dir, "meta.json")
+		fs.writeFileSync(metaPath, JSON.stringify({ version: "0.0.0" }))
+		const heartbeat = createLockHeartbeat({
+			metaPath,
+			dataDir: dir,
+			interval: 40,
+			log: { log() {}, warn() {}, error() {} }
+		})
+		try {
+			heartbeat.setLockLength(1_800_000)
+			expect(lengthOnDisk(metaPath)).toBeNull()
+			heartbeat.start()
+			expect(lengthOnDisk(metaPath)).toBe(1_800_000)
+		} finally {
+			heartbeat.stop()
+			fs.rmSync(dir, { recursive: true, force: true })
+		}
 	})
 })

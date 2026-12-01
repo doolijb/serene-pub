@@ -1,0 +1,35 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/components/sessionForms/editSessionGuestView.dom.test.svelte.ts (12 tests | 1 failed) 448ms
+     × another person's character shows who plays it, not its card; their own card is unchanged 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionGuestView.dom.test.svelte.ts > Edit Session — a guest has the participants view and nothing else > another person's character shows who plays it, not its card; their own card is unchanged
+AssertionError: expected 'This is a disabled drag and drop list…' to contain 'Kit own card text'
+
+Expected: "Kit own card text"
+Received: "This is a disabled drag and drop listTab to one the items and press space-bar or enter to start dragging it The crawl Save You're a guest in this session. You can change your own seats here; everything else is the session owner's. Changes here wait for Save — adding, benching, bringing back and reordering. Reassigning a benched seat's lines happens at once. Characters Orla Kit Add a character Envoys Characters this genre brings along, such as a narrator. N Narrator Replies in turn In this sessionW Witness On action Not in this session Personas You Your character Add a personaSomeone else Pip A player's character Bo A player's character Benched In the session, out of the turns. Their lines stay theirs. Guests @guesty @dee Privacy What this session sees of your data Anything you own and add here becomes visible to this session's other participants, and is read by the pipelines that generate its replies. This shows only your own data — never what anyone else has shared. Loading… Select character Select persona Show all characters No personas yet — turn on Show all characters, or flag a character as a persona in the Characters view. New persona Select character Cancel Continue Cancel Continue Remove character? Are you sure you want to remove this character from the session? It takes effect when you save the session. Cancel Remove Discard unsaved changes? Your session has unsaved changes. Are you sure you want to discard them? Cancel Discard"
+
+ ❯ src/lib/client/components/sessionForms/editSessionGuestView.dom.test.svelte.ts:251:18
+    249|   await openForm(2)
+    250|   expect(BODY()).not.toContain("Orla secret card text")
+    251|   expect(BODY()).toContain("Kit own card text")
+       |                  ^
+    252|  })
+    253|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  13:27:29
+   Duration  9.02s (transform 6.39s, setup 16ms, import 8.34s, tests 448ms, environment 117ms)
+

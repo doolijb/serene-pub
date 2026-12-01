@@ -8,7 +8,7 @@ Only administrators can open the admin area or change these. The server checks e
 
 Nothing here needs setting up before you use the app: a new pub starts with sensible defaults (accounts off, daily backups on). Your own preferences, such as your theme and language, are in **Settings** instead: see [Themes and settings](./themes-and-settings.md).
 
-Open **Admin** on the rail: **Pub** is the first group, under **Overview**. Each page is a column of cards, and each card saves on its own.
+Open **Admin** on the rail: **Pub** is the first group, under **Overview**. Opening **Overview** re-checks the connections your default loadouts run on, so its **Needs you** list is current; no other page does, and nothing re-checks in the background. The **Models** card says when: _Checked when you opened this page_, or _Connections last checked ‹how long› ago_ before that check has answered. Each page is a column of cards, and each card saves on its own.
 
 | Page | What it holds |
 | --- | --- |
@@ -65,6 +65,10 @@ These are the most anyone can set. Each person can set lower ones for their own 
 
 How sessions may change the lorebooks they read (a stat a session records, a summary, a compiled history, a graph): **Full** (the default), **Review changes** or **Off**, each with a line saying what it does. It's the default for everyone: a person who hasn't chosen their own in **Settings › User** follows it, and changes with it; anyone who has chosen keeps their choice. What each setting does to each kind of write is in [Lorebooks](./lorebooks.md#what-a-session-may-write) and [Stats and states](./stats-and-states.md#when-a-session-changes-the-lorebook).
 
+### Owner slug
+
+The name every id made on this pub starts with (`acme.lab`): genres, rulesets, pipelines, composite steps and variable layouts. The first time you copy or make one of them, the form asks for it, and the pub stores it; after that every form shows it as a line of words and asks for nothing. Change it here. A change names new items only, so ids that already exist stay as they are. A copy never takes a plugin's owner slug, though its display name may say where it came from. Members never see it.
+
 ### Embeddings
 
 The model behind Search by meaning is the **Embeddings** loadout's, filled in **Admin › Models › Loadouts** or the **Loadouts** view, not here. See [Embeddings and search by meaning](./embeddings-and-rag.md).
@@ -89,7 +93,7 @@ Tunnels are not available in the Android app; the card says so instead.
 
 The **Backup policy** card holds the two switches for the whole pub: **Back up daily** (on by default), which takes a copy of the database once a day on top of the one taken whenever an update is about to change the database, and **Include user files** (off by default), which archives media and avatars beside each backup. Neither ever deletes anything.
 
-Below it is the backups list: **Back up now** (with a one-off _include user files_ box), every backup with its size and date and a **Delete** button, and any databases set aside by a recovery. Backups are kept in your [data folder](./install.md#where-your-data-lives). Restoring isn't done here, because it has to happen while the database is closed: see [Database won't open](./troubleshooting.md#database-wont-open). The same list is on the **Data** tab of **Settings**.
+Below it is the backups list: **Back up now** (with a one-off _include user files_ box), every backup with its size and date and a **Delete** button, and any databases set aside by a recovery. The list also shows the original database kept when Serene Pub moved to a newer database engine, with its size, date and a **Delete** that says it is the last way back to the older version without a backup file; nothing deletes it by itself. Backups made by the older engine restore from the recovery page or `npm run db:recover`, converted first. Backups are kept in your [data folder](./install.md#where-your-data-lives). Restoring isn't done here, because it has to happen while the database is closed: see [Database won't open](./troubleshooting.md#database-wont-open). The same list is on the **Data** tab of **Settings**.
 
 The **Edit history** card counts what entries, cast members and cards said before each edit, across this pub (_Edit history · 340 edits · 120 KB_). **Clear** removes them all, after saying how many go: entries, cast members and cards stay as they are now, and what they said before can no longer be restored. See [Edit history](./lorebooks.md#edit-history). 🚧
 

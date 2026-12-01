@@ -1,0 +1,84 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/components/sessionForms/editSessionGuestView.dom.test.svelte.ts (7 tests | 2 failed) 299ms
+     × no tabs, no session fields, no guest management 91ms
+     × envoys read in words 25ms
+stderr | src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+
+ ❯ |dom| src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts (12 tests | 2 failed) 463ms
+     × take cast off: the line shows, the cast seat is frozen and the picker offers no members 23ms
+     × both on: the controls as today and no line 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts > Edit Session — a guest with a switch off > take cast off: the line shows, the cast seat is frozen and the picker offers no members
+AssertionError: expected null not to be null
+ ❯ src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts:287:28
+    285|   expect(bench("Mira")).toBeNull()
+    286|   // Their own seats stay as today.
+    287|   expect(bench("Pip")).not.toBeNull()
+       |                            ^
+    288|   expect(bench("Orla")).not.toBeNull()
+    289|   deliver("sessions:castToTake#7", {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts > Edit Session — a guest with a switch off > both on: the controls as today and no line
+AssertionError: expected null not to be null
+ ❯ src/lib/client/components/sessionForms/editSessionGuestSeats.dom.test.svelte.ts:315:28
+    313|   expect(BODY()).not.toContain(BRING)
+    314|   expect(BODY()).not.toContain(TAKE)
+    315|   expect(bench("Pip")).not.toBeNull()
+       |                            ^
+    316|   expect(bench("Bo")).not.toBeNull()
+    317|   expect(bench("Orla")).not.toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionGuestView.dom.test.svelte.ts > Edit Session — a guest has the participants view and nothing else > no tabs, no session fields, no guest management
+AssertionError: expected 'This is a disabled drag and drop list…' to contain 'Dee'
+
+Expected: "Dee"
+Received: "This is a disabled drag and drop listTab to one the items and press space-bar or enter to start dragging it The crawl Save You're a guest in this session. You can change your own seats here; everything else is the session owner's. Changes here wait for Save — adding, benching, bringing back and reordering. Reassigning a benched seat's lines happens at once. Characters Orla Kit Add a character Personas Pip A player's character Bo A player's character Your character Add a persona Benched In the session, out of the turns. Their lines stay theirs. Guests Unknown User Unknown User What this session sees of your data Anything you own and add here becomes visible to this session's other participants, and is read by the pipelines that generate its replies. This shows only your own data — never what anyone else has shared. Loading… Select character Select persona Show all characters No personas yet — turn on Show all characters, or flag a character as a persona in the Characters view. New persona Select character Cancel Continue Cancel Continue Remove character? Are you sure you want to remove this character from the session? It takes effect when you save the session. Cancel Remove Add guests to session Select users to add as guests. Guests can view and participate in the session. No users found Cancel Add 0 guests Discard unsaved changes? Your session has unsaved changes. Are you sure you want to discard them? Cancel Discard"
+
+ ❯ src/lib/client/components/sessionForms/editSessionGuestView.dom.test.svelte.ts:210:18
+    208|   expect(byLabel(/^Remove .* from the session$/)).toHaveLength(0)
+    209|   // The list of guests stays.
+    210|   expect(BODY()).toContain("Dee")
+       |                  ^
+    211|   expect(BODY()).toContain(
+    212|    "You're a guest in this session. You can change your own seats here…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionGuestView.dom.test.svelte.ts > Edit Session — a guest has the participants view and nothing else > envoys read in words
+AssertionError: expected 'This is a disabled drag and drop list…' to contain 'In this session'
+
+Expected: "In this session"
+Received: "This is a disabled drag and drop listTab to one the items and press space-bar or enter to start dragging it The crawl Save You're a guest in this session. You can change your own seats here; everything else is the session owner's. Changes here wait for Save — adding, benching, bringing back and reordering. Reassigning a benched seat's lines happens at once. Characters Orla Kit Add a character Personas Pip A player's character Bo A player's character Your character Add a persona Benched In the session, out of the turns. Their lines stay theirs. Guests Unknown User Unknown User What this session sees of your data Anything you own and add here becomes visible to this session's other participants, and is read by the pipelines that generate its replies. This shows only your own data — never what anyone else has shared. Loading… Select character Select persona Show all characters No personas yet — turn on Show all characters, or flag a character as a persona in the Characters view. New persona Select character Cancel Continue Cancel Continue Remove character? Are you sure you want to remove this character from the session? It takes effect when you save the session. Cancel Remove Add guests to session Select users to add as guests. Guests can view and participate in the session. No users found Cancel Add 0 guests Discard unsaved changes? Your session has unsaved changes. Are you sure you want to discard them? Cancel Discard"
+
+ ❯ src/lib/client/components/sessionForms/editSessionGuestView.dom.test.svelte.ts:260:18
+    258|  test("envoys read in words", async () => {
+    259|   await openForm(2)
+    260|   expect(BODY()).toContain("In this session")
+       |                  ^
+    261|   expect(BODY()).toContain("Not in this session")
+    262|   expect(BODY()).not.toContain("Switch one on to include it.")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 4 passed (6)
+      Tests  4 failed | 26 passed (30)
+   Start at  01:55:01
+   Duration  11.41s (transform 18.82s, setup 43ms, import 28.96s, tests 3.28s, environment 715ms)
+

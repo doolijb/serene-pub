@@ -6,7 +6,6 @@
  */
 import type { CharacterRow } from "$lib/shared/characters/characterRows"
 import { sharedFromLine } from "$lib/shared/utils/sharedRows"
-import { sessionNotesName } from "$lib/shared/lorebooks/sessionNotes"
 
 /** The row's reach line: where this character lives, as the asker may see it. */
 export function reachLine(row: CharacterRow): string {
@@ -30,7 +29,7 @@ export function reachLine(row: CharacterRow): string {
 /** A notes book is named by its session's current name, never its stored one. */
 function notesLine(book: { sessionName?: string | null }): string {
 	return book.sessionName?.trim()
-		? `In ${sessionNotesName(book.sessionName)}`
+		? `In the session '${book.sessionName.trim()}'`
 		: "In a session's notes"
 }
 

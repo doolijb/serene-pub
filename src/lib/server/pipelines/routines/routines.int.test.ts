@@ -270,9 +270,9 @@ describe("the routine runtime", () => {
 		const [row] = (await runsOf(sessionId)).filter((r) => r.specSlug === STORY_SWEEP_SPEC_ID)
 		expect((row!.receipt as any).meta.routine).toMatchObject({ runNow: true })
 		// An interaction: the runs-in-a-row count starts again.
-		const [s] = await db.select({ at: schema.sessions.lastInteractionAt, runs: schema.sessions.routineRunsSinceInteraction }).from(schema.sessions).where(eq(schema.sessions.id, sessionId))
+		const [s] = await db.select({ at: schema.sessions.lastInteractionAt, runs: schema.sessions.routineGroupRuns }).from(schema.sessions).where(eq(schema.sessions.id, sessionId))
 		expect(s!.at).toBeTruthy()
-		expect(s!.runs).toBe(0)
+		expect(s!.runs).toEqual({})
 	}, 180_000)
 
 	it("the system tick: nothing after a restart until someone plays; a System Cron on the grid; a cap's pause until the next play (R11, R15, R21)", async () => {
@@ -281,6 +281,8 @@ describe("the routine runtime", () => {
 		const { systemTick, TICK_MS } = await import("./tick")
 		const interaction = await import("./interaction")
 		const sessionId = await living("system-cron")
+		// Keep running while nobody is playing starts off; this session has it on, so its crons may run.
+		await db.update(schema.sessions).set({ idleRunMinutes: 4320 }).where(eq(schema.sessions.id, sessionId))
 		const key = await ownRoutine(sessionId, systemCron({ every: 5, unit: "minutes" }), STORY_SWEEP_SPEC_ID)
 		const sweeps = async () => (await runsOf(sessionId)).filter((r) => r.registrationKey === key)
 		// "The app restarted": nobody has played since.
@@ -302,6 +304,9 @@ describe("the routine runtime", () => {
 			await systemTick(db as never, t0 + 3 * TICK_MS)
 			await settle()
 			expect((await sweeps()).map((r) => r.outcome)).toEqual(["ok"])
+			// A routine with no declared group is a group of one: it counts under its own key.
+			const [counted] = await db.select({ runs: schema.sessions.routineGroupRuns }).from(schema.sessions).where(eq(schema.sessions.id, sessionId))
+			expect(counted!.runs).toEqual({ [key]: 1 })
 			// One run in a row is the cap: the next one pauses, says why, once.
 			await systemTick(db as never, t0 + 4 * TICK_MS)
 			await settle()
@@ -349,7 +354,7 @@ describe("the routine runtime", () => {
 		expect((await routineLog(db as never, sessionId))[0]).toMatchObject({ kind: "skipped", registrationKey: key })
 	}, 180_000)
 
-	it("Allow stacking off: a firing that finds the routine waiting is refused with an inspector line (R18)", async () => {
+	it("Allow stacking off: a firing that finds the same routine group waiting is refused (a lone routine is a group of one) with an inspector line (R18)", async () => {
 		const { STORY_SWEEP_SPEC_ID } = await import("@serene-pub/core-catalog")
 		const { setRoutineCadenceOptions } = await import("$lib/server/utils/testDb")
 		const sessionId = await living("stacking")

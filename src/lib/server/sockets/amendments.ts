@@ -43,7 +43,8 @@ import {
 } from "$lib/shared/lorebooks/amendments"
 import { appearancesOf } from "$lib/shared/lorebooks/presence"
 import type { Handler } from "$lib/shared/events"
-import { refusable } from "./refusable"
+import { askerOf, refusable } from "./refusable"
+import { isFailedQuery } from "$lib/server/db/errors"
 import {
 	amendmentPatternLayers,
 	assertDeclaredFields,
@@ -54,7 +55,11 @@ import {
 	withEverythingFiledUnder
 } from "$lib/server/utils/lorebookEntries"
 import type { KeyList } from "$lib/server/pipelines/ranking/signals"
-import { verifyBindingTargetAccess, versionOnlyProblem } from "./lorebooks"
+import {
+	relistBindings,
+	verifyBindingTargetAccess,
+	versionOnlyProblem
+} from "./lorebooks"
 import { checkSessionAccess } from "$lib/server/utils/sessionAccess"
 import { cardTakenBy, memberOfCard } from "$lib/server/utils/castMemberCards"
 import { parseRetoldFlags } from "$lib/shared/lorebooks/retold"
@@ -69,6 +74,8 @@ import {
 	ensureCardVersion,
 	isBaseVersion,
 	memberProfileOf,
+	memoryCharactersOf,
+	moveMemoriesOffLine,
 	reparentCastVersions,
 	updateCastVersion,
 	writeCastVersion,
@@ -103,7 +110,9 @@ import {
 	clockColumns,
 	clockOf,
 	clockProblem,
-	lockBookCalendar
+	forkDateFor,
+	lockBookCalendar,
+	NEW_LINE_NEEDS_DATE_SENTENCE
 } from "$lib/server/state/storyTime"
 import { deletePlaceStats } from "$lib/server/state/lorebookState"
 import {
@@ -125,7 +134,12 @@ import {
 	assertReadableBook
 } from "$lib/server/utils/ownedBook"
 import { enqueueLorebookAnnotation } from "$lib/server/annotations/queue"
-import { bookLinesReply } from "./lorebookStoryTime"
+import { bookLinesReply, memoryOfLines } from "./lorebookStoryTime"
+import {
+	castMemoryOf,
+	castMemoryRefusal,
+	type CastMemory
+} from "$lib/shared/lorebooks/castMemory"
 import {
 	moveEntriesDownTheTree,
 	NOTES_REFUSAL,
@@ -376,6 +390,7 @@ export async function buildAmendmentsList(
 				sessionName.set(row.id, name)
 		}
 	}
+	const memoryOf = await memoryOfLines(db, branches)
 	const byMember = new Map<number, VersionRow[]>()
 	for (const v of versions) {
 		const list = byMember.get(v.castMemberId!) ?? []
@@ -429,6 +444,7 @@ export async function buildAmendmentsList(
 					columnsOfVersion(prev, cards, v.parentVersionId != null)
 				),
 				columns,
+				memory: castMemoryOf(v),
 				writeOrder: v.writeOrder,
 				sourceSessionId: v.sourceSessionId ?? null,
 				sourceSessionName:
@@ -463,7 +479,8 @@ export async function buildAmendmentsList(
 			forkedFromBranchId: b.forkedFromBranchId ?? null,
 			forkYear: b.forkYear ?? null,
 			forkMonth: b.forkMonth ?? null,
-			forkDay: b.forkDay ?? null
+			forkDay: b.forkDay ?? null,
+			...memoryOf(b.id)
 		}))
 	}
 }
@@ -669,6 +686,99 @@ function assertDate(params: {
 	if (day != null && !Number.isInteger(day))
 		throw new Error("That day is not a number.")
 	return { year, month, day }
+}
+
+/** A Memory date off the wire: whole numbers, a month and day only as given. A year that is no number is left as it is, for `castMemoryRefusal` to say. */
+function memoryDateOf(date: unknown): StoryDate {
+	const d = (date ?? {}) as { year?: unknown; month?: unknown; day?: unknown }
+	const part = (v: unknown) =>
+		v == null || v === "" ? null : Number.isInteger(Number(v)) ? Number(v) : NaN
+	return {
+		year: d.year == null || d.year === "" ? NaN : Number(d.year),
+		month: part(d.month),
+		day: part(d.day)
+	}
+}
+
+/** A Memory value that is refused in words: an answer to the asker, never a fault. */
+class MemoryRefusal extends Error {}
+
+/**
+ * The Memory a cast-version save carries, checked in words before anything is
+ * written: the whole Memory (the row's, the save's keys over it) through
+ * `castMemoryRefusal`; a line that is a line of the lorebook the member belongs
+ * to (an overlay row in a session's notes stands for a member of the attached
+ * lorebook, so that lorebook); each date landing on that lorebook's calendar.
+ * Answers the keys the save carries, for `updateCastVersion`.
+ */
+async function checkedMemory(
+	tx: Db,
+	row: VersionRow,
+	wire: Partial<CastMemory>
+): Promise<Partial<CastMemory>> {
+	const carried: Partial<CastMemory> = {}
+	if (wire.remembersAsOf !== undefined)
+		carried.remembersAsOf = wire.remembersAsOf
+			? {
+					branchId:
+						wire.remembersAsOf.branchId == null
+							? null
+							: Number(wire.remembersAsOf.branchId),
+					date: memoryDateOf(wire.remembersAsOf.date)
+				}
+			: null
+	if (wire.nothingBefore !== undefined)
+		carried.nothingBefore = wire.nothingBefore
+			? memoryDateOf(wire.nothingBefore)
+			: null
+	const refusal = castMemoryRefusal({ ...castMemoryOf(row), ...carried })
+	if (refusal) throw new MemoryRefusal(refusal)
+	const bar = carried.nothingBefore
+	if (bar && !Number.isFinite(bar.year))
+		throw new MemoryRefusal("Nothing before needs a date: a year at least.")
+
+	const [member] = await tx
+		.select({
+			lorebookId: schema.lorebookBindings.lorebookId,
+			overlayOf: schema.lorebookBindings.overlayOf
+		})
+		.from(schema.lorebookBindings)
+		.where(eq(schema.lorebookBindings.id, row.castMemberId!))
+		.limit(1)
+	let bookId = member?.lorebookId ?? row.lorebookId!
+	if (member?.overlayOf != null) {
+		const [stands] = await tx
+			.select({ lorebookId: schema.lorebookBindings.lorebookId })
+			.from(schema.lorebookBindings)
+			.where(eq(schema.lorebookBindings.id, member.overlayOf))
+			.limit(1)
+		if (stands) bookId = stands.lorebookId
+	}
+	const as = carried.remembersAsOf
+	if (as?.branchId != null) {
+		const [line] = await tx
+			.select({ id: schema.lorebookBranches.id })
+			.from(schema.lorebookBranches)
+			.where(
+				and(
+					eq(schema.lorebookBranches.id, as.branchId),
+					eq(schema.lorebookBranches.lorebookId, bookId)
+				)
+			)
+			.limit(1)
+		if (!line)
+			throw new MemoryRefusal("That line is not a line of this lorebook.")
+	}
+	try {
+		if (as) await assertDateLands(tx, bookId, as.date, "Remembers as of")
+		if (bar) await assertDateLands(tx, bookId, bar, "Nothing before")
+	} catch (e) {
+		// The calendar's sentence is an answer; a failed query or a bug is not.
+		if (isFailedQuery(e) || !(e instanceof Error) || e.constructor !== Error)
+			throw e
+		throw new MemoryRefusal(e.message)
+	}
+	return carried
 }
 
 /** The entry an overlay amends, and the line its amendment is on. */
@@ -1453,7 +1563,8 @@ async function rewriteCastChange(
 	fields: Record<string, unknown> | undefined,
 	userId: number,
 	changeLater: boolean,
-	place?: StoryDate
+	place?: StoryDate,
+	memory?: Partial<CastMemory>
 ): Promise<LaterVersions> {
 	const placed = place
 		? {
@@ -1511,7 +1622,7 @@ async function rewriteCastChange(
 		const moved = await updateCastVersion(
 			tx,
 			row.id,
-			{ place: placed },
+			{ place: placed, memory },
 			{ redline: person }
 		)
 		await moveSwitch(moved)
@@ -1543,14 +1654,15 @@ async function rewriteCastChange(
 	let changes = castChangesOfMemberEdit(before, after, newCard)
 	if (changes && cardChange && before.characterId == null)
 		changes = withoutFollows(changes)
-	if (!changes && !cardChange && !placed) throw new Error("Nothing to change.")
+	if (!changes && !cardChange && !placed && !memory)
+		throw new Error("Nothing to change.")
 
 	let version = row
-	if (changes || placed)
+	if (changes || placed || memory)
 		version = await updateCastVersion(
 			tx,
 			row.id,
-			{ changes: changes ?? undefined, place: placed },
+			{ changes: changes ?? undefined, place: placed, memory },
 			{ redline: person }
 		)
 	if (placed) await moveSwitch(version)
@@ -1582,11 +1694,12 @@ async function rewriteCastChange(
 	)
 }
 
-/** One version of a member of this book that is a change, not the member's base; refused in the usual words when it is not. */
+/** One version of a member of this book that is a change, not the member's base (unless `allowBase`: a Memory-only save); refused in the usual words when it is not. */
 async function castChangeInBook(
 	h: Db,
 	id: number,
-	lorebookId: number
+	lorebookId: number,
+	allowBase = false
 ): Promise<VersionRow> {
 	const V = schema.characterVersions
 	const [row] = await h
@@ -1601,7 +1714,7 @@ async function castChangeInBook(
 			)
 		)
 		.limit(1)
-	if (!row || isBaseVersion(row))
+	if (!row || (!allowBase && isBaseVersion(row)))
 		throw new Error("That amendment is not in this lorebook.")
 	return row
 }
@@ -1809,7 +1922,19 @@ export async function updateAmendment(
 		if (params.subject !== "entry") {
 			// A cast change is a cast version: `id` is the version's. ⚠ Scoped by
 			// lorebook as well as id, as an entry amendment is.
-			const row = await castChangeInBook(db, params.id, params.lorebookId)
+			// The member's base version is writable for its Memory alone.
+			const memoryOnly =
+				!!params.memory &&
+				params.fields === undefined &&
+				params.year === undefined &&
+				params.month === undefined &&
+				params.day === undefined
+			const row = await castChangeInBook(
+				db,
+				params.id,
+				params.lorebookId,
+				memoryOnly
+			)
 			// A re-date is merged over the stored date as an entry's is: a
 			// year-only patch keeps the month and day, clearing the month
 			// clears the day. The version keeps its line, life point and
@@ -1840,7 +1965,7 @@ export async function updateAmendment(
 				)
 					place = merged
 			}
-			if (params.fields === undefined && !place)
+			if (params.fields === undefined && !place && !params.memory)
 				throw new Error("Nothing to change.")
 
 			const subject: CastSubject = {
@@ -1856,6 +1981,10 @@ export async function updateAmendment(
 			const laterVersions = await db.transaction(async (tx) => {
 				await lockBookCalendar(tx, params.lorebookId)
 				if (place) await assertDateLands(tx, params.lorebookId, place)
+				// A person may set a Memory on a locked member: the lock stops runs only.
+				const memory = params.memory
+					? await checkedMemory(tx, row, params.memory)
+					: undefined
 				if (fields) await assertCardFree(tx, subject, fields)
 				return rewriteCastChange(
 					tx,
@@ -1864,7 +1993,8 @@ export async function updateAmendment(
 					fields,
 					userId,
 					params.changeLaterVersions === true,
-					place
+					place,
+					memory
 				)
 			})
 			await tellMemberSessions(socket.io, db, params.lorebookId, row.castMemberId!)
@@ -1872,6 +2002,8 @@ export async function updateAmendment(
 			const res = await buildAmendmentsList(userId, params.lorebookId)
 			const reply = { ...res, laterVersions }
 			emitToUser("amendments:list", reply)
+			if (isBaseVersion(row))
+				await relistBindings(socket, params.lorebookId, emitToUser)
 			return reply
 		}
 
@@ -2038,9 +2170,20 @@ export const amendmentsUpdateHandler: Handler<
 	Sockets.Amendments.Update.Response
 > = refusable(
 	"amendments:update",
-	(socket, params: Sockets.Amendments.Update.Params, emitToUser) =>
-		updateAmendment(socket, params, emitToUser, "save"),
-	"That amendment could not be saved."
+	async (socket, params: Sockets.Amendments.Update.Params, emitToUser) => {
+		try {
+			return await updateAmendment(socket, params, emitToUser, "save")
+		} catch (e) {
+			if (!(e instanceof MemoryRefusal)) throw e
+			// Answered to the asker with the sentence; nothing was written.
+			const refusal = { ...askerOf(params), error: e.message }
+			emitToUser("amendments:update:error", refusal)
+			return refusal as never
+		}
+	},
+	"That amendment could not be saved.",
+	undefined,
+	askerOf
 )
 
 export const amendmentsDeleteHandler: Handler<
@@ -2175,7 +2318,9 @@ export const amendmentsForkHandler: Handler<
 		if (clash)
 			throw new Error(`This book already has a line called ${name}.`)
 
-		// A fork date is optional, but a partial one still has to be a date.
+		// A fork date is optional only on a lorebook with no timeline (the
+		// transaction below refuses its absence on a dated one); a partial one is
+		// never a date.
 		const dated =
 			params.forkYear == null
 				? { year: null, month: null, day: null }
@@ -2189,6 +2334,14 @@ export const amendmentsForkHandler: Handler<
 		// A18(d)), as every dated write is.
 		await db.transaction(async (tx) => {
 			await lockBookCalendar(tx, params.lorebookId)
+			// A lorebook that keeps a timeline starts every new line at a date.
+			const fork = await forkDateFor(tx, {
+				lorebookId: params.lorebookId,
+				branchId: from,
+				moment: dated.year != null ? (dated as StoryDate) : null
+			})
+			if (fork.cause !== "undated" && fork.cause !== "moment")
+				throw new Error(NEW_LINE_NEEDS_DATE_SENTENCE)
 			if (dated.year != null)
 				await assertDateLands(tx, params.lorebookId, dated as StoryDate, "The fork date")
 			await tx.insert(schema.lorebookBranches).values({
@@ -2303,7 +2456,14 @@ export const amendmentsDeleteBranchHandler: Handler<
 		// history entry written on this one; the cascade un-dates it
 		// (`set null`), and a link standing twice would fail the delete — so
 		// those fold first, in the delete's transaction.
-		const { movedSessions, rereadSessions, kept } = await db.transaction(
+		//
+		// A cast version's Memory on it (*Remembers as of*, keyed on that
+		// line column alone, so a session's overlay row naming the line is
+		// found too) moves to the same surviving line, and a date later than
+		// the fork date goes back to it (`memoryOffDeletedLine`); *Nothing
+		// before* is clamped with it. A version written ON the line goes with
+		// it and is not counted.
+		const { movedSessions, rereadSessions, kept, memoryCharactersMoved } = await db.transaction(
 			async (tx) => {
 				// Locked, so no fork can leave one of these lines mid-delete.
 				const lines = await tx
@@ -2385,6 +2545,8 @@ export const amendmentsDeleteBranchHandler: Handler<
 						.set(clockColumns(clock))
 						.where(eq(schema.sessions.id, sessionId))
 
+				const memoriesMoved = await moveMemoriesOffLine(tx, deleted, movedTo)
+
 				// Read after the forks kept their history entries: what is
 				// still on the line now is what goes with it.
 				const onLine = await tx
@@ -2416,7 +2578,8 @@ export const amendmentsDeleteBranchHandler: Handler<
 						clockMoved: clockMoved.has(s.id)
 					})),
 					rereadSessions: reread.map((s) => s.id),
-					kept
+					kept,
+					memoryCharactersMoved: memoryCharactersOf(memoriesMoved)
 				}
 			}
 		)
@@ -2431,7 +2594,7 @@ export const amendmentsDeleteBranchHandler: Handler<
 		const io = (socket as any).io
 		await announceSessionsMoved(io, movedSessions, userId)
 		await announceReadingMoved(io, rereadSessions)
-		return res
+		return { ...res, memoryCharactersMoved }
 	},
 	"The line could not be deleted."
 )

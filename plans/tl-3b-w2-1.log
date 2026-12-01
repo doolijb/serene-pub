@@ -1,0 +1,38 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/components/sessionForms/startSessionNotesTimeline.dom.test.svelte.ts (19 tests | 1 failed) 558ms
+     × on when the preset's default is a pinned timeline, and it follows a preset change 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/startSessionNotesTimeline.dom.test.svelte.ts > Start a session › notes timeline: initial value > on when the preset's default is a pinned timeline, and it follows a preset change
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/client/components/sessionForms/startSessionNotesTimeline.dom.test.svelte.ts:264:22
+    262|   expect(switchOn()).toBe(false)
+    263|   await pickPreset("Timed")
+    264|   expect(switchOn()).toBe(true)
+       |                      ^
+    265|   expect(dateLine() !== null).toBe(true)
+    266|   await pickPreset("Plain")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+   Start at  19:50:11
+   Duration  8.60s (transform 5.98s, setup 15ms, import 7.81s, tests 558ms, environment 116ms)
+

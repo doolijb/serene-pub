@@ -13,12 +13,24 @@
  * (`tunnels/supervisor.ts`) and forwards the public Host, so loopback alone
  * would admit the internet.
  *
+ * The health body also says what start-up is doing (`startupStep`) and whether
+ * a stopped database move needs a person (`attention`), both for the
+ * launcher's tray line and nothing else; `state` does not change for them.
+ *
  * Statically imported by hooks, so this module imports nothing that opens a
- * database; startup and the services registry are reached dynamically.
+ * database; startup and the services registry are reached dynamically. The
+ * start-up record (`startup/progress.ts`) and the engine conversion's state and
+ * page words are leaves that open nothing, so they are imported statically.
  */
 import crypto from "node:crypto"
 import type { RequestEvent } from "@sveltejs/kit"
 import { getDirectPeerAddress } from "$lib/server/sockets/originAllowlist"
+import {
+	runningStartupStep,
+	type StartupStepKey
+} from "$lib/server/startup/progress"
+import { activeEngineConversion } from "$lib/server/db/engineConversion/state"
+import { engineConversionStageText } from "$lib/server/db/engineConversion/page"
 import { processIdentity } from "./runtimeFile"
 import { noteStartupRequested, stopAfterStartup } from "./stop"
 
@@ -133,6 +145,20 @@ export function isControlRequestAllowed(
 
 export type HealthState = "starting" | "ready" | "recovery" | "failed"
 
+/** The start-up step running now, for the launcher's tray line. */
+export interface HealthStartupStep {
+	key: StartupStepKey
+	/** The step's words, as the start-up status page says them. */
+	label: string
+	/** 1-based position among the start-up steps listed so far. */
+	index: number
+	/** Start-up steps listed so far; a step listed later raises it. */
+	count: number
+	startedAt: string
+	/** `engine` only: the conversion's stage in words; null for every other step. */
+	detail: string | null
+}
+
 export interface HealthBody {
 	version: string
 	ready: boolean
@@ -150,11 +176,22 @@ export interface HealthBody {
 	 * opens no client while one is connected.
 	 */
 	clients: number | null
+	/**
+	 * The start-up step running now; null when none runs. Read by the launcher
+	 * to say what start-up is doing.
+	 */
+	startupStep: HealthStartupStep | null
+	/**
+	 * `engine-stopped` while a database move that stopped waits for Try again
+	 * (`state` stays `ready` for it, ruling PG8); null otherwise. Read by the
+	 * launcher to say "Needs attention" without changing `state`.
+	 */
+	attention: "engine-stopped" | null
 }
 
 type StartupModule = {
 	appReady: Promise<void>
-	getDatabaseState: () => { ok: boolean }
+	getDatabaseState: () => { ok: boolean; engine?: { kind: string } }
 	getStartupFailures: () => readonly string[]
 }
 
@@ -177,6 +214,14 @@ function watch(p: Promise<void>): void {
  * but it is not an instance an update may be committed on; `ready` once
  * startup finished clean; else `starting`, including while the startup module
  * itself is still loading.
+ *
+ * A database conversion that stopped answers `ready` (owner ruling PG8,
+ * 2026-11-19: "Stay on the new version showing the failure page until someone
+ * presses Try again"), because the launcher's gate counts only `ready` as up
+ * and rolls anything else back; the pub stays on the new version, on the
+ * failure page. A conversion that is running answers `starting` (a long
+ * start-up the gate waits on). The dev latch answers `recovery`, as an
+ * unopenable database does.
  */
 export function healthStateOf(startup: StartupModule | null): HealthState {
 	if (!startup) return "starting"
@@ -184,8 +229,35 @@ export function healthStateOf(startup: StartupModule | null): HealthState {
 	const outcome = outcomes.get(startup.appReady)
 	if (outcome === undefined) return "starting"
 	if (outcome === "failed") return "failed"
-	if (!startup.getDatabaseState().ok) return "recovery"
+	const database = startup.getDatabaseState()
+	if (!database.ok) {
+		if (database.engine?.kind === "converting") return "starting"
+		return database.engine?.kind === "failed" ? "ready" : "recovery"
+	}
 	return startup.getStartupFailures().length ? "failed" : "ready"
+}
+
+/** The running start-up step with the engine conversion's stage as its detail. */
+export function healthStartupStep(): HealthStartupStep | null {
+	const step = runningStartupStep()
+	if (!step) return null
+	const converting = step.key === "engine" ? activeEngineConversion() : null
+	return {
+		key: step.key,
+		label: step.label,
+		index: step.index,
+		count: step.count,
+		startedAt: step.startedAt,
+		detail: converting ? engineConversionStageText(converting) : null
+	}
+}
+
+/** `engine-stopped` once start-up has settled ok on a stopped database move; else null. */
+function attentionOf(startup: StartupModule | null): "engine-stopped" | null {
+	if (!startup || outcomes.get(startup.appReady) !== "ok") return null
+	return startup.getDatabaseState().engine?.kind === "failed"
+		? "engine-stopped"
+		: null
 }
 
 /**
@@ -215,6 +287,8 @@ export interface ControlDeps {
 	shutdown: () => void
 	/** Connected clients, or null when the socket server is not attached. */
 	clients: () => number | null
+	/** The running start-up step, or null. */
+	startupStep: () => HealthStartupStep | null
 }
 
 let startupModule: StartupModule | null = null
@@ -248,6 +322,7 @@ function defaultDeps(version: string): ControlDeps {
 		startedAt: identity.startedAt,
 		startup: kickStartup,
 		clients: connectedClients,
+		startupStep: healthStartupStep,
 		shutdown: () => {
 			// After the 202 has had a moment to leave: the reply is tiny, and
 			// the teardown that follows takes far longer than its flush.
@@ -308,7 +383,9 @@ export function handleControlRequest(
 				state === "failed" && startup
 					? [...startup.getStartupFailures()]
 					: [],
-			clients: deps.clients()
+			clients: deps.clients(),
+			startupStep: deps.startupStep(),
+			attention: attentionOf(startup)
 		}
 		return json(200, body)
 	}

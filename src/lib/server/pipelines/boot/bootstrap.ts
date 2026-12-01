@@ -47,9 +47,10 @@ import "@serene-pub/core-catalog"
 import {
 	seedCoreSpecs,
 	syncEventRegistry,
-	type RebindMoveReport,
 	type SpecSeedReport
 } from "$lib/server/pipelines/boot/seed"
+import type { TurnControlsPassReport } from "$lib/server/pipelines/boot/turnControlsPass"
+import type { RoutineGroupFoldReport } from "$lib/server/pipelines/boot/routineGroupFold"
 import {
 	migrateLegacyToPipelines,
 	type FullMigrationReport
@@ -136,12 +137,16 @@ export interface BootstrapReport {
 	/** ⏳ Which pre-V2 binding rows were re-keyed by subject, and which were dropped. */
 	bindingSubjects?: BindingSubjectReport
 	/**
-	 * ⏳ How many Turn order choices moved from the respond specs' `speaker`
-	 * node to `core:spec/<genre>-turn-order` `strategy` this boot (PLAN-turn-order
-	 * A5, R20). Zero on every boot after the first, and on any build that
-	 * has not published the spec.
+	 * ⏳ What the turn controls stored-data pass rewrote this boot. Zero on
+	 * every boot after the first, apart from what it leaves by rule
+	 * (`turnControlsPass.ts`).
 	 */
-	rebindMove?: RebindMoveReport
+	turnControls?: TurnControlsPassReport
+	/**
+	 * 🚧 What the routine group fold moved into groups' own settings this boot
+	 * (`routineGroupFold.ts`). Zero on every boot after the first.
+	 */
+	routineGroupFold?: RoutineGroupFoldReport
 	/**
 	 * ⏳ How many of the sprite picker's stored settings moved from
 	 * `spriteTail.show.spritePick` to `spritePick` this boot (plan D4). Zero
@@ -458,10 +463,11 @@ export async function bootstrapPipelines(db: Db): Promise<BootstrapReport> {
 	//   projectRegistrations — session_presets, registrations
 	//     (registrations/project.ts:143,157; registrations/write.ts:73-83);
 	//   refitRegistrations — in-memory verdicts only;
+	//   routineGroupFold — registrations, routine_groups, pipeline_runs (routineGroupFold.ts);
 	//   foldSessionOverrides — registrations (values), pipeline_node_overrides
 	//     (boot/sessionOverrideFold.ts);
 	//   reconcilePresetBindings — session_preset_notices (presetReconcile.ts);
-	//   moveSpeakerRebinds — pipeline_node_rebinds (seed.ts:838,844,860);
+	//   turnControlsPass — sessions, session_presets, registrations, pipeline_node_rebinds, admin_logbook (turnControlsPass.ts);
 	//   reprojectBindingSubjects — pipeline_bindings (bindingSubjects.ts:82,97,101);
 	//   reconcilePlacedNodes — pipeline_config_notices (placedNodeReconcile.ts:143,172);
 	//   migrateLegacyToPipelines — configs, config values, prompts, selections
@@ -491,7 +497,24 @@ export async function bootstrapPipelines(db: Db): Promise<BootstrapReport> {
 		// every registration goes back through the door once a boot — a
 		// broken one is left out as stale, and the reconcile below says so.
 		const { refitRegistrations } = await import("$lib/server/pipelines/registrations/fit")
-		report.registrationFit = await refitRegistrations(db, undefined, docs)
+		const { genreLayerGroups } = await import("$lib/server/pipelines/registrations/groupRows")
+		const groupRows = report.registrations.routineGroups.rows
+		const byGenre = new Map<string, typeof groupRows>()
+		for (const row of groupRows)
+			if (row.scopeKind === "genre") byGenre.set(row.scopeRef, [...(byGenre.get(row.scopeRef) ?? []), row])
+		const genreGroups = byGenre.size
+			? new Map([...byGenre].map(([genreId, rows]) => [genreId, genreLayerGroups(rows)] as const))
+			: undefined
+		report.registrationFit = await refitRegistrations(db, undefined, docs, genreGroups)
+	}
+
+	// 🚧 Routines now declared one routine group have one set of settings: the
+	// first member's, with a routine-log line (RN3). After the projection and
+	// the refit, which decide each session's routine groups. Idempotent; with
+	// no routine group declared it runs no statement.
+	{
+		const { routineGroupFold } = await import("$lib/server/pipelines/boot/routineGroupFold")
+		report.routineGroupFold = await routineGroupFold(db, report.registrations?.routineGroups.rows ?? [])
 	}
 
 	// ⏳ 🚧 A session's step values live in its registration values alone: the
@@ -515,15 +538,12 @@ export async function bootstrapPipelines(db: Db): Promise<BootstrapReport> {
 	)
 	report.presetBindings = await reconcilePresetBindings(db, docs)
 
-	// Runs after the specs, which is why it lives here rather than
-	// in a migration (PLAN-turn-order R20): the Turn order control's row
-	// points at `core:spec/<genre>-turn-order` by id, and that spec's row is what the
-	// seed above just inserted. Idempotent and re-runnable; a no-op on every
-	// boot after the first and on any build that does not publish the spec.
-	const { moveSpeakerRebinds } = await import(
-		"$lib/server/pipelines/boot/seed"
-	)
-	report.rebindMove = await moveSpeakerRebinds(db)
+	// The turn controls pass runs after the projection, the refit and
+	// `foldSessionOverrides`, which read values through the bridge, and after
+	// the specs its rebind rows point at. Idempotent: a second boot reads four
+	// statements and writes nothing.
+	const { turnControlsPass } = await import("$lib/server/pipelines/boot/turnControlsPass")
+	report.turnControls = await turnControlsPass(db)
 
 	// ⏳ Beside it, and after the specs for the same reason: a binding row a
 	// previous release keyed by function is re-keyed by subject (plans/31

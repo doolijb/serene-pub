@@ -27,7 +27,7 @@ import { eq, inArray } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import { cardsNow } from "$lib/server/cast/seatedCast"
 import {
-	cardsNowAsSeatsRead,
+	cardsAsSeatsRead,
 	seatCardsAsRead
 } from "$lib/server/pipelines/prompt/seatCards"
 import type {
@@ -759,37 +759,48 @@ export async function scriptExtras(
 		// Names are the cast member's own (seat-cast S2): the member the seat
 		// seats, read over the card the seat holds. The plain name, never the
 		// nickname-first form the prompt shows.
-		if (scope.currentCharacterId != null && out.speakerName == null) {
-			const id = scope.currentCharacterId
-			const shown =
-				(
-					await cardsNowAsSeatsRead(
-						db,
-						scope.sessionId ?? null,
-						[id]
+		const speakerId =
+			scope.currentCharacterId != null && out.speakerName == null
+				? scope.currentCharacterId
+				: null
+		// One card read serves the speaker and the seated cast. A failed
+		// seat read costs the cast, never the speaker's name.
+		let rows: { castMemberId: number | null; id: number }[] | undefined
+		let seatReadFailed = false
+		if (scope.sessionId != null) {
+			try {
+				rows = await db
+					.select({
+						castMemberId: schema.sessionCharacters.castMemberId,
+						id: schema.characters.id
+					})
+					.from(schema.sessionCharacters)
+					.innerJoin(
+						schema.characters,
+						eq(
+							schema.sessionCharacters.characterId,
+							schema.characters.id
+						)
 					)
-				).get(id)?.name ?? ""
+					.where(eq(schema.sessionCharacters.sessionId, scope.sessionId))
+			} catch {
+				seatReadFailed = true
+			}
+		}
+		const cards = await cardsNow(db, [
+			...(speakerId != null ? [speakerId] : []),
+			...(rows ?? []).map((r) => r.id)
+		])
+		if (speakerId != null) {
+			const card = cards.get(speakerId)
+			const read =
+				scope.sessionId == null || !card
+					? card
+					: (await cardsAsSeatsRead(db, scope.sessionId, [card]))[0]
+			const shown = read?.name ?? ""
 			if (shown) out.speakerName = shown
 		}
-		if (scope.sessionId != null) {
-			const rows = await db
-				.select({
-					castMemberId: schema.sessionCharacters.castMemberId,
-					id: schema.characters.id
-				})
-				.from(schema.sessionCharacters)
-				.innerJoin(
-					schema.characters,
-					eq(
-						schema.sessionCharacters.characterId,
-						schema.characters.id
-					)
-				)
-				.where(eq(schema.sessionCharacters.sessionId, scope.sessionId))
-			const cards = await cardsNow(
-				db,
-				rows.map((r) => r.id)
-			)
+		if (scope.sessionId != null && rows && !seatReadFailed) {
 			const seats = await seatCardsAsRead(
 				db,
 				scope.sessionId,

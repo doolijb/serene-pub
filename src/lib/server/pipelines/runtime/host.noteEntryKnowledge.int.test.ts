@@ -58,7 +58,7 @@ afterAll(async () => {
 type Kind = "full" | "review" | "member" | "reference"
 
 /** A lorebook with Mira (seated) and Ola, a place, and a session reading it. */
-async function world(kind: Kind) {
+async function world(kind: Kind, timeline = true) {
 	const suffix = `${++n}`
 	const { createTestUser } = await import("$lib/server/utils/testDb")
 	const owner = await createTestUser(db, `nek-${suffix}`)
@@ -67,7 +67,7 @@ async function world(kind: Kind) {
 		.insert(schema.userSettings)
 		.values({ userId: owner.id, loreWriteMode: kind === "review" ? "review" : "full" })
 	if (kind === "member") await db.insert(schema.userSettings).values({ userId: who.id, loreWriteMode: "full" })
-	const [book] = await db.insert(schema.lorebooks).values({ userId: owner.id, name: `World ${suffix}` }).returning()
+	const [book] = await db.insert(schema.lorebooks).values({ userId: owner.id, name: `World ${suffix}`, timelineEnabled: timeline }).returning()
 	// Under Full the session's first write forks its own line (a play tie is ended only on it).
 	const [fork] =
 		kind === "full"
@@ -94,7 +94,8 @@ async function world(kind: Kind) {
 			isGroup: true,
 			name: `Run ${suffix}`,
 			lorebookId: book!.id,
-			...(fork ? { lorebookBranchId: fork.id, lineOnFirstWrite: true } : {}),
+			// A dated clock, so the session's first write can fork its own line on a timeline book.
+			...(fork ? { lorebookBranchId: fork.id, lineOnFirstWrite: true, ...(timeline ? { storyClockYear: 9 } : {}) } : {}),
 			...(kind === "reference" ? { genreId: REFERENCE_GENRE } : {})
 		} as never)
 		.returning()
@@ -193,7 +194,7 @@ describe("note-entry-knowledge · where it lands", () => {
 	})
 
 	it("1b · no dated row and no clock (undatable): the tie hangs on nothing", async () => {
-		const w = await world("full")
+		const w = await world("full", false)
 		await w.message()
 		const out = await w.told("r1b")
 		expect(out).toMatchObject({ route: "book", lorebookId: w.book.id, written: true })

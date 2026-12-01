@@ -45,9 +45,10 @@ import type {
 	EntryRoles,
 	StoryCalendar,
 	StoryDateDelta,
-	StoryDateValue
+	StoryDateValue,
+	StoryLeapRule
 } from "@serene-pub/sdk"
-import { FORBIDDEN_TEMPLATE_NAMES } from "@serene-pub/sdk"
+import { FORBIDDEN_TEMPLATE_NAMES, storyLeapLevels } from "@serene-pub/sdk"
 import {
 	CORE_TEMPLATE_ENGINE,
 	renderTemplate,
@@ -270,6 +271,27 @@ const deltaNowOf = (storyTime: unknown): StoryClock | null => {
 	return now && now.from !== "history" ? now : null
 }
 
+/** The calendar as the layout sees it: a leap rule also lists its exceptions as `furtherLevels`. */
+const withLeapLevels = (
+	calendar: StoryCalendar | null
+):
+	| (Omit<StoryCalendar, "leap"> & {
+			leap: StoryLeapRule & { furtherLevels: { every: number; addsLeapDay: boolean }[] }
+	  })
+	| StoryCalendar
+	| undefined =>
+	calendar?.leap
+		? {
+				...calendar,
+				leap: {
+					...calendar.leap,
+					furtherLevels: storyLeapLevels(calendar.leap)
+						.slice(1)
+						.map((every, i) => ({ every, addsLeapDay: i % 2 === 1 }))
+				}
+			}
+		: (calendar ?? undefined)
+
 const calendarOf = (storyTime: unknown): StoryCalendar | null =>
 	(storyTime as StoryTimeReading | undefined)?.calendar ?? null
 
@@ -334,7 +356,9 @@ const partOf = (a: Allocation, field: string): number =>
 /**
  * The story's present as a `StoryDateValue` (`core:var/current-date@1`): the
  * session's story now when the book gives one — with its hour and minute when
- * it has them — else the most recent allocated history entry's date.
+ * it has them — else the most recent allocated history entry's date, unless
+ * the lore read swapped in a speaker's Memory for this run (a history
+ * allocation carries `asRemembered`): then there is no date.
  *
  * A value, never a finished string: the names carry the calendar's spelling
  * and the variable's layout decides the separator, the order and the padding.
@@ -369,6 +393,9 @@ function currentDateOf(
 			},
 			calendar
 		)
+	// A speaker's Memory read some of these days at another line and moment
+	// (`asRemembered`): they are never the session's present.
+	if (allocations.some((a) => a.meta?.asRemembered === true)) return undefined
 	const order = roles?.order
 	const newest = order ? sortByOrder(allocations, order)[0] : allocations[0]
 	if (!newest?.meta) return undefined
@@ -383,7 +410,9 @@ function currentDateOf(
  * Which parts those are is the type's `order` role — history's year, month and
  * day today. An allocation travels in the receipt and along every downstream edge,
  * and "carry it all just in case" is how a lore row's private fields end up in
- * a debug panel, so this stays the declared order keys and only them.
+ * a debug panel, so this stays the declared order keys and only them — and
+ * `asRemembered: true` when the row was read at a speaker's Memory (absent
+ * otherwise).
  *
  * `undefined` when the leading key is absent, which is what the shape this
  * replaces tested (`payload.year`): a row of an ordered type with no order
@@ -398,7 +427,10 @@ function orderMeta(
 	if (!order?.length) return undefined
 	const lead = payload[order[0].field]
 	if (lead === undefined || lead === null) return undefined
-	return Object.fromEntries(order.map((k) => [k.field, payload[k.field]]))
+	return {
+		...Object.fromEntries(order.map((k) => [k.field, payload[k.field]])),
+		...(payload.asRemembered === true ? { asRemembered: true } : {})
+	}
 }
 
 /**
@@ -816,7 +848,7 @@ export async function render(input: RenderInput): Promise<RenderedContext> {
 	// The book's calendar as a value; a free-form book has none, so it renders nothing.
 	const storyCalendarLaidOut = await layout(
 		"storyCalendar",
-		calendarOf(storyTime) ?? undefined
+		withLeapLevels(calendarOf(storyTime))
 	)
 
 	refuseBandCollisions(declared, input.prompts, input.templateContext)

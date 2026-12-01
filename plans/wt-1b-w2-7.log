@@ -1,0 +1,246 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-GVxaBo/data/serene-pub.db
+
+ ❯ |int| src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts (18 tests | 8 failed) 3132ms
+     × a card-less seat's turn (firsthandFor null, member in the scope) is filtered, not read whole 158ms
+     × not invoked: every scene, and no receipt line 107ms
+     × a narrator turn reads everything and says so 108ms
+     × a summary is left out for a member that never spoke, kept for one that spoke; the note 109ms
+     × not invoked: byte-identical output, and no firsthand receipt line 225ms
+     × left out: a missed scene, and a mixed entry; kept: attended, and none of this session's 216ms
+     × one entry left out: the singular receipt 163ms
+     × a narrator turn reads everything: exclusions unchanged, and says so 208ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts > core:query/session-history@1 with firsthandFor > a card-less seat's turn (firsthandFor null, member in the scope) is filtered, not read whole
+AssertionError: expected [ [ 'info', …(1) ], [ 'info', …(1) ] ] to deeply equal [ [ 'info', …(1) ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      "info",
+      "3 scene summaries left out: Wren was not there",
+    ],
++   [
++     "info",
++     "No scene summaries left out: Wren is in the cast of every one",
++   ],
+  ]
+
+ ❯ src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts:296:28
+    294|   })
+    295|   expect(e.scenes).toEqual([])
+    296|   expect(e.log.mock.calls).toEqual([["info", `3 scene summaries left o…
+       |                            ^
+    297|  })
+    298|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts > core:query/earlier-scenes@1 with firsthandFor > not invoked: every scene, and no receipt line
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      "info",
+      "Reads everything: not one cast member's turn",
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts:349:21
+    347|   expect(r.scenes.map((s) => s.sceneId)).toEqual([w.scenes.A, w.scenes…
+    348|   expect(r.value.main.maxTokens).toBe(150)
+    349|   expect(r.log).not.toHaveBeenCalled()
+       |                     ^
+    350|  })
+    351|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts > core:query/earlier-scenes@1 with firsthandFor > a narrator turn reads everything and says so
+AssertionError: expected [ [ 'info', …(1) ], [ 'info', …(1) ] ] to deeply equal [ [ 'info', …(1) ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      "info",
+      "Reads everything: not one cast member's turn",
+    ],
++   [
++     "info",
++     "Reads everything: not one cast member's turn",
++   ],
+  ]
+
+ ❯ src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts:357:29
+    355|    const r = await earlier(w, { firsthandFor })
+    356|    expect(r.scenes.length).toBe(3)
+    357|    expect(r.log.mock.calls).toEqual([["info", "Reads everything: not o…
+       |                             ^
+    358|   }
+    359|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts > core:query/earlier-scenes@1 with firsthandFor > a summary is left out for a member that never spoke, kept for one that spoke; the note
+AssertionError: expected [ [ 'info', …(1) ], [ 'info', …(1) ] ] to deeply equal [ [ 'info', …(1) ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      "info",
+      "2 scene summaries left out: Verity was not there",
+    ],
++   [
++     "info",
++     "Reads everything: not one cast member's turn",
++   ],
+  ]
+
+ ❯ src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts:366:28
+    364|   expect(v.scenes.map((s) => s.sceneId)).toEqual([w.scenes.A])
+    365|   expect(v.value.main.maxTokens).toBe(150)
+    366|   expect(v.log.mock.calls).toEqual([["info", "2 scene summaries left o…
+       |                            ^
+    367|   const c = await earlier(w, { firsthandFor: w.cards.Cole!.id })
+    368|   expect(c.scenes.map((s) => s.sceneId)).toEqual([w.scenes.B])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts > core:query/history-entries@1 with firsthandFor > not invoked: byte-identical output, and no firsthand receipt line
+AssertionError: expected [ [ 'info', …(1) ], [ 'info', …(1) ] ] to deeply equal [ [ 'info', …(1) ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      "info",
+      "Reads everything: not one cast member's turn",
+    ],
++   [
++     "info",
++     "Reads everything: not one cast member's turn",
++   ],
+  ]
+
+ ❯ src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts:448:28
+    446|   // No firsthand receipt; only the lore read's own knowledge note (th…
+    447|   // run speaks as nobody, so it reads everything).
+    448|   expect(a.log.mock.calls).toEqual([["info", "Reads everything: not on…
+       |                            ^
+    449|  })
+    450|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts > core:query/history-entries@1 with firsthandFor > left out: a missed scene, and a mixed entry; kept: attended, and none of this session's
+AssertionError: expected [ [ 'info', …(1) ], …(2) ] to deeply equal [ [ 'info', …(1) ], [ 'info', …(1) ] ]
+
+- Expected
++ Received
+
+@@ -5,6 +5,10 @@
+    ],
+    [
+      "info",
+      "2 history entries left out: Verity was not there for all of their scenes",
+    ],
++   [
++     "info",
++     "Reads everything: not one cast member's turn",
++   ],
+  ]
+
+ ❯ src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts:468:28
+    466|   expect(r.value.skipped).toEqual(plain.value.skipped)
+    467|   // The lore read's knowledge note first, then the firsthand receipt.
+    468|   expect(r.log.mock.calls).toEqual([
+       |                            ^
+    469|    ["info", "Reads everything: not one cast member's turn"],
+    470|    ["info", "2 history entries left out: Verity was not there for all …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts > core:query/history-entries@1 with firsthandFor > one entry left out: the singular receipt
+AssertionError: expected [ [ 'info', …(1) ], …(2) ] to deeply equal [ [ 'info', …(1) ], [ 'info', …(1) ] ]
+
+- Expected
++ Received
+
+@@ -5,6 +5,10 @@
+    ],
+    [
+      "info",
+      "1 history entry left out: Bram was not there for all of its scenes",
+    ],
++   [
++     "info",
++     "Reads everything: not one cast member's turn",
++   ],
+  ]
+
+ ❯ src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts:478:28
+    476|   await entriesOf(w)
+    477|   const r = await historyEntries(w, { firsthandFor: w.cards.Bram!.id })
+    478|   expect(r.log.mock.calls).toEqual([
+       |                            ^
+    479|    ["info", "Reads everything: not one cast member's turn"],
+    480|    ["info", "1 history entry left out: Bram was not there for all of i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts > core:query/history-entries@1 with firsthandFor > a narrator turn reads everything: exclusions unchanged, and says so
+AssertionError: expected [ [ 'info', …(1) ], …(2) ] to deeply equal [ [ 'info', …(1) ], [ 'info', …(1) ] ]
+
+- Expected
++ Received
+
+@@ -5,6 +5,10 @@
+    ],
+    [
+      "info",
+      "Reads everything: not one cast member's turn",
+    ],
++   [
++     "info",
++     "Reads everything: not one cast member's turn",
++   ],
+  ]
+
+ ❯ src/lib/server/pipelines/runtime/bindings.firsthand.int.test.ts:493:28
+    491|   // The lore read's knowledge note, then the firsthand receipt: the
+    492|   // same sentence from two readers.
+    493|   expect(r.log.mock.calls).toEqual([
+       |                            ^
+    494|    ["info", "Reads everything: not one cast member's turn"],
+    495|    ["info", "Reads everything: not one cast member's turn"]
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  8 failed | 51 passed (59)
+   Start at  04:04:27
+   Duration  17.44s (transform 8.02s, setup 47ms, import 14.06s, tests 22.32s, environment 1ms)
+

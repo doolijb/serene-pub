@@ -1,0 +1,78 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/lorebooks.duplicate.int.test.ts > lorebooks:duplicate — exact copy (PGlite integration) > the copy equals the original modulo ids
+Using PGlite database at: /tmp/serene-pub-lb-duplicate-int-test-cPzGYK/data/serene-pub.db
+
+ ❯ |int| src/lib/server/sockets/lorebooks.duplicate.int.test.ts (13 tests | 1 failed) 1814ms
+     × the copy equals the original modulo ids 507ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.duplicate.int.test.ts > lorebooks:duplicate — exact copy (PGlite integration) > the copy equals the original modulo ids
+AssertionError: expected { book: { …(22) }, …(13) } to deeply equal { book: { …(22) }, …(13) }
+
+- Expected
++ Received
+
+@@ -99,11 +99,11 @@
+        ],
+        "alternateGreetings": [],
+        "binding": "{{char:2}}",
+        "castMemberLock": false,
+        "characterId": 2,
+-       "createdBy": null,
++       "createdBy": 2,
+        "description": null,
+        "embedTextHash": "fd88a2b93cf8a0a5",
+        "embedding": null,
+        "embeddingModel": null,
+        "embeddingSourceHash": null,
+@@ -132,11 +132,11 @@
+        "aliases": [],
+        "alternateGreetings": [],
+        "binding": "{{char:1}}",
+        "castMemberLock": false,
+        "characterId": null,
+-       "createdBy": null,
++       "createdBy": 2,
+        "description": null,
+        "embedTextHash": "7cc943b2ded12c38",
+        "embedding": null,
+        "embeddingModel": null,
+        "embeddingSourceHash": null,
+@@ -165,11 +165,11 @@
+        "aliases": [],
+        "alternateGreetings": [],
+        "binding": "{{char:3}}",
+        "castMemberLock": false,
+        "characterId": null,
+-       "createdBy": null,
++       "createdBy": 2,
+        "description": null,
+        "embedTextHash": "c6399f3be8427d29",
+        "embedding": null,
+        "embeddingModel": null,
+        "embeddingSourceHash": null,
+
+ ❯ src/lib/server/sockets/lorebooks.duplicate.int.test.ts:781:44
+    779|   expect(before.castAmendments.length).toBe(1)
+    780|   expect(after.castAmendments).toEqual([])
+    781|   expect({ ...after, castAmendments: [] }).toEqual({
+       |                                            ^
+    782|    ...before,
+    783|    castAmendments: []
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 13 passed (14)
+      Tests  1 failed | 112 passed (113)
+   Start at  18:42:22
+   Duration  10.78s (transform 3.73s, setup 94ms, import 9.65s, tests 20.00s, environment 3ms)
+

@@ -1,0 +1,76 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stderr | src/lib/server/sockets/sessions.debugMeta.int.test.ts > sessionMessages:update: the editor's own reply > a guest who edits is sent the row with debugMeta null
+Error updating session message: PipelineUnavailableError: no published version of 'core:spec/builtin-edit'. Core publishes its own at startup, so this usually means the definition registry refused to sync — check the server log for a pipeline bootstrap warning.
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:693:9)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:607:10)
+    at runActionSpec (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/builtins.ts:131:19)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.messages.ts:642:20)
+    at edit (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.debugMeta.int.test.ts:207:11)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.debugMeta.int.test.ts:217:16
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | src/lib/server/sockets/sessions.debugMeta.int.test.ts > sessionMessages:update: the editor's own reply > the owner who edits is sent the prompt
+Error updating session message: PipelineUnavailableError: no published version of 'core:spec/builtin-edit'. Core publishes its own at startup, so this usually means the definition registry refused to sync — check the server log for a pipeline bootstrap warning.
+    at runSpecOnce (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:693:9)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at runSpecRooted (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/runTurn.ts:607:10)
+    at runActionSpec (/home/jody/github/serene-pub/src/lib/server/pipelines/runtime/builtins.ts:131:19)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.messages.ts:642:20)
+    at edit (/home/jody/github/serene-pub/src/lib/server/sockets/sessions.debugMeta.int.test.ts:207:11)
+    at /home/jody/github/serene-pub/src/lib/server/sockets/sessions.debugMeta.int.test.ts:230:16
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ❯ |int| src/lib/server/sockets/sessions.debugMeta.int.test.ts (20 tests | 2 failed) 6595ms
+     × a guest who edits is sent the row with debugMeta null 283ms
+     × the owner who edits is sent the prompt 25ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.debugMeta.int.test.ts > sessionMessages:update: the editor's own reply > a guest who edits is sent the row with debugMeta null
+Error: no published version of 'core:spec/builtin-edit'. Core publishes its own at startup, so this usually means the definition registry refused to sync — check the server log for a pipeline bootstrap warning.
+ ❯ runSpecOnce src/lib/server/pipelines/runtime/runTurn.ts:693:9
+    691|  const loaded = await loadPublished(request.db, specId)
+    692|  if (!loaded)
+    693|   throw new PipelineUnavailableError(
+       |         ^
+    694|    `no published version of '${specId}'. Core publishes its own at sta…
+    695|     `this usually means the definition registry refused to sync — chec…
+ ❯ runSpecRooted src/lib/server/pipelines/runtime/runTurn.ts:607:10
+ ❯ runActionSpec src/lib/server/pipelines/runtime/builtins.ts:131:19
+ ❯ Object.handler src/lib/server/sockets/sessions.messages.ts:642:20
+ ❯ edit src/lib/server/sockets/sessions.debugMeta.int.test.ts:207:11
+ ❯ src/lib/server/sockets/sessions.debugMeta.int.test.ts:217:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.debugMeta.int.test.ts > sessionMessages:update: the editor's own reply > the owner who edits is sent the prompt
+Error: no published version of 'core:spec/builtin-edit'. Core publishes its own at startup, so this usually means the definition registry refused to sync — check the server log for a pipeline bootstrap warning.
+ ❯ runSpecOnce src/lib/server/pipelines/runtime/runTurn.ts:693:9
+    691|  const loaded = await loadPublished(request.db, specId)
+    692|  if (!loaded)
+    693|   throw new PipelineUnavailableError(
+       |         ^
+    694|    `no published version of '${specId}'. Core publishes its own at sta…
+    695|     `this usually means the definition registry refused to sync — chec…
+ ❯ runSpecRooted src/lib/server/pipelines/runtime/runTurn.ts:607:10
+ ❯ runActionSpec src/lib/server/pipelines/runtime/builtins.ts:131:19
+ ❯ Object.handler src/lib/server/sockets/sessions.messages.ts:642:20
+ ❯ edit src/lib/server/sockets/sessions.debugMeta.int.test.ts:207:11
+ ❯ src/lib/server/sockets/sessions.debugMeta.int.test.ts:230:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 24 passed (26)
+   Start at  23:36:11
+   Duration  7.19s (transform 6.48s, setup 24ms, import 796ms, tests 13.28s, environment 0ms)
+

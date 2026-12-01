@@ -43,6 +43,55 @@ describe("the strip's state off the session", () => {
 		expect(rewindStateOf({ rewind: { ahead: 0, back: null, forward: null, step: "week" } })?.step).toBeUndefined()
 	})
 
+	test("a further story channel: round-trips, and Back reads that lane's state and rows; Regenerate stays on main", () => {
+		const takes = { count: 1, names: ["Ana"], throughId: 4 }
+		const session = {
+			rewind: {
+				ahead: 0,
+				back: null,
+				forward: null,
+				regenerate: null,
+				channels: { side: { back: REWIND_REFUSALS.nothing, backTakes: takes }, junk: 5 }
+			}
+		}
+		expect(rewindStateOf(session)?.channels).toEqual({ side: { back: REWIND_REFUSALS.nothing, backTakes: takes } })
+		expect(rewindStateOf({ rewind: { ahead: 0, back: null, forward: null, channels: {} } })).not.toHaveProperty("channels")
+		const rows = [
+			{ id: 1, role: "user", channel: "main" },
+			{ id: 2, role: "user", channel: "side" },
+			{ id: 3, role: "assistant", channel: "side" },
+			{ id: 4, role: "assistant", channel: "main" }
+		]
+		const side = rewindStateWith(session, rows, "side")
+		// A person's line on side lifts "nothing"; its served count rides along while no side row is newer.
+		expect(side?.back).toBeNull()
+		expect(side?.backTakes).toEqual(takes)
+		expect(side).not.toHaveProperty("channels")
+		// A newer main row never stales side's count; a newer side row does.
+		const served = {
+			rewind: { ahead: 0, back: null, forward: null, channels: { side: { back: null, backTakes: takes } } }
+		}
+		expect(rewindStateWith(served, [{ id: 9, role: "assistant", channel: "main" }], "side")?.backTakes).toEqual(takes)
+		expect(rewindStateWith(served, [{ id: 9, role: "assistant", channel: "side" }], "side")?.backTakes).toBeUndefined()
+		// Regenerate is main's: its newest row is a reply here, so it stays as served.
+		expect(rewindStateWith(served, [{ id: 1, role: "assistant", channel: "main" }, { id: 2, role: "user", channel: "side" }], "side")?.regenerate).toBeNull()
+	})
+
+	test("without a channel, with main, with main:1 or with an unlisted channel the result is today's, byte for byte", () => {
+		const session = {
+			settledLine: 3,
+			rewind: { ahead: 1, back: REWIND_REFUSALS.nothing, forward: null, regenerate: null, step: "turn", backTakes: { count: 1, names: [], throughId: 2 } }
+		}
+		const rows = [
+			{ id: 1, role: "user", channel: "main" },
+			{ id: 2, role: "assistant", channel: "main" },
+			{ id: 5, role: "user", channel: "notes" }
+		]
+		const today = JSON.stringify(rewindStateWith(session, rows))
+		for (const channel of ["main", "main:1", "notes", undefined])
+			expect(JSON.stringify(rewindStateWith(session, rows, channel))).toBe(today)
+	})
+
 	test("the refusal module quotes the SDK's two strip reasons", () => {
 		expect(REWIND_REFUSALS.notOwner).toBe(REWIND_STRIP_REASONS.notOwner)
 		expect(REWIND_REFUSALS.busy).toBe(REWIND_STRIP_REASONS.generating)

@@ -442,6 +442,8 @@ export const sessionsCreateHandler: Handler<
 			// Not a column: the session's rebinds of swappable nodes (R40),
 			// written once the row exists (below).
 			swaps: requestedSwaps,
+			// Not written by the spread: checked and written once the row exists (below).
+			turnOrderOption: requestedTurnOrderOption,
 			// Where the session reads its book is the server's to start
 			// (ruling 15, story-time P3): the book's most recently used line,
 			// no clock of its own (it follows that line's present) — or what
@@ -460,6 +462,7 @@ export const sessionsCreateHandler: Handler<
 			speakerStrategy?: string
 			samplingConfigId?: number | null
 			swaps?: unknown
+			turnOrderOption?: unknown
 		}
 		// 🚧 `lineOnFirstWrite` (branch off at a point): only a start on a book of
 		// the asker's own, read directly. The owner is read here, before the transaction.
@@ -734,7 +737,7 @@ export const sessionsCreateHandler: Handler<
 			if (!followed?.archivedAt) {
 				const { closeOutSession } = await import("./sessionArchive")
 				const { CLOSE_OUT_REFUSALS } = await import("$lib/shared/sessions/archive")
-				const closed = await closeOutSession({ sessionId: params.from!, userId, emitToUser })
+				const closed = await closeOutSession({ sessionId: params.from!, userId, emitToUser, isAdmin: !!socket.user!.isAdmin })
 				if ("refused" in closed && closed.refused !== CLOSE_OUT_REFUSALS.nothing)
 					return refuse(closed.refused)
 			}
@@ -1120,6 +1123,10 @@ export const sessionsCreateHandler: Handler<
 		 * create.
 		 */
 		const refusedSwaps: NonNullable<Sockets.Sessions.Create.Response["refusedSwaps"]> = []
+		// ⏳ The turn order option a turn-order swap means (tc-1c removes the swap shape).
+		let swappedTurnOrderOption: string | null = null
+		// A swap to Manual starts the session on the default option with Auto-advance off.
+		let swappedManual = false
 		{
 			// One entry per node, and a bound (M2 review): each entry costs a
 			// handful of queries, and a create is not a place to run
@@ -1130,7 +1137,30 @@ export const sessionsCreateHandler: Handler<
 					(s) => [`${s.spec}#${s.node}`, s] as const
 				)
 			)
-			const seeded = [...byNode.values()].slice(0, MAX_SEEDED_SWAPS)
+			// A swap of the session genre's turn-order strategy node is mapped to
+			// a turn order option (nothing for the default or Manual), never
+			// written as a rebind: it is not attempted, so never refused.
+			const { turnOrderChoicesOf, turnOrderOfOldShape, OLD_STRATEGY_NODES } = await import(
+				"$lib/server/sessions/turnControlsMapping"
+			)
+			const handle = await turnOrderChoicesOf(newSession.genreId ?? "")
+			const rest: Array<(typeof byNode extends Map<string, infer V> ? V : never)> = []
+			for (const swap of byNode.values()) {
+				if (handle && swap.spec === handle.spec && (OLD_STRATEGY_NODES as readonly string[]).includes(swap.node)) {
+					const { CORE_EVENTS, eventIdOf, registrationKeyOf } = await import("@serene-pub/sdk")
+					const asked = eventIdOf(CORE_EVENTS.turnOrderAsked)
+					const mapped = turnOrderOfOldShape(
+						{ rebind: swap.definition },
+						handle.options.map((o) => ({
+							key: registrationKeyOf({ family: "event", event: asked }, o.spec),
+							strategy: o.strategy
+						}))
+					)
+					swappedTurnOrderOption = mapped.option
+					swappedManual = mapped.manual
+				} else rest.push(swap)
+			}
+			const seeded = rest.slice(0, MAX_SEEDED_SWAPS)
 			if (seeded.length) {
 				const { setSessionNodeRebind } = await import(
 					"$lib/server/pipelines/entities/bindings"
@@ -1156,6 +1186,28 @@ export const sessionsCreateHandler: Handler<
 					}
 				}
 			}
+		}
+		// The turn order option the form asked for, checked against the
+		// session's registrations; a refusal leaves the column null (the default).
+		// A swap's mapped option is written only when the form sent none of its own.
+		const turnOrderOptionToWrite =
+			typeof requestedTurnOrderOption === "string" && requestedTurnOrderOption !== ""
+				? requestedTurnOrderOption
+				: swappedTurnOrderOption
+		if (turnOrderOptionToWrite) {
+			const { setTurnOrderOption } = await import("$lib/server/sessions/settings")
+			const { error } = await setTurnOrderOption(db, newSession.id, turnOrderOptionToWrite)
+			if (error)
+				console.warn(
+					`[sessions:create] turn order option not applied to session ${newSession.id}: ${error}`
+				)
+		}
+		if (swappedManual) {
+			// Manual is Auto-advance off: nothing replies until the person continues or picks who speaks.
+			const { writeGenreFields } = await import("$lib/server/sessions/settingsWrite")
+			await db.transaction(async (tx) => {
+				await writeGenreFields(tx as unknown as Db, newSession.id, (cur) => ({ ...cur, autoAdvance: false }))
+			})
 		}
 		// The cast arrives with the session (ruling 2026-09-12). Before the
 		// create pipeline runs, not after: its nodes may already write lore

@@ -10,3 +10,14 @@
 export function primerRowEditRefusal(pluginName: string | null): string {
 	return `This lorebook comes with ${pluginName === null ? "the pub" : pluginName}: make your own copy to change it.`
 }
+
+/**
+ * The sentence a person is told when they try to change a **provided card**
+ * (a character card carrying its own genuine provided mark, owner present).
+ * `null` is core ("the pub"); a plugin's card names the plugin. The card
+ * doors say it; a cast member of a provided lorebook keeps
+ * `PROVIDED_BOOK_CAST_REFUSAL` where it already answers.
+ */
+export function providedCardEditRefusal(pluginName: string | null): string {
+	return `This character comes with ${pluginName === null ? "the pub" : pluginName}: make your own copy to change it.`
+}

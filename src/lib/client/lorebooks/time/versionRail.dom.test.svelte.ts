@@ -356,7 +356,7 @@ describe("the rail", () => {
 describe("the head", () => {
 	test("an inherited version is read-only with Open on line", async () => {
 		const d = await draw(ROWS, { selectedKey: "row:1" })
-		expect(head()).toContain("main's version from Year 3")
+		expect(head()).toContain("The version of main from Year 3")
 		expect(head()).not.toContain("Change its date")
 		expect(head()).not.toContain("Delete this version")
 		const open = buttons("Open on main").find((b) =>

@@ -47,6 +47,11 @@ const (
 	PhaseHealth     = "health"
 	PhaseCommitted  = "committed"
 	PhaseRolledBack = "rolled-back"
+	// PhaseRollingBack: a roll back is begun and not finished. Written before
+	// its first move; its resume finishes both moves and never starts the new
+	// version. A launcher that does not know it deletes the journal and, with
+	// APPLY already gone, applies nothing (see rollback).
+	PhaseRollingBack = "rolling-back"
 )
 
 // Journal is SWAP.json, the launcher's own record of an apply in progress.
@@ -57,7 +62,8 @@ type Journal struct {
 	At     string `json:"at"`
 }
 
-// Terminal reports whether the journal records a finished apply.
+// Terminal reports whether the journal records a finished apply (rolling-back
+// is not finished).
 func (j Journal) Terminal() bool { return j.Phase == PhaseCommitted || j.Phase == PhaseRolledBack }
 
 func readJSON(path string, v any) error {

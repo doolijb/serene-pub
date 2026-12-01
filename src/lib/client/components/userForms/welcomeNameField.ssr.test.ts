@@ -13,9 +13,9 @@ vi.mock("$app/environment", () => ({ dev: false, building: false }))
 import WelcomeNameField from "./WelcomeNameField.svelte"
 import { saveWelcomeName } from "./welcomeName"
 
-function renderField(user: { displayName: string | null } | null) {
+function renderField(user: { displayName: string | null } | null, value = "") {
 	return render(WelcomeNameField, {
-		props: { value: "" },
+		props: { value },
 		context: new Map<string, unknown>([
 			[
 				"userCtx",
@@ -54,6 +54,28 @@ describe("the welcome name field", () => {
 		expect(renderField({ displayName: null })).toContain(
 			"This is the name the characters will see, and the name of the character you play."
 		)
+	})
+
+	test("the label is the field-label size, like the Language label", () => {
+		expect(renderField({ displayName: null })).toMatch(
+			/<label[^>]*class="text-xs font-semibold"/
+		)
+	})
+
+	test("an empty field says what empty means: the username and “You”", () => {
+		const html = renderField({ displayName: null })
+		expect(html).toContain(
+			"You can leave it empty: this pub then calls you “admin”, and the character you play starts as “You”."
+		)
+		expect(html).toContain(
+			'aria-describedby="wizard-display-name-note wizard-display-name-empty"'
+		)
+	})
+
+	test("a filled field does not say it", () => {
+		const html = renderField({ displayName: null }, "Morgan")
+		expect(html).not.toContain("You can leave it empty")
+		expect(html).toContain('aria-describedby="wizard-display-name-note"')
 	})
 })
 

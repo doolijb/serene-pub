@@ -1,0 +1,34 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/pipelines/runtime/host.sessionCastMemo.int.test.ts (9 tests | 1 failed) 3369ms
+     × a read is as the database holds it after every kind of write 78ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.sessionCastMemo.int.test.ts > session_cast per-run memo > a read is as the database holds it after every kind of write
+Error: advance: This story has no date yet, so its clock can't move. Set the story clock in the lorebook's Book settings first.
+ ❯ Object.commit src/lib/server/pipelines/runtime/host.ts:5345:14
+    5343|       // malformed step is the spec's mistake and still halts.
+    5344|       if (onRefusal !== "skip" || (!target && clockStepRefusal(step) !…
+    5345|        throw new HostScopeError(`${node.key}: ${e.message}`)
+       |              ^
+    5346|       const skipped = await clockSkipReason(db, sessionId, e.message)
+    5347|       // 🚧 A refused `to` under 'skip' moves nothing and leaves no
+ ❯ Object.host.commit src/lib/server/pipelines/runtime/host.ts:7644:11
+ ❯ check src/lib/server/pipelines/runtime/host.sessionCastMemo.int.test.ts:353:4
+ ❯ src/lib/server/pipelines/runtime/host.sessionCastMemo.int.test.ts:363:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 12 passed (13)
+   Start at  06:01:19
+   Duration  9.37s (transform 3.20s, setup 26ms, import 2.00s, tests 12.25s, environment 0ms)
+

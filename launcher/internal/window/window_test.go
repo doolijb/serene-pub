@@ -95,3 +95,48 @@ func TestCloseAllAndCrashesAreNotUserCloses(t *testing.T) {
 	case <-time.After(50 * time.Millisecond):
 	}
 }
+
+// A helper spawned less than the quick-fail wait ago is already known to Count
+// and CloseAll (roll back right after an update start must close it).
+func TestFreshHelperIsClosableBeforeQuickFailWaitEnds(t *testing.T) {
+	h := &fakeHelper{done: make(chan struct{})}
+	m, opened, _ := mgr(func(string, ...string) (Helper, error) { return h, nil })
+	m.Wait = 400 * time.Millisecond
+	res := make(chan bool, 1)
+	go func() { res <- m.Window("u") }()
+	deadline := time.Now().Add(time.Second)
+	for m.Count() != 1 {
+		if time.Now().After(deadline) {
+			t.Fatal("spawned helper not counted")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	m.CloseAll()
+	if !h.killed || m.Count() != 0 {
+		t.Fatal("fresh helper not closed")
+	}
+	if !<-res || len(*opened) != 0 {
+		t.Fatalf("a helper ended by CloseAll must not fall back to the browser: %v", *opened)
+	}
+}
+
+// No double bookkeeping: after the wait the helper is counted once, and the
+// quick-fail exit removes it.
+func TestQuickFailRemovesHelperAndCountsOnce(t *testing.T) {
+	m, _, _ := mgr(func(string, ...string) (Helper, error) {
+		h := &fakeHelper{done: make(chan struct{}), code: 2}
+		close(h.done)
+		return h, nil
+	})
+	m.Window("u")
+	time.Sleep(20 * time.Millisecond)
+	if m.Count() != 0 {
+		t.Fatal("failed helper still counted")
+	}
+	h := &fakeHelper{done: make(chan struct{})}
+	m.Spawn = func(string, ...string) (Helper, error) { return h, nil }
+	m.Window("u")
+	if m.Count() != 1 {
+		t.Fatalf("count %d", m.Count())
+	}
+}

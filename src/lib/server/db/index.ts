@@ -1,4 +1,5 @@
 import * as schema from "./schema"
+import { holdSuspectTables, joinTableNames } from "./tableCheckNotice"
 import { eq } from "drizzle-orm"
 import { migrate } from "drizzle-orm/pglite/migrator"
 import * as dbConfig from "./drizzle.config"
@@ -8,20 +9,62 @@ import fs from "fs"
 import crypto from "crypto"
 import { building, dev } from "$app/environment"
 import { drizzle } from "drizzle-orm/pglite"
+import { PGlite } from "@electric-sql/pglite"
+import {
+	engine18CreateOptions,
+	engine18OpenOptions
+} from "./engineConversion/engines"
 import {
 	checkDatabaseLock,
 	createLockHeartbeat,
+	DEFAULT_LOCK_LENGTH,
 	describeLockHolder,
 	readMetaFile,
 	writeMetaFile
 } from "./lock.js"
 import type { DbLock, LockState } from "./lock.js"
 import { closeBootPass, openBootPass } from "./devBootPass"
+import {
+	beginStartupProgress,
+	endStartupProgress,
+	failStartupStep,
+	finishStartupStep,
+	listStartupStep,
+	markStartupFreshInstall,
+	startStartupStep
+} from "$lib/server/startup/progress"
 import { databaseQuiet, guardTransactions } from "./transactionGuard"
 import {
 	classifyDatabaseOpenFailure,
 	isDatabaseUnopenableError
 } from "./errors"
+import {
+	activeEngineConversion,
+	decideEngineAfterLock,
+	decideEngineLatch,
+	devEngineConversionAllowed,
+	EngineBootRefusal,
+	isEngineBootRefusal,
+	readEngineBootFacts,
+	recordedSuspectTables,
+	setActiveEngineConversion,
+	type EngineBootDecision,
+	type EngineBootFacts,
+	type EngineBootState,
+	type EngineConvertingState
+} from "./engineConversion/state"
+import {
+	CONVERSION_LOCK_LENGTH,
+	convertAtBoot,
+	planBootConversion,
+	recordInterruptedAttempt,
+	resumeSwap,
+	type BootConversionPaths,
+	type BootConversionPlan
+} from "./engineConversion/boot"
+import { clearEngineConversionFailure } from "./engineConversion/record"
+import { describeEngineBootState } from "./engineConversion/page"
+import { BACKUPS_DIR_NAME } from "./backup"
 import {
 	readShutdownMarker,
 	writeShutdownMarker,
@@ -38,6 +81,46 @@ interface MetaFile {
 
 // Move meta.json handling to the beginning
 const metaPath = dbConfig.dataDir + "/meta.json"
+
+/**
+ * Rows 0a and 0b of the engine decision, decided before anything below writes
+ * (owner rulings PG9: "Dev never converts by itself: in dev, an old-engine
+ * folder shows a page saying so, and converts only with an explicit switch";
+ * PG10: "Dev shows the latch page and does nothing, even with a half-finished
+ * conversion"). 0a is a conversion this process is already running (a Vite SSR
+ * re-evaluation); 0b is the dev latch. Either way meta.json is not created or
+ * repaired, the lock is not taken, the database is not opened and `db` is a
+ * stub. `dev` is a build-time constant, so production never latches.
+ */
+const engineLatch: EngineBootState | null =
+	!building && dev
+		? decideEngineLatch(
+				readEngineBootFacts({
+					dataDir: dbConfig.dataDir,
+					dbPath: dbConfig.dbPath,
+					metaPath
+				}),
+				{ dev, allowed: devEngineConversionAllowed() }
+			)
+		: null
+
+/**
+ * What the app serves instead of opening the database, or null for the
+ * ordinary path: set by the latch above or by the rows after the lock.
+ */
+let engineState: EngineBootState | null = engineLatch
+
+/** What a conversion this process is about to run needs: set by the "convert" row, consumed by `initialiseDatabase()`. */
+let pendingConversion: {
+	plan: BootConversionPlan
+	archiveMeta: Record<string, unknown>
+} | null = null
+
+/** The running conversion, so `closeDatabase()` waits for it before it stops the heartbeat. */
+let conversionRun: Promise<unknown> | null = null
+
+/** Set when this boot converted the database or finished a swap a crash interrupted; the one upgrade note is written from it. */
+let engineMoved: { keptAs: string; archive: string } | null = null
 
 /**
  * True when this process created meta.json, i.e. there was no prior Serene Pub
@@ -68,7 +151,7 @@ const isFreshInstall = !fs.existsSync(metaPath)
 let treatAsFreshInstall = isFreshInstall || !fs.existsSync(dbConfig.dbPath)
 
 // Ensure meta.json exists
-if (isFreshInstall) {
+if (isFreshInstall && !engineLatch) {
 	fs.writeFileSync(
 		metaPath,
 		JSON.stringify(
@@ -87,20 +170,23 @@ let meta: MetaFile
 try {
 	meta = JSON.parse(fs.readFileSync(metaPath, "utf-8"))
 	// Ensure cryptoSecretKey exists in existing meta.json
-	if (!meta.cryptoSecretKey) {
+	if (!meta.cryptoSecretKey && !engineLatch) {
 		meta.cryptoSecretKey = crypto.randomUUID()
 		fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
 	}
 } catch (error) {
-	console.warn(
-		`Warning: Invalid meta.json detected, recreating. Error: ${error}`
-	)
 	// Recreate meta.json if it's corrupted
 	meta = {
 		version: "0.0.0",
 		cryptoSecretKey: crypto.randomUUID()
 	}
-	fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
+	// A latched boot reads meta.json and writes nothing.
+	if (!engineLatch) {
+		console.warn(
+			`Warning: Invalid meta.json detected, recreating. Error: ${error}`
+		)
+		fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
+	}
 }
 
 // Database lock functions
@@ -258,6 +344,9 @@ async function acquireDatabaseLock(): Promise<void> {
  * Safe to call twice, and safe to call on a database that never opened.
  */
 export async function closeDatabase(): Promise<void> {
+	// A running conversion finishes (or fails) first: the heartbeat keeps its
+	// lock until then, and the converter owns the signal while it runs.
+	if (conversionRun) await conversionRun.catch(() => {})
 	lockHeartbeat.stop()
 	const client = (
 		db as unknown as { $client?: { close?: () => Promise<void> } }
@@ -317,6 +406,121 @@ process.on("exit", () => lockHeartbeat.stop())
 // never got to run. The services registry now owns signal handling and waits
 // for each service in turn.
 
+const UNEXPECTED_STOP = "the conversion stopped unexpectedly"
+
+function engineBootPaths(): BootConversionPaths {
+	return {
+		dataDir: dbConfig.dataDir,
+		dbPath: dbConfig.dbPath,
+		metaPath,
+		backupsDir: dbConfig.dataDir + "/" + BACKUPS_DIR_NAME
+	}
+}
+
+function engineAppVersion(): string | null {
+	return typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : null
+}
+
+function engineFailedState(stage: string, reason: string): EngineBootState {
+	return {
+		kind: "failed",
+		stage,
+		reason,
+		dataDir: dbConfig.dataDir,
+		dbPath: dbConfig.dbPath
+	}
+}
+
+/** The rows after the lock, read from disk now. */
+function decideAfterLockNow(): { decision: EngineBootDecision; facts: EngineBootFacts } {
+	const facts = readEngineBootFacts({
+		dataDir: dbConfig.dataDir,
+		dbPath: dbConfig.dbPath,
+		metaPath
+	})
+	return {
+		decision: decideEngineAfterLock(facts, { appVersion: engineAppVersion() }),
+		facts
+	}
+}
+
+/**
+ * Acts on a decision of the rows after the lock; used by the boot and by Try
+ * again. Sets `engineState` (null for the ordinary open) and never throws: a
+ * throw at module scope would kill the module evaluation, so an unexpected
+ * error becomes the failed state.
+ */
+function applyEngineDecision(
+	decision: EngineBootDecision,
+	facts: EngineBootFacts
+): void {
+	const paths = engineBootPaths()
+	const appVersion = engineAppVersion()
+	let stage = "preflight"
+	try {
+		switch (decision.row) {
+			case "open":
+				engineState = null
+				return
+			case "failed":
+				engineState = decision.state
+				return
+			case "interrupted": {
+				stage = decision.stage
+				const recorded = recordInterruptedAttempt(
+					paths,
+					facts.record ?? {},
+					appVersion
+				)
+				engineState = engineFailedState(recorded.stage, recorded.reason)
+				return
+			}
+			case "resume-swap": {
+				stage = "swap"
+				const outcome = resumeSwap(paths, facts.record ?? {}, appVersion)
+				if (!outcome.ok) {
+					engineState = engineFailedState(outcome.stage, outcome.reason)
+					return
+				}
+				engineMoved = { keptAs: outcome.keptAs, archive: outcome.archive }
+				// A missing serene-pub.db beside a kept original is never a fresh install.
+				treatAsFreshInstall =
+					isFreshInstall || !fs.existsSync(dbConfig.dbPath)
+				engineState = null
+				return
+			}
+			case "convert": {
+				const read = readMetaFile(metaPath)
+				if (!read.ok) throw new Error("meta.json could not be read")
+				const archiveMeta: Record<string, unknown> = { ...read.meta }
+				delete archiveMeta.lock
+				const plan = planBootConversion(paths, {
+					dataVersion: meta.version ?? null
+				})
+				const state: EngineConvertingState = {
+					kind: "converting",
+					stage: "preflight",
+					dataDir: dbConfig.dataDir,
+					dbPath: dbConfig.dbPath,
+					archive: plan.archiveTo,
+					keptAs: plan.keptAs,
+					lowMemory: plan.lowMemory,
+					startedAt: new Date().toISOString()
+				}
+				pendingConversion = { plan, archiveMeta }
+				setActiveEngineConversion(state)
+				listStartupStep("engine")
+				engineState = state
+				console.log(describeEngineBootState(state))
+				return
+			}
+		}
+	} catch (error) {
+		console.error("[engine conversion]", error)
+		engineState = engineFailedState(stage, UNEXPECTED_STOP)
+	}
+}
+
 // Everything below is skipped while BUILDING.
 //
 // This module opens PGlite, takes a lock, migrates and seeds at module scope —
@@ -341,9 +545,22 @@ if (overlappingBootPass) {
 	// whichever of the two stops first clears a lock the other still believes
 	// it holds.
 	console.error(DEV_DOUBLE_BOOT_REFUSAL)
-} else if (!building) {
+} else if (!building && !engineLatch) {
+	// A latched dev boot takes no lock (it opens nothing and writes nothing).
+	//
 	// Refuse to start alongside a live holder, then hold it ourselves.
-	await acquireDatabaseLock()
+	//
+	// The first start-up attempt of this process begins here. The lock step is shown only
+	// when the wait outlasts a second; a refusal ends the process, so the step
+	// has no failed state.
+	beginStartupProgress()
+	const lockStepTimer = setTimeout(() => startStartupStep("lock"), 1000)
+	try {
+		await acquireDatabaseLock()
+	} finally {
+		clearTimeout(lockStepTimer)
+	}
+	finishStartupStep("lock")
 
 	// Read here, above `drizzle()`, because opening the database is what
 	// overwrites it — and printed unconditionally, because "was I force-quit?"
@@ -351,6 +568,11 @@ if (overlappingBootPass) {
 	// place it can be answered is a marker the previous run left behind.
 	previousShutdown = readShutdownMarker(metaPath)
 	console.log(`[db] previous shutdown: ${previousShutdown}`)
+
+	// The engine rows after the lock (./engineConversion/state), read from
+	// disk again: the lock wait can outlast another process's conversion.
+	const after = decideAfterLockNow()
+	applyEngineDecision(after.decision, after.facts)
 }
 
 /**
@@ -367,6 +589,49 @@ function guarded<T extends { $client: Parameters<typeof guardTransactions>[0] }>
 	return handle
 }
 
+/**
+ * The one way this module opens a handle: guarded, with the schema. The engine
+ * client is built here so every open carries its start options.
+ */
+function openDatabaseHandle(path: string) {
+	const creates = path !== "memory://" && !fs.existsSync(path)
+	return guarded(
+		drizzle({
+			client: new PGlite(
+				path,
+				creates ? engine18CreateOptions() : engine18OpenOptions()
+			),
+			schema
+		})
+	)
+}
+
+/**
+ * The `db` of a boot that serves an engine page: it opens nothing. `$client`
+ * reads as undefined, so `closeDatabase()` has nothing to close; any other
+ * property throws the `EngineBootRefusal`, so a query that skipped `dbReady`
+ * names the page's cause.
+ */
+function engineStubDatabase(
+	state: EngineBootState
+): ReturnType<typeof openDatabaseHandle> {
+	const refusal = new EngineBootRefusal(state)
+	return new Proxy(
+		{},
+		{
+			get(_target, property) {
+				if (
+					typeof property === "symbol" ||
+					property === "$client" ||
+					property === "then"
+				)
+					return undefined
+				throw refusal
+			}
+		}
+	) as unknown as ReturnType<typeof openDatabaseHandle>
+}
+
 // During a build this points at a throwaway in-memory database rather than the
 // user's data directory. Keeps the exact same type (so nothing downstream
 // changes) while guaranteeing the build cannot open, lock or migrate real data.
@@ -377,12 +642,14 @@ function guarded<T extends { $client: Parameters<typeof guardTransactions>[0] }>
 // `acquireDatabaseLock()` above. `dbReady` rejects either way, so nothing ever
 // queries this handle — pointing it at memory is what keeps a refusal from
 // touching the data directory at all.
-export let db = guarded(
-	drizzle(
-		building || overlappingBootPass ? "memory://" : dbConfig.dbPath,
-		{ schema }
-	)
-)
+//
+// A boot that serves an engine page gets the stub, so its data folder is never
+// opened.
+export let db = engineState
+	? engineStubDatabase(engineState)
+	: openDatabaseHandle(
+			building || overlappingBootPass ? "memory://" : dbConfig.dbPath
+		)
 export { schema }
 
 // Re-exported from the shared module so the migration gate and the update
@@ -425,20 +692,34 @@ const previousVersion: string | null = isFreshInstall
 	: (meta.version ?? null)
 
 async function runMigrations() {
+	// What the update and backup steps show: exactly the cases in which the
+	// backup below is taken and the migrations or data upgrades have work.
+	const { hasPendingMigrations } = await import("./backup")
+	const pending = await hasPendingMigrations(db, dbConfig.migrationsDir)
+	const backingUp = pending && !treatAsFreshInstall
+	if (pending) {
+		listStartupStep("update")
+		if (treatAsFreshInstall) markStartupFreshInstall()
+	}
+	if (backingUp) listStartupStep("backup")
+
 	// A backup first, and a failed one aborts the upgrade rather than warning.
 	// This data directory is the only copy the user has — no managed Postgres
 	// behind it, no PITR — so migrating unprotected is the exact situation the
 	// backup exists to prevent. Skipped entirely on a fresh install and when
 	// nothing is actually pending, so it costs an unchanged instance nothing.
 	const { backupBeforeMigrations } = await import("./backup")
+	if (backingUp) startStartupStep("backup")
 	await backupBeforeMigrations(db, {
 		dataDir: dbConfig.dataDir,
 		migrationsFolder: dbConfig.migrationsDir,
 		label: previousVersion ?? "unknown",
 		isFreshInstall: treatAsFreshInstall
 	})
+	if (backingUp) finishStartupStep("backup")
 
 	const { runMigrationsWithUpgrades } = await import("./dataUpgrades")
+	if (pending) startStartupStep("update")
 	const { upgradesRun } = await runMigrationsWithUpgrades(db, {
 		migrationsFolder: dbConfig.migrationsDir,
 		// Data upgrades transform content an older version left behind. There
@@ -507,6 +788,106 @@ async function openDatabase(): Promise<void> {
 }
 
 /**
+ * Runs the conversion the "convert" row planned, under the long lock, and puts
+ * the live `db` on the converted folder. A failure leaves the failed state in
+ * `engineState`; the caller throws it.
+ */
+async function runEngineConversion(pending: {
+	plan: BootConversionPlan
+	archiveMeta: Record<string, unknown>
+}): Promise<void> {
+	pendingConversion = null
+	const run = (async () => {
+		startStartupStep("engine")
+		lockHeartbeat.setLockLength(CONVERSION_LOCK_LENGTH)
+		try {
+			const outcome = await convertAtBoot({
+				paths: engineBootPaths(),
+				plan: pending.plan,
+				appVersion: engineAppVersion(),
+				archiveMeta: pending.archiveMeta,
+				onStage: (stage) => {
+					const current = activeEngineConversion()
+					if (!current) return
+					const next: EngineConvertingState = { ...current, stage }
+					setActiveEngineConversion(next)
+					engineState = next
+				}
+			})
+			if (!outcome.ok) {
+				engineState = engineFailedState(outcome.stage, outcome.reason)
+				failStartupStep("engine")
+				return
+			}
+			finishStartupStep("engine")
+			engineState = null
+			engineMoved = { keptAs: outcome.keptAs, archive: outcome.archive }
+			// The original is kept beside a database that now exists; neither is fresh.
+			treatAsFreshInstall = isFreshInstall || !fs.existsSync(dbConfig.dbPath)
+			const refreshed = readMetaFile(metaPath)
+			if (refreshed.ok) meta = refreshed.meta as unknown as MetaFile
+			db = openDatabaseHandle(dbConfig.dbPath)
+			console.log(
+				`[db] Done. The database was moved to a newer database engine and everything was checked against the original. The original is kept as ${outcome.keptAs} and a backup in the old format is at ${outcome.archive}.`
+			)
+		} finally {
+			lockHeartbeat.setLockLength(DEFAULT_LOCK_LENGTH)
+			setActiveEngineConversion(null)
+		}
+	})()
+	conversionRun = run
+	try {
+		await run
+	} finally {
+		if (conversionRun === run) conversionRun = null
+	}
+}
+
+/** Best effort: History is a courtesy, never a reason to stop the boot. Written once, by the boot that moved the database. */
+async function writeEngineMovedNote(moved: {
+	keptAs: string
+	archive: string
+}): Promise<void> {
+	engineMoved = null
+	const name = (file: string) => file.split(/[\\/]/).pop() ?? file
+	try {
+		let summary = `The database was moved to a newer database engine (Postgres 16 to 18) and checked against the original. The original is kept as ${name(moved.keptAs)} in the data folder, and a backup in the old format was written to backups/${name(moved.archive)}.`
+		// History shows a summary as plain text, so table names go in as stored.
+		const read = readMetaFile(metaPath)
+		const suspects = recordedSuspectTables(
+			read.ok ? (read.meta.engineConversion ?? null) : null
+		)
+		if (suspects.length > 0) {
+			// The administrators' notification is raised by the start-up runner once their accounts exist.
+			holdSuspectTables(suspects)
+			const names = joinTableNames(suspects)
+			summary +=
+				suspects.length === 1
+					? ` The check after the move found that the index of ${names} lists rows that the table's file no longer holds, so some of its rows may be missing.`
+					: ` The check after the move found that the indexes of ${names} list rows that the tables' files no longer hold, so some of their rows may be missing.`
+			summary += ` Everything that could be read was converted; those rows could not be read before the upgrade either. Keep the original (${name(moved.keptAs)}) and the old-format backup (backups/${name(moved.archive)}): do not delete them until this has been looked at.`
+		}
+		const { writeUpgradeNotes } = await import("../attic/notes")
+		await writeUpgradeNotes(
+			db,
+			[
+				{
+					topic: "engine-conversion",
+					objectLabel: "Database engine",
+					summary
+				}
+			],
+			"upgrade:engine-conversion"
+		)
+	} catch (error) {
+		console.warn(
+			"[db] Could not write the database engine note to History:",
+			error
+		)
+	}
+}
+
+/**
  * Everything this module used to do at top level, moved into a function.
  *
  * **Why this is not a style change.** Awaiting these at module scope made this
@@ -538,7 +919,14 @@ async function initialiseDatabase(): Promise<void> {
 	if (overlappingBootPass) throw new Error(DEV_DOUBLE_BOOT_REFUSAL)
 
 	try {
+		if (pendingConversion) await runEngineConversion(pendingConversion)
+		// The engine page is the outcome; nothing below may open the folder.
+		if (engineState) throw new EngineBootRefusal(engineState)
 		await runInitialisation()
+		if (engineMoved) await writeEngineMovedNote(engineMoved)
+	} catch (error) {
+		endStartupProgress("failed")
+		throw error
 	} finally {
 		// Settled either way, succeeded or thrown. A failed boot has to clear
 		// this too, or fixing the error that broke startup would be answered
@@ -787,6 +1175,9 @@ async function runInitialisation(): Promise<void> {
 		const { syncWidgetSettings } = await import("./widgetSettings")
 		await syncWidgetSettings(CORE_WIDGETS, { spare: v2.pending })
 	}
+
+	// The defaults sync belongs to the update step.
+	finishStartupStep("update")
 }
 
 /**
@@ -836,6 +1227,11 @@ void dbReady.catch(() => {})
 export async function reopenDatabase(): Promise<
 	{ ok: true } | { ok: false; error: unknown }
 > {
+	// A boot that serves an engine page refused to open this folder; reopening
+	// it is exactly that open.
+	if (engineState)
+		return { ok: false, error: new EngineBootRefusal(engineState) }
+
 	// The failed client's WASM runtime has aborted; closing it is a courtesy
 	// that usually throws the same trap back. Measured, not assumed: a second
 	// PGlite on the same path in the same process opens cleanly afterwards.
@@ -861,7 +1257,8 @@ export async function reopenDatabase(): Promise<
 	const refreshed = readMetaFile(metaPath)
 	if (refreshed.ok) meta = refreshed.meta as unknown as MetaFile
 
-	db = guarded(drizzle(dbConfig.dbPath, { schema }))
+	db = openDatabaseHandle(dbConfig.dbPath)
+	beginStartupProgress()
 	dbReady = initialiseDatabase()
 	void dbReady.catch(() => {})
 
@@ -871,6 +1268,38 @@ export async function reopenDatabase(): Promise<
 	} catch (error) {
 		return { ok: false, error }
 	}
+}
+
+/**
+ * Try again, from the failed engine page (owner ruling PG7: "The page has a
+ * "Try again" button; nothing retries by itself."). Synchronous: it clears the
+ * recorded failure, decides again from disk with the same rows as the boot,
+ * applies the decision, and starts a new `dbReady`. The caller awaits the new
+ * `dbReady` (see `retryEngineConversion` in $lib/server/startup).
+ *
+ * Only from the failed state, never while a conversion runs, never in dev
+ * without the switch. Returns whether it started.
+ */
+export function beginEngineConversionRetry(): boolean {
+	if (!engineState || engineState.kind !== "failed") return false
+	if (conversionRun || activeEngineConversion()) return false
+	if (dev && !devEngineConversionAllowed()) return false
+
+	try {
+		clearEngineConversionFailure(metaPath)
+	} catch (error) {
+		console.error("[engine conversion]", error)
+		return false
+	}
+	beginStartupProgress()
+	const after = decideAfterLockNow()
+	applyEngineDecision(after.decision, after.facts)
+	db = engineState
+		? engineStubDatabase(engineState)
+		: openDatabaseHandle(dbConfig.dbPath)
+	dbReady = initialiseDatabase()
+	void dbReady.catch(() => {})
+	return true
 }
 
 // In dev and under test, keep the original contract: importing this module
@@ -892,12 +1321,17 @@ export async function reopenDatabase(): Promise<
 // the run, and 5s int-test budgets that used to pass start failing several
 // files away from the cause — confirmed by A/B, not guessed at. Do not delete
 // it as redundant.
-if (dev)
+//
+// Skipped while a conversion runs: the wait would hold this module's evaluation
+// for the whole conversion, and no page could show its progress.
+if (dev && !activeEngineConversion())
 	await dbReady.catch((error) => {
 		// Sequencing is what this await is for, not error propagation — and a
-		// database that will not open is now a state the app boots into. Let
-		// this throw and the module evaluation fails, `$lib/server/startup`
-		// fails with it, and there is no server left to explain anything.
+		// database that will not open, or an engine page, is a state the app
+		// boots into. Let this throw and the module evaluation fails,
+		// `$lib/server/startup` fails with it, and there is no server left to
+		// explain anything.
 		// Everything else keeps the old, loud behaviour.
-		if (!isDatabaseUnopenableError(error)) throw error
+		if (!isDatabaseUnopenableError(error) && !isEngineBootRefusal(error))
+			throw error
 	})

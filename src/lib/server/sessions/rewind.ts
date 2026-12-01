@@ -39,6 +39,16 @@
  * create run is never a unit's run: what creating the session wrote stays
  * when one of its rows (a greeting) is taken back.
  *
+ * ## Which lane (CP4, owner ruling 2026-11-20)
+ *
+ * Back takes the newest turn of the story lane the composer is on: `main`'s,
+ * or another story channel's when the genre declares several (G3A). A composer
+ * on a channel that is not a story lane (notes, the Lair's Sanctum) takes
+ * `main`'s. Only that lane's tally is replayed after it; the rows the unit's
+ * runs wrote on any channel go with it, and later lines on other channels
+ * stay with their state and tally. Regenerate stays on `main`. Forward is one
+ * stack per session, and a new line on any channel replaces it.
+ *
  * ## Forward restores it
  *
  * The rows of the highest ordinal come back into the history, hidden again
@@ -68,7 +78,7 @@ import * as schema from "$lib/server/db/schema"
 import { cardsNowAsSeatsRead } from "$lib/server/pipelines/prompt/seatCards"
 import { liveMessageWhere } from "$lib/server/messages/store"
 import { sessionGenreOf } from "$lib/server/sessions/annexFields"
-import { SettledRefusal, sessionHistorySettle, settledLineOf } from "$lib/server/sessions/settle"
+import { SettledRefusal, sessionHistorySettle, settledLinesOf } from "$lib/server/sessions/settle"
 import {
 	creatingRunOf,
 	entryOf,
@@ -80,14 +90,18 @@ import {
 import type { SessionIo } from "$lib/server/pipelines/runtime/liveRow"
 import type { RetractedState } from "$lib/server/state/write"
 import type { SeatChange } from "$lib/server/sessions/seats"
-import { REWIND_REFUSALS, type RewindBackTakes, type RewindState } from "$lib/shared/sessions/rewind"
+import { REWIND_REFUSALS, type RewindBackTakes, type RewindChannelState, type RewindState } from "$lib/shared/sessions/rewind"
 import { sessionArchivedRefusal } from "$lib/server/sessions/archive"
 import { memberFormOn } from "$lib/server/state/memberForm"
 import { loadSeatMap, memberFormOf, type SeatMap } from "$lib/server/state/seatRefs"
 import type { TurnTallyV1 } from "$lib/server/pipelines/routines/turnTally"
-
+import { MAIN_STORY_LANE, laneOf, sharedStoryChannelsOf, storyChannelsOf } from "$lib/server/channels/storyChannels"
 /** The story's lanes — `main` and its first lane, as writes canonicalise them. */
 const STORY_LANES = ["main", "main:1"]
+
+/** Is a row on this story lane? `main` is `main` and `main:1`; another lane is its own channel. */
+const onLane = (channel: string, lane: string): boolean =>
+	lane === MAIN_STORY_LANE ? STORY_LANES.includes(channel) : channel === lane
 
 export { REWIND_REFUSALS, type RewindState } from "$lib/shared/sessions/rewind"
 
@@ -149,14 +163,15 @@ export async function rewindStateOf(db: Db, sessionId: number): Promise<RewindSt
 		if (archived) return { ahead, back: archived, forward: archived, regenerate: archived, ...(step ? { step } : {}) }
 		const verdict = await buildTurnUnit(db, sessionId, { includePersonLines: true }, null, reads)
 		const redo = await buildTurnUnit(db, sessionId, { includePersonLines: false }, null, reads)
-		// What the title calls replies: the story lane's rows. A roll or a
-		// ledger row the turn's runs wrote elsewhere goes with Back, unsaid.
-		const replies = verdict.ok ? verdict.unit.rows.filter((r) => STORY_LANES.includes(r.channel)) : []
-		const names: string[] = []
-		for (const r of replies) if (r.name && !names.includes(r.name)) names.push(r.name)
-		let backTakes: RewindBackTakes | null = null
-		if (verdict.ok) {
-			backTakes = {
+		// What Back would take on one story lane, in the words the strip uses.
+		const backTakesOf = async (verdict: TurnUnitVerdict, lane: string): Promise<RewindBackTakes | null> => {
+			if (!verdict.ok) return null
+			// What the title calls replies: the lane's rows. A roll or a
+			// ledger row the turn's runs wrote elsewhere goes with Back, unsaid.
+			const replies = verdict.unit.rows.filter((r) => onLane(r.channel, lane))
+			const names: string[] = []
+			for (const r of replies) if (r.name && !names.includes(r.name)) names.push(r.name)
+			const backTakes: RewindBackTakes = {
 				count: replies.length,
 				names,
 				throughId: Math.max(...verdict.unit.ids)
@@ -177,7 +192,7 @@ export async function rewindStateOf(db: Db, sessionId: number): Promise<RewindSt
 				? await reads.cards(personaIds)
 				: new Map<number, { name: string }>()
 			const onStory = lineRows
-				.filter((r) => STORY_LANES.includes(r.channel))
+				.filter((r) => onLane(r.channel, lane))
 				.map((r) => ({
 					...r,
 					personaName: r.personaId != null ? (personaCards.get(r.personaId)?.name ?? null) : null
@@ -204,6 +219,19 @@ export async function rewindStateOf(db: Db, sessionId: number): Promise<RewindSt
 				const personLines = onStory.filter((r) => r.role === "user").length
 				if (personLines >= 2) backTakes.personLines = personLines
 			}
+			return backTakes
+		}
+		const backTakes = await backTakesOf(verdict, MAIN_STORY_LANE)
+		// A genre with further story channels: Back's state on each that everyone at the table reads (the state is one for every viewer).
+		const channels: Record<string, RewindChannelState> = {}
+		const lanes = await reads.sharedStoryLanes()
+		if (lanes.length > 1) {
+			for (const lane of lanes) {
+				if (lane === MAIN_STORY_LANE) continue
+				const one = await buildTurnUnit(db, sessionId, { includePersonLines: true }, null, reads, lane)
+				const takes = await backTakesOf(one, lane)
+				channels[lane] = { back: one.ok ? null : one.refusal, ...(takes ? { backTakes: takes } : {}) }
+			}
 		}
 		return {
 			ahead,
@@ -211,6 +239,7 @@ export async function rewindStateOf(db: Db, sessionId: number): Promise<RewindSt
 			forward: ahead > 0 ? null : REWIND_REFUSALS.noneAhead,
 			regenerate: redo.ok ? null : redo.refusal,
 			...(backTakes ? { backTakes } : {}),
+			...(Object.keys(channels).length ? { channels } : {}),
 			...(step ? { step } : {})
 		}
 	} catch (e) {
@@ -247,6 +276,8 @@ export interface TurnUnit {
 	entry: { ref: string | null; via: string } | null
 	/** The unit's non-person rows as the confirm dialog names them. */
 	rows: import("$lib/server/sessions/turnYield").TurnYieldRow[]
+	/** The story lane the unit is on (internal): `main`, or a further story channel of the genre. */
+	lane: string
 }
 
 /** The newest turn, or why there is none to take. */
@@ -266,9 +297,10 @@ export type TurnUnitVerdict =
 export async function turnUnitOf(
 	db: Db,
 	sessionId: number,
-	opts: { includePersonLines: boolean }
+	opts: { includePersonLines: boolean },
+	lane?: string
 ): Promise<TurnUnitVerdict> {
-	return buildTurnUnit(db, sessionId, opts, null)
+	return buildTurnUnit(db, sessionId, opts, null, undefined, lane)
 }
 
 /**
@@ -301,12 +333,6 @@ async function replyRunOf(db: Db, messageId: number, published: PublishedRead): 
 	return role === "create" ? { kind: "none" } : { kind: "run", run }
 }
 
-/** 🚧 How far one press of Back goes (`GenreDecl.history.back`, beside `settle`): 'message' = the newest message; anything else = the whole turn. */
-async function backStepOf(db: Db, sessionId: number): Promise<"message" | "turn"> {
-	const genre = getGenre(await sessionGenreOf(db, sessionId))
-	return genre?.history?.back === "message" ? "message" : "turn"
-}
-
 type PublishedRead = (slug: string) => Promise<unknown>
 
 /**
@@ -333,11 +359,19 @@ function turnUnitReads(db: Db, sessionId: number) {
 		(await import("$lib/server/pipelines/boot/bootstrap")).loadPublished(db, slug).catch(() => null)
 	)
 	const namingOf = byKey((s: number) => rowNaming(db, s))
+	// The genre id is read once per set.
+	const genre = once(async () => getGenre(await sessionGenreOf(db, sessionId)))
 	const reads = {
-		replay: once(async () => (await import("$lib/server/pipelines/routines/moments")).replayStoryLane(db, sessionId)),
-		backStep: once(() => backStepOf(db, sessionId)),
+		genre,
+		// 🚧 How far one press of Back goes (`GenreDecl.history.back`, beside `settle`): 'message' = the newest message; anything else = the whole turn.
+		backStep: once(async (): Promise<"message" | "turn"> => ((await genre())?.history?.back === "message" ? "message" : "turn")),
+		storyLanes: once(async () => storyChannelsOf((await genre())?.shape)),
+		sharedStoryLanes: once(async () => sharedStoryChannelsOf((await genre())?.shape)),
+		replay: byKey(async (lane: string) =>
+			(await import("$lib/server/pipelines/routines/moments")).replayStoryLane(db, sessionId, lane)
+		),
 		historySettle: once(() => sessionHistorySettle(db, sessionId)),
-		settledLine: once(() => settledLineOf(db, sessionId)),
+		settledLines: once(() => settledLinesOf(db, sessionId)),
 		namingOf,
 		published,
 		replyRun: byKey((messageId: number) => replyRunOf(db, messageId, published)),
@@ -356,16 +390,24 @@ async function buildTurnUnit(
 	sessionId: number,
 	opts: { includePersonLines: boolean },
 	at: number | null,
-	reads: TurnUnitReads = turnUnitReads(db, sessionId)
+	reads: TurnUnitReads = turnUnitReads(db, sessionId),
+	requested: string = MAIN_STORY_LANE
 ): Promise<TurnUnitVerdict> {
 	const m = schema.sessionMessages
+	// Regenerate takes `main`'s; Back takes the requested lane when the genre declares it a story lane.
+	const lane =
+		requested === MAIN_STORY_LANE || !opts.includePersonLines
+			? MAIN_STORY_LANE
+			: (await reads.storyLanes()).includes(requested)
+				? requested
+				: MAIN_STORY_LANE
 	const live = and(eq(m.sessionId, sessionId), liveMessageWhere())
-	const story = and(live, inArray(m.channel, STORY_LANES))
+	const story = and(live, lane === MAIN_STORY_LANE ? inArray(m.channel, STORY_LANES) : eq(m.channel, lane))
 	const refuse = (
 		reason: Extract<TurnUnitVerdict, { ok: false }>["reason"],
 		refusal: string
 	): TurnUnitVerdict => ({ ok: false, reason, refusal })
-	const { lines } = await reads.replay()
+	const { lines } = await reads.replay(lane)
 	const byId = new Map(lines.map((l) => [l.id, l]))
 	let storyIds: number[]
 	// The oldest row the unit may hold: runs and yields never pull an older one in.
@@ -559,8 +601,16 @@ async function buildTurnUnit(
 
 	if ((await reads.historySettle()) === "on-write")
 		return refuse("every-turn-kept", REWIND_REFUSALS.everyTurnKept)
-	const line = await reads.settledLine()
-	if (line !== null && firstId <= line) return refuse("settled", REWIND_REFUSALS.settled)
+	// One settle point per story lane (CP10): the unit is refused when any of its rows is at or below the
+	// settle point of its own lane (a row on no story lane reads `main`'s).
+	const settledLines = await reads.settledLines()
+	if (
+		found.some((r) => {
+			const line = settledLines.of(r.channel)
+			return line !== null && r.id <= line
+		})
+	)
+		return refuse("settled", REWIND_REFUSALS.settled)
 
 	const naming = await reads.namingOf(sessionId)
 	const characterIds = found.flatMap((r) => (r.characterId != null ? [r.characterId] : []))
@@ -590,7 +640,8 @@ async function buildTurnUnit(
 			run: opening ? { runId: opening.id, runUuid: opening.runId, specSlug: opening.specSlug } : null,
 			planRowId,
 			entry: opening ? entryOf(opening.receipt) : null,
-			rows
+			rows,
+			lane
 		}
 	}
 }
@@ -694,6 +745,8 @@ export async function rewindTurn(
 		io?: SessionIo
 		/** Back: true (default). Regenerate: false — the unit never holds a person's line, and what somebody else wrote against it is re-anchored first (`keepLaterState`). */
 		includePersonLines?: boolean
+		/** The composer's channel. Back takes that story lane's newest turn, else `main`'s (the Lair's Sanctum takes `main`'s); Regenerate always takes `main`'s. */
+		channel?: string
 	}
 ): Promise<Outcome> {
 	const refused = await doorRefusal(db, opts.sessionId, opts.userId)
@@ -707,7 +760,12 @@ export async function rewindTurn(
 		taken = await db.transaction(async (tx) => {
 			const t = tx as unknown as Db
 			await t.execute(sql`select pg_advisory_xact_lock(hashtext('rewind'), ${opts.sessionId})`)
-			const verdict = await turnUnitOf(t, opts.sessionId, { includePersonLines })
+			const verdict = await turnUnitOf(
+					t,
+					opts.sessionId,
+					{ includePersonLines },
+					includePersonLines ? laneOf(opts.channel) : MAIN_STORY_LANE
+				)
 			if (!verdict.ok) throw new RewindRefusal(verdict.refusal)
 			const unit = verdict.unit
 			const ordinal = (await forwardStackHeight(t, opts.sessionId)) + 1
@@ -764,7 +822,7 @@ export async function rewindTurn(
 				})
 			}
 			// The story lane's tally, as the history that is left has it.
-			await retallyStoryLane(t, opts.sessionId)
+			await retallyStoryLane(t, opts.sessionId, unit.lane)
 			return { ids: unit.ids, ordinal }
 		})
 	} catch (e) {
@@ -907,14 +965,12 @@ export function tallyInMemberForm(tally: TurnTallyV1, map: SeatMap): TurnTallyV1
 }
 
 /**
- * The story lane's tally, replayed over the history that is left (Back): the
+ * One story lane's tally, replayed over the history that is left (Back): the
  * other lanes' stand as they are.
  */
-export async function retallyStoryLane(db: Db, sessionId: number): Promise<void> {
+export async function retallyStoryLane(db: Db, sessionId: number, lane: string = MAIN_STORY_LANE): Promise<void> {
 	const { replayStoryLane } = await import("$lib/server/pipelines/routines/moments")
-	const { readTurnTally, writeTurnTally, STORY_LANE } = await import(
-		"$lib/server/pipelines/routines/turnTally"
-	)
+	const { readTurnTally, writeTurnTally } = await import("$lib/server/pipelines/routines/turnTally")
 	const [s] = await db
 		.select({ turnTally: schema.sessions.turnTally })
 		.from(schema.sessions)
@@ -922,9 +978,9 @@ export async function retallyStoryLane(db: Db, sessionId: number): Promise<void>
 		.limit(1)
 	if (!s || s.turnTally == null) return
 	const tally = readTurnTally(s)
-	const { tally: lane } = await replayStoryLane(db, sessionId)
-	if (lane) tally.lanes[STORY_LANE] = lane
-	else delete tally.lanes[STORY_LANE]
+	const { tally: replayed } = await replayStoryLane(db, sessionId, lane)
+	if (replayed) tally.lanes[lane] = replayed
+	else delete tally.lanes[lane]
 	await writeTurnTally(db, sessionId, tally)
 }
 
@@ -1049,8 +1105,8 @@ async function announce(
 }
 
 /** Rows a Back would take, for a test or a tool: the unit, by id. */
-export async function rewindUnitIds(db: Db, sessionId: number): Promise<number[]> {
-	const verdict = await turnUnitOf(db, sessionId, { includePersonLines: true })
+export async function rewindUnitIds(db: Db, sessionId: number, lane?: string): Promise<number[]> {
+	const verdict = await turnUnitOf(db, sessionId, { includePersonLines: true }, lane)
 	return verdict.ok ? verdict.unit.ids : []
 }
 

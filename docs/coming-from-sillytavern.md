@@ -85,7 +85,7 @@ Entries still fire on keywords, with regex, case sensitivity and priority. With 
 
 ### Group chats
 
-A group session is a Story session with more than one character. A turn order decides who speaks: **Round robin**, **Round robin by user**, **Random**, **Scripted**, **Manual** or **Narrator replies**, or let the model pick. **Auto-advance** decides whether one character answers or the whole round plays out, and **Character detail** sets how much the model is told about everyone who isn't speaking. See [Group sessions](./group-sessions.md).
+A group session is a Story session with more than one character. A turn order decides who speaks: **Round robin**, **Round robin by user**, **Random** or **Narrator replies**, or let the model pick. **Auto-advance** decides whether the next reply starts by itself, and **Auto-advance runs** whether one character answers or the whole round plays out, and **Character detail** sets how much the model is told about everyone who isn't speaking. See [Group sessions](./group-sessions.md).
 
 **What you'll notice:** the turn line above the composer says who is due next, with **Continue** and **Pick who speaks** in the Actions row.
 

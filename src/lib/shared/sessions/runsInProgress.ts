@@ -44,3 +44,9 @@ export const RUN_WORKING_WORDS = "working"
 
 /** 🚧 The name a reply run is shown by in that sentence. */
 export const REPLY_RUN_NAME = "the reply"
+
+/** 🚧 What a person who cannot read a run's channel is shown of it: no name, no channel (the sentence is the owner's to confirm). */
+export const HIDDEN_RUN_WORDS = "Something is happening elsewhere."
+
+/** 🚧 The sentence a refused action says when the holding run is one the person cannot read, and the server's door says the same. */
+export const SESSION_BUSY_SENTENCE = "The session is busy."

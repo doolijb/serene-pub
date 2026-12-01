@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { genresFitting, pipelinesFitting, promptDeletion } from "./promptsAdmin"
+import { genresFitting, pipelineChoices, pipelinesFitting, promptDeletion } from "./promptsAdmin"
 
 const pipelines = [
 	{ slug: "core:chat", name: "Chat", promptPools: ["core:node/reply#prompts"], genres: [{ id: "core:chat", name: "Chat" }] },
@@ -42,5 +42,27 @@ describe("promptDeletion", () => {
 		expect(d.objects.map((o) => o.label)).toEqual(["Narrate"])
 		expect(d.summary).toContain("Reply stays")
 		expect(d.summary).toContain("Used stays: still picked by Adventure")
+	})
+})
+
+describe("pipelineChoices", () => {
+	const specs = pipelines.map((p, i) => ({ ...p, specId: 10 + i, label: `${p.name} label` }))
+	it("lists No pipeline first, then only the pipelines the prompt fits, with genres as the hint", () => {
+		const out = pipelineChoices({ ...narrate, createdForSpecId: null }, specs)
+		expect(out[0]).toEqual({ value: "", label: "No pipeline", hint: "Only administrators can use it." })
+		expect(out.slice(1)).toEqual([{ value: "11", label: "Adventure label", hint: "Adventure" }])
+		const two = pipelineChoices({ ...reply, createdForSpecId: null }, specs)
+		expect(two.map((o) => o.value)).toEqual(["", "10", "11"])
+	})
+	it("gives no hint to a pipeline without genres", () => {
+		const sum = { id: 4, name: "S", poolId: "core:node/summarize#prompts", isImmutable: false, usedBy: [], createdForSpecId: null }
+		expect(pipelineChoices(sum, specs)[1]).toEqual({ value: "12", label: "Summarize label" })
+	})
+	it("keeps the current pipeline when the list does not show it", () => {
+		const out = pipelineChoices({ ...narrate, createdForSpecId: 99, origin: "Elsewhere" }, specs)
+		expect(out[out.length - 1]).toEqual({ value: "99", label: "Elsewhere" })
+		const bare = pipelineChoices({ ...narrate, createdForSpecId: 99 }, specs)
+		expect(bare[bare.length - 1].label).toBe("A pipeline not listed here")
+		expect(pipelineChoices({ ...narrate, createdForSpecId: 11 }, specs).filter((o) => o.value === "11")).toHaveLength(1)
 	})
 })

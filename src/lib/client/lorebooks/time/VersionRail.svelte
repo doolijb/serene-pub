@@ -622,7 +622,7 @@
 				{:else}
 					<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
 						<span class="font-semibold">
-							{lineName(selected.branchId)}'s version from {formatDate(
+							The version of {lineName(selected.branchId)} from {formatDate(
 								selected.date!
 							)}
 						</span>

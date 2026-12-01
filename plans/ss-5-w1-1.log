@@ -1,0 +1,49 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/pipelines/config/panel/sessionValues.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-session-values-UQJu7U/data/serene-pub.db
+
+stdout | src/lib/server/pipelines/config/panel/sessionValues.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/pipelines/config/panel/sessionValues.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/pipelines/config/panel/sessionValues.int.test.ts (12 tests | 1 failed) 10716ms
+     × a registration value under the lock loses in the panel and the run; lifting the lock brings it back 92ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/config/panel/sessionValues.int.test.ts > a setting lock holds > a registration value under the lock loses in the panel and the run; lifting the lock brings it back
+AssertionError: expected 0.07 to be 0.11 // Object.is equality
+
+- Expected
++ Received
+
+- 0.11
++ 0.07
+
+ ❯ src/lib/server/pipelines/config/panel/sessionValues.int.test.ts:273:40
+    271|   await setRegistration(sessionId, knob, 0.07)
+    272|   await withGenreValues(sessionId, stated({ value: 0.11, lock: true })…
+    273|    expect(await panelValue(sessionId)).toBe(0.11)
+       |                                        ^
+    274|    expect(await runWinner(sessionId)).toBe(0.11)
+    275|    expect(await runValue(sessionId)).toBeUndefined()
+ ❯ withGenreValues src/lib/server/pipelines/config/panel/sessionValues.int.test.ts:258:4
+ ❯ src/lib/server/pipelines/config/panel/sessionValues.int.test.ts:272:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 45 passed (46)
+   Start at  14:30:09
+   Duration  12.46s (transform 3.85s, setup 35ms, import 11.47s, tests 19.95s, environment 1ms)
+

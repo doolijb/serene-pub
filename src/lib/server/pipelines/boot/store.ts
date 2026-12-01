@@ -20,7 +20,8 @@
  */
 
 import { pluginRuleRef, templateLawFindings } from "@serene-pub/sdk"
-import { and, asc, eq, inArray, ne } from "drizzle-orm"
+import { and, eq, inArray, ne, sql } from "drizzle-orm"
+import { rawRows } from "$lib/server/db/rawRows"
 import * as schema from "$lib/server/db/schema"
 import {
 	actionDocumentFindings,
@@ -1033,79 +1034,129 @@ export async function loadDocument(
 	db: Db,
 	specVersionId: number
 ): Promise<SpecDocument> {
-	const [version] = await db
-		.select()
-		.from(schema.pipelineSpecVersions)
-		.where(eq(schema.pipelineSpecVersions.id, specVersionId))
-		.limit(1)
-	if (!version) throw new Error(`no pipeline spec version ${specVersionId}`)
+	// One statement: the version row with its spec joined and every child list
+	// aggregated in the order the document lists it. `json` (never `jsonb`)
+	// keeps each stored json column's text, so its key order is the stored one.
+	const read = rawRows<{
+		version: any
+		slug: string
+		nodes: any[]
+		edges: any[]
+		clauses: any[]
+		includes: any[]
+		presets: any[]
+	}>(
+		await db.execute(sql`
+			SELECT
+				row_to_json(v) AS version,
+				s.slug AS slug,
+				(SELECT coalesce(json_agg(row_to_json(n) ORDER BY n.position, n.id), '[]'::json)
+					FROM pipeline_nodes n WHERE n.spec_version_id = v.id) AS nodes,
+				(SELECT coalesce(json_agg(row_to_json(e) ORDER BY e.id), '[]'::json)
+					FROM pipeline_edges e WHERE e.spec_version_id = v.id) AS edges,
+				(SELECT coalesce(json_agg(row_to_json(c) ORDER BY c.position, c.id), '[]'::json)
+					FROM pipeline_clauses c WHERE c.spec_version_id = v.id) AS clauses,
+				(SELECT coalesce(json_agg(row_to_json(i) ORDER BY i.id), '[]'::json)
+					FROM pipeline_includes i WHERE i.spec_version_id = v.id) AS includes,
+				(SELECT coalesce(json_agg(json_build_object(
+						'slug', p.slug,
+						'label', p.label,
+						'description', p.description,
+						'is_default', p.is_default,
+						'owner_slug', p.owner_slug,
+						'values', (SELECT coalesce(json_agg(json_build_object(
+								'node_key', pv.node_key,
+								'slot', pv.slot,
+								'value', pv.value
+							) ORDER BY pv.id), '[]'::json)
+							FROM pipeline_preset_values pv WHERE pv.preset_id = p.id)
+					) ORDER BY p.id), '[]'::json)
+					FROM pipeline_presets p WHERE p.spec_version_id = v.id) AS presets
+			FROM pipeline_spec_versions v
+			JOIN pipeline_specs s ON s.id = v.spec_id
+			WHERE v.id = ${specVersionId}
+			LIMIT 1
+		`)
+	)[0]
+	if (!read) throw new Error(`no pipeline spec version ${specVersionId}`)
+	const parsed = <T>(x: unknown): T => (typeof x === "string" ? JSON.parse(x) : x) as T
+	const v = parsed<Record<string, any>>(read.version)
+	const version = {
+		schemaVersion: v.schema_version,
+		semver: v.semver,
+		genre: v.genre,
+		inputGenre: v.input_genre,
+		inputEvent: v.input_event,
+		inputEvents: v.input_events as string[] | null,
+		suits: v.suits,
+		emits: v.emits,
+		contributes: v.contributes,
+		taxonomy: v.taxonomy
+	}
+	const spec = { slug: read.slug }
 
-	const [spec] = await db
-		.select()
-		.from(schema.pipelineSpecs)
-		.where(eq(schema.pipelineSpecs.id, version.specId))
-		.limit(1)
-
-	const nodeRows = await db
-		.select()
-		.from(schema.pipelineNodes)
-		.where(eq(schema.pipelineNodes.specVersionId, specVersionId))
-		.orderBy(
-			asc(schema.pipelineNodes.position),
-			asc(schema.pipelineNodes.id)
-		)
+	const nodeRows = parsed<any[]>(read.nodes).map((n) => ({
+		id: n.id as number,
+		nodeKey: n.node_key as string,
+		kind: n.kind,
+		definitionId: n.definition_id,
+		definitionVersion: n.definition_version,
+		config: n.config,
+		resolvedRefs: n.resolved_refs,
+		clauseId: n.clause_id,
+		clauseKind: n.clause_kind,
+		clauseChain: n.clause_chain,
+		position: n.position,
+		expose: n.expose,
+		renders: n.renders
+	}))
 
 	const keyOf = new Map<number, string>(
 		nodeRows.map((r: { id: number; nodeKey: string }) => [r.id, r.nodeKey])
 	)
 
-	const edgeRows = await db
-		.select()
-		.from(schema.pipelineEdges)
-		.where(eq(schema.pipelineEdges.specVersionId, specVersionId))
-		.orderBy(asc(schema.pipelineEdges.id))
+	const edgeRows = parsed<any[]>(read.edges).map((e) => ({
+		fromNodeId: e.from_node_id as number,
+		fromClauseId: e.from_clause_id,
+		fromPort: e.from_port,
+		toNodeId: e.to_node_id as number,
+		toPort: e.to_port,
+		edgeShape: e.edge_shape,
+		streaming: e.streaming,
+		implicit: e.implicit
+	}))
 
-	const clauseRows = await db
-		.select()
-		.from(schema.pipelineClauses)
-		.where(eq(schema.pipelineClauses.specVersionId, specVersionId))
-		.orderBy(
-			asc(schema.pipelineClauses.position),
-			asc(schema.pipelineClauses.id)
-		)
+	const clauseRows = parsed<any[]>(read.clauses).map((c) => ({
+		clauseId: c.clause_id as string,
+		kind: c.kind,
+		mode: c.mode,
+		overRef: c.over_ref,
+		max: c.max,
+		repeatWhile: c.repeat_while,
+		onRef: c.on_ref,
+		branches: c.branches,
+		parentClauseId: c.parent_clause_id,
+		parentClauseChain: c.parent_clause_chain,
+		position: c.position
+	}))
 
-	const includeRows = await db
-		.select()
-		.from(schema.pipelineIncludes)
-		.where(eq(schema.pipelineIncludes.specVersionId, specVersionId))
-		.orderBy(asc(schema.pipelineIncludes.id))
+	const includeRows = parsed<any[]>(read.includes).map((i) => ({
+		key: i.key,
+		fragmentId: i.fragment_id
+	}))
 
-	const presetRows = await db
-		.select()
-		.from(schema.pipelinePresets)
-		.where(eq(schema.pipelinePresets.specVersionId, specVersionId))
-		.orderBy(asc(schema.pipelinePresets.id))
-
-	const presets = []
-	for (const p of presetRows) {
-		const values = await db
-			.select()
-			.from(schema.pipelinePresetValues)
-			.where(eq(schema.pipelinePresetValues.presetId, p.id))
-			.orderBy(asc(schema.pipelinePresetValues.id))
-		presets.push({
-			slug: p.slug,
-			label: p.label,
-			...(p.description ? { description: p.description } : {}),
-			...(p.isDefault ? { default: true } : {}),
-			...(p.ownerSlug ? { owner: p.ownerSlug } : {}),
-			values: values.map((v: any) => ({
-				nodeKey: v.nodeKey,
-				slot: v.slot,
-				value: v.value
-			}))
-		})
-	}
+	const presets = parsed<any[]>(read.presets).map((p) => ({
+		slug: p.slug,
+		label: p.label,
+		...(p.description ? { description: p.description } : {}),
+		...(p.is_default ? { default: true } : {}),
+		...(p.owner_slug ? { owner: p.owner_slug } : {}),
+		values: (p.values as any[]).map((pv) => ({
+			nodeKey: pv.node_key,
+			slot: pv.slot,
+			value: pv.value
+		}))
+	}))
 
 	const doc: SpecDocument = {
 		schemaVersion: version.schemaVersion as 1,

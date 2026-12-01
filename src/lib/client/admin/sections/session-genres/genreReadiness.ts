@@ -16,7 +16,9 @@
  *
  * Pure: the page passes its detail in and renders what comes back.
  */
-export type GenreDetail = Sockets.SessionAdmin.GenreDetail.Response
+import { usesSentence } from "$lib/client/components/admin/usesSentence"
+
+export type GenreDetail =Sockets.SessionAdmin.GenreDetail.Response
 
 export type ReadinessLineId =
 	| "name"
@@ -59,7 +61,7 @@ export interface Readiness {
 /** The reply event, by slug: `core:event/message-respond@1` or the bare slug. */
 const RESPOND = /^(?:[^:]+:event\/)?message-respond(?:@\d+)?$/
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+const plural =(n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 export function genreReadiness(detail: GenreDetail): Readiness {
 	const genre = detail.genre
@@ -69,7 +71,11 @@ export function genreReadiness(detail: GenreDetail): Readiness {
 		genre?.defaultPresetId != null
 			? detail.presets.find((p) => p.id === genre.defaultPresetId)
 			: undefined
-	const bound = (event: string) => !!defaultPreset?.bindings[event]?.spec
+	// An event is bound when the preset stores a binding or the resolver's
+	// effective registrations hold a pipeline on it.
+	const effective = (event: string) =>
+		defaultPreset ? detail.effectiveBindings?.[defaultPreset.id]?.[event] : undefined
+	const bound = (event: string) => !!defaultPreset?.bindings[event]?.spec || !!effective(event)
 
 	type Draft = Omit<ReadinessLine, "action"> & { offer: ReadinessAction | null }
 	const lines: Draft[] = []
@@ -117,6 +123,9 @@ export function genreReadiness(detail: GenreDetail): Readiness {
 	})
 
 	// ── reply pipeline: the default preset binds message-respond ─────
+	// Only a pipeline the preset does not store itself reads as another genre's.
+	const usesSource = (event: string) =>
+		!defaultPreset?.bindings[event]?.spec && !!effective(event)?.sourceGenre
 	const respondSlot = slots.find((s) => RESPOND.test(s.event))
 	const replyDone = !respondSlot || bound(respondSlot.event)
 	lines.push({
@@ -127,7 +136,9 @@ export function genreReadiness(detail: GenreDetail): Readiness {
 		detail: !respondSlot
 			? "This genre declares no reply event."
 			: replyDone
-				? "The default preset answers each message."
+				? usesSource(respondSlot.event)
+					? usesSentence(effective(respondSlot.event)!)
+					: "The default preset answers each message."
 				: defaultPreset
 					? "The default preset binds nothing to answer a message."
 					: "Needs a default preset to bind it on.",

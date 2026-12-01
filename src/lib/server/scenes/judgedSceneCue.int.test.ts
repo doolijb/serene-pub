@@ -206,4 +206,31 @@ describe("the judged scene cue", () => {
 			})
 		).toEqual({ outcome: "refused", note: `message ${foreign[0]} is not a live line of this lane` })
 	}, 60_000)
+
+	test("a note in the routine log is never taken as the routine's previous run", async () => {
+		const { judgedSceneCheckOf } = await import("./boundaryWatcher")
+		const { noteRoutineRun, forgetRoutineRun } = await import("$lib/server/pipelines/routines/runs")
+		const { routineLine } = await import("$lib/server/pipelines/routines/run")
+		const { routineLog } = await import("$lib/server/pipelines/routines/log")
+		const KEY = "judged-note-key"
+		const w = await makeWorld({ mode: "suggested" })
+		const ids = await lines(w.session.id, 7)
+		const before = await judgedSceneCheckOf(testDb as any, w.session.id, {})
+		expect(before).toEqual({ due: true, channel: "main", lines: ids })
+
+		noteRoutineRun("judged-note-run", { sessionId: w.session.id, registrationKey: KEY, depth: 0 })
+		try {
+			await routineLine(testDb as any, {
+				firing: { sessionId: w.session.id, registrationKey: KEY, pipeline: "test:spec/routine@1" },
+				kind: "remarked",
+				forPeople: true,
+				reason: "A note."
+			})
+			const log = await routineLog(testDb as any, w.session.id, { limit: 50 })
+			expect(log.find((e) => e.registrationKey === KEY)).toMatchObject({ kind: "remarked", reason: "A note." })
+			expect(await judgedSceneCheckOf(testDb as any, w.session.id, { runId: "judged-note-run" })).toEqual(before)
+		} finally {
+			forgetRoutineRun("judged-note-run")
+		}
+	}, 60_000)
 })

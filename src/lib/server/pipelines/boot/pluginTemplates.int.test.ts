@@ -439,3 +439,99 @@ describe("an object variable gets an automatic layout", () => {
 		expect(row.withdrawnAt).toBeInstanceOf(Date)
 	})
 })
+
+describe("a prompt the package files under a pipeline (forPipeline)", () => {
+	const FP = "acme.filed"
+	const FILED = `${FP}:template/filed@1`
+	const ABSENT = `${FP}:template/absent@1`
+	const BADTYPE = `${FP}:template/badtype@1`
+	let specId: number
+	let specSlug: string
+
+	const decl = (slug: string, forPipeline?: unknown) => ({
+		nodeType: "core:task/build-template-context",
+		slot: "prompts",
+		slug,
+		label: slug,
+		fields: { systemPrompt: "Narrate." },
+		...(forPipeline !== undefined ? { forPipeline } : {})
+	})
+	const filedManifest = (forPipeline: string) => ({
+		slug: FP,
+		prompts: [
+			decl("filed", forPipeline),
+			decl("absent", "acme.nowhere:spec/none"),
+			decl("badtype", 7)
+		]
+	})
+	const row = async (id: string) =>
+		(
+			await db
+				.select()
+				.from(schema.pipelinePrompts)
+				.where(eq(schema.pipelinePrompts.templateId, id))
+				.limit(1)
+		)[0] as any
+
+	it("files an installed pipeline's id, and nothing when it is not installed or not a string", async () => {
+		const { STORY_RESPOND_SPEC_ID } = await import(
+			"$lib/server/pipelines/boot/bootstrap"
+		)
+		const [spec] = await db
+			.select()
+			.from(schema.pipelineSpecs)
+			.where(eq(schema.pipelineSpecs.slug, STORY_RESPOND_SPEC_ID))
+		specId = spec.id
+		specSlug = spec.slug
+		await install({
+			pluginId: FP,
+			enabled: true,
+			manifest: filedManifest(specSlug)
+		})
+		await syncPluginTemplates(db)
+		expect((await row(FILED)).createdForSpecId).toBe(specId)
+		expect((await row(ABSENT)).createdForSpecId).toBeNull()
+		expect((await row(BADTYPE)).createdForSpecId).toBeNull()
+	})
+
+	it("keeps it on a second sync, and rewrites it when the row was changed", async () => {
+		await syncPluginTemplates(db)
+		expect((await row(FILED)).createdForSpecId).toBe(specId)
+		await db
+			.update(schema.pipelinePrompts)
+			.set({ createdForSpecId: null })
+			.where(eq(schema.pipelinePrompts.templateId, FILED))
+		await syncPluginTemplates(db)
+		expect((await row(FILED)).createdForSpecId).toBe(specId)
+	})
+
+	it("is offered to a session owner on that pipeline, and to nobody once the plugin is switched off", async () => {
+		const { promptsOffered } = await import(
+			"$lib/server/pipelines/entities/prompts"
+		)
+		const { disabledPlugins } = await import(
+			"$lib/server/plugins/disabledPlugins"
+		)
+		const offered = async () => {
+			const pool = await db.select().from(schema.pipelinePrompts)
+			return promptsOffered(pool as any[], {
+				specId,
+				address: "context\u0000prompts\u0000",
+				defaults: new Map(),
+				inForce: null,
+				administrator: false,
+				pluginsOff: await disabledPlugins(db)
+			}).map((p) => p.id)
+		}
+		const filed = (await row(FILED)).id
+		expect(await offered()).toContain(filed)
+		expect(await offered()).not.toContain((await row(ABSENT)).id)
+
+		await install({
+			pluginId: FP,
+			enabled: false,
+			manifest: filedManifest(specSlug)
+		})
+		expect(await offered()).not.toContain(filed)
+	})
+})

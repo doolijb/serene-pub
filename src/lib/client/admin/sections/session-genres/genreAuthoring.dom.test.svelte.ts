@@ -11,7 +11,7 @@ import { flushSync, mount, tick, unmount } from "svelte"
 
 vi.mock("$app/environment", () => ({ dev: true, building: false }))
 
-const { emitted, socket, listeners, listen, request, gone, page } = vi.hoisted(
+const { emitted, socket, listeners, listen, request, gone, page, probes } = vi.hoisted(
 	() => {
 		const emitted: Array<[string, any]> = []
 		const listeners = new Map<string, Set<(msg: any) => void>>()
@@ -41,6 +41,7 @@ const { emitted, socket, listeners, listen, request, gone, page } = vi.hoisted(
 			listeners,
 			listen,
 			gone: [] as Array<[string, unknown]>,
+			probes: [] as Array<() => boolean>,
 			page: {
 				url: new URL("http://localhost/admin/session-genres/new"),
 				params: {} as Record<string, string>
@@ -78,7 +79,7 @@ vi.mock("$lib/client/admin/adminRouter.svelte", () => ({
 		return Promise.resolve()
 	},
 	adminPage: page,
-	adminUnsavedEdits: () => {},
+	adminUnsavedEdits: (probe: () => boolean) => void probes.push(probe),
 	adminRouter: { setQuery: () => {}, path: "/admin/session-genres" },
 	interceptAdminLink: () => {}
 }))
@@ -98,6 +99,10 @@ const feed = (key: string, msg: unknown) => {
 	for (const h of listeners.get(key) ?? []) h(msg)
 	flushSync()
 }
+/** The server's answer about the pub's owner slug: set, or unset with what it suggests. */
+const feedOwner = (ownerSlug: string | null, suggested: string | null = null) =>
+	feed("systemSettings:getOwnerSlug", { ownerSlug, suggested })
+const ownerField = () => document.getElementById("genre-new-owner") as HTMLInputElement | null
 const ctx = () =>
 	new Map<string, unknown>([["userCtx", { user: { id: 1, isAdmin: true } }]])
 
@@ -109,6 +114,7 @@ afterEach(() => {
 	listeners.clear()
 	emitted.length = 0
 	gone.length = 0
+	probes.length = 0
 })
 
 function type(id: string, value: string) {
@@ -152,6 +158,7 @@ describe("Admin › Genres › Add genre", () => {
 		app = mount(NewPage, { target: document.body, context: ctx() })
 		flushSync()
 		feed("sessionGenres:list", { genres: GENRES })
+		feedOwner(null, null)
 
 		type("genre-new-owner", "acme.lab")
 		type("genre-new-name", "quest")
@@ -198,32 +205,140 @@ describe("Admin › Genres › Add genre", () => {
 		app = mount(NewPage, { target: document.body, context: ctx() })
 		flushSync()
 		feed("sessionGenres:list", { genres: GENRES })
+		feedOwner(null, null)
 		type("genre-new-owner", "core")
 		type("genre-new-name", "quest")
 		type("genre-new-label", "Quest")
 		saveButton()!.click()
 		flushSync()
 		expect(emitted.some(([e]) => e === "sessionGenres:create")).toBe(false)
-		expect(document.body.textContent).toContain("belongs to Serene Pub")
+		expect(document.body.textContent).toContain("'core' is Serene Pub's own name")
 	})
 
-	test("a server refusal about the owner lands on the owner field", () => {
-		app = mount(NewPage, { target: document.body, context: ctx() })
-		flushSync()
-		feed("sessionGenres:list", { genres: GENRES })
-		type("genre-new-owner", "acme.lab")
+	const OWNER_SENTENCES = [
+		"An owner slug is needed — every id you make lives under it.",
+		"'core' is Serene Pub's own name — choose an owner slug of your own.",
+		"The owner slug takes lowercase letters and digits, joined by single dots or hyphens.",
+		"'authored' is reserved for authored components — choose another owner slug.",
+		"'acme.lab' is an installed plugin's name — a genre made here needs an owner slug no plugin uses.",
+		"This pub's owner slug is 'acme.lab': everything made here is named under it. Reopen this form to use it."
+	]
+	function fillAndSave() {
 		type("genre-new-name", "quest")
 		type("genre-new-label", "Quest")
 		saveButton()!.click()
 		flushSync()
-		feed("sessionGenres:create:error", {
-			error: "The owner slug acme.lab is an installed plugin's."
-		})
+	}
+
+	test("every owner-slug refusal lands on the owner field while it is shown; a name refusal does not", () => {
+		for (const sentence of OWNER_SENTENCES) {
+			app = mount(NewPage, { target: document.body, context: ctx() })
+			flushSync()
+			feed("sessionGenres:list", { genres: GENRES })
+			feedOwner(null, "acme.lab")
+			fillAndSave()
+			feed("sessionGenres:create:error", { error: sentence })
+			expect(ownerField()!.getAttribute("aria-invalid"), sentence).toBe("true")
+			expect(
+				document.getElementById("genre-new-name")!.getAttribute("aria-invalid"),
+				sentence
+			).not.toBe("true")
+			unmount(app)
+			app = null
+			document.body.innerHTML = ""
+			listeners.clear()
+			emitted.length = 0
+		}
+		app = mount(NewPage, { target: document.body, context: ctx() })
+		flushSync()
+		feed("sessionGenres:list", { genres: GENRES })
+		feedOwner(null, "acme.lab")
+		fillAndSave()
+		feed("sessionGenres:create:error", { error: "A genre named that already exists." })
 		expect(
-			document
-				.getElementById("genre-new-owner")!
-				.getAttribute("aria-invalid")
+			document.getElementById("genre-new-name")!.getAttribute("aria-invalid")
 		).toBe("true")
+		expect(ownerField()!.getAttribute("aria-invalid")).not.toBe("true")
+	})
+
+	test("the first save, owner slug typed, leaves nothing unsaved when it moves to the new genre", () => {
+		app = mount(NewPage, { target: document.body, context: ctx() })
+		flushSync()
+		feed("sessionGenres:list", { genres: GENRES })
+		feedOwner(null, null)
+		type("genre-new-owner", "acme.lab")
+		type("genre-new-name", "quest")
+		type("genre-new-label", "Quest")
+		expect(probes.some((p) => p())).toBe(true)
+		saveButton()!.click()
+		flushSync()
+		feed("sessionGenres:create", { genreId: "acme.lab:genre/quest" })
+		expect(probes.some((p) => p())).toBe(false)
+	})
+
+	test("a refusal clears when the owner slug is retyped, and the id preview names only a usable slug", () => {
+		app = mount(NewPage, { target: document.body, context: ctx() })
+		flushSync()
+		feed("sessionGenres:list", { genres: GENRES })
+		feedOwner(null, null)
+		type("genre-new-name", "quest")
+		type("genre-new-owner", "Bad Slug!")
+		expect(document.body.textContent).not.toContain("Bad Slug!:genre/quest")
+		type("genre-new-owner", "core")
+		type("genre-new-label", "Quest")
+		saveButton()!.click()
+		flushSync()
+		expect(ownerField()!.getAttribute("aria-invalid")).toBe("true")
+		type("genre-new-owner", "acme.lab")
+		expect(ownerField()!.getAttribute("aria-invalid")).not.toBe("true")
+		expect(document.body.textContent).toContain("acme.lab:genre/quest")
+	})
+
+	test("a set pub shows its owner slug as a line, no field, and sends none", () => {
+		app = mount(NewPage, { target: document.body, context: ctx() })
+		flushSync()
+		feed("sessionGenres:list", { genres: GENRES })
+		expect(ownerField()).toBeNull()
+		expect(document.querySelector("[data-owner-slug-line]")).toBeNull()
+		feedOwner("acme.lab")
+		expect(ownerField()).toBeNull()
+		const line = document.querySelector("[data-owner-slug-line]")!
+		expect(line.textContent).toContain("acme.lab")
+		expect(line.querySelector("a")!.getAttribute("href")).toBe("/admin/general")
+		type("genre-new-name", "quest")
+		expect(document.body.textContent).toContain("acme.lab:genre/quest")
+		fillAndSave()
+		const sent = emitted.filter(([e]) => e === "sessionGenres:create")
+		expect(sent).toHaveLength(1)
+		expect("ownerSlug" in sent[0]![1]).toBe(false)
+	})
+
+	test("with the line shown, an owner-slug refusal goes to the form's errors", () => {
+		app = mount(NewPage, { target: document.body, context: ctx() })
+		flushSync()
+		feed("sessionGenres:list", { genres: GENRES })
+		feedOwner("acme.lab")
+		fillAndSave()
+		feed("sessionGenres:create:error", { error: OWNER_SENTENCES[5]! })
+		expect(document.body.textContent).toContain("This pub's owner slug is 'acme.lab'")
+		expect(ownerField()).toBeNull()
+	})
+
+	test("an unset pub prefills the owner field from the suggestion; with none it is empty", () => {
+		app = mount(NewPage, { target: document.body, context: ctx() })
+		flushSync()
+		feed("sessionGenres:list", { genres: GENRES })
+		feedOwner(null, "acme")
+		expect(ownerField()!.value).toBe("acme")
+		unmount(app)
+		app = null
+		document.body.innerHTML = ""
+		listeners.clear()
+		app = mount(NewPage, { target: document.body, context: ctx() })
+		flushSync()
+		feed("sessionGenres:list", { genres: GENRES })
+		feedOwner(null, null)
+		expect(ownerField()!.value).toBe("")
 	})
 })
 

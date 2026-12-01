@@ -2,7 +2,8 @@ import { db } from "$lib/server/db"
 import {
 	withoutProvidedMark,
 	keepStoredProvidedMark,
-	genuineProvidedMarkSql
+	genuineProvidedMarkSql,
+	providedCardProblem
 } from "$lib/server/plugins/providedMarks"
 import {
 	addToMemberGallery,
@@ -539,11 +540,15 @@ async function buildCharacterGet(
 						})) ?? null)
 					: null
 
+		const providedProblem = await providedCardProblem(db, {
+			characterId: character.id
+		})
 		return {
 			character: { ...overlay, avatarMedia },
 			cardVersionId: version.id,
 			currentCardVersionId: current.id,
-			cardVersions
+			cardVersions,
+			...(providedProblem ? { readOnly: { reason: providedProblem } } : {})
 		}
 	}
 	return { character: null, characterId }
@@ -938,6 +943,9 @@ export async function saveCard(
 	if (!stored) {
 		throw new Error("Character not found or not owned by user.")
 	}
+	// A provided card is read-only to everyone, the enabling administrator included.
+	const providedProblem = await providedCardProblem(db, { characterId: id })
+	if (providedProblem) throw new Error(providedProblem)
 
 	// The version this save writes: the chosen one (it must be one of
 	// THIS card's) or the current. A Save as new version starts from
@@ -1193,6 +1201,22 @@ export const charactersDelete: Handler<
 	event: "characters:delete",
 	handler: async (socket, params, emitToUser) => {
 		const userId = socket.user!.id
+		// Only the card's owner is told what it is; any other id, whether
+		// somebody else's card or no card at all, gets one answer: not found.
+		// A delete that matched nothing never answers as a success.
+		const ownCard = await db.query.characters.findFirst({
+			where: and(
+				eq(schema.characters.id, params.id),
+				eq(schema.characters.userId, userId)
+			),
+			columns: { id: true }
+		})
+		if (!ownCard)
+			throw new Error("Character not found or not owned by user.")
+		const providedProblem = await providedCardProblem(db, {
+			characterId: params.id
+		})
+		if (providedProblem) throw new Error(providedProblem)
 
 		// Soft delete, mirroring personasDelete exactly — a real DELETE here
 		// cascades sessionMessages.characterId -> SET NULL with no name
@@ -2517,7 +2541,11 @@ async function requireMemberGalleryWritable(
 	castMemberId: number
 ) {
 	const member = await canEditCastMember(db, castMemberId, user.id)
-	if (member) return member
+	if (member) {
+		const providedProblem = await providedCardProblem(db, { castMemberId })
+		if (providedProblem) throw new Error(providedProblem)
+		return member
+	}
 	if (
 		!(await canReadCastMember(db, castMemberId, user.id, {
 			isAdmin: !!user.isAdmin
@@ -2568,6 +2596,10 @@ export const charactersUploadGalleryImage: Handler<
 			})
 			if (!character)
 				throw new Error("Character not found or access denied")
+			const providedProblem = await providedCardProblem(db, {
+				characterId: target.characterId
+			})
+			if (providedProblem) throw new Error(providedProblem)
 
 			const uploaded = await uploadCharacterGalleryImage({
 				characterId: target.characterId,
@@ -2647,6 +2679,8 @@ export const charactersDeleteGalleryImage: Handler<
 			})
 			if (!character)
 				throw new Error("Character not found or access denied")
+			const providedProblem = await providedCardProblem(db, { characterId })
+			if (providedProblem) throw new Error(providedProblem)
 
 			await deleteCharacterGalleryImage({
 				characterId,
@@ -2738,6 +2772,10 @@ export const charactersReorderGallery: Handler<
 				and(eq(c.id, target.characterId), eq(c.userId, userId))
 		})
 		if (!character) throw new Error("Character not found or access denied")
+		const providedProblem = await providedCardProblem(db, {
+			characterId: target.characterId
+		})
+		if (providedProblem) throw new Error(providedProblem)
 
 		await reorderCharacterGalleryImages({
 			characterId: target.characterId,
@@ -2838,6 +2876,10 @@ export const charactersSetAvatar: Handler<
 				and(eq(c.id, params.characterId), eq(c.userId, userId))
 		})
 		if (!character) throw new Error("Character not found or access denied")
+		const providedProblem = await providedCardProblem(db, {
+			characterId: params.characterId
+		})
+		if (providedProblem) throw new Error(providedProblem)
 
 		// params.mediaId must be one of this character's own files.
 		// The old version guarded against the client pointing `avatar` at an
@@ -2914,6 +2956,10 @@ export async function restoreCardFace(
 			and(eq(c.id, params.cardId), eq(c.userId, userId))
 	})
 	if (!character) throw new Error("Character not found or access denied")
+	const providedProblem = await providedCardProblem(db, {
+		characterId: params.cardId
+	})
+	if (providedProblem) throw new Error(providedProblem)
 	if (params.mediaId != null) {
 		const owned = await db.query.files.findFirst({
 			where: (f, { and, eq }) =>

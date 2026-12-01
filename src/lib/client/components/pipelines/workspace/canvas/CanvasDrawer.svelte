@@ -18,12 +18,14 @@
 	 * Notices tab. Every edit is a pure function handed up through `onEdit`.
 	 */
 	import * as Icons from "@lucide/svelte"
+	import { untrack } from "svelte"
 	import type { Finding, SpecDocument } from "@serene-pub/sdk"
 	import PanelTabStrip, { type PanelTab } from "$lib/client/components/panels/PanelTabStrip.svelte"
 	import PipelineConfigOptions from "$lib/client/components/pipelines/PipelineConfigOptions.svelte"
 	import { CLAUSE_LABEL, CLAUSE_MEANING, KIND_MEANING, KIND_STRIPE } from "../flow/context"
 	import { portsOf, type LineModel, type NodeRun } from "./lineModel"
 	import { STATUS_LABEL, predicateSentence } from "./canvasTokens"
+	import { ownerSlugProblem } from "$lib/shared/ownerSlug"
 	import { SPEC_NAME, type CatalogueEntry, type CompositeEntry } from "./draft.svelte"
 	import {
 		addBranch,
@@ -72,8 +74,10 @@
 		busy?: boolean
 		catalogue?: CatalogueEntry[] | null
 		composites?: CompositeEntry[]
-		/** The owner segment every composite saved from this spec lives under. */
-		ownerSlug?: string
+		/** The pub's owner slug, which every composite saved here lives under; null while none is stored. */
+		ownerSlug?: string | null
+		/** While none is stored: the owner slug the pub's own items already use. */
+		ownerSuggested?: string | null
 		findings?: Finding[]
 		onEdit?: (fn: (doc: SpecDocument) => SpecDocument) => Promise<boolean>
 		onSelect?: (key: string) => void
@@ -101,7 +105,8 @@
 		busy = false,
 		catalogue = null,
 		composites = [],
-		ownerSlug = "",
+		ownerSlug = null,
+		ownerSuggested = null,
 		findings = [],
 		onEdit = async () => false,
 		onSelect = () => {},
@@ -186,11 +191,24 @@
 		const i = list.findIndex((r) => r.key === selected)
 		return i < 0 ? [] : list.slice(i).map((r) => r.key)
 	})
-	const compositeOk = $derived(SPEC_NAME.test(compositeName) && compositeLabel.trim().length > 0 && !!ownerSlug && ownerSlug !== "core")
+	/** The owner slug typed while the pub has none stored, prefilled once from the suggestion. */
+	let compositeOwner = $state("")
+	let compositeOwnerPrefilled = false
+	$effect(() => {
+		if (ownerSlug !== null || compositeOwnerPrefilled || !ownerSuggested) return
+		compositeOwnerPrefilled = true
+		if (!untrack(() => compositeOwner)) compositeOwner = ownerSuggested
+	})
+	const compositeOwnerEffective = $derived(ownerSlug ?? compositeOwner.trim())
+	const compositeOk = $derived(
+		SPEC_NAME.test(compositeName) &&
+			compositeLabel.trim().length > 0 &&
+			(ownerSlug !== null || !ownerSlugProblem(compositeOwner))
+	)
 	async function doSaveComposite() {
 		if (!selected || !compositeOk) return
 		const document = extractComposite(doc, { from: selected, to: compositeTo || selected })
-		const ok = await onSaveComposite(`${ownerSlug}:composite/${compositeName}`, compositeLabel.trim(), document)
+		const ok = await onSaveComposite(`${compositeOwnerEffective}:composite/${compositeName}`, compositeLabel.trim(), document)
 		if (ok) {
 			savingComposite = false
 			compositeName = ""
@@ -535,7 +553,7 @@
 					<button type="button" class={ACT} disabled={busy} title="Move down" aria-label="Move down" onclick={() => doMove("down")}><Icons.ArrowDown size={14} /></button>
 					<button type="button" class={ACT} disabled={busy} onclick={() => { renameValue = shortName(selected ?? ""); renaming = true }}><Icons.PencilLine size={14} /> Rename…</button>
 					<button type="button" class="btn btn-sm preset-tonal-surface text-error-600-400" disabled={busy} onclick={startRemove}><Icons.Trash2 size={14} /> Remove…</button>
-					<button type="button" class={ACT} disabled={busy || !ownerSlug || ownerSlug === "core"} title={ownerSlug && ownerSlug !== "core" ? "Save these steps to the library as one composite step" : "Copy this pipeline under your own slug first"} onclick={() => { compositeTo = selected ?? ""; savingComposite = true }}><Icons.Layers size={14} /> Save as step…</button>
+					<button type="button" class={ACT} disabled={busy} title="Save these steps to the library as one composite step" onclick={() => { compositeTo = selected ?? ""; savingComposite = true }}><Icons.Layers size={14} /> Save as step…</button>
 				{/if}
 			{/if}
 		</div>
@@ -547,7 +565,10 @@
 				</select>
 				<input class="input h-7 w-36 font-mono text-xs" placeholder="name" aria-label="Composite name" bind:value={compositeName} />
 				<input class="input h-7 w-44 text-xs" placeholder="Label" aria-label="Composite label" bind:value={compositeLabel} onkeydown={(e) => e.key === "Enter" && doSaveComposite()} />
-				<span class="text-surface-600-400 font-mono text-meta">{ownerSlug}:composite/{compositeName || "…"}</span>
+				{#if ownerSlug === null}
+					<input class="input h-7 w-32 font-mono text-xs" placeholder="acme.lab" aria-label="Owner slug" title="Asked once and stored for the whole pub: every id made here is named under it." bind:value={compositeOwner} />
+				{/if}
+				<span class="text-surface-600-400 font-mono text-meta" data-owner-slug-line={ownerSlug !== null ? "" : undefined}>{compositeOwnerEffective || "…"}:composite/{compositeName || "…"}</span>
 				<button type="button" class="btn btn-sm preset-filled-primary-500" disabled={busy || !compositeOk} onclick={doSaveComposite}>Save</button>
 				<button type="button" class={ACT} onclick={() => (savingComposite = false)}>Cancel</button>
 			</div>

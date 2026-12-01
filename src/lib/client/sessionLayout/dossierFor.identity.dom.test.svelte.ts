@@ -141,17 +141,22 @@ function holdRounds(m: ReturnType<typeof mount>, label: string) {
 }
 
 describe("dossierFor keeps its reference while its inputs hold", () => {
-	test("1. a Messages copy nothing narrows: the page's own object", () => {
+	test("1. a Messages copy nothing narrows: a spread that adds the Send answer", () => {
 		const p = page()
 		const m = mount(WITHOUT_BOX, p, "messages")
-		expect(m.seen).toBe(p)
+		expect(m.seen).not.toBe(p)
+		expect(m.seen).toEqual({ ...p, composer: { ...p.composer, sendShown: true } })
 		holdRounds(m, "branch 1")
 		const runs0 = m.runs
 		const next = page({ settledThrough: 7 })
 		m.hand(next)
 		console.log(`branch 1: reruns after one change = ${m.runs - runs0}`)
 		expect(m.runs).toBe(runs0 + 1)
-		expect(m.seen).toBe(next)
+		expect(m.seen).not.toBe(next)
+		expect(m.seen).toEqual({
+			...next,
+			composer: { ...next.composer, sendShown: true }
+		})
 	})
 
 	test("2. a Messages copy that claims a channel: a spread", () => {

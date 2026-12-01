@@ -40,7 +40,7 @@ const fakeSocket = (userId: number) => ({ user: { id: userId } }) as any
 
 let seq = 0
 /** A book with a fork at Year 3, and a session riding it that forks its own on first write. */
-async function world() {
+async function world(opts: { dated?: boolean } = {}) {
 	const { createTestUser } = await import("$lib/server/utils/testDb")
 	const owner = await createTestUser(testDb, `first-write-fork-${++seq}`)
 	const [book] = await testDb
@@ -60,7 +60,7 @@ async function world() {
 			lorebookId: book!.id,
 			lorebookBranchId: north!.id,
 			lineOnFirstWrite: true,
-			storyClockYear: 4
+			...(opts.dated === false ? {} : { storyClockYear: 4 })
 		})
 		.returning()
 	return { owner, book: book!, north: north!, session: session! }
@@ -133,6 +133,44 @@ describe("entries:create forks the session's own line on its first write", () =>
 		expect(after.lineOnFirstWrite).toBe(true)
 		expect(after.lorebookBranchId).toBe(w.north.id)
 		expect(await linesOf(w.book.id)).toHaveLength(1)
+	})
+
+	test("a book with nothing dated refuses the first write to the actor in words: entries:create:error with the owner's sentence, nothing inserted, no fork", async () => {
+		const w = await world({ dated: false })
+		const { sessionLineRefusal } = await import(
+			"$lib/server/lorebooks/sessionLine"
+		)
+		const sentence = await sessionLineRefusal(
+			testDb as any,
+			w.session.id,
+			w.owner.id
+		)
+		expect(sentence).toBeTruthy()
+		const { createEntryHandler } = await import("./entries")
+		const sent: { event: string; data: any }[] = []
+		await expect(
+			createEntryHandler.handler(
+				fakeSocket(w.owner.id),
+				{
+					entry: entryBody(WORLD_LORE_TYPE_ID, w.book.id),
+					sessionId: w.session.id
+				} as any,
+				(event: string, data: any) => void sent.push({ event, data })
+			)
+		).rejects.toThrow(sentence!)
+		expect(sent).toEqual([
+			{ event: "entries:create:error", data: { error: sentence } }
+		])
+		const after = await sessionOf(w.session.id)
+		expect(after.lineOnFirstWrite).toBe(true)
+		expect(after.lorebookBranchId).toBe(w.north.id)
+		expect(await linesOf(w.book.id)).toHaveLength(1)
+		expect(
+			await testDb
+				.select({ id: schema.lorebookEntries.id })
+				.from(schema.lorebookEntries)
+				.where(eq(schema.lorebookEntries.lorebookId, w.book.id))
+		).toHaveLength(0)
 	})
 
 	test("filed under an entry only the line it rode has, it is checked on its own line and forks nothing", async () => {

@@ -45,9 +45,12 @@ type Manager struct {
 	LastClosed func()
 
 	mu      sync.Mutex
-	helpers map[Helper]struct{}
-	killed  map[Helper]struct{}
+	helpers map[Helper]*entry
 }
+
+// entry is the bookkeeping of one spawned helper. settled: the quick-fail wait
+// is over. killed: CloseAll ended it.
+type entry struct{ settled, killed bool }
 
 // Helper is a running helper process.
 type Helper interface {
@@ -57,6 +60,8 @@ type Helper interface {
 }
 
 func (m *Manager) init() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	if m.OpenBrowser == nil {
 		m.OpenBrowser = opener.Open
 	}
@@ -67,10 +72,7 @@ func (m *Manager) init() {
 		m.Wait = QuickFail
 	}
 	if m.helpers == nil {
-		m.helpers = map[Helper]struct{}{}
-	}
-	if m.killed == nil {
-		m.killed = map[Helper]struct{}{}
+		m.helpers = map[Helper]*entry{}
 	}
 }
 
@@ -85,40 +87,61 @@ func (m *Manager) Browser(url string) {
 // Window opens url in the window helper, falling back to the browser when the
 // helper cannot start or exits non-zero within QuickFail. It blocks for at
 // most QuickFail and reports whether the window came up.
-func (m *Manager) Window(url string) bool {
+func (m *Manager) Window(url string) bool { return m.start(url)() }
+
+// WindowAsync is Window without the wait: the helper is spawned, and known to
+// Count and CloseAll, before it returns; the quick-fail watch (and its browser
+// fallback) runs on its own goroutine. A roll back that follows at once still
+// finds the window.
+func (m *Manager) WindowAsync(url string) { go m.start(url)() }
+
+// start spawns the helper and registers it; the function it returns is the
+// quick-fail watch, which reports whether the window came up.
+func (m *Manager) start(url string) func() bool {
 	m.init()
 	h, err := m.Spawn(m.Helper, "--url", url, "--title", "Serene Pub")
 	if err != nil {
-		m.Log.Printf("window: helper did not start: %v; using the browser", err)
-		m.unavailable(url)
-		return false
-	}
-	select {
-	case <-h.Done():
-		if code := h.ExitCode(); code != 0 {
-			m.Log.Printf("window: helper exited %d at once; using the browser", code)
+		return func() bool {
+			m.Log.Printf("window: helper did not start: %v; using the browser", err)
 			m.unavailable(url)
 			return false
 		}
-		return true // closed by the user that fast — fine
-	case <-time.After(m.Wait):
 	}
+	// The helper is known to Count and CloseAll from the moment it is spawned;
+	// the quick-fail wait only decides the browser fallback.
+	e := &entry{}
 	m.mu.Lock()
-	m.helpers[h] = struct{}{}
+	m.helpers[h] = e
 	m.mu.Unlock()
 	go func() {
 		<-h.Done()
 		m.mu.Lock()
 		delete(m.helpers, h)
-		_, killed := m.killed[h]
-		delete(m.killed, h)
-		last := len(m.helpers) == 0 && !killed && h.ExitCode() == 0
+		last := len(m.helpers) == 0 && e.settled && !e.killed && h.ExitCode() == 0
 		m.mu.Unlock()
 		if last && m.LastClosed != nil {
 			m.LastClosed()
 		}
 	}()
-	return true
+	return func() bool {
+		select {
+		case <-h.Done():
+			m.mu.Lock()
+			killed := e.killed
+			m.mu.Unlock()
+			if code := h.ExitCode(); code != 0 && !killed {
+				m.Log.Printf("window: helper exited %d at once; using the browser", code)
+				m.unavailable(url)
+				return false
+			}
+			return true // closed by the user that fast, or by CloseAll — fine
+		case <-time.After(m.Wait):
+		}
+		m.mu.Lock()
+		e.settled = true
+		m.mu.Unlock()
+		return true
+	}
 }
 
 func (m *Manager) unavailable(url string) {
@@ -134,9 +157,9 @@ func (m *Manager) CloseAll() {
 	m.init()
 	m.mu.Lock()
 	hs := make([]Helper, 0, len(m.helpers))
-	for h := range m.helpers {
+	for h, e := range m.helpers {
 		hs = append(hs, h)
-		m.killed[h] = struct{}{}
+		e.killed = true
 	}
 	m.mu.Unlock()
 	for _, h := range hs {
@@ -146,6 +169,9 @@ func (m *Manager) CloseAll() {
 		case <-time.After(5 * time.Second):
 			m.Log.Printf("window: a helper did not exit")
 		}
+		m.mu.Lock()
+		delete(m.helpers, h)
+		m.mu.Unlock()
 	}
 }
 

@@ -89,7 +89,7 @@ describe("the registry's line-bound mark", () => {
 		const speak = relay("speak-3", { lineBound: true })
 		speak.set("speak", say("Speaking"))
 		await new Promise((r) => setTimeout(r, 0))
-		expect(statusesBySession().get(5)).toEqual(say("Wren is typing"))
+		expect(statusesBySession().get(5)?.status).toEqual(say("Wren is typing"))
 		await speak.end()
 		await reply.end()
 		expect(statusesBySession().has(5)).toBe(false)

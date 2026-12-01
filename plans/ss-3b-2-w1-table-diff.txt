@@ -1,0 +1,80 @@
+core:genre/chat | core-chat-agentic | core:spec/summarize-character | drafting.item.draft: Default Character Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default Character Summarization
+core:genre/chat | core-chat-agentic | core:spec/summarize-character | naming: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/chat | core-chat-agentic | core:spec/summarize-character | synth: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/chat | core-chat-agentic | core:spec/summarize-history | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Default Scene Summarization
+core:genre/chat | core-chat-agentic | core:spec/summarize-scene | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Default Scene Summarization
+core:genre/chat | core-chat-agentic | core:spec/summarize-world | drafting.item.draft: Default World Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default World Summarization
+core:genre/chat | core-chat-agentic | core:spec/summarize-world | naming: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/chat | core-chat-agentic | core:spec/summarize-world | synth: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/chat | core-chat-basic | core:spec/summarize-character | drafting.item.draft: Default Character Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default Character Summarization
+core:genre/chat | core-chat-basic | core:spec/summarize-character | naming: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/chat | core-chat-basic | core:spec/summarize-character | synth: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/chat | core-chat-basic | core:spec/summarize-history | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Default Scene Summarization
+core:genre/chat | core-chat-basic | core:spec/summarize-scene | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Default Scene Summarization
+core:genre/chat | core-chat-basic | core:spec/summarize-world | drafting.item.draft: Default World Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default World Summarization
+core:genre/chat | core-chat-basic | core:spec/summarize-world | naming: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/chat | core-chat-basic | core:spec/summarize-world | synth: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/dungeon-crawler-summarize-scene | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Scene Summarization (transcript)
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-character | drafting.item.draft: Default Character Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default Character Summarization
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-character | naming: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-character | synth: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-history | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Default Scene Summarization
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-world | drafting.item.draft: Default World Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default World Summarization
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-world | naming: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/dungeon-crawler | core-dungeon-crawler-default | core:spec/summarize-world | synth: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/guide | core-guide-default | core:spec/guide-summarize-scene | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Scene Summarization (transcript)
+core:genre/guide | core-guide-default | core:spec/summarize-character | drafting.item.draft: Default Character Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default Character Summarization
+core:genre/guide | core-guide-default | core:spec/summarize-character | naming: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/guide | core-guide-default | core:spec/summarize-character | synth: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/guide | core-guide-default | core:spec/summarize-history | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Default Scene Summarization
+core:genre/guide | core-guide-default | core:spec/summarize-world | drafting.item.draft: Default World Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default World Summarization
+core:genre/guide | core-guide-default | core:spec/summarize-world | naming: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/guide | core-guide-default | core:spec/summarize-world | synth: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/lair | core-lair-default | core:spec/lair-summarize-scene | drafting.item.draft: Lair Scene Summarization, Default Scene Summarization, Scene Summarization (transcript) → Lair Scene Summarization
+core:genre/lair | core-lair-default | core:spec/summarize-character | drafting.item.draft: Default Character Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default Character Summarization
+core:genre/lair | core-lair-default | core:spec/summarize-character | naming: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/lair | core-lair-default | core:spec/summarize-character | synth: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/lair | core-lair-default | core:spec/summarize-history | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Default Scene Summarization
+core:genre/lair | core-lair-default | core:spec/summarize-world | drafting.item.draft: Default World Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default World Summarization
+core:genre/lair | core-lair-default | core:spec/summarize-world | naming: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/lair | core-lair-default | core:spec/summarize-world | synth: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/lair | core-lair-rules-and-dice | core:spec/lair-summarize-scene | drafting.item.draft: Lair Scene Summarization, Default Scene Summarization, Scene Summarization (transcript) → Lair Scene Summarization
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-character | drafting.item.draft: Default Character Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default Character Summarization
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-character | naming: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-character | synth: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-history | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Default Scene Summarization
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-world | drafting.item.draft: Default World Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default World Summarization
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-world | naming: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/lair | core-lair-rules-and-dice | core:spec/summarize-world | synth: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/lair | core-lair-words-only | core:spec/lair-summarize-scene | drafting.item.draft: Lair Scene Summarization, Default Scene Summarization, Scene Summarization (transcript) → Lair Scene Summarization
+core:genre/lair | core-lair-words-only | core:spec/summarize-character | drafting.item.draft: Default Character Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default Character Summarization
+core:genre/lair | core-lair-words-only | core:spec/summarize-character | naming: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/lair | core-lair-words-only | core:spec/summarize-character | synth: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/lair | core-lair-words-only | core:spec/summarize-history | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Default Scene Summarization
+core:genre/lair | core-lair-words-only | core:spec/summarize-world | drafting.item.draft: Default World Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default World Summarization
+core:genre/lair | core-lair-words-only | core:spec/summarize-world | naming: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/lair | core-lair-words-only | core:spec/summarize-world | synth: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/story | core-story-living | core:spec/story-summarize-scene | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Scene Summarization (transcript)
+core:genre/story | core-story-living | core:spec/summarize-character | drafting.item.draft: Default Character Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default Character Summarization
+core:genre/story | core-story-living | core:spec/summarize-character | naming: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/story | core-story-living | core:spec/summarize-character | synth: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/story | core-story-living | core:spec/summarize-history | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Default Scene Summarization
+core:genre/story | core-story-living | core:spec/summarize-world | drafting.item.draft: Default World Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default World Summarization
+core:genre/story | core-story-living | core:spec/summarize-world | naming: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/story | core-story-living | core:spec/summarize-world | synth: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/story | core-story-minimal | core:spec/story-summarize-scene | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Scene Summarization (transcript)
+core:genre/story | core-story-minimal | core:spec/summarize-character | drafting.item.draft: Default Character Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default Character Summarization
+core:genre/story | core-story-minimal | core:spec/summarize-character | naming: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/story | core-story-minimal | core:spec/summarize-character | synth: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/story | core-story-minimal | core:spec/summarize-history | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Default Scene Summarization
+core:genre/story | core-story-minimal | core:spec/summarize-world | drafting.item.draft: Default World Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default World Summarization
+core:genre/story | core-story-minimal | core:spec/summarize-world | naming: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/story | core-story-minimal | core:spec/summarize-world | synth: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/story | core-story-rule-based | core:spec/story-summarize-scene | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Scene Summarization (transcript)
+core:genre/story | core-story-rule-based | core:spec/summarize-character | drafting.item.draft: Default Character Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default Character Summarization
+core:genre/story | core-story-rule-based | core:spec/summarize-character | naming: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/story | core-story-rule-based | core:spec/summarize-character | synth: Default Character Summarization, Default Scene Summarization → Default Character Summarization
+core:genre/story | core-story-rule-based | core:spec/summarize-history | drafting.item.draft: Default Scene Summarization, Scene Summarization (transcript) → Default Scene Summarization
+core:genre/story | core-story-rule-based | core:spec/summarize-world | drafting.item.draft: Default World Summarization, Default Scene Summarization, Scene Summarization (transcript) → Default World Summarization
+core:genre/story | core-story-rule-based | core:spec/summarize-world | naming: Default World Summarization, Default Scene Summarization → Default World Summarization
+core:genre/story | core-story-rule-based | core:spec/summarize-world | synth: Default World Summarization, Default Scene Summarization → Default World Summarization

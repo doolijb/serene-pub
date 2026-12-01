@@ -20,6 +20,7 @@ import { socketWants } from "./interest"
 import { emitToInterested } from "./utils/broadcastHelpers"
 import type { Handler } from "$lib/shared/events"
 import { actionIdentity } from "$lib/shared/actions/identity"
+import { nameInWords } from "$lib/shared/pipelines/nameInWords"
 import {
 	includedByPreset,
 	listGenreActions,
@@ -496,7 +497,7 @@ async function buildGenreDetail(
 		open: !!events[event]?.open,
 		candidates: active
 			.filter((r) => serves(r, event))
-			.map((r) => ({ slug: r.slug, name: r.name ?? r.slug }))
+			.map((r) => ({ slug: r.slug, name: nameInWords(r.name ?? r.slug, r.slug) }))
 	}))
 
 	const presetRows = (
@@ -506,6 +507,80 @@ async function buildGenreDetail(
 			.where(eq(schema.sessionPresets.genreId, genreId))
 			.orderBy(asc(schema.sessionPresets.id))
 	).filter((p) => !off.owns(p.ownerPluginId))
+
+	// Each preset's effective event bindings: the resolver's answer for the
+	// preset (genre rows with the preset's changes), the pipeline named by
+	// display name and by whose it is — this genre's, or another genre's the
+	// registration reaches (a copy's rows on its source's pipeline).
+	const { presetRegistrations, onEvent } = await import("$lib/server/pipelines/registrations/resolve")
+	const bySlug = new Map<string, { name: string; inputGenre: string | null }>()
+	for (const r of specRows as any[])
+		if (r.activeVersionId === r.versionId)
+			bySlug.set(r.slug, { name: nameInWords(r.name ?? r.slug, r.slug), inputGenre: r.inputGenre ?? null })
+	const effectiveByPreset = new Map<number, Awaited<ReturnType<typeof presetRegistrations>>>()
+	for (const p of presetRows) effectiveByPreset.set(p.id, await presetRegistrations(db, p.id))
+	// A pipeline with no lock belongs to the genre whose own (not copied) rows register it.
+	const unlocked = new Set<string>()
+	for (const regs of effectiveByPreset.values())
+		for (const r of regs?.offered ?? []) if (!bySlug.get(r.pipeline)?.inputGenre) unlocked.add(r.pipeline)
+	const ownerOfUnlocked = new Map<string, string | null>()
+	if (unlocked.size) {
+		const owners = await db
+			.select({
+				slug: schema.registrations.specSlug,
+				genreId: schema.registrations.scopeRef,
+				origin: schema.registrations.origin
+			})
+			.from(schema.registrations)
+			.where(
+				and(
+					eq(schema.registrations.scopeKind, "genre"),
+					eq(schema.registrations.dropped, false),
+					inArray(schema.registrations.specSlug, [...unlocked])
+				)
+			)
+			.orderBy(asc(schema.registrations.id))
+		// An unlocked pipeline is one genre's only when one non-pub genre registers it.
+		// Several registrants share it: it is the copy's source's when the source is
+		// among them (the copy's rows reach the source's pipeline), else nobody's
+		// (null: the pipeline reads by its name alone).
+		const { pubGenreSources } = await import("$lib/server/pipelines/entities/pubGenres")
+		const copySource = pubGenreSources().get(genreId) ?? null
+		const registrants = new Map<string, Set<string>>()
+		for (const o of owners) {
+			if (!o.slug || o.origin === "pub") continue
+			const set = registrants.get(o.slug) ?? new Set<string>()
+			set.add(o.genreId)
+			registrants.set(o.slug, set)
+		}
+		for (const [slug, set] of registrants)
+			ownerOfUnlocked.set(
+				slug,
+				set.size === 1 ? [...set][0] : copySource && set.has(copySource) ? copySource : null
+			)
+		for (const o of owners) if (o.slug && !ownerOfUnlocked.has(o.slug)) ownerOfUnlocked.set(o.slug, o.genreId)
+	}
+	const effectiveBindings: NonNullable<Sockets.SessionAdmin.GenreDetail.Response["effectiveBindings"]> = {}
+	for (const [presetId, regs] of effectiveByPreset) {
+		const out: Record<string, Sockets.SessionAdmin.GenreDetail.EffectiveBinding> = {}
+		const onEvents = new Set(
+			(regs?.offered ?? []).flatMap((r) => (r.trigger.family === "event" ? [r.trigger.event] : []))
+		)
+		for (const event of onEvents) {
+			const on = onEvent(regs!.offered, event)
+			const r = on.find((x) => x.default) ?? on[0]
+			if (!r) continue
+			const owner = bySlug.get(r.pipeline)?.inputGenre ?? ownerOfUnlocked.get(r.pipeline) ?? genreId
+			out[event] = {
+				slug: r.pipeline,
+				name: bySlug.get(r.pipeline)?.name ?? r.pipeline,
+				...(owner !== genreId
+					? { sourceGenre: genres.find((g) => g.genreId === owner)?.name ?? owner }
+					: {})
+			}
+		}
+		effectiveBindings[presetId] = out
+	}
 
 	const sessions = await db
 		.select({ n: sql<number>`count(*)`.mapWith(Number) })
@@ -565,12 +640,13 @@ async function buildGenreDetail(
 			pluginsEnabled: pluginsEnabled()
 		},
 		swaps: await genreSwapContributions(
-			new Map(active.map((r) => [r.slug as string, (r.name ?? r.slug) as string]))
+			new Map(active.map((r) => [r.slug as string, nameInWords((r.name ?? r.slug) as string, r.slug as string)]))
 		),
 		slots,
 		presets: (presetRows as any[]).map((p) =>
 			presetRow(p, staleByPreset.get(p.id))
 		),
+		effectiveBindings,
 		sessionCount: (sessions as any[])[0]?.n ?? 0
 	}
 	return res
@@ -1124,7 +1200,7 @@ export const sessionPresetsUpdate: Handler<
 			// lock?, askAtStart? }`, checked against the genre's fields.
 			if (params.settings !== undefined) {
 				const { normalizePresetSettings } = await import("$lib/server/sessions/presetEditor")
-				const normalized = await normalizePresetSettings(db as unknown as Db, (existing as any).genreId, params.settings)
+				const normalized = await normalizePresetSettings(db as unknown as Db, (existing as any).genreId, params.settings, (existing as any).settings)
 				if (!normalized.ok) {
 					const res = { error: normalized.error }
 					emitToUser("sessionPresets:update:error", res)
@@ -1169,7 +1245,9 @@ export const sessionPresetsUpdate: Handler<
 				emitToUser("sessionPresets:update:error", res)
 				return res
 			}
-			await presetRows.writePresetChanges(db, params.id, normalized.changes)
+			await presetRows.writePresetChanges(db, params.id, normalized.changes, "admin", {
+				groups: normalized.statesGroups
+			})
 		} else if (
 			!(existing as any).isImmutable &&
 			(params.bindings !== undefined ||

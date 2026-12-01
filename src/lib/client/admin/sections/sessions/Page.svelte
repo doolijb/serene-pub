@@ -12,6 +12,7 @@
 	import * as Icons from "@lucide/svelte"
 	import { adminGoto as goto } from "$lib/client/admin/adminRouter.svelte"
 	import { getInterestContext } from "$lib/client/sockets/interest.svelte"
+	import { sessionKindOf } from "./sessionKind"
 	import AdminChangelist from "$lib/client/components/admin/AdminChangelist.svelte"
 	import type {
 		AdminChangelistColumn,
@@ -103,9 +104,9 @@
 		{
 			key: "kind",
 			label: "Kind",
-			values: (r) => (r.isGroup ? "group" : "single"),
-			optionLabel: (v) => (v === "group" ? "Group" : "One character"),
-			order: ["single", "group"]
+			values: (r) => sessionKindOf(r),
+			optionLabel: (v) => (v === "group" ? "Group" : v === "none" ? "No character" : "One character"),
+			order: ["single", "group", "none"]
 		}
 	])
 </script>

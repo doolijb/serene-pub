@@ -14,7 +14,7 @@ import os from "os"
 import path from "path"
 import { eq } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
-import { defineRuleset, rulesetAttributeSlotId } from "@serene-pub/sdk"
+import { declareHostState, defineRuleset, genre, rulesetAttributeSlotId, sessionEvents } from "@serene-pub/sdk"
 import "@serene-pub/core-catalog"
 import type { TestDb } from "$lib/server/utils/testDb"
 import { insertCastMember } from "$lib/server/characters/versions"
@@ -56,7 +56,51 @@ beforeAll(async () => {
 		"$lib/server/pipelines/boot/bootstrap"
 	)
 	await bootstrapPipelines(testDb as any)
+	await storePlayerLevelsGenre()
 }, 180_000)
+
+/**
+ * A genre that names the players' levels in `provisos` and exposes no field for them (the levels are pinned in
+ * its settings at the defaults), stored as `listSessionGenres` finds it: a published create spec version.
+ */
+const PLAYER_LEVELS = "test:genre/hand-edits-player-levels"
+const playerLevelsProps = {
+	name: { en: "Hand edits player levels" },
+	family: "story",
+	shape: {
+		channels: ["main"],
+		provisos: {
+			sheetLatitude: { player: "playerSheetLatitude" },
+			itemMoveLatitude: { player: "playerItemMoves" }
+		}
+	},
+	settings: { playerSheetLatitude: "as-ruled", playerItemMoves: "follow-sheet" }
+} as const
+async function storePlayerLevelsGenre() {
+	genre(PLAYER_LEVELS, playerLevelsProps as never)
+	// Story's sessions carry an inventory on their cast; so do this genre's.
+	declareHostState([{ slot: INVENTORY, role: "carried", genres: [PLAYER_LEVELS] }])
+	const [spec] = await testDb
+		.insert(schema.pipelineSpecs)
+		.values({ slug: "test:spec/hand-edits-player-levels-create", name: "hand-edits-player-levels-create" } as any)
+		.returning()
+	const [row] = await testDb
+		.insert(schema.pipelineSpecVersions)
+		.values({
+			specId: spec!.id,
+			semver: "1.0.0",
+			status: "published",
+			canonicalHash: "test-hand-edits-player-levels-create",
+			inputGenre: PLAYER_LEVELS,
+			inputEvent: sessionEvents.sessionCreated,
+			genre: playerLevelsProps
+		} as any)
+		.returning()
+	await testDb
+		.update(schema.pipelineSpecs)
+		.set({ activeVersionId: row!.id })
+		.where(eq(schema.pipelineSpecs.id, spec!.id))
+}
 
 afterAll(async () => {
 	await fs.rm(dataDir, { recursive: true, force: true })
@@ -487,7 +531,7 @@ describe("the player's sheet latitude", () => {
 
 	test("a level the genre pins reads 'in this genre' where the session's owner cannot change it", async () => {
 		const t = await table({
-			genreId: STORY,
+			genreId: PLAYER_LEVELS,
 			presetSettings: {
 				playerSheetLatitude: "no-edits",
 				playerItemMoves: "no-moves"
@@ -503,6 +547,14 @@ describe("the player's sheet latitude", () => {
 			cause: "no-moves",
 			sentence: "Players don't move items by hand in this genre."
 		})
+	})
+
+	test("a preset's pin on a player level the genre names no field for is not read", async () => {
+		const t = await table({
+			genreId: STORY,
+			presetSettings: { playerSheetLatitude: "no-edits" }
+		})
+		expect(await ask(t, t.cara.id, t.caraSeat, FREE)).toBeNull()
 	})
 })
 
@@ -615,7 +667,7 @@ describe("item moves", () => {
 	/** A table that moves items as the Crawler does (players: no sheet edits, their own items) over a genre with `inventory`. */
 	const moving = (levels: Record<string, unknown> = {}) =>
 		table({
-			genreId: STORY,
+			genreId: PLAYER_LEVELS,
 			ruleset: VIS_ITINERIS,
 			presetSettings: {
 				playerSheetLatitude: "no-edits",
@@ -995,7 +1047,7 @@ describe("an offer taken before the flip, restored in member form", () => {
 		memberFormSwitch.on = true
 		try {
 			const t = await table({
-				genreId: STORY,
+				genreId: PLAYER_LEVELS,
 				ruleset: VIS_ITINERIS,
 				presetSettings: { playerSheetLatitude: "no-edits", playerItemMoves: "own-items" }
 			})

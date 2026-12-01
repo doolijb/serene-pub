@@ -107,7 +107,7 @@
 		const list = c.options.filter((o) => o.definitionId !== c.default)
 		const s = stored(c)
 		if (s !== DEFAULT && !list.some((o) => o.definitionId === s))
-			list.push({ definitionId: s, name: `${s} (no longer offered)` })
+			list.push({ definitionId: s, name: "A step that is no longer offered" })
 		return list
 	}
 </script>

@@ -184,7 +184,7 @@
 	</p>
 
 	<p class="text-surface-700-300 pt-2 text-xs">
-		Moment: Nothing is dated yet, date an entry and the story time fills in
-		here
+		Moment: No entry is dated yet. Date one, and Time can step between dated
+		moments.
 	</p>
 </div>

@@ -17,6 +17,7 @@
 	import ScriptsCard from "$lib/client/components/admin/pub/ScriptsCard.svelte"
 	import MessagingCard from "$lib/client/components/admin/pub/MessagingCard.svelte"
 	import LoreWriteModeCard from "$lib/client/components/admin/pub/LoreWriteModeCard.svelte"
+	import OwnerSlugCard from "$lib/client/components/admin/pub/OwnerSlugCard.svelte"
 	import KeepSpokenAudioCard from "$lib/client/components/admin/pub/KeepSpokenAudioCard.svelte"
 	import RoutineCapsCard from "$lib/client/components/settingsTabs/RoutineCapsCard.svelte"
 
@@ -26,20 +27,21 @@
 
 	let translateDirty = $state(false)
 	let charaVaultDirty = $state(false)
+	let ownerSlugDirty = $state(false)
 
 	/**
-	 * Two cards buffer what is typed (a translation URL, a CharaVault
-	 * credential); leaving the section while either differs from what is
-	 * saved asks through the Admin view's dialog.
+	 * Three cards buffer what is typed (a translation URL, a CharaVault
+	 * credential, the owner slug); leaving the section while any differs from
+	 * what is saved asks through the Admin view's dialog.
 	 */
-	adminUnsavedEdits(() => translateDirty || charaVaultDirty)
+	adminUnsavedEdits(() => translateDirty || charaVaultDirty || ownerSlugDirty)
 </script>
 
 <div class="@container/view mx-auto flex w-full max-w-[820px] flex-col">
 	<AdminPageHeader
 		title="General"
 		doc={docsHref("system-settings", "general")}
-		purpose="What this pub is called in, who may sign in to it, and the switches that apply to everyone on it."
+		purpose="The language this pub speaks, who may sign in to it, and the switches that apply to everyone on it."
 	/>
 
 	{#if systemSettingsCtx.settings}
@@ -58,6 +60,7 @@
 			<CharaVaultCard bind:hasUnsavedChanges={charaVaultDirty} />
 			<ScriptsCard />
 			<LoreWriteModeCard />
+			<OwnerSlugCard bind:hasUnsavedChanges={ownerSlugDirty} />
 			<KeepSpokenAudioCard />
 			<!-- 🚧 The pub's two limits on real-time routines (R11; lane 7). -->
 			<RoutineCapsCard scope="system" />

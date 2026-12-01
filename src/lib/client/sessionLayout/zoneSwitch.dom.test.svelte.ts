@@ -36,6 +36,56 @@ describe("ZoneSwitch", () => {
 		expect(labels()).toEqual(["Left", "Right"])
 	})
 
+	test("published labels are the buttons' text and title", () => {
+		const zones = new SessionZones()
+		zones.publish({
+			switchOn: true,
+			available: ["left", "middle", "right"],
+			opening: "middle",
+			labels: {
+				left: { label: "Cast", title: "Cast · Notes" },
+				middle: { label: "Story", title: "Story" },
+				right: { label: "World", title: "World" }
+			}
+		})
+		apps.push(
+			mount(ZoneSwitch, { target: document.body, props: { zones } })
+		)
+		flushSync()
+		expect(labels()).toEqual(["Cast", "Story", "World"])
+		expect(buttons().map((b) => b.getAttribute("title"))).toEqual([
+			"Cast · Notes",
+			"Story",
+			"World"
+		])
+	})
+
+	test("without labels the position words show and there is no title", () => {
+		render()
+		expect(labels()).toEqual(["Left", "Middle", "Right"])
+		expect(buttons().map((b) => b.hasAttribute("title"))).toEqual([
+			false,
+			false,
+			false
+		])
+	})
+
+	test("a narrow row: the group shrinks to its row and the buttons shrink from their own width, truncating", () => {
+		render()
+		const group = document.querySelector("[role=group]")!
+		expect(group.classList.contains("max-w-full")).toBe(true)
+		expect(group.classList.contains("min-w-0")).toBe(true)
+		expect(group.classList.contains("w-full")).toBe(false)
+		for (const b of buttons()) {
+			for (const c of ["min-w-0", "shrink"])
+				expect(b.classList.contains(c)).toBe(true)
+			// A zero basis measures the group from nothing: short labels get cut.
+			for (const c of ["flex-1", "basis-0"])
+				expect(b.classList.contains(c)).toBe(false)
+			expect(b.querySelector("span")!.classList.contains("truncate")).toBe(true)
+		}
+	})
+
 	test("the group has an accessible name", () => {
 		render()
 		expect(

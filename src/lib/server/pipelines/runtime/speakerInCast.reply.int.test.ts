@@ -122,7 +122,7 @@ type Variant = "default" | "two-of-three" | "cut" | "empty-cast"
 /**
  * The day's scenes by variant. default: A (Mira, Bren) and B (Bren). two-of-three:
  * two Mira scenes whose summaries together are longer than the day's own text but
- * within twice it, and B. cut: three Mira scenes that do not all fit twice the day.
+ * within twice it, and B. cut: four Mira scenes whose summaries together are far longer than the day's own text.
  * empty-cast: A (Mira, Bren), a scene resolved with no cast at all, and D (Bren).
  */
 const A2 = "Mira then watched the far bank for riders."
@@ -533,19 +533,13 @@ describe("speakerInCast in the host's lore read, over the reply road", () => {
 		expect(`${SUMMARY_A}\n\n${A2}`.length).toBeGreaterThan(DAY_TEXT.length)
 	})
 
-	it("the cut keeps the start: the first summaries stay, the last is dropped", async () => {
+	it("no cap: every attended scene's summary arrives, whatever the length", async () => {
 		const w = await world("cut")
 		const p = await reply(w, asMira(w))
 		expect(p).toContain(SUMMARY_A)
 		expect(p).toContain(A2)
-		expect(p).not.toContain(A3)
-		expect(p).not.toContain(A4)
-		expect(`${SUMMARY_A}\n\n${A2}`.length).toBeLessThanOrEqual(
-			2 * DAY_TEXT.length
-		)
-		expect(`${SUMMARY_A}\n\n${A2}\n\n${A3}`.length).toBeGreaterThan(
-			2 * DAY_TEXT.length
-		)
+		expect(p).toContain(A3)
+		expect(p).toContain(A4)
 	})
 
 	it("a scene resolved with an empty cast is kept", async () => {

@@ -21,7 +21,9 @@
  *    them;
  *  · **the session's story clock**, when a session is in hand;
  *  · **a preset's requirements** (A16, `presetRequirementFindings`) —
- *    every package it requires installed, enabled and in range.
+ *    every package it requires installed, enabled and in range;
+ *  · **routine groups** (RG1–RG2, `routineGroupFindings`) — the whole-list
+ *    check of the groups a caller hands in, beside the registrations' own.
  *
  * Refusing is the caller's: an administrator's save is refused on an error;
  * a projection is never refused (a boot never fails on a declaration), its
@@ -36,9 +38,11 @@ import {
 	genreEnvoys,
 	parseRequirement,
 	registrationFindings,
+	routineGroupFindings,
 	type Finding,
 	type RegistrationDecl,
 	type RoutineCaps,
+	type RoutineGroupDecl,
 	type SpecDocument
 } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
@@ -55,6 +59,8 @@ export interface DoorOptions {
 	sessionId?: number | null
 	/** Documents already loaded, by spec slug (the refit's batch). */
 	docs?: Map<string, SpecDocument | null>
+	/** The effective routine groups the registrations stand under (`effectiveRoutineGroups`), handed in by a caller that judges a whole layer; absent for a lone registration. */
+	groups?: readonly RoutineGroupDecl[]
 }
 
 export interface DoorVerdict {
@@ -227,12 +233,18 @@ export async function registrationDoor(
 		const own = [...registrationFindings([d], ctx)]
 		const doc = d?.pipeline ? docs.get(d.pipeline) : null
 		if (doc && envoys && opts.genreId) own.push(...envoyFindingsOf(d, doc, opts.genreId, envoys, opts.layer))
-		for (const f of own) add(f, d?.key)
+		// "Mark none as default" is a fact about the whole list on an event where one
+		// registration runs, so the one-at-a-time pass leaves its warning to the list pass.
+		const kept = own.filter((f) => !(f.law === "registration default" && f.severity === "warning"))
+		for (const f of kept) add(f, d?.key)
 		perDecl.push(own.filter((f) => f.severity === "error"))
 	}
-	// Across the list: duplicates (warn, R34) and cycles among emitted events (A12).
+	// Across the list: duplicates (warn, R34), cycles among emitted events (A12), and
+	// the default mark (two marked, or none marked, on an event where one runs).
 	for (const f of registrationFindings(decls, ctx))
-		if (f.law === "registration duplicate" || f.law === "emits cycle") add(f)
+		if (f.law === "registration duplicate" || f.law === "emits cycle" || f.law === "registration default") add(f)
+	// Routine groups: every law the SDK's whole-list check emits is admitted.
+	if (opts.groups?.length) for (const f of routineGroupFindings(decls, opts.groups, ctx)) add(f)
 	return { findings, errors: findings.filter((f) => f.severity === "error"), byKey, perDecl }
 }
 

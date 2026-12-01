@@ -390,3 +390,18 @@ export function speakerInCastQuery(
 		? { speakerInCast: false }
 		: {}
 }
+
+/**
+ * 🚧 ★ `speakerMemory` as a lore read carries it to the host: omitted while on
+ * (the host's default), `{ speakerMemory: false }` when the query that asked has
+ * the param off. Spread beside `speakerInCastQuery`, so a pipeline that turns the
+ * switch off turns it off on every read of the run.
+ */
+export function speakerMemoryQuery(
+	params: object | null | undefined
+): { speakerMemory?: false } {
+	return (params as { speakerMemory?: unknown } | null | undefined)
+		?.speakerMemory === false
+		? { speakerMemory: false }
+		: {}
+}

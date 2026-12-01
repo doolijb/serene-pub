@@ -32,6 +32,12 @@ import * as schema from "$lib/server/db/schema"
 import { CORE_TEMPLATE_ENGINE } from "$lib/server/pipelines/prompt/renderers"
 import { parseTemplate } from "$lib/shared/utils/templateValidation"
 import {
+	OwnerSlugRefusal,
+	ownerSlugForNewItem,
+	writeOwnerSlug
+} from "$lib/server/admin/ownerSlug"
+import { ownerSlugProblem } from "$lib/shared/ownerSlug"
+import {
 	formatLayoutReference,
 	layoutSlugOf,
 	parseLayoutReference,
@@ -328,8 +334,12 @@ function refuseUnparsable(engine: string, source: string, name: string): void {
 
 /** The two halves of a layout reference a person types; the major is the variable's. */
 export interface LayoutReferenceInput {
-	/** `core`, or the plugin slug this pub's own layout is filed under. */
-	ownerSlug: string
+	/**
+	 * The owner a person's layout is filed under. Absent once the pub has an
+	 * owner slug (it is the pub's); a plugin's or a shipped layout names its
+	 * own owner here.
+	 */
+	ownerSlug?: string
 	/** kebab-case; unique among the variable's layouts. */
 	slug: string
 }
@@ -352,18 +362,9 @@ export interface CreateVariableTemplateInput {
  * variable's own (`@1` unless the id says otherwise). Refuses, in words, a
  * malformed one.
  */
-function referenceOf(
-	variableId: string,
-	input: LayoutReferenceInput,
-	/** A person's row: not shipped, not a package's. The owner `core` is Serene Pub's own. */
-	personsRow: boolean
-): string {
-	if (personsRow && String(input.ownerSlug).trim().toLowerCase() === "core")
-		throw new VariableTemplateNotUsableError(
-			"core is Serene Pub's own. Use an owner slug of your own."
-		)
+function referenceOf(variableId: string, input: LayoutReferenceInput): string {
 	const parts = {
-		owner: input.ownerSlug,
+		owner: input.ownerSlug ?? "",
 		slug: input.slug,
 		major: variableMajorOf(variableId) ?? 1
 	}
@@ -387,6 +388,20 @@ const isPersonsRow = (row: {
 	ownerPluginId: number | null
 	isImmutable: boolean
 }): boolean => !row.seedKey && row.ownerPluginId == null && !row.isImmutable
+
+/**
+ * The owner a person's new layout reference takes: the pub's owner slug, or
+ * the one sent while the pub has none (stored by the caller as `firstStore`).
+ * Nothing sent and none stored is refused in words.
+ */
+async function ownerOfNewReference(
+	conn: Db,
+	sent: string | undefined
+): Promise<{ ownerSlug: string; firstStore: boolean }> {
+	const resolved = await ownerSlugForNewItem(conn, sent, "a variable layout")
+	if (!resolved) throw new OwnerSlugRefusal(ownerSlugProblem("")!)
+	return resolved
+}
 
 /** Refuse a reference another layout of the variable already goes by. */
 async function refuseTakenReference(
@@ -427,16 +442,23 @@ export async function createVariableTemplate(
 		input.source,
 		input.name
 	)
-	const reference = input.reference
-		? referenceOf(
-				input.variableId,
-				input.reference,
-				!input.seedKey && !input.isImmutable
-			)
-		: null
+	let reference: string | null = null
+	let firstOwner: string | null = null
+	if (input.reference) {
+		let owner = input.reference.ownerSlug
+		// Only a person's row takes the pub's owner slug; a shipped or plugin
+		// row names its own owner and never reads the setting.
+		if (!input.seedKey && !input.isImmutable) {
+			const resolved = await ownerOfNewReference(db, owner)
+			owner = resolved.ownerSlug
+			if (resolved.firstStore) firstOwner = resolved.ownerSlug
+		}
+		reference = referenceOf(input.variableId, { ...input.reference, ownerSlug: owner })
+	}
 	const insert = async (conn: Db) => {
 		if (reference)
 			await refuseTakenReference(conn, input.variableId, reference, null)
+		if (firstOwner) await writeOwnerSlug(conn, firstOwner, "first")
 		const [row] = await conn
 			.insert(schema.pipelineVariableTemplates)
 			.values({
@@ -552,8 +574,16 @@ export async function stampReference(
 		throw new VariableTemplateNotUsableError(
 			`'${row.name}' has no letters or digits to make a reference from. Rename it first.`
 		)
-	const reference = referenceOf(row.variableId, { ownerSlug, slug }, isPersonsRow(row))
+	let owner = ownerSlug
+	let firstOwner: string | null = null
+	if (isPersonsRow(row)) {
+		const resolved = await ownerOfNewReference(db, ownerSlug)
+		owner = resolved.ownerSlug
+		if (resolved.firstStore) firstOwner = resolved.ownerSlug
+	}
+	const reference = referenceOf(row.variableId, { ownerSlug: owner, slug })
 	await refuseTakenReference(db, row.variableId, reference, row.id)
+	if (firstOwner) await writeOwnerSlug(db, firstOwner, "first")
 	const [updated] = await db
 		.update(schema.pipelineVariableTemplates)
 		.set({ reference, updatedAt: new Date() })
@@ -638,8 +668,18 @@ export async function updateVariableTemplate(
 	// A reference is how templates and presets name the row, so once saved it is
 	// fixed; asking for the same one again is not a change.
 	let nextReference: string | undefined
+	let firstOwner: string | null = null
 	if (patch.reference) {
-		const wanted = referenceOf(row.variableId, patch.reference, isPersonsRow(row))
+		let owner = patch.reference.ownerSlug
+		if (row.reference) {
+			// A row that has a reference keeps its owner; the setting is not read.
+			owner = owner?.trim() || parseLayoutReference(row.reference)?.owner
+		} else if (isPersonsRow(row)) {
+			const resolved = await ownerOfNewReference(db, owner)
+			owner = resolved.ownerSlug
+			if (resolved.firstStore) firstOwner = resolved.ownerSlug
+		}
+		const wanted = referenceOf(row.variableId, { ...patch.reference, ownerSlug: owner })
 		if (row.reference && row.reference !== wanted)
 			throw new VariableTemplateNotUsableError(
 				`'${row.name}' already goes by '${row.reference}', and a reference is fixed once ` +
@@ -652,6 +692,7 @@ export async function updateVariableTemplate(
 		}
 	}
 
+	if (nextReference && firstOwner) await writeOwnerSlug(db, firstOwner, "first")
 	await db
 		.update(schema.pipelineVariableTemplates)
 		.set({

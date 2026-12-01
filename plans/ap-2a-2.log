@@ -1,0 +1,277 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/lorebooks/applyWritePredicate.int.test.ts > a live provided lorebook > a member's session reads it and cannot Apply into it
+Using PGlite database at: /tmp/serene-pub-vitest-ap1-Pu49rp/data/serene-pub.db
+
+ ❯ |int| src/lib/server/lorebooks/applyWritePredicate.int.test.ts (6 tests | 3 failed) 1583ms
+     × a member's session reads it and cannot Apply into it 322ms
+     × observed: disabled after the session started, Apply is still refused and the fold no longer finds the book 43ms
+     × AP1 (open): the enabling administrator's own session applies into the provided lorebook — flips if AP1 rules plugin books never take Apply 24ms
+stderr | src/lib/server/plugins/primerRowReadOnly.int.test.ts > who is and is not a primer row > a plugin's row names the plugin; once the plugin is gone the row is editable
+Error updating lorebook: Error: This lorebook comes with Acme Kit: make your own copy to change it.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.ts:1037:30
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at /home/jody/github/serene-pub/src/lib/server/plugins/primerRowReadOnly.int.test.ts:384:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | src/lib/server/plugins/primerRowReadOnly.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-primer-read-only-UvfjPO/data/serene-pub.db
+
+stdout | src/lib/server/plugins/primerRowReadOnly.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/plugins/primerRowReadOnly.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/plugins/primerRowReadOnly.int.test.ts (9 tests | 4 failed) 6382ms
+     × the Brackenvale sentence names the pub, not a plugin 3ms
+     × a plugin's row names the plugin; once the plugin is gone the row is editable 5ms
+     × an admin kit with no mark and a plain provided book stay editable 24ms
+     × lorebooks:list and lorebooks:get carry readOnly for the primer row only 17ms
+stderr | src/lib/server/plugins/providedBooks.int.test.ts > provided books > a person's update cannot mint or move the mark
+Error updating lorebook: Error: This lorebook comes with acme.books21: make your own copy to change it.
+    at /home/jody/github/serene-pub/src/lib/server/sockets/lorebooks.ts:1037:30
+    at Object.handler (/home/jody/github/serene-pub/src/lib/server/sockets/refusable.ts:56:12)
+    at /home/jody/github/serene-pub/src/lib/server/plugins/providedBooks.int.test.ts:596:3
+    at file:///home/jody/github/serene-pub/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ❯ |int| src/lib/server/plugins/providedBooks.int.test.ts (47 tests | 1 failed) 3174ms
+     × a person's update cannot mint or move the mark 15ms
+ ❯ |int| src/lib/server/lorebooks/castOwnNames.int.test.ts (15 tests | 3 failed) 2203ms
+     × a change to the own name, own nickname, face or face flag is refused 68ms
+     × a save that sends the stored values is not refused 64ms
+     × a core-marked book refuses 59ms
+stdout | src/lib/server/sockets/lorebooks.providedCast.int.test.ts > uploadMemberFace on a provided book > is refused and writes no file; the clone and an uninstalled plugin's book accept
+Using PGlite database at: /tmp/serene-pub-vitest-l2-provided-7Ti5Zp/data/serene-pub.db
+
+ ❯ |int| src/lib/server/sockets/lorebooks.providedCast.int.test.ts (3 tests | 2 failed) 1235ms
+     × is refused and writes no file; the clone and an uninstalled plugin's book accept 263ms
+     × is refused; a dated summary is not; a re-save changing neither is not 156ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/lorebooks/applyWritePredicate.int.test.ts > a live provided lorebook > a member's session reads it and cannot Apply into it
+AssertionError: expected [Function] to throw error including 'Only the lorebook\'s owner can apply …' but got 'This lorebook comes with acme.ap1x10:…'
+
+Expected: "Only the lorebook's owner can apply changes to it."
+Received: "This lorebook comes with acme.ap1x10: make your own copy to change it."
+
+ ❯ src/lib/server/lorebooks/applyWritePredicate.int.test.ts:244:3
+    242|   await expect(
+    243|    apply.handler(socketOf(m.id), { sessionId: w.session.id }, noEmit)
+    244|   ).rejects.toThrow(APPLY_OVERLAY_REFUSALS.notOwner)
+       |   ^
+    245|   expect(await rowsOf(book.id)).toBe(before)
+    246|   expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  |int| src/lib/server/lorebooks/applyWritePredicate.int.test.ts > a live provided lorebook > observed: disabled after the session started, Apply is still refused and the fold no longer finds the book
+AssertionError: expected [Function] to throw error including 'Only the lorebook\'s owner can apply …' but got 'This lorebook comes with acme.ap1x16:…'
+
+Expected: "Only the lorebook's owner can apply changes to it."
+Received: "This lorebook comes with acme.ap1x16: make your own copy to change it."
+
+ ❯ src/lib/server/lorebooks/applyWritePredicate.int.test.ts:299:3
+    297|   await expect(
+    298|    apply.handler(socketOf(m.id), { sessionId: w.session.id }, noEmit)
+    299|   ).rejects.toThrow(APPLY_OVERLAY_REFUSALS.notOwner)
+       |   ^
+    300|   expect(await rowsOf(book.id)).toBe(before)
+    301|   await expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  |int| src/lib/server/lorebooks/applyWritePredicate.int.test.ts > a live provided lorebook > AP1 (open): the enabling administrator's own session applies into the provided lorebook — flips if AP1 rules plugin books never take Apply
+Error: This lorebook comes with acme.ap1x21: make your own copy to change it.
+ ❯ applyOverlayItems src/lib/server/lorebooks/ownBook.ts:2101:9
+    2099|   .limit(1)
+    2100|  if (!book || !canWriteLorebook(input.userId, book))
+    2101|   throw new OwnBookRefusal(await notWritableSentence(db, bookId, book))
+       |         ^
+    2102|  if (session.userId !== input.userId) throw new OwnBookRefusal(APPLY_O…
+    2103|  const who: ApplyWho = input.automatic
+ ❯ src/lib/server/sockets/sessions.overlay.ts:74:16
+ ❯ Object.handler src/lib/server/sockets/refusable.ts:56:12
+ ❯ src/lib/server/lorebooks/applyWritePredicate.int.test.ts:316:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  |int| src/lib/server/lorebooks/castOwnNames.int.test.ts > a provided book keeps its cast's names and faces > a change to the own name, own nickname, face or face flag is refused
+AssertionError: expected [Function] to throw error including 'A lorebook that comes with the pub or…' but got 'This lorebook comes with acme: make y…'
+
+Expected: "A lorebook that comes with the pub or a plugin keeps its cast's names and faces; clone it to give them your own."
+Received: "This lorebook comes with acme: make your own copy to change it."
+
+ ❯ src/lib/server/lorebooks/castOwnNames.int.test.ts:282:31
+    280|    { retold: { face: true } }
+    281|   ])
+    282|    await expect(update(fields)).rejects.toThrow(
+       |                               ^
+    283|     PROVIDED_BOOK_CAST_REFUSAL
+    284|    )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  |int| src/lib/server/lorebooks/castOwnNames.int.test.ts > a provided book keeps its cast's names and faces > a save that sends the stored values is not refused
+Error: This lorebook comes with acme: make your own copy to change it.
+ ❯ src/lib/server/sockets/lorebooks.ts:2644:28
+    2642|   }
+    2643|   const primerProblem = await primerRowEditProblem(db, lorebookOwner.i…
+    2644|   if (primerProblem) throw new Error(primerProblem)
+       |                            ^
+    2645|
+    2646|   if (
+ ❯ Object.handler src/lib/server/sockets/refusable.ts:56:12
+ ❯ update src/lib/server/lorebooks/castOwnNames.int.test.ts:118:4
+ ❯ src/lib/server/lorebooks/castOwnNames.int.test.ts:291:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  |int| src/lib/server/lorebooks/castOwnNames.int.test.ts > a provided book keeps its cast's names and faces > a core-marked book refuses
+AssertionError: expected [Function] to throw error including 'A lorebook that comes with the pub or…' but got 'This lorebook comes with the pub: mak…'
+
+Expected: "A lorebook that comes with the pub or a plugin keeps its cast's names and faces; clone it to give them your own."
+Received: "This lorebook comes with the pub: make your own copy to change it."
+
+ ❯ src/lib/server/lorebooks/castOwnNames.int.test.ts:340:44
+    338|  test("a core-marked book refuses", async () => {
+    339|   const { update, row } = await provided("core", false)
+    340|   await expect(update({ ownName: "Other" })).rejects.toThrow(
+       |                                            ^
+    341|    PROVIDED_BOOK_CAST_REFUSAL
+    342|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  |int| src/lib/server/plugins/primerRowReadOnly.int.test.ts > a core primer row refuses every person's edit > the Brackenvale sentence names the pub, not a plugin
+AssertionError: expected 'This lorebook comes with the pub: mak…' to be 'This starter lorebook comes with the …' // Object.is equality
+
+Expected: "This starter lorebook comes with the pub: clone it to make your own."
+Received: "This lorebook comes with the pub: make your own copy to change it."
+
+ ❯ src/lib/server/plugins/primerRowReadOnly.int.test.ts:373:26
+    371|
+    372|  test("the Brackenvale sentence names the pub, not a plugin", () => {
+    373|   expect(REFUSAL_CORE()).toBe(
+       |                          ^
+    374|    "This starter lorebook comes with the pub: clone it to make your ow…
+    375|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  |int| src/lib/server/plugins/primerRowReadOnly.int.test.ts > who is and is not a primer row > a plugin's row names the plugin; once the plugin is gone the row is editable
+AssertionError: expected [Function] to throw error including 'This starter lorebook comes with Acme…' but got 'This lorebook comes with Acme Kit: ma…'
+
+Expected: "This starter lorebook comes with Acme Kit: clone it to make your own."
+Received: "This lorebook comes with Acme Kit: make your own copy to change it."
+
+ ❯ src/lib/server/plugins/primerRowReadOnly.int.test.ts:387:41
+    385|    primerRowEditRefusalOf(PLUGIN_NAME)
+    386|   )
+    387|   await expect(table["entries:create"]()).rejects.toThrow(
+       |                                         ^
+    388|    `This starter lorebook comes with ${PLUGIN_NAME}: clone it to make …
+    389|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  |int| src/lib/server/plugins/primerRowReadOnly.int.test.ts > who is and is not a primer row > an admin kit with no mark and a plain provided book stay editable
+AssertionError: expected 'This lorebook comes with the pub: mak…' to be null
+
+- Expected:
+null
+
++ Received:
+"This lorebook comes with the pub: make your own copy to change it."
+
+ ❯ src/lib/server/plugins/primerRowReadOnly.int.test.ts:424:49
+    422|   const { primerRowEditProblem } = await import("./providedMarks")
+    423|   for (const id of [adminKitId, plainProvidedId]) {
+    424|    expect(await primerRowEditProblem(db(), id)).toBeNull()
+       |                                                 ^
+    425|    const entry = (await entriesOf(id))[0]
+    426|    const table = await doors(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  |int| src/lib/server/plugins/primerRowReadOnly.int.test.ts > the wire field > lorebooks:list and lorebooks:get carry readOnly for the primer row only
+AssertionError: expected { pluginName: null } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "pluginName": null,
+}
+
+ ❯ src/lib/server/plugins/primerRowReadOnly.int.test.ts:451:41
+    449|   expect(of(primerId).readOnly).toEqual({ pluginName: null })
+    450|   expect(of(adminKitId)?.readOnly).toBeUndefined()
+    451|   expect(of(plainProvidedId)?.readOnly).toBeUndefined()
+       |                                         ^
+    452|   const get = async (id: number) =>
+    453|    (
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  |int| src/lib/server/plugins/providedBooks.int.test.ts > provided books > a person's update cannot mint or move the mark
+Error: This lorebook comes with acme.books21: make your own copy to change it.
+ ❯ src/lib/server/sockets/lorebooks.ts:1037:30
+    1035|    if (await findOwnedBook(db, userId, params.lorebook.id)) {
+    1036|     const primerProblem = await primerRowEditProblem(db, params.lorebo…
+    1037|     if (primerProblem) throw new Error(primerProblem)
+       |                              ^
+    1038|    }
+    1039|    // The name as a person reads it: trimmed, never empty, within the
+ ❯ Object.handler src/lib/server/sockets/refusable.ts:56:12
+ ❯ src/lib/server/plugins/providedBooks.int.test.ts:596:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.providedCast.int.test.ts > uploadMemberFace on a provided book > is refused and writes no file; the clone and an uninstalled plugin's book accept
+AssertionError: expected [Function] to throw error including 'A lorebook that comes with the pub or…' but got 'This lorebook comes with acme-l2: mak…'
+
+Expected: "A lorebook that comes with the pub or a plugin keeps its cast's names and faces; clone it to give them your own."
+Received: "This lorebook comes with acme-l2: make your own copy to change it."
+
+ ❯ src/lib/server/sockets/lorebooks.providedCast.int.test.ts:112:3
+    110|     noop
+    111|    )
+    112|   ).rejects.toThrow(PROVIDED_BOOK_CAST_REFUSAL)
+       |   ^
+    113|   expect(await filesCount()).toBe(before)
+    114|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  |int| src/lib/server/sockets/lorebooks.providedCast.int.test.ts > a dated face change on a provided book > is refused; a dated summary is not; a re-save changing neither is not
+AssertionError: expected [Function] to throw error including 'A lorebook that comes with the pub or…' but got 'This lorebook comes with acme-l2: mak…'
+
+Expected: "A lorebook that comes with the pub or a plugin keeps its cast's names and faces; clone it to give them your own."
+Received: "This lorebook comes with acme-l2: make your own copy to change it."
+
+ ❯ src/lib/server/sockets/lorebooks.providedCast.int.test.ts:190:31
+    188|    { faceMediaId: 999999, retold: { face: true } }
+    189|   ])
+    190|    await expect(create(fields)).rejects.toThrow(
+       |                               ^
+    191|     PROVIDED_BOOK_CAST_REFUSAL
+    192|    )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  5 failed | 32 passed (37)
+      Tests  13 failed | 579 passed | 1 skipped (593)
+   Start at  14:24:37
+   Duration  97.87s (transform 7.03s, setup 207ms, import 18.02s, tests 272.07s, environment 8ms)
+

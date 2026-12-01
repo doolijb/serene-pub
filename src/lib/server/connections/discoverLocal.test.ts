@@ -189,4 +189,19 @@ describe("chatModelsOf", () => {
 			{ model: "d", name: "d" }
 		])
 	})
+
+	it("carries the facts a server gave about a model, and adds none where it gave none", () => {
+		const [withFacts, bare] = chatModelsOf([
+			{
+				model: "qwen:9b",
+				name: "qwen:9b",
+				size: 7_000_000_000,
+				details: { parameter_size: "8.95B", quantization_level: "Q4_K_M" }
+			},
+			{ model: "plain", name: "plain" }
+		])
+		expect(withFacts.facts).toBeTruthy()
+		expect(JSON.stringify(withFacts.facts)).toContain("Q4_K_M")
+		expect("facts" in bare).toBe(false)
+	})
 })

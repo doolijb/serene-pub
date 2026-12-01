@@ -1,0 +1,25 @@
+# BRIEF pub-genre-dup — a genre written on this pub gets its registrations twice — 2026-11-19
+
+One worker. Find out first, then fix only what the finding supports. Read `plans/briefs/BRIEF-r4-common.md` and `plans/REPORT-tq-3-2026-11-19.md` ("Bug found, not fixed"). Return the full report in your final message.
+
+The Edit tool only for existing files (no `sed -i`, no `cat >>`, no python or scripted rewrites, no `prettier --write`); no git command that changes anything; no builds; no migration (if the fix needs one, stop and report); no SDK change; comments state the rule, never the history.
+
+## What was seen
+`createPubGenre` (`src/lib/server/pipelines/entities/pubGenres.ts` ~486) writes a pub genre's registrations at genre scope with origin `pub`; the projection never replaces those. `registerPubGenre` copies the source genre's declaration, `defaults` included; the next boot's `projectRegistrations` (`src/lib/server/pipelines/registrations/project.ts`) then also writes the source's registrations as origin `genre` for the pub genre. A probe: a genre copied from Story ends with 10 turn order options (Story's 5 as origin `genre`, its own 5 as origin `pub`), two of them marked default.
+
+## Find out (report each with file:line)
+1. Exactly which rows a pub genre ends up with after create, and after one boot: every trigger, not only the turn-order event (replies, saves, routines, actions). Are **all** of its registrations doubled, or only some? Does the doubling exist right after `createPubGenre` or only after the next projection?
+2. What the doubled rows do today at runtime: for an ordinary event, do two registrations of the same pipeline both run (a reply generated twice, a save run twice), or are they deduplicated by key (`effectiveRegistrations` merge)? Are the keys of the `genre`-origin and `pub`-origin rows the same or different? For the runs-one turn-order event: which one runs when two are marked default (`oneToRun`, `registrations/resolve.ts` ~552–560), and does `registrationFindings` / the door report "two defaults"?
+3. Since when: was this so before the turn-control lanes (the `default` flag, the turn-order event) or did they make a harmless duplicate harmful? `git log -S` / `git blame` read-only on the relevant lines; note what the last released tag (`v0.6.0-pr-8`) does (`git show v0.6.0-pr-8:<path>` is read-only and allowed).
+4. Which is meant to be the pub genre's truth: its own `pub` rows (the administrator's copy, editable in the genre editor), or the copied declaration's defaults? Read the header comments of `pubGenres.ts` and `project.ts`, NOMENCLATURE's row for a pub genre (`grep -n -i "pub genre" NOMENCLATURE.md`), and `docs/genres.md` on genres made on the pub. Quote the sentence that decides it. If nothing decides it, stop here and report both readings: do not pick.
+
+## Fix (only if 4 is decided by an existing sentence)
+The pub genre has one set of registrations: the one the deciding sentence names. The other writer stops writing for a pub genre (P2: two writers of one thing is a bug). Rows already written by the stopped writer are removed by the same boot pass that used to write them (a projection that replaces its own origin's rows already does this; confirm it), so an existing pub with the doubled rows heals at the next start with no migration, and a second boot changes nothing. A session that had chosen one of the removed keys as its turn order: say what happens to its stored choice (`sessions.turn_order_option`) and make it land on the surviving row for the same option if the keys correspond, through the one writer `setTurnOrderOption`; if they do not correspond, it falls to the default and you say so.
+
+Tests: create a pub genre from Story; after create and after two boots it has exactly one registration per option on the turn-order event and exactly one default; one registration per other trigger; `registrationFindings` reports nothing for it; a database that already holds the doubled rows (build that state in the test) heals on the next boot and a further boot writes nothing; core genres and plugin genres are untouched (their row counts before and after equal).
+
+Files: `src/lib/server/pipelines/entities/pubGenres.ts`, `src/lib/server/pipelines/registrations/project.ts`, their tests (new test file allowed). Other lanes recently edited `project.ts` (plugin turn order options): keep their code as it is. Anything else: stop and report.
+
+Done: `tsc` 0; under the shared lock, paths first, never `-u`: `src/lib/server/pipelines/entities`, `src/lib/server/pipelines/registrations`, `src/lib/server/pipelines/boot` (two standing `paramsSlotWiring` failures), `src/lib/server/plugins` (two standing red files), `src/lib/shared/conformance`:
+`flock /tmp/claude-1000/-home-jody-github-serene-pub/c4d03dff-b9b2-4178-92cd-10084eb4de8b/scratchpad/heavy.lock systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 --quiet bash -c "npx vitest run <paths> --maxWorkers=3 > <log in that scratchpad> 2>&1"`.
+Report under 400 words: the four findings; the fix or why you stopped; what an existing pub sees at its next start; tests with log path; assumptions.

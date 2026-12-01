@@ -24,6 +24,10 @@
 		adminRouter
 	} from "$lib/client/admin/adminRouter.svelte"
 	import { getInterestContext } from "$lib/client/sockets/interest.svelte"
+	import {
+		isRoutineLineNotARun,
+		routineLineWords
+	} from "$lib/client/components/pipelines/inspector/receiptView"
 	import AdminChangelist from "$lib/client/components/admin/AdminChangelist.svelte"
 	import AdminFieldset from "$lib/client/components/admin/AdminFieldset.svelte"
 	import type {
@@ -95,7 +99,19 @@
 
 	/** The last N outcomes for a slug, newest first (runs arrive desc). */
 	const healthFor = (slug: string, n = 5) => runs.filter((r) => r.specSlug === slug).slice(0, n)
-	const failuresOf = (slug: string) => healthFor(slug).filter((r) => r.outcome !== "ok").length
+	/** A failure: a run that did not end ok. A routine's skip, pause or note is a log line, not a run. */
+	const isFailure = (r: Run) => r.outcome !== "ok" && !isRoutineLineNotARun(r.routineKind)
+	/** A row's outcome in words: a routine line that is not a run says what it is. */
+	const outcomeWords = (r: Run) =>
+		isRoutineLineNotARun(r.routineKind) ? routineLineWords(r.routineKind) : r.outcome
+	/** A row's dot: ok green, a failure amber, a routine line that is not a run neutral. */
+	const dotClass = (r: Run) =>
+		isRoutineLineNotARun(r.routineKind)
+			? "bg-surface-500"
+			: r.outcome === "ok"
+				? "bg-success-500"
+				: "bg-warning-500"
+	const failuresOf = (slug: string) => healthFor(slug).filter(isFailure).length
 
 	const columns: AdminChangelistColumn<Pipeline>[] = [
 		{ key: "name", label: "Name", primary: true, text: (p) => p.name, sortValue: (p) => p.name },
@@ -156,9 +172,9 @@
 		adminRouter.setQuery(q ? `?${q}` : "")
 	}
 	const shownRuns = $derived(
-		failedOnly ? runs.filter((r) => r.outcome !== "ok").slice(0, 30) : runs.slice(0, 12)
+		failedOnly ? runs.filter(isFailure).slice(0, 30) : runs.slice(0, 12)
 	)
-	const okCount = $derived(runs.filter((r) => r.outcome === "ok").length)
+	const okCount = $derived(runs.filter((r) => !isFailure(r)).length)
 	const whenShort = (iso: string) =>
 		new Date(iso).toLocaleString(undefined, {
 			month: "short",
@@ -173,12 +189,10 @@
 	{#if h.length}
 		<span
 			class="inline-flex items-center gap-0.5"
-			title={h.map((r) => `${r.outcome} · ${whenShort(r.startedAt)}`).join("\n")}
+			title={h.map((r) => `${outcomeWords(r)} · ${whenShort(r.startedAt)}`).join("\n")}
 		>
 			{#each h as r (r.runId)}
-				<span
-					class="size-1.5 rounded-full {r.outcome === 'ok' ? 'bg-success-500' : 'bg-warning-500'}"
-				></span>
+				<span class="size-1.5 rounded-full {dotClass(r)}"></span>
 			{/each}
 			<span class="sr-only">
 				{h.length - failuresOf(slug)} of {h.length} recent runs ok
@@ -251,14 +265,12 @@
 								class="hover:bg-surface-200-800 flex min-h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-sm"
 							>
 								<span
-									class="size-2 shrink-0 rounded-full {r.outcome === 'ok'
-										? 'bg-success-500'
-										: 'bg-warning-500'}"
+									class="size-2 shrink-0 rounded-full {dotClass(r)}"
 									aria-hidden="true"
 								></span>
 								<span class="min-w-0 flex-1 truncate">{p ? nameWithGenre(p) : r.specSlug}</span>
 								<span class="text-surface-600-400 shrink-0 text-xs whitespace-nowrap">
-									{r.outcome === "ok" ? "" : `${r.outcome} · `}{whenShort(r.startedAt)}
+									{r.outcome === "ok" ? "" : `${outcomeWords(r)} · `}{whenShort(r.startedAt)}
 								</span>
 							</a>
 						</li>

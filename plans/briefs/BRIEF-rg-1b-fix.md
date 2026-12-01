@@ -1,0 +1,26 @@
+# BRIEF rg-1b-fix — two scope review findings on the routine group storage lane — 2026-11-20
+
+One worker. Read `plans/briefs/BRIEF-r4-common.md`, `plans/briefs/BRIEF-rg-1b.md` (with its corrections), `plans/REPORT-rg-1b-2026-11-20.md` (Scope review). Return the full report in your final message.
+
+The Edit tool only for existing files (no `sed -i`, no `cat >>`, no python or scripted rewrites, no `prettier --write`); no git command that changes anything; no builds; no npm; no migration; inside `db.transaction(async (tx) => …)` only `tx`; comments state the rule, never the history.
+
+Files: `src/lib/server/pipelines/boot/routineGroupFold.ts`, `src/lib/server/pipelines/boot/routineGroupFold.int.test.ts`, `src/lib/server/pipelines/registrations/project.ts`. Anything else: stop and report.
+
+1. **The fold never writes into a row the projection owns.** For a preset, `routineGroupFold.ts` ~369–380 moves the admin member's `allow_stacking`, `caps` or `when` into the group's existing preset-scope row and keeps that row's origin; when that row's origin is `preset` or `package:<id>` the projection's `replaceGroupRows` (`registrations/groupRows.ts` ~240–248) resets it at the next boot: the admin's value is lost and a second boot writes. Rule: at preset scope the fold moves fields only into a group row whose origin is an administrator's (`ADMIN_PRESET_ORIGINS`, or what the registrations side uses for an admin's preset change: find it and reuse it); where the group's preset-scope row is the projection's, the fold writes the admin's values as an **admin change row** for that group at that preset (the same form an admin's change to a group takes: `is_change` true, admin origin), and the projection's row is untouched. Say how the resolver layers the two (`mergeGroupLayers`) and confirm the admin's value wins over the shipped preset's for that field ("Rule priority core > genre > preset > config": an admin's change to a preset is the config layer here; if the layering would let the admin's value override something a higher layer rules, stop and report). Same check for the session path: confirm a session row is never one the projection owns (say why).
+   Tests: a shipped preset that states a group, with an admin member row carrying `caps`: after the fold the projection's row is byte-identical, the admin's value is in an admin change row, the effective group for that preset shows the admin's value; a second and third boot write nothing (row-for-row compare of `registrations` and `routine_groups`, and the `pipeline_runs` count).
+2. `packagePresetGroupRows` (`project.ts` ~365) loses its `export` (no caller outside the file).
+
+Done: `tsc` 0 (`NODE_OPTIONS=--max-old-space-size=10240 npx tsc --noEmit -p .`); under the shared lock, paths first, never `-u`: `src/lib/server/pipelines/boot` (two standing `paramsSlotWiring` failures), `src/lib/server/pipelines/registrations`:
+`flock /tmp/claude-1000/-home-jody-github-serene-pub/c4d03dff-b9b2-4178-92cd-10084eb4de8b/scratchpad/heavy.lock systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 --quiet bash -c "npx vitest run <paths> --maxWorkers=3 > <log in that scratchpad> 2>&1"`.
+Report under 250 words: the rule as built, the layering answer, the tests, totals with log path, anything you stopped on.
+
+## Second pass (2026-11-20) — item 1 as ruled by the lead after the worker's stop
+
+The worker stopped correctly: one row per (scope, key); a preset `groups` declaration replaces the group whole after `changeGroups` are applied (`sdk/src/registrations.ts` ~1504–1515), so an admin change row at a preset that **declares** the group cannot win today. Layering an administrator's change to a shipped preset's group after that preset's declaration is designed and built with the editor that writes such changes (rg-1e), not here.
+
+Build this instead:
+1. At preset scope the fold moves an admin member's `allow_stacking`, `caps`, `when` **only** into a group row whose origin is an administrator's (`ADMIN_PRESET_ORIGINS` or the registrations side's equivalent: reuse it) or where no group row exists at that preset (it then writes an admin-origin change row, as today). Where the preset's group row is the projection's (`preset`, `package:<id>`), the fold touches **nothing** for that preset: the admin member row keeps its values, the projection's row is untouched, no routine-log line is written for it, and `RoutineGroupFoldReport` counts it under a field that says it was left (name it plainly; no new published name).
+2. Tests in `routineGroupFold.int.test.ts`: (a) a shipped preset that declares a group, an admin member row carrying `caps`: after the fold both rows are byte-identical to before; second and third boots write nothing (row-for-row compare of `registrations` and `routine_groups`, and the `pipeline_runs` count); (b) a preset with an admin-origin group row still takes the first member's values as before (the existing test stays green); (c) the report counts the left preset.
+3. The schema or file header comment of the fold states the rule in one sentence (the fold never writes a row the projection owns).
+
+Done and report as above; add what an administrator's member-level `caps` inside a shipped preset's declared group does at runtime **today** (is it read by anything, or inert until rg-1c/rg-1e?): one sentence from the code, not a guess.

@@ -289,12 +289,12 @@ describe("the fields round-trip (19 §1, U-C2)", () => {
 		expect(await genreFieldsFor(db, session.id)).toEqual({
 			// The note goes at the end unless moved (owner ruling 2026-10-03).
 			authorsNote: { text: "", depth: 0, interval: 1, role: "system" },
-			autoAdvance: "round",
+			autoAdvance: true,
+			autoAdvanceRuns: "round",
 			characterDetail: "full",
 			difficulty: "normal",
 			tone: "grounded",
 			roundWorth: 5,
-			turnMode: "rules",
 			// 🚧 The voices, genre settings since the tasks retired
 			// (PLAN-layering §4, 2026-10-20). Rest's apply-or-propose follows
 			// the reckoning's mode (R55, 2026-10-21) — no field.
@@ -527,7 +527,11 @@ describe("mode lifecycle (19 §6, ruled 2026-08-23)", () => {
 		const check = await sessionGenreAvailable(db, orphan.id)
 		expect(check.available).toBe(false)
 		expect(check.reason).toContain("read-only")
-		expect(check.reason).toContain("chariot.gone:inlet/vanished@1")
+		expect(check.reason).toBe(
+			"This session is read-only: its genre is not available (not installed, or switched off). " +
+				"Messages are safe to read; new turns resume when the genre is available again."
+		)
+		expect(check.reason).not.toContain("chariot.gone:inlet/vanished@1")
 
 		// A registered custom mode is available.
 		const [crawler] = await db

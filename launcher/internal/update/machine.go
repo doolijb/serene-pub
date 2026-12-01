@@ -22,6 +22,9 @@ const (
 	Problem
 	// Progress is a status-line change, not a notification.
 	Progress
+	// Gating is a status-line change made while the new version is in place and
+	// being health-gated: the one moment "Roll back now" is offered.
+	Gating
 )
 
 // Notice is something the tray should show.
@@ -32,17 +35,28 @@ type Notice struct {
 
 // User-facing strings (§C8, §C13).
 const (
-	MsgUpdatesOff      = "Updates are off in this build"
-	MsgUnsupported     = "Updates are unsupported in this build"
-	MsgDiscarded       = "Update discarded"
-	MsgFolderBusy      = "Update couldn't be applied — something has Serene Pub's folder open"
-	MsgFinishing       = "Finishing update…"
-	MsgAppMissing      = "Serene Pub's app folder is missing — reinstall from the release page"
-	MsgRollbackFailed  = "Update failed and could not be rolled back — see View Logs"
-	msgUpdatedTo       = "Updated to %s"
-	msgRolledBack      = "Update to %s failed and was rolled back — a backup from before the update is in Admin › Data and backups"
-	msgApplying        = "Updating to %s…"
-	SelfReplaceArgsTag = "--after-update="
+	MsgUpdatesOff     = "Updates are off in this build"
+	MsgUnsupported    = "Updates are unsupported in this build"
+	MsgDiscarded      = "Update discarded"
+	MsgFolderBusy     = "Update couldn't be applied — something has Serene Pub's folder open"
+	MsgFinishing      = "Finishing update…"
+	MsgAppMissing     = "Serene Pub's app folder is missing — reinstall from the release page"
+	MsgRollbackFailed = "Update failed and could not be rolled back — see View Logs"
+	// A roll back that stopped half way. Nothing was deleted; the next start finishes it.
+	MsgRollbackNotMoved = "The roll back could not move Serene Pub's files: something still has them open. Close Serene Pub's windows and start it again to finish rolling back."
+	// The roll back could not be written down, so nothing was moved.
+	MsgRollbackNotRecorded = "The roll back could not be recorded: Serene Pub couldn't write to its update folder. Nothing was moved. Check that the disk has room, then start Serene Pub again to finish rolling back."
+	// A live server still runs the version being rolled back (attached to after
+	// a launcher exit): it holds the files, so the roll back waits for Restart.
+	MsgRollbackAttached    = "A roll back is not finished and the version being rolled back is still running. Restart Serene Pub to finish rolling back."
+	MsgRollbackNotRestored = "The roll back could not put the previous version back: something still has its files open. Close Serene Pub's windows and start it again to finish rolling back. The previous version is kept in the update folder."
+	msgUpdatedTo           = "Updated to %s"
+	msgRolledBack          = "Update to %s failed and was rolled back — a backup from before the update is in Admin › Data and backups"
+	msgApplying            = "Updating to %s…"
+	msgApplyingWindow      = "Updating to %s: closing the window…"
+	msgRollingBack         = "Rolling back the update…"
+	msgRollingBackWin      = "Rolling back: closing the window…"
+	SelfReplaceArgsTag     = "--after-update="
 )
 
 // Action summarises what Run did.
@@ -56,6 +70,10 @@ const (
 	ActApplied    Action = "applied"     // committed; Result.Proc is the new server
 	ActRolledBack Action = "rolled-back" // the old unit is back; caller starts it
 	ActBroken     Action = "broken"      // no swap unit and no backup: cannot start
+	// ActRollbackPending: a roll back (or the restore of the old version) could
+	// not finish; SWAP.json says so, previous/ is kept, and Result.Text says
+	// what to do. The caller starts nothing: the next start finishes it.
+	ActRollbackPending Action = "rollback-pending"
 )
 
 // Result tells the supervisor what to do next.
@@ -68,6 +86,8 @@ type Result struct {
 	Runtime *runtimefile.Runtime
 	// Exit: a new launcher was spawned; the caller must exit(0) now.
 	Exit bool
+	// Text is the status line for ActRollbackPending.
+	Text string
 }
 
 // Config wires the machine to the outside world.
@@ -88,15 +108,23 @@ type Config struct {
 	LauncherArgs []string
 	// CloseWindows closes every window-helper process this launcher owns.
 	CloseWindows func()
-	Notify       func(Notice)
-	Log          *log.Logger
-	Gate         GateOptions
-	Sleep        func(time.Duration)
-	Now          func() time.Time
+	// WindowCount is how many windows CloseWindows would close (nil → 0). It is
+	// read first, so the tray can say why a window goes away.
+	WindowCount func() int
+	Notify      func(Notice)
+	Log         *log.Logger
+	Gate        GateOptions
+	Sleep       func(time.Duration)
+	Now         func() time.Time
 }
 
 // Machine is the §C8 state machine. Not safe for concurrent use.
-type Machine struct{ c Config }
+type Machine struct {
+	c Config
+	// handOver: the update being gated will replace the launcher itself (set
+	// before the new server is spawned).
+	handOver bool
+}
 
 // New fills defaults.
 func New(c Config) *Machine {
@@ -129,6 +157,13 @@ func New(c Config) *Machine {
 
 func (m *Machine) l() paths.Layout { return m.c.Layout }
 
+// WillHandOver reports whether the update being gated replaces the launcher
+// itself after its commit (known before the new server is spawned): the new
+// launcher then owns the windows from there on.
+func (m *Machine) WillHandOver() bool { return m.handOver }
+
+func (m *Machine) windowsOpen() bool { return m.c.WindowCount != nil && m.c.WindowCount() > 0 }
+
 func (m *Machine) logf(format string, args ...any) { m.c.Log.Printf("update: "+format, args...) }
 
 // UpdatesOff is §C8 step 1 / §C11: dev, prerelease and unset channels, and
@@ -158,12 +193,36 @@ func (m *Machine) Journal() (Journal, bool) {
 }
 
 func (m *Machine) journal(tag, phase string) {
+	m.journalErr(tag, phase)
+}
+
+// journalErr writes SWAP.json and returns the write's error (also logged).
+func (m *Machine) journalErr(tag, phase string) error {
 	j := Journal{Schema: 1, Tag: tag, Phase: phase, At: now(m.c.Now)}
 	if err := writeJSON(m.l().SwapFile(), j); err != nil {
 		m.logf("could not write SWAP.json phase=%s: %v", phase, err)
-	} else {
-		m.logf("SWAP.json phase=%s tag=%s", phase, tag)
+		return err
 	}
+	m.logf("SWAP.json phase=%s tag=%s", phase, tag)
+	return nil
+}
+
+// rollbackBegun reports whether the journal records a roll back begun and not
+// finished: "rolling-back", or "moved-new"/"health" with APPLY gone. APPLY lasts
+// from the person's consent until the commit's Finish (clearStaging), except
+// that a roll back spends it (rollback, before it journals "rolling-back") and
+// an aborted apply spends it before any move (apply, "moved-old" only). So at
+// moved-new / health an absent APPLY means the roll back died, or could not
+// write its journal, after spending it. The app's own discard refuses while a
+// journal exists.
+func (m *Machine) rollbackBegun(j Journal) bool {
+	switch j.Phase {
+	case PhaseRollingBack:
+		return true
+	case PhaseMovedNew, PhaseHealth:
+		return !exists(m.l().ApplyFile())
+	}
+	return false
 }
 
 func (m *Machine) ready() (*Ready, error) {
@@ -237,7 +296,11 @@ func (m *Machine) apply() Result {
 	}
 
 	m.logf("applying %s (from %s)", r.Tag, r.FromVersion)
-	m.c.Notify(Notice{Progress, fmt.Sprintf(msgApplying, r.Tag)})
+	if m.windowsOpen() {
+		m.c.Notify(Notice{Progress, fmt.Sprintf(msgApplyingWindow, r.Tag)})
+	} else {
+		m.c.Notify(Notice{Progress, fmt.Sprintf(msgApplying, r.Tag)})
+	}
 	// Step 2: nothing of ours may hold the swap unit open.
 	m.c.CloseWindows()
 	if rt := m.c.Server.Runtime(); rt != nil {
@@ -289,6 +352,7 @@ func (m *Machine) healthAndCommit(r *Ready, attached Proc) Result {
 			return m.rollback(r.Tag, nil, nil)
 		}
 	}
+	m.handOver = m.NeedsSelfReplace(r.LauncherVersion, true)
 	m.journal(r.Tag, PhaseHealth)
 	proc := attached
 	if proc == nil {
@@ -299,8 +363,10 @@ func (m *Machine) healthAndCommit(r *Ready, attached Proc) Result {
 			return m.rollback(r.Tag, nil, nil)
 		}
 	}
+	// The new unit is in place and its server runs: Roll back now is offered
+	// from here, whatever the server says.
+	m.c.Notify(Notice{Gating, MsgFinishing})
 	opts := m.c.Gate
-	opts.OnStarting = func() { m.c.Notify(Notice{Progress, MsgFinishing}) }
 	g := Gate(m.c.Server, proc, opts)
 	m.logf("health gate: %s %s", g.Outcome, g.Reason)
 	if g.Outcome != Healthy {
@@ -401,9 +467,13 @@ func (m *Machine) Finish(tag string) {
 	m.c.Notify(Notice{Info, fmt.Sprintf(msgUpdatedTo, tag)})
 }
 
-// rollback is §C8 step 7.
+// rollback is §C8 step 7. It closes the launcher's windows first (the window
+// helper runs from inside the swap unit and would hold it open), spends the
+// APPLY consent, journals "rolling-back", and then makes the two moves. A move
+// that fails leaves the journal at "rolling-back" with previous/ untouched.
 func (m *Machine) rollback(tag string, proc Proc, rt *runtimefile.Runtime) Result {
 	l := m.l()
+	m.closeForRollback()
 	if proc != nil {
 		select {
 		case <-proc.Done():
@@ -416,19 +486,50 @@ func (m *Machine) rollback(tag string, proc Proc, rt *runtimefile.Runtime) Resul
 			}
 		}
 	}
+	// APPLY goes before the journal says "rolling-back": a launcher that does
+	// not know that phase must find nothing to re-apply.
+	os.Remove(l.ApplyFile())
+	if err := m.journalErr(tag, PhaseRollingBack); err != nil {
+		// Nothing is moved: with the journal unwritten, a half-done roll back
+		// could not be told from a gate in progress. APPLY is gone, so the next
+		// start reads moved-new / health as a roll back begun (rollbackBegun) and
+		// finishes it. (If APPLY could not be removed either, the next start gates
+		// the new version again: the disk is refusing every write.)
+		return m.rollbackPending(tag, MsgRollbackNotRecorded)
+	}
+	return m.finishRollback(tag)
+}
+
+// closeForRollback says why the window is about to go, then closes them.
+func (m *Machine) closeForRollback() {
+	if m.windowsOpen() {
+		m.c.Notify(Notice{Progress, msgRollingBackWin})
+		m.c.Notify(Notice{Info, msgRollingBackWin})
+	} else {
+		m.c.Notify(Notice{Progress, msgRollingBack})
+	}
+	m.c.CloseWindows()
+}
+
+// finishRollback makes the two moves of a roll back: the failed unit aside,
+// the old unit back. It never starts a server. Each move can be repeated.
+func (m *Machine) finishRollback(tag string) Result {
+	l := m.l()
 	if exists(l.SwapUnit) && exists(l.PreviousUnit()) {
 		os.RemoveAll(l.FailedUnit()) // only the latest failed unit is kept
-		if err := os.MkdirAll(l.FailedDir(), 0o755); err == nil {
-			if err := m.renameUnit(l.SwapUnit, l.FailedUnit()); err != nil {
-				m.logf("move failed unit aside: %v", err)
-			}
+		if err := os.MkdirAll(l.FailedDir(), 0o755); err != nil {
+			m.logf("create failed/: %v", err)
+			return m.rollbackPending(tag, MsgRollbackNotMoved)
+		}
+		if err := m.renameUnit(l.SwapUnit, l.FailedUnit()); err != nil {
+			m.logf("move failed unit aside: %v", err)
+			return m.rollbackPending(tag, MsgRollbackNotMoved)
 		}
 	}
 	if !exists(l.SwapUnit) && exists(l.PreviousUnit()) {
 		if err := m.renameUnit(l.PreviousUnit(), l.SwapUnit); err != nil {
-			m.logf("CRITICAL: restore previous unit: %v", err)
-			m.c.Notify(Notice{Problem, MsgRollbackFailed})
-			return Result{Action: ActBroken, Tag: tag}
+			m.logf("restore previous unit: %v", err)
+			return m.rollbackPending(tag, MsgRollbackNotRestored)
 		}
 	}
 	if !exists(l.SwapUnit) {
@@ -442,11 +543,29 @@ func (m *Machine) rollback(tag string, proc Proc, rt *runtimefile.Runtime) Resul
 	return Result{Action: ActRolledBack, Tag: tag}
 }
 
+// rollbackPending ends a roll back that could not finish. Nothing is deleted:
+// staging (previous/ above all) and the journal stay as they are.
+func (m *Machine) rollbackPending(tag, text string) Result {
+	m.logf("CRITICAL: roll back of %s not finished; SWAP.json and previous/ kept", tag)
+	m.c.Notify(Notice{Problem, text})
+	return Result{Action: ActRollbackPending, Tag: tag, Text: text}
+}
+
 // resume handles a SWAP.json left by an interrupted apply. done=false means
 // "continue with a normal apply()".
 func (m *Machine) resume(j Journal) (Result, bool) {
 	l := m.l()
 	m.logf("found SWAP.json phase=%s tag=%s", j.Phase, j.Tag)
+	if m.rollbackBegun(j) {
+		// A roll back that did not finish: finish both moves. The new version
+		// is never started from here.
+		m.closeForRollback()
+		if j.Phase != PhaseRollingBack {
+			m.logf("APPLY is gone at phase %s: a roll back was begun", j.Phase)
+			m.journal(j.Tag, PhaseRollingBack) // unwritten is fine: the reading above repeats
+		}
+		return m.finishRollback(j.Tag), true
+	}
 	switch j.Phase {
 	case PhaseRolledBack:
 		m.clearStaging()
@@ -465,9 +584,8 @@ func (m *Machine) resume(j Journal) (Result, bool) {
 		// The old unit was moved aside and the new one never landed: put it
 		// back, forget the journal, and let apply() retry from scratch.
 		if err := m.renameUnit(l.PreviousUnit(), l.SwapUnit); err != nil {
-			m.logf("CRITICAL: restore previous unit: %v", err)
-			m.c.Notify(Notice{Problem, MsgRollbackFailed})
-			return Result{Action: ActBroken, Tag: j.Tag}, true
+			m.logf("restore previous unit: %v", err)
+			return m.rollbackPending(j.Tag, MsgRollbackNotRestored), true
 		}
 		os.Remove(l.SwapFile())
 		return Result{}, false
@@ -502,9 +620,17 @@ func (m *Machine) resume(j Journal) (Result, bool) {
 // ResumeAttached is called when the launcher attaches to a live server while
 // SWAP.json says the new unit is in place but uncommitted (the previous
 // launcher died during the health gate): gate the running server, then commit
-// or roll back.
+// or roll back. With a roll back begun and unfinished it gates nothing and
+// moves nothing: the result is ActRollbackPending (MsgRollbackAttached), and
+// the supervisor's Restart stops the live server and finishes it.
 func (m *Machine) ResumeAttached(p Proc) (Result, bool) {
 	j, ok := m.Journal()
+	if ok && m.rollbackBegun(j) {
+		// The live server runs the version being rolled back and holds its
+		// files: nothing is moved from here. Restart stops it and finishes.
+		m.logf("attached with a roll back unfinished (phase %s)", j.Phase)
+		return Result{Action: ActRollbackPending, Tag: j.Tag, Text: MsgRollbackAttached}, true
+	}
 	if !ok || j.Terminal() || (j.Phase != PhaseMovedNew && j.Phase != PhaseHealth) || !exists(m.l().SwapUnit) {
 		return Result{}, false
 	}

@@ -124,11 +124,17 @@ export async function listSpriteSets(
  *
  * Race-safe on the partial unique index: a concurrent creator loses the
  * insert, and the re-read finds the winner.
+ *
+ * `opts.flagDefault: false` leaves every default flag as it is: a set of
+ * the default name is used or created unflagged (a locked cast member's
+ * default set is not changed by a run).
  */
 export async function ensureDefaultSpriteSet(
 	db: Db,
-	owner: number | SpriteOwner
+	owner: number | SpriteOwner,
+	opts: { flagDefault?: boolean } = {}
 ): Promise<SpriteSetRow> {
+	const flagDefault = opts.flagDefault !== false
 	const found = await db.query.spriteSets.findFirst({
 		where: and(ownerWhere(owner), eq(schema.spriteSets.isDefault, true))
 	})
@@ -141,6 +147,7 @@ export async function ensureDefaultSpriteSet(
 			eq(schema.spriteSets.name, DEFAULT_SPRITE_SET_NAME.toLowerCase())
 		)
 	})
+	if (named && !flagDefault) return named
 	if (named) {
 		const [row] = await db
 			.update(schema.spriteSets)
@@ -154,7 +161,7 @@ export async function ensureDefaultSpriteSet(
 		.values({
 			...asOwner(owner),
 			name: DEFAULT_SPRITE_SET_NAME.toLowerCase(),
-			isDefault: true,
+			isDefault: flagDefault,
 			position: 0
 		})
 		.onConflictDoNothing()

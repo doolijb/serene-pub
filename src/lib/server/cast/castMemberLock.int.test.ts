@@ -11,6 +11,7 @@ import fs from "fs/promises"
 import os from "os"
 import path from "path"
 import { eq } from "drizzle-orm"
+import { PNG } from "pngjs"
 import * as schema from "$lib/server/db/schema"
 import {
 	defineAttributeSlot,
@@ -459,40 +460,105 @@ describe("a cast-state landing from the rules", () => {
 })
 
 describe("art on a locked member", () => {
-	test.each([
-		[
-			"core:outlet/offer-media",
-			{ characterId: null, media: [] },
-			{ offered: [] }
-		],
-		[
-			"core:outlet/attach-sprite",
-			{ characterId: null, media: [] },
-			{ setId: null, attached: [], missing: [] }
-		]
-	])("%s: nothing is written, the note is returned", async (id, params, rest) => {
+	let nextPicture = 1
+	const picture = () => {
+		const img = new PNG({ width: 2, height: 2 })
+		img.data.fill(200)
+		img.data[0] = nextPicture % 256
+		img.data[1] = Math.floor(nextPicture / 256) % 256
+		img.data[3] = 0
+		nextPicture++
+		return PNG.sync.write(img)
+	}
+	const fileFor = async (w: World) => {
+		const { createMedia } = await import("$lib/server/media")
+		const { file } = await createMedia(db(), {
+			userId: w.user.id,
+			bytes: picture(),
+			filename: "art.png"
+		})
+		return file
+	}
+	const galleryOf = async (memberId: number) =>
+		await testDb
+			.select()
+			.from(schema.castMemberFiles)
+			.where(eq(schema.castMemberFiles.castMemberId, memberId))
+
+	test("offer-media: a locked member's gallery grows and its face is unchanged", async () => {
 		const w = await world()
 		await w.lock(true)
+		const faceBefore = (await rowOf(w.member.id)).faceMediaId
+		const file = await fileFor(w)
 		const host = await hostOf(w, { cardActionCastMemberId: w.member.id })
-		const out: any = await host.commit!(params as any, artDoor(id))
-		expect(out).toEqual({
-			written: false,
-			characterId: null,
-			castMemberId: w.member.id,
-			...rest,
-			notes: [said(w)]
-		})
-		expect(
-			await testDb
-				.select()
-				.from(schema.castMemberFiles)
-				.where(eq(schema.castMemberFiles.castMemberId, w.member.id))
-		).toHaveLength(0)
+		const out: any = await host.commit!(
+			{ characterId: null, media: [{ uuid: file.uuid, kind: "image" }] },
+			artDoor("core:outlet/offer-media")
+		)
+		expect(out.notes).toBeUndefined()
+		expect((await galleryOf(w.member.id)).map((r) => r.fileId)).toContain(file.id)
+		expect((await rowOf(w.member.id)).faceMediaId).toBe(faceBefore)
+	})
 
-		// Unlocked, the same door answers without the note.
-		await w.lock(false)
-		const free: any = await host.commit!(params as any, artDoor(id))
-		expect(free.notes).toBeUndefined()
+	test("attach-sprite: a locked member gets the sprite, its default set is not made, and the run says so", async () => {
+		const w = await world()
+		await w.lock(true)
+		const file = await fileFor(w)
+		const host = await hostOf(w, { cardActionCastMemberId: w.member.id })
+		const out: any = await host.commit!(
+			{
+				characterId: null,
+				media: [{ uuid: file.uuid, kind: "image", key: "joy" }],
+				series: [{ key: "joy", vars: { label: "joy" } }]
+			},
+			artDoor("core:outlet/attach-sprite")
+		)
+		expect(out.attached).toHaveLength(1)
+		expect(out.notes).toEqual([
+			`'${w.sentence}' is locked, so this run added its sprites without making a default set.`
+		])
+		const sets = await testDb
+			.select()
+			.from(schema.spriteSets)
+			.where(eq(schema.spriteSets.castMemberId, w.member.id))
+		expect(sets).toHaveLength(1)
+		expect(sets[0]!.isDefault).toBe(false)
+	})
+
+	test("attach-sprite: an existing default set takes the sprite with no note and no flip", async () => {
+		const w = await world()
+		const { ensureDefaultSpriteSet } = await import("$lib/server/sprites")
+		const set = await ensureDefaultSpriteSet(db(), { castMemberId: w.member.id })
+		await w.lock(true)
+		const file = await fileFor(w)
+		const host = await hostOf(w, { cardActionCastMemberId: w.member.id })
+		const out: any = await host.commit!(
+			{
+				characterId: null,
+				media: [{ uuid: file.uuid, kind: "image", key: "joy" }],
+				series: [{ key: "joy", vars: { label: "joy" } }]
+			},
+			artDoor("core:outlet/attach-sprite")
+		)
+		expect(out.setId).toBe(set.id)
+		expect(out.attached).toHaveLength(1)
+		expect(out.notes).toBeUndefined()
+		const sets = await testDb
+			.select()
+			.from(schema.spriteSets)
+			.where(eq(schema.spriteSets.castMemberId, w.member.id))
+		expect(sets.filter((r) => r.isDefault)).toHaveLength(1)
+	})
+
+	test("update-cast-member carrying a face is still refused: a face is a person's choice", async () => {
+		const w = await world()
+		await w.lock(true)
+		const file = await fileFor(w)
+		const host = await hostOf(w)
+		await expect(
+			host.commit!({ member: w.member.id, changes: { faceMediaId: file.id } }, ROW_UPDATE)
+		).rejects.toThrow("A face is chosen by a person, not by a run, so this write does not change it.")
+		expect((await rowOf(w.member.id)).faceMediaId).not.toBe(file.id)
 	})
 })
 

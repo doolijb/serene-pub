@@ -56,7 +56,7 @@ import {
 	sideFlowPx,
 	sidePopulated,
 	sideSlot,
-	sideWidthPx
+	sideWidthKeptPx
 } from "./sideSlot"
 import { createSideRailModel } from "./sideRailModel.svelte"
 import {
@@ -358,11 +358,18 @@ export function createSessionLayoutModel(input: SessionLayoutModelInput) {
 	})
 
 	/* ── the sides ──────────────────────────────────────────────────────── */
+	/** The width last answered; plain, so the derived below never reads its own write. */
+	let lastSideW: number | null = null
+	let sideW = $derived.by(() => {
+		const w = sideWidthKeptPx(containerW, lastSideW)
+		lastSideW = w
+		return w
+	})
 	function viewOf(side: "left" | "right"): SideView {
 		const ps = zones[side]
 		return {
 			panels: ps,
-			widthPx: sideWidthPx(containerW),
+			widthPx: sideW,
 			populated: sidePopulated({ panels: ps.length })
 		}
 	}
@@ -464,18 +471,20 @@ export function createSessionLayoutModel(input: SessionLayoutModelInput) {
 	 * a desktop when the sides, their gaps and the stage's measure do not fit
 	 * the box. Never before mount, while editing or in full screen.
 	 */
-	let switchOn = $derived(
-		mounted &&
-			!input.editing &&
-			!fullscreen &&
-			switchOnFn({
-				narrow: isNarrow,
-				bodyPx: containerW,
-				leftPx: dockedFlow.left,
-				rightPx: dockedFlow.right,
-				gapPx
-			})
-	)
+	let lastSwitchOn: boolean | undefined
+	let switchOn = $derived.by(() => {
+		if (!mounted || input.editing || fullscreen) return false
+		const on = switchOnFn({
+			narrow: isNarrow,
+			bodyPx: containerW,
+			leftPx: dockedFlow.left,
+			rightPx: dockedFlow.right,
+			gapPx,
+			wasOn: lastSwitchOn
+		})
+		lastSwitchOn = on
+		return on
+	})
 	/**
 	 * The one zone drawn right now, or null for all three. Full screen: the
 	 * opening zone. Switch on: the person's choice (`sessionZones.shown`, which
@@ -531,16 +540,25 @@ export function createSessionLayoutModel(input: SessionLayoutModelInput) {
 			populated: sides[side].populated,
 			widthPx: sides[side].widthPx
 		})
-	let emptyColumns = $derived(
-		emptyColumnsPx({
+	let lastGranted: boolean | undefined
+	let emptyColumns = $derived.by(() => {
+		const emptyLeftPx = emptyAsk("left")
+		const emptyRightPx = emptyAsk("right")
+		const got = emptyColumnsPx({
 			hardLeftPx: drawnFlow.left,
 			hardRightPx: drawnFlow.right,
-			emptyLeftPx: emptyAsk("left"),
-			emptyRightPx: emptyAsk("right"),
+			emptyLeftPx,
+			emptyRightPx,
 			bodyPx: containerW,
-			gapPx
+			gapPx,
+			wasGranted: lastGranted
 		})
-	)
+		const asked =
+			(drawnFlow.left > 0 ? 0 : emptyLeftPx) +
+			(drawnFlow.right > 0 ? 0 : emptyRightPx)
+		if (asked > 0 && containerW > 0) lastGranted = got.left + got.right > 0
+		return got
+	})
 	let sideWidths = $derived(
 		dockedZoneWidths({
 			left: drawnFlow.left || emptyColumns.left,
@@ -642,7 +660,8 @@ export function createSessionLayoutModel(input: SessionLayoutModelInput) {
 	/**
 	 * 🚧 Whether a Composer in the layout follows the same Messages copy as the Turn
 	 * line `turnLineId` and shows Send (`showSend` not off). False when none does:
-	 * the Turn line then carries the reply's Stop.
+	 * the Turn line then carries the reply's Stop. Given a Messages copy's id for
+	 * both, it answers whether a Composer follows that copy and shows Send.
 	 */
 	function composerShowsSendFor(turnLineId: string, target: string): boolean {
 		for (const zone of [zones.left, zones.middle, zones.right])
@@ -657,6 +676,34 @@ export function createSessionLayoutModel(input: SessionLayoutModelInput) {
 		return false
 	}
 	/**
+	 * The channels whose next-up half is drawn: a Turn line is the open tab of
+	 * its panel, follows a Messages copy, and its `nextUp` is not `hidden` (a
+	 * stored `showNudge: false` reads as `hidden`). A channel is listed only
+	 * when all of that is established.
+	 */
+	const nextUpChannels = $derived.by((): string[] => {
+		const out: string[] = []
+		for (const zone of [zones.left, zones.middle, zones.right])
+			for (const panel of zone) {
+				const id = panel.open
+				if (!panel.tabs.some((t) => t.instanceId === id)) continue
+				if (conversationKindOf(id) !== "turn-line") continue
+				const pick = targetPick(id)
+				if (!pick) continue
+				const raw = widgetSettingValues(id)
+				const shown =
+					raw.nextUp === "head" || raw.nextUp === "list"
+						? true
+						: raw.nextUp === "hidden"
+							? false
+							: raw.showNudge !== false
+				if (!shown) continue
+				const td = narrowedDossier(pick.target)
+				out.push(shownChannels.get(pick.target) ?? td?.composer.channels[0] ?? "main")
+			}
+		return out
+	})
+	/**
 	 * The dossier one conversation part is handed. A Messages copy: the page's,
 	 * narrowed to its channels. A Composer / Turn line: its target's, told the
 	 * channel that copy shows, its label, and its line width and presentation
@@ -667,7 +714,16 @@ export function createSessionLayoutModel(input: SessionLayoutModelInput) {
 		const pick = targetPick(id)
 		if (!pick) {
 			const n = narrowedDossier(id)
-			return conversationKindOf(id) === "messages" ? oneVoice(n) : n
+			if (conversationKindOf(id) !== "messages") return n
+			const v = oneVoice(n)
+			// A Messages copy is told whether a Composer on screen follows it and
+			// shows Send: its newest row draws Stop unless that is true.
+			return v
+				? {
+						...v,
+						composer: { ...v.composer, sendShown: composerShowsSendFor(id, id) }
+					}
+				: v
 		}
 		const td = narrowedDossier(pick.target)
 		if (!td) return td
@@ -707,6 +763,10 @@ export function createSessionLayoutModel(input: SessionLayoutModelInput) {
 	const rail = createSideRailModel({ inst, iconOf, middleWidgetIcon })
 
 	return {
+		/** The channels a placed Turn line draws its next-up half for; empty when none is established. */
+		get nextUpChannels() {
+			return nextUpChannels
+		},
 		// the stored layout
 		get primaryId() {
 			return primaryId

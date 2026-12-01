@@ -25,11 +25,15 @@ import os from "node:os"
 import path from "node:path"
 import { PGlite } from "@electric-sql/pglite"
 import { drizzle } from "drizzle-orm/pglite"
+import { FIXTURES } from "../attic/testFixture"
 import { backupDatabase } from "./backup"
 import {
 	BACKUP_META_SUFFIX,
 	BROKEN_DIR_PREFIX,
+	KEPT_ORIGINAL_PREFIX,
 	RESTORE_FAILED_PREFIX,
+	backupNeedsConversion,
+	restoreBlockedReason,
 	backupNow,
 	deleteBackup,
 	deleteBrokenDir,
@@ -437,6 +441,211 @@ describe("a restore reads the lorebooks before it trusts the archive", () => {
 			ok: false
 		})
 	}, 120_000)
+})
+
+/** A data directory with an empty `backups/`, no database, and the given `meta.json` text (none when undefined). */
+function bareDataDir(metaText?: string): ReturnType<typeof recoveryPaths> {
+	const dir = fs.mkdtempSync(path.join(root, "bare-"))
+	const dataDir = path.join(dir, "data")
+	fs.mkdirSync(path.join(dataDir, "backups"), { recursive: true })
+	if (metaText !== undefined) {
+		fs.writeFileSync(path.join(dataDir, "meta.json"), metaText)
+	}
+	return recoveryPaths(dataDir)
+}
+
+const S1 =
+	"A database engine conversion in this data folder has not finished, so no backup can be restored over it yet. Start Serene Pub so it can finish the conversion or report what stopped it, then try again."
+
+describe("the kept original of an engine conversion", () => {
+	const keptName = `${KEPT_ORIGINAL_PREFIX}2026-11-24T10-00-00`
+
+	function withKept(metaText?: string) {
+		const paths = bareDataDir(metaText)
+		const kept = path.join(paths.dataDir, keptName)
+		fs.mkdirSync(kept)
+		fs.writeFileSync(path.join(kept, "PG_VERSION"), "16\n")
+		return { paths, kept }
+	}
+
+	test("is listed as kept-original with its size and date, and deletes", () => {
+		const { paths, kept } = withKept()
+		const listed = listBrokenDirs(paths)
+		expect(listed).toHaveLength(1)
+		expect(listed[0]).toMatchObject({ name: keptName, kind: "kept-original", bytes: 3 })
+		expect(Number.isNaN(Date.parse(listed[0].modifiedAt))).toBe(false)
+
+		deleteBrokenDir(keptName, paths)
+		expect(fs.existsSync(kept)).toBe(false)
+	})
+
+	test("carries the table check's suspect tables on its own entry only", () => {
+		const { paths } = withKept(
+			JSON.stringify({
+				engineConversion: {
+					stage: "done",
+					keptAs: path.join("/somewhere", keptName),
+					tableCheck: {
+						checked: true,
+						suspectTables: ["chat_messages", 7, ""],
+						uncheckedTables: 0
+					}
+				}
+			})
+		)
+		const other = path.join(paths.dataDir, `${KEPT_ORIGINAL_PREFIX}other`)
+		fs.mkdirSync(other)
+		const listed = listBrokenDirs(paths)
+		expect(listed.find((e) => e.name === keptName)?.suspectTables).toEqual([
+			"chat_messages"
+		])
+		expect(
+			listed.find((e) => e.name === path.basename(other))
+		).not.toHaveProperty("suspectTables")
+
+		fs.writeFileSync(
+			paths.metaPath,
+			JSON.stringify({
+				engineConversion: {
+					stage: "done",
+					keptAs: keptName,
+					tableCheck: { checked: true, suspectTables: [], uncheckedTables: 0 }
+				}
+			})
+		)
+		expect(listBrokenDirs(paths)[0]).not.toHaveProperty("suspectTables")
+	})
+
+	test("is refused while the record names it and is unfinished, and deletes once it is done", () => {
+		const record = (stage: string) =>
+			JSON.stringify({ engineConversion: { stage, keptAs: keptName } })
+		const { paths, kept } = withKept(record("export"))
+		expect(() => deleteBrokenDir(keptName, paths)).toThrow(
+			`"${keptName}" is the original database of a database engine conversion that has not finished, so it cannot be deleted yet. Start Serene Pub so it can finish the conversion or report what stopped it.`
+		)
+		expect(fs.existsSync(kept)).toBe(true)
+
+		fs.writeFileSync(paths.metaPath, record("done"))
+		deleteBrokenDir(keptName, paths)
+		expect(fs.existsSync(kept)).toBe(false)
+	})
+
+	test("the record's full path form names it too, and another kept original deletes anyway", () => {
+		const other = `${KEPT_ORIGINAL_PREFIX}other`
+		const { paths, kept } = withKept()
+		fs.writeFileSync(
+			paths.metaPath,
+			JSON.stringify({
+				engineConversion: { stage: "swap", keptAs: kept }
+			})
+		)
+		fs.mkdirSync(path.join(paths.dataDir, other))
+		expect(() => deleteBrokenDir(keptName, paths)).toThrow(/has not finished/)
+		deleteBrokenDir(other, paths)
+		expect(fs.existsSync(path.join(paths.dataDir, other))).toBe(false)
+		expect(fs.existsSync(kept)).toBe(true)
+	})
+
+	test("the delete error for a wrong name lists the prefix", () => {
+		const paths = bareDataDir()
+		expect(() => deleteBrokenDir("backups", paths)).toThrow(
+			new RegExp(KEPT_ORIGINAL_PREFIX.replace(/\./g, "\\."))
+		)
+	})
+})
+
+describe("restoreBlockedReason", () => {
+	test.each(["export", "swap", "preflight"])("is the sentence for stage %s", (stage) => {
+		const paths = bareDataDir(JSON.stringify({ engineConversion: { stage } }))
+		expect(restoreBlockedReason(paths)).toBe(S1)
+	})
+
+	test.each([
+		["done", JSON.stringify({ engineConversion: { stage: "done" } })],
+		["no record", JSON.stringify({ version: "1.0.0" })],
+		["no stage", JSON.stringify({ engineConversion: { id: "x" } })],
+		["an unreadable meta.json", "{not json"]
+	])("is null for %s", (_label, text) => {
+		expect(restoreBlockedReason(bareDataDir(text))).toBeNull()
+	})
+
+	test("is null when there is no meta.json at all", () => {
+		expect(restoreBlockedReason(bareDataDir())).toBeNull()
+	})
+
+	test("restoreBackup refuses with it before creating anything", async () => {
+		const paths = bareDataDir(
+			JSON.stringify({ engineConversion: { stage: "export" } })
+		)
+		fs.copyFileSync(goodArchive, path.join(paths.backupsDir, "a.tgz"))
+		const before = fs.readFileSync(paths.metaPath, "utf8")
+		await expect(restoreBackup("a.tgz", paths, { restoreUsers: false })).rejects.toThrow(S1)
+		expect(fs.readFileSync(paths.metaPath, "utf8")).toBe(before)
+		expect(names(paths.dataDir)).toEqual(["backups", "meta.json"])
+	})
+})
+
+describe("backupNeedsConversion", () => {
+	test("is true for an older-engine archive and false for everything else", async () => {
+		const paths = bareDataDir()
+		fs.copyFileSync(
+			path.join(FIXTURES, "tiny", "serene-pub.db.tgz"),
+			path.join(paths.backupsDir, "old.tgz")
+		)
+		fs.copyFileSync(goodArchive, path.join(paths.backupsDir, "new.tgz"))
+		fs.writeFileSync(path.join(paths.backupsDir, "junk.tgz"), "not gzip at all")
+
+		expect(await backupNeedsConversion("old.tgz", paths)).toBe(true)
+		expect(await backupNeedsConversion("new.tgz", paths)).toBe(false)
+		expect(await backupNeedsConversion("junk.tgz", paths)).toBe(false)
+		expect(await backupNeedsConversion("missing.tgz", paths)).toBe(false)
+		expect(await backupNeedsConversion("../x.tgz", paths)).toBe(false)
+	})
+})
+
+describe("a restore never writes the conversion record", () => {
+	const liveMeta = (extra: Record<string, unknown> = {}) =>
+		JSON.stringify({ version: "9.9.9", cryptoSecretKey: "live-key", ...extra })
+
+	function stage(paths: ReturnType<typeof recoveryPaths>) {
+		const archive = path.join(paths.backupsDir, "a.tgz")
+		fs.copyFileSync(goodArchive, archive)
+		fs.writeFileSync(
+			archive + BACKUP_META_SUFFIX,
+			JSON.stringify({
+				version: "0.5.9",
+				cryptoSecretKey: "archived-key",
+				engineConversion: { stage: "export" }
+			})
+		)
+	}
+
+	test("an absent record stays absent", async () => {
+		const paths = bareDataDir(liveMeta())
+		stage(paths)
+		await restoreBackup("a.tgz", paths, { restoreUsers: false })
+		const meta = JSON.parse(fs.readFileSync(paths.metaPath, "utf8"))
+		expect(meta).toMatchObject({ version: "0.5.9", cryptoSecretKey: "archived-key" })
+		expect(meta).not.toHaveProperty("engineConversion")
+	})
+
+	test("a done record stays byte for byte", async () => {
+		const done = { stage: "done", id: "x", keptAs: `${KEPT_ORIGINAL_PREFIX}x` }
+		const paths = bareDataDir(liveMeta({ engineConversion: done }))
+		stage(paths)
+		await restoreBackup("a.tgz", paths, { restoreUsers: false })
+		const meta = JSON.parse(fs.readFileSync(paths.metaPath, "utf8"))
+		expect(JSON.stringify(meta.engineConversion)).toBe(JSON.stringify(done))
+	})
+
+	test("an unreadable live meta.json is replaced by the companion without its record", async () => {
+		const paths = bareDataDir("{not json")
+		stage(paths)
+		await restoreBackup("a.tgz", paths, { restoreUsers: false })
+		const meta = JSON.parse(fs.readFileSync(paths.metaPath, "utf8"))
+		expect(meta).toMatchObject({ version: "0.5.9", cryptoSecretKey: "archived-key" })
+		expect(meta).not.toHaveProperty("engineConversion")
+	})
 })
 
 describe("backing up on demand", () => {

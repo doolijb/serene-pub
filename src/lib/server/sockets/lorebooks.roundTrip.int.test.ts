@@ -172,6 +172,7 @@ const COLUMNS: Record<string, Record<string, Classification>> = {
 		timbre: C,
 		castMemberLock: C,
 		createdBy: "a user id: never exported or compared",
+		copiedFromCharacterId: "a card id: never exported or compared",
 		createdAt: STAMP,
 		updatedAt: STAMP
 	},
@@ -378,6 +379,13 @@ const COLUMNS: Record<string, Record<string, Classification>> = {
 		validFromMessageId: C,
 		writeOrder: C,
 		retiredOrder: C,
+		remembersAsOfBranchId: C,
+		remembersAsOfYear: C,
+		remembersAsOfMonth: C,
+		remembersAsOfDay: C,
+		nothingBeforeYear: C,
+		nothingBeforeMonth: C,
+		nothingBeforeDay: C,
 		name: C,
 		nickname: C,
 		aliases: C,
@@ -630,6 +638,7 @@ const REFS: Record<string, Record<string, RefKind>> = {
 		castMemberId: "member",
 		parentVersionId: "cardVersion",
 		branchId: "branch",
+		remembersAsOfBranchId: "branch",
 		historyEntryId: "entry",
 		sourceSessionId: "foreign",
 		sourceMessageId: "foreign",
@@ -2343,6 +2352,9 @@ const SESSION_TIE =
 const MESSAGE_TIE =
 	"points at a message of a session; the book-layer rows of this seed have none"
 
+const MEMORY_NOT_CARRIED =
+	"not carried, by ruling 2026-11-16 ('We aren't ready to re-enable exports'): a cast version's Memory is not in the file's frozen format, so the seed gives it no value"
+
 /**
  * Compared columns the full seed cannot give a value, each with the reason.
  * Every other compared column holds a non-default value in at least one row
@@ -2381,7 +2393,14 @@ const NOT_SEEDED: Record<string, Record<string, string>> = {
 		sourceMessageId: MESSAGE_TIE,
 		validFromMessageId: MESSAGE_TIE,
 		liftedFromAmendmentId:
-			"a plain int naming the cast amendment a version was lifted from, written only by the boot lift"
+			"a plain int naming the cast amendment a version was lifted from, written only by the boot lift",
+		remembersAsOfBranchId: MEMORY_NOT_CARRIED,
+		remembersAsOfYear: MEMORY_NOT_CARRIED,
+		remembersAsOfMonth: MEMORY_NOT_CARRIED,
+		remembersAsOfDay: MEMORY_NOT_CARRIED,
+		nothingBeforeYear: MEMORY_NOT_CARRIED,
+		nothingBeforeMonth: MEMORY_NOT_CARRIED,
+		nothingBeforeDay: MEMORY_NOT_CARRIED
 	},
 	sprite_sets: {
 		characterId:
@@ -2849,6 +2868,42 @@ describe("lorebook round trip, duplicate, overwrite and old file (measurement)",
 		log("export -> import as a new book", diff)
 		expectOnlyAllowed(diff, ROUND_TRIP_ALLOWED)
 	})
+
+	test("a leap rule with more levels survives export, then import", async () => {
+		const owner = await makeUser("io1-leap-more")
+		const seeded = await seedRoundTripBook(owner.id)
+		const calendar = {
+			months: [
+				{ name: "Frost", days: 30 },
+				{ name: "Thaw", days: 30 }
+			],
+			leap: { every: 4, month: 2, skipEvery: 100, keepEvery: 400, more: [2000, 4000] }
+		}
+		await testDb
+			.update(schema.lorebooks)
+			.set({ storyCalendar: calendar as any })
+			.where(eq(schema.lorebooks.id, seeded.bookId))
+		const file = await exportFile(seeded.bookId, owner.id)
+
+		await testDb
+			.update(schema.lorebooks)
+			.set({ description: "Changed after the export." })
+			.where(eq(schema.lorebooks.id, seeded.bookId))
+		const first = await importAsConflict(owner.id, file)
+		expect(first.status).toBe("conflict")
+		const { lorebookImportResolveHandler } = await import("./lorebooks")
+		const resolved: any = await lorebookImportResolveHandler.handler(
+			fakeSocket(owner.id),
+			{
+				action: "createNew",
+				heldImportId: first.conflict.heldImportId,
+				existingId: first.conflict.existingLorebook.id
+			},
+			noopEmit
+		)
+		const copy = await bookRow(resolved.lorebook.id)
+		expect((copy.storyCalendar as any).leap).toEqual(calendar.leap)
+	}, 60_000)
 
 	test("duplicate", async () => {
 		const owner = await makeUser("io1-duplicate")

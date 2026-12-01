@@ -23,7 +23,7 @@ import { rawRows } from "$lib/server/db/rawRows"
 import { splitKeys } from "$lib/server/pipelines/ranking/signals"
 import { bootFixture, fixtureManifest, placeFixture, runUpgradeTasks, sessionStepValues } from "./testFixture"
 import { ATTIC_SCHEMA, atticExists } from "./index"
-import { STRATEGY_REBINDS } from "./finish"
+import { coreEvents, eventIdOf, registrationKeyOf } from "@serene-pub/sdk"
 
 const manifest = fixtureManifest("big")
 const ids = manifest.ids
@@ -75,7 +75,7 @@ const ATTIC_READS = [
 ]
 
 beforeAll(async () => {
-	;({ appDataDir } = placeFixture("big"))
+	;({ appDataDir } = await placeFixture("big"))
 	db = await bootFixture()
 	expect(await atticExists(db)).toBe(true)
 	for (const t of ATTIC_READS)
@@ -160,7 +160,11 @@ describe("the upgrade completes", () => {
 			entries: await count("lorebook_entries"),
 			logbook: await count("admin_logbook")
 		}
+		const manualFields = async () =>
+			(await one(`SELECT genre_fields FROM sessions WHERE id = $1`, ids.chats.manual)).genre_fields
+		const manualBefore = await manualFields()
 		const again = await runUpgradeTasks(db)
+		expect(await manualFields()).toEqual(manualBefore)
 		expect(again.restore).toBeNull()
 		expect(again.wiring).toBeNull()
 		expect(again.messages.migrated).toBe(0)
@@ -441,21 +445,27 @@ describe("sessions", () => {
 		expect(await detail(ids.chats.allMinimal)).toBe("brief")
 	})
 
-	test("a manual or user-split chat's session rebinds its turn order (D8)", async () => {
-		const rebinds = await q(
-			`SELECT r.scope_id, r.node_key, r.definition_id, s.slug FROM pipeline_node_rebinds r JOIN pipeline_specs s ON s.id = r.spec_id WHERE r.scope_kind = 'session'`
+	test("a user-split chat's session takes the by-user turn order option; a manual one runs the default option with Auto-advance off and says so (D8)", async () => {
+		const rebinds = await q(`SELECT r.scope_id FROM pipeline_node_rebinds r WHERE r.scope_kind = 'session'`)
+		expect(rebinds).toEqual([])
+		const optionOf = async (id: number) => (await one(`SELECT turn_order_option FROM sessions WHERE id = $1`, id)).turn_order_option
+		const byUser = registrationKeyOf(
+			{ family: "event", event: eventIdOf(coreEvents.turnOrderAsked) },
+			"core:spec/story-turn-order-by-user"
 		)
-		const expected = before.chats.filter((c) => STRATEGY_REBINDS[c.group_reply_strategy])
-		expect(rebinds).toHaveLength(expected.length)
-		for (const c of expected) {
-			const r = rebinds.find((x) => x.scope_id === c.id)
-			expect(r?.definition_id).toBe(STRATEGY_REBINDS[c.group_reply_strategy])
-			expect(r?.slug).toBe("core:spec/story-turn-order")
-			expect(r?.node_key).toBe("decide.rules.strategy")
-		}
-		expect(rebinds.find((r) => r.scope_id === ids.chats.manual)?.definition_id).toBe("core:task/turn-manual@1")
-		expect(rebinds.find((r) => r.scope_id === ids.chats.userSplit)?.definition_id).toBe("core:task/turn-user-split@1")
-		expect(rebinds.find((r) => r.scope_id === ids.chats.ordered)).toBeUndefined()
+		expect(await optionOf(ids.chats.userSplit)).toBe(byUser)
+		expect(await optionOf(ids.chats.manual)).toBeNull()
+		expect(await optionOf(ids.chats.ordered)).toBeNull()
+		const manual = before.chats.find((c) => c.id === ids.chats.manual)
+		const notes = await q(`SELECT summary FROM admin_logbook WHERE object_type = 'data-upgrade' AND object_id = 'wiring'`)
+		expect((await one(`SELECT genre_fields FROM sessions WHERE id = $1`, ids.chats.manual)).genre_fields.autoAdvance).toBe(false)
+		expect(
+			notes.some(
+				(n) =>
+					n.summary.includes(`"${manual.name ?? manual.id}"`) &&
+					n.summary.includes("Auto-advance off, so nothing replies until you press Continue or pick who speaks")
+			)
+		).toBe(true)
 	})
 
 	test("messages keep ids, swipes, reasoning, errors and hidden flags; derelict replies are settled", async () => {

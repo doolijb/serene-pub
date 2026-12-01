@@ -22,7 +22,7 @@ Pick your system below and follow only that section. Each one ends with the same
 2. Find the file in your **Downloads** folder, right-click it and choose **Extract All…**. Pick somewhere easy to find, such as your **Documents** folder. Don't skip this: opened straight from the `.zip`, Windows shows only part of the folder and the app can't start.
 3. Open the extracted `serene-pub` folder and double-click **Serene Pub** (`Serene Pub.exe`).
 4. Windows may show **Windows protected your PC**. If it does, click **More info**, then **Run anyway**. Windows warns about a new program until enough people have run it, so a new release of Serene Pub can get this warning for a while. You only see it the first time. (How the Windows download is signed: [Code signing policy](./code-signing-policy.md).)
-5. A Serene Pub icon appears in the system tray, at the bottom right of the taskbar (click the **^** arrow if it's hidden there), and after a few seconds Serene Pub opens in its own window.
+5. A Serene Pub icon appears in the system tray, at the bottom right of the taskbar (click the **^** arrow if it's hidden there), and a window opens at once. It shows what start-up is doing, then Serene Pub.
 
 <!-- SHOT: the Windows tray icon with its menu open, and the Serene Pub window beside it -->
 
@@ -57,7 +57,7 @@ Skip ahead to [Check that it worked](#check-that-it-worked).
 1. Go to the [Serene Pub downloads page](https://github.com/doolijb/serene-pub/releases) and download the **Linux** `.zip` from the newest release.
 2. Extract it somewhere permanent, such as your home folder.
 3. Open the extracted `serene-pub` folder and double-click **serene-pub**. If your file manager opens it as a file instead of running it, right-click it and choose **Run as a Program** (the wording varies between desktops), or run `./serene-pub` in a terminal in that folder.
-4. A Serene Pub icon appears in your panel's tray area, and after a few seconds Serene Pub opens in its own window.
+4. A Serene Pub icon appears in your panel's tray area, and a window opens at once. It shows what start-up is doing, then Serene Pub.
 
 Want Serene Pub in your applications menu? Run `install-desktop-shortcut.sh` from the same folder once (again if you move the folder).
 
@@ -90,7 +90,7 @@ A page headed **Welcome to Serene Pub**, with a **Get started** button. This is 
 Stop here for now, or carry straight on: the wizard's next step is choosing a model, which is exactly what the [next page](./connect-a-model.md) explains.
 
 :::warning If this didn't work
-- **The tray icon appeared but nothing opened.** The first start can take a little while. Click the tray icon to open Serene Pub; if it still doesn't open, choose **Open Browser** from the icon's menu, or open your browser at `http://localhost:3000`.
+- **The tray icon appeared but nothing opened.** Serene Pub opens a window or browser tab as soon as it can answer, and the page says what start-up is doing (see [While Serene Pub starts](#while-serene-pub-starts)); the first start can take a little while. Click the tray icon, or choose **Show progress** from its menu while Serene Pub is starting, to open it yourself; if it still doesn't open, choose **Open Browser** from the icon's menu, or open your browser at `http://localhost:3000`.
 - **The tray icon says Serene Pub stopped.** Choose **View Logs** from its menu. `server.log` holds what the app printed before it stopped; it's the most useful thing to include when you ask for help. Choose **Start** (it reads **Restart** if Serene Pub stopped unexpectedly) to try again.
 - **No tray icon on Windows.** When Windows can't show the icon, Serene Pub starts anyway after about five seconds. With no **Quit** to choose, closing the Serene Pub window stops it, and `launcher.log` in the `logs` folder of your [data folder](./troubleshooting.md#where-your-data-is) says `tray unavailable`.
 - **Nothing happened at all.** Start it from a terminal so you can read why: see [Running without the launcher](#running-without-the-launcher-servers-troubleshooting).
@@ -108,6 +108,15 @@ Stop here for now, or carry straight on: the wizard's next step is choosing a mo
 
 ## Going further
 
+### While Serene Pub starts
+
+A page opened on Serene Pub while it starts (its window, a browser tab, or `http://localhost:3000`) says "Serene Pub is starting." and lists what start-up is doing, each item **Done**, **Running for** a length of time, or **Waiting**. Only what this start needs is listed: an ordinary start shows only "Getting things ready", for a second or two, and the very first start of a new install adds "Setting up your pub". After an update or an upgrade from 0.5 it can also list "Moving your pub to a newer database engine", "Taking a backup before updating", "Updating the database for this version" and "Converting your 0.5 data". The page refreshes by itself and becomes Serene Pub when it is ready. Only this machine and your local network see it; anyone else gets "Service Unavailable" until Serene Pub is ready.
+
+- **Started from the launcher**, its window (or browser tab, if that is your default) opens as soon as Serene Pub answers, on every start, unless **Open on start** is off in the tray menu. The tray icon's menu says the same thing: its status line reads *Starting: ‹what it is doing›* (the tooltip adds the detail of a database move), and **Show progress** opens the page again; it is there only while Serene Pub starts. If a database move stopped, the tray reads *Needs attention: the database move stopped* and **Open** shows the page with **Try again**.
+- **Started from a terminal**, a browser tab opens a second after it starts and shows this page until Serene Pub is ready. Set `AUTO_OPEN_CLIENT=0` to stop that; see [Environment variables](./environment-variables.md).
+
+If start-up stops, the page says "Serene Pub could not finish starting." and names the part that did not finish. Nothing retries by itself. The start-up log says why: it is `server.log` in the `logs` folder of your data folder when the launcher started Serene Pub (**View Logs** in the tray menu opens that folder), and otherwise the output of the terminal or service that started it. Fix what it names, or ask for help with the log, then start Serene Pub again.
+
 ### Updating to a new version
 
 When a new release is out, an administrator sees it in **Admin › Updates**, which downloads it and restarts Serene Pub on the new version. If the new version doesn't start, Serene Pub puts the old one back by itself. [Updating](./updating.md) explains the details.
@@ -115,6 +124,8 @@ When a new release is out, an administrator sees it in **Admin › Updates**, wh
 You can also update by hand: download the new release and extract it over your existing `serene-pub` folder, replacing files when asked (on macOS, replace **Serene Pub** in your Applications folder). Quit Serene Pub first. Your characters, sessions and settings are not inside that folder, so an update never touches them, and Serene Pub backs up your data by itself before a new version changes it.
 
 Updating from Serene Pub 0.5? Read [Upgrading from 0.5](./upgrading-from-0.5.md) first: a few things carry over differently.
+
+The first start after an update can also move your database to a newer database engine, and the [start-up page](#while-serene-pub-starts) shows while it does, with the step of the move it is on. That needs free space on the drive your data folder is on: about three and a half times the size of your database, plus a little. If there isn't enough, the page says "there is not enough free space on this drive", with how much is needed and how much is free, and nothing is changed. Free some space and press **Try again**. [The database engine doesn't match](./troubleshooting.md#the-database-engine-doesnt-match) has the rest.
 
 ### Where your data lives
 
@@ -138,7 +149,7 @@ The **Serene Pub** you double-click is a small launcher: it starts the app, puts
 | macOS | `bash run.sh` in the `serene-pub` folder, or `"Serene Pub.app/Contents/Resources/app/run.sh"` from wherever the app is |
 | Linux | `app/run.sh` (in the `serene-pub` folder) |
 
-It prints everything to the terminal and stops with **Ctrl+C**. There's no tray icon, nothing opens by itself, and in-app updates aren't offered; update by hand as above. Double-clicking **Serene Pub** while it runs this way opens the running app instead of starting a second one.
+It prints everything to the terminal and stops with **Ctrl+C**. There's no tray icon, and in-app updates aren't offered; update by hand as above. It opens a browser tab a second after it starts, unless `AUTO_OPEN_CLIENT` is `0` or it runs in a container. Double-clicking **Serene Pub** while it runs this way opens the running app instead of starting a second one.
 
 ### Docker, and running from source
 

@@ -438,12 +438,16 @@ describe("create-lore-entry with the history entry type (a session whose scenes 
 		expect(lore[0]!.content).toBe("Spring.")
 	})
 
-	it("a session whose line is still to be forked, with no fork date, writes its day in the notes: never refused, and forks nothing", async () => {
+	it("a session whose line is still to be forked, at its own day (year 8), writes an earlier day (year 6) in the notes: never refused, and forks nothing", async () => {
 		const w = await world({ scenesEnd: true })
 		await w.message()
 		const { ownBookFor } = await import("$lib/server/lorebooks/ownBook")
 		const notesId = (await ownBookFor(db as unknown as Db, w.session.id)).id
-		await db.update(schema.sessions).set({ lineOnFirstWrite: true }).where(eq(schema.sessions.id, w.session.id))
+		// The fork date is the session's day (`sessionForkDateFor`); a book with nothing dated refuses every write instead.
+		await db
+			.update(schema.sessions)
+			.set({ lineOnFirstWrite: true, storyClockYear: 8, storyClockMonth: 1, storyClockDay: 1 })
+			.where(eq(schema.sessions.id, w.session.id))
 		const res: any = await (await w.host()).commit!(
 			{ content: "Later.", params: HISTORY, fields: { year: 6, month: 1, day: 1 } },
 			CREATE

@@ -168,7 +168,8 @@ async function seedWorld(username: string, year = 5) {
 		)[0]
 	const normal = await session("normal")
 	const riding = await session("riding", { lineOnFirstWrite: true })
-	const scene = async (sessionId: number, name: string) =>
+	/** An unfiled scene; `opened: false` gives it no opening story clock, so it dates nothing. */
+	const scene = async (sessionId: number, name: string, opened = true) =>
 		(
 			await testDb
 				.insert(schema.scenes)
@@ -179,9 +180,9 @@ async function seedWorld(username: string, year = 5) {
 					branchId: null,
 					name,
 					summary: `${name}.`,
-					openedStoryClockYear: year,
-					openedStoryClockMonth: 2,
-					openedStoryClockDay: 7
+					openedStoryClockYear: opened ? year : null,
+					openedStoryClockMonth: opened ? 2 : null,
+					openedStoryClockDay: opened ? 7 : null
 				} as any)
 				.returning()
 		)[0]
@@ -294,6 +295,120 @@ describe("scenes:compile forks a riding branch session first", () => {
 		const forked = await sessionRow(w.riding.id)
 		expect(forked.lineOnFirstWrite).toBe(false)
 		expect((await sceneRow(theirs.id)).branchId).toBe(forked.lorebookBranchId)
+	}, 60_000)
+
+	/** A book with nothing dated: no history entry, so a riding session with no clock of its own cannot be dated. */
+	async function undatedWorld(username: string) {
+		const w = await seedWorld(username)
+		await testDb
+			.delete(schema.lorebookEntries)
+			.where(eq(schema.lorebookEntries.id, w.entry.id))
+		return w
+	}
+	const BY_DAY = (lorebookId: number) =>
+		({
+			lorebookId,
+			date: { year: 5, month: 2, day: 7 },
+			branchId: null,
+			moment: null
+		}) as any
+
+	test("by-date ask on an undated book: a riding session that cannot be dated is skipped and its scene is not compiled; the other riding session forks and the line's own scene compiles", async () => {
+		const w = await undatedWorld("forks-skips-one")
+		const { sceneCompileHandler } = await import("./scenes")
+		const mine = await w.scene(w.normal.id, "Normal")
+		const undated = await w.scene(w.riding.id, "Undated", false)
+		const dated = await w.session("dated", {
+			lineOnFirstWrite: true,
+			storyClockYear: 5,
+			storyClockMonth: 2,
+			storyClockDay: 7
+		})
+		const theirs = await w.scene(dated.id, "Dated")
+		compiled.length = 0
+
+		await sceneCompileHandler.handler(
+			fakeSocket(w.owner.id),
+			BY_DAY(w.book.id),
+			() => {}
+		)
+
+		// The press made the day's entry, which dates the book: the entry pass that
+		// follows can date the session skipped at the by-date pass, and forks it at
+		// that day. Either way its scene is not compiled.
+		const skipped = await sessionRow(w.riding.id)
+		if (skipped.lineOnFirstWrite === false) {
+			const [line] = await testDb
+				.select()
+				.from(schema.lorebookBranches)
+				.where(eq(schema.lorebookBranches.id, skipped.lorebookBranchId!))
+			expect(line).toMatchObject({ forkYear: 5, forkMonth: 2, forkDay: 7 })
+		}
+		expect((await sceneRow(undated.id)).historyEntryId).toBeNull()
+		const forked = await sessionRow(dated.id)
+		expect(forked.lineOnFirstWrite).toBe(false)
+		expect((await sceneRow(theirs.id)).branchId).toBe(forked.lorebookBranchId)
+		expect(compiled).toEqual([[mine.id]])
+	}, 60_000)
+
+	// A riding session's unfiled scene dates its line by its opening day, so
+	// the first pass forks the session at that day.
+	test("a riding session dated by its unfiled scene's opening day is forked at that day, its scene moved to its own line", async () => {
+		const w = await undatedWorld("forks-names-skipped")
+		const { sceneCompileHandler } = await import("./scenes")
+		const { sessionLineRefusal } = await import("$lib/server/lorebooks/sessionLine")
+		const mine = await w.scene(w.normal.id, "Normal")
+		const riding = await w.scene(w.riding.id, "Dated by its scene")
+		expect(await sessionLineRefusal(testDb as any, w.riding.id, w.owner.id)).toBeNull()
+		compiled.length = 0
+
+		await sceneCompileHandler.handler(
+			fakeSocket(w.owner.id),
+			BY_DAY(w.book.id),
+			() => {}
+		)
+
+		const forked = await sessionRow(w.riding.id)
+		expect(forked.lineOnFirstWrite).toBe(false)
+		const [line] = await testDb
+			.select()
+			.from(schema.lorebookBranches)
+			.where(eq(schema.lorebookBranches.id, forked.lorebookBranchId!))
+		expect(line).toMatchObject({ forkYear: 5, forkMonth: 2, forkDay: 7 })
+		expect((await sceneRow(riding.id)).branchId).toBe(forked.lorebookBranchId)
+		expect(compiled).toEqual([[mine.id]])
+	}, 60_000)
+
+	test("by-date ask with only the skipped session's scene waiting: refused with the sentence, nothing made, nothing forked", async () => {
+		const w = await undatedWorld("forks-skips-only")
+		const { sceneCompileHandler } = await import("./scenes")
+		const undated = await w.scene(w.riding.id, "Undated", false)
+		const { sessionLineRefusal } = await import(
+			"$lib/server/lorebooks/sessionLine"
+		)
+		const sentence = await sessionLineRefusal(
+			testDb as any,
+			w.riding.id,
+			w.owner.id
+		)
+		expect(sentence).toBeTruthy()
+		compiled.length = 0
+
+		// A scene with no opening clock waits under the undated ask (`date: null`).
+		await expect(
+			sceneCompileHandler.handler(
+				fakeSocket(w.owner.id),
+				{ ...BY_DAY(w.book.id), date: null },
+				() => {}
+			)
+		).rejects.toThrow(sentence!)
+
+		expect(await historyEntriesOf(w.book.id)).toHaveLength(0)
+		const row = await sessionRow(w.riding.id)
+		expect(row.lineOnFirstWrite).toBe(true)
+		expect(row.lorebookBranchId).toBeNull()
+		expect((await sceneRow(undated.id)).branchId).toBeNull()
+		expect(compiled).toEqual([])
 	}, 60_000)
 
 	test("a riding session attached to another book is not forked; its scene compiles as before", async () => {

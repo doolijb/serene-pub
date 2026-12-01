@@ -1,0 +1,72 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-ownercardguest-pikL6L/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts (20 tests | 2 failed) 20595ms
+     × 10. a removed seat of the owner's card is revived for the guest, same row 149ms
+     × 12. portrayals: the card's person, in both forms; ownPresence follows 179ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts > what the owner may open, and what refuses > 10. a removed seat of the owner's card is revived for the guest, same row
+AssertionError: expected 47 to be null
+
+- Expected:
+null
+
++ Received:
+47
+
+ ❯ src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts:506:25
+    504|   const [first] = await seatRows(t.sessionId)
+    505|   // Added through the persona list: a row with no stored person reads…
+    506|   expect(first!.userId).toBeNull()
+       |                         ^
+    507|   await testDb
+    508|    .update(schema.sessionPersonas)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts > the person of a carded player seat, at every reader > 12. portrayals: the card's person, in both forms; ownPresence follows
+AssertionError: expected { by: 'person', userId: '58' } to match object { by: 'person', userId: 58 }
+
+- Expected
++ Received
+
+  {
+    "by": "person",
+-   "userId": 58,
++   "userId": "58",
+  }
+
+ ❯ src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts:570:35
+    568|   await withMemberForm(false, async () => {
+    569|    const p = await ask([`character:${c.id}`, `character:${gc.id}`, `ch…
+    570|    expect(p[`character:${c.id}`]).toMatchObject({ by: "person", userId…
+       |                                   ^
+    571|    expect(p[`character:${gc.id}`]).toMatchObject({ by: "person", userI…
+    572|    expect(p[`character:${oc.id}`]).toMatchObject({ by: "person", userI…
+ ❯ withMemberForm src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts:538:4
+ ❯ src/lib/server/sockets/sessions.ownerCardForGuest.int.test.ts:568:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+   Start at  15:12:41
+   Duration  21.83s (transform 3.64s, setup 12ms, import 1.13s, tests 20.59s, environment 0ms)
+

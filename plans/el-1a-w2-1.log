@@ -1,0 +1,49 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/pipelines/runtime/host.entryLock.int.test.ts (7 tests | 3 failed) 4823ms
+     × by id: nothing written, the note names it, no paragraph note, no throw 24ms
+     × by name: nothing written, the note names it, no paragraph note, no throw 24ms
+     × by name, shown nothing (appended): nothing written, the note names it, no paragraph note, no throw 25ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.entryLock.int.test.ts > create-lore-entry whose match finds a locked entry > by id: nothing written, the note names it, no paragraph note, no throw
+Error: file: entry 6 is not a 'core:entry/world-lore' entry of this session's lorebook — match finds within this write's own entry type.
+ ❯ findLoreMatch src/lib/server/pipelines/runtime/loreMatch.ts:51:9
+     49|    if (row) return row.entryId
+     50|   }
+     51|   throw new HostScopeError(
+       |         ^
+     52|    `${nodeKey}: entry ${m.entryId} is not a '${at.typeId}' entry of th…
+     53|   )
+ ❯ src/lib/server/pipelines/runtime/host.ts:6738:13
+ ❯ src/lib/server/db/transactionGuard.ts:144:14
+ ❯ node_modules/@electric-sql/pglite/src/base.ts:430:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |int| src/lib/server/pipelines/runtime/host.entryLock.int.test.ts > create-lore-entry whose match finds a locked entry > by name: nothing written, the note names it, no paragraph note, no throw
+ FAIL  |int| src/lib/server/pipelines/runtime/host.entryLock.int.test.ts > create-lore-entry whose match finds a locked entry > by name, shown nothing (appended): nothing written, the note names it, no paragraph note, no throw
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ ❯ src/lib/server/pipelines/runtime/host.entryLock.int.test.ts:129:21
+    127|    CREATE
+    128|   )
+    129|   expect(out.notes).toContain(sentence("The Vault"))
+       |                     ^
+    130|   expect((out.notes as string[]).some((x) => x.includes("as a new para…
+    131|   expect(await stored(vault.id)).toEqual(before)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+   Start at  18:50:04
+   Duration  5.37s (transform 2.13s, setup 15ms, import 386ms, tests 4.82s, environment 0ms)
+

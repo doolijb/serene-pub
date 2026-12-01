@@ -1,0 +1,13 @@
+# BRIEF rg-1d-fix — three small fixes from the scope review — 2026-11-20
+
+One worker. App repo `/home/jody/github/serene-pub`. Read the "Scope review" section of `plans/REPORT-rg-1d-2026-11-20.md`. Files: `src/lib/server/pipelines/routines/run.ts`, `routineGroups.parallel.int.test.ts`, `src/lib/shared/conformance/wiring.test.ts`, `docs/pipelines.md` (the **Side by side** bullet only). Anything else: stop and report. Other lanes have unstaged changes under `src/lib/client/lorebooks`: not yours.
+
+1. `run.ts` side by side branch (~461–469): after `Promise.allSettled`, write one `console.warn` per rejected member naming **that member's registration key** (follow the wording of the queue's warning, `queue.ts` ~215), then rethrow the first rejection as today. Correct `runRoutineFiring`'s doc comment (~332, "Never throws") to state the rule as it is: a run that fails, is skipped or is stopped never throws; a failure before a member's run starts does.
+2. Wording, no behaviour change: a failed or stopped **run** does not stop the others in either kind of group; a failure before a routine's run starts (the pub cannot read what it needs) ends a group that runs one after another there, while side by side the others still run. Fix the comment at `run.ts` ~442 ("in either kind of group") to say exactly that, and in `docs/pipelines.md` reword the sentence "One routine failing … does not stop the others, as in a group that runs one after another" so it claims only: one routine's run failing or being stopped does not stop the others. Plain words; no history words ("no longer", "used to", "now").
+3. `wiring.test.ts` ~1094: "each member after the first". In `routineGroups.parallel.int.test.ts` ~558 rename the case to say what it is (a side by side group with one member on), and add a true case: a declared side by side group with a single member passes no `writeAfter` and runs.
+
+Rules: Edit tool only (no `sed -i`, `cat >>`, scripts, `prettier --write`); no git command that changes index or tree; no SDK change, build or npm install. Tests under the lock, paths first, never `-u`:
+`flock /tmp/claude-1000/-home-jody-github-serene-pub/c4d03dff-b9b2-4178-92cd-10084eb4de8b/scratchpad/heavy.lock systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 --quiet bash -c "npx vitest run src/lib/server/pipelines/routines src/lib/shared/conformance --maxWorkers=3 > /tmp/claude-1000/-home-jody-github-serene-pub/c4d03dff-b9b2-4178-92cd-10084eb4de8b/scratchpad/rg-1d-fix.log 2>&1"`
+Typecheck: `NODE_OPTIONS=--max-old-space-size=10240 npx tsc --noEmit -p .` (an error under `src/lib/client/lorebooks` is another lane's: say so).
+
+Done: both paths green. Report under 150 words with file:line and test totals, and the exact docs sentence as written.

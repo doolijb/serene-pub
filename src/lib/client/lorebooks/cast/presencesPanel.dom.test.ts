@@ -193,7 +193,7 @@ describe("PresencesPanel says which lines a removal takes it off", () => {
 		removeAt(10)
 		flushSync()
 		expect(text()).toContain(
-			"Remove this presence? It was placed on main, so it comes off main, Exile, Sibling and Return."
+			"Remove this presence? It was placed on Main, so it comes off Main, Exile, Sibling and Return."
 		)
 	})
 

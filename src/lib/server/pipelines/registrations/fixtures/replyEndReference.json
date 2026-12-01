@@ -1,0 +1,4756 @@
+{
+  "goals.handTick": {
+    "lines": [
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": true,
+        "content": "Goal reached: Find the key.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": [
+          "goalReached"
+        ]
+      }
+    ],
+    "settled": [],
+    "fires": [],
+    "speaks": [],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": true
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": true
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:annex"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:annex"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:runEnded"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:runEnded"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/set-annex-field",
+        "family": "action",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 889,
+    "notifications": [
+      {
+        "to": "owner",
+        "kind": "core:notification/goal-reached@1",
+        "regarding": "session:<session>/goal:find the key",
+        "href": "/sessions/<session>",
+        "vars": {
+          "goal": "Find the key",
+          "session": "hand tick"
+        }
+      },
+      {
+        "to": "guest",
+        "kind": "core:notification/goal-reached@1",
+        "regarding": "session:<session>/goal:find the key",
+        "href": "/sessions/<session>",
+        "vars": {
+          "goal": "Find the key",
+          "session": "hand tick"
+        }
+      }
+    ]
+  },
+  "goals.sweepTick": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "main",
+        "narration": false,
+        "content": "We find the key.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": [
+          "replyWrittenAt",
+          "speaker"
+        ]
+      },
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": true,
+        "content": "Goal reached: Find the key.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": [
+          "goalReached"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "user",
+        "line": 0
+      },
+      {
+        "kind": "reply",
+        "line": 1
+      }
+    ],
+    "fires": [],
+    "speaks": [],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": true
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": true
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:annex"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:annex"
+      },
+      {
+        "to": "owner",
+        "event": "scenes:list"
+      },
+      {
+        "to": "guest",
+        "event": "scenes:list"
+      },
+      {
+        "to": "owner",
+        "event": "scenes:scenedMessageIds"
+      },
+      {
+        "to": "guest",
+        "event": "scenes:scenedMessageIds"
+      },
+      {
+        "to": "owner",
+        "event": "scenes:cues"
+      },
+      {
+        "to": "owner",
+        "event": "entries:list"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/save-message",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-respond",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-sweep",
+        "family": "routine",
+        "outcome": "halt"
+      },
+      {
+        "spec": "core:spec/round-tick",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-sweep",
+        "family": "routine",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-reckoning",
+        "family": "routine",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/scene-boundaries",
+        "family": "routine",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/scene-summaries",
+        "family": "routine",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 3717,
+    "notifications": [
+      {
+        "to": "owner",
+        "kind": "core:notification/goal-reached@1",
+        "regarding": "session:<session>/goal:find the key",
+        "href": "/sessions/<session>",
+        "vars": {
+          "goal": "Find the key",
+          "session": "sweep tick"
+        }
+      },
+      {
+        "to": "guest",
+        "kind": "core:notification/goal-reached@1",
+        "regarding": "session:<session>/goal:find the key",
+        "href": "/sessions/<session>",
+        "vars": {
+          "goal": "Find the key",
+          "session": "sweep tick"
+        }
+      }
+    ]
+  },
+  "goals.tickedAgain": {
+    "lines": [
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": true,
+        "content": "Goal reached: Find the key.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": [
+          "goalReached"
+        ]
+      }
+    ],
+    "settled": [],
+    "fires": [],
+    "speaks": [],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": true
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": true
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:annex"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:annex"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:runEnded"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:runEnded"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/set-annex-field",
+        "family": "action",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 942,
+    "notifications": []
+  },
+  "readAloud.chat.make": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "main",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": [
+          "replyWrittenAt",
+          "speaker"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "user",
+        "line": 0
+      },
+      {
+        "kind": "reply",
+        "line": 1
+      }
+    ],
+    "fires": [],
+    "speaks": [],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/save-message",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/assistant-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/assistant-respond",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/assistant-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 1328
+  },
+  "readAloud.chat.off": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "main",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": [
+          "replyWrittenAt",
+          "speaker"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "user",
+        "line": 0
+      },
+      {
+        "kind": "reply",
+        "line": 1
+      }
+    ],
+    "fires": [],
+    "speaks": [],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/save-message",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/assistant-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/assistant-respond",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/assistant-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 1328
+  },
+  "readAloud.chat.play": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "main",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": [
+          "replyWrittenAt",
+          "speaker"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "user",
+        "line": 0
+      },
+      {
+        "kind": "reply",
+        "line": 1
+      }
+    ],
+    "fires": [],
+    "speaks": [],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/save-message",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/assistant-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/assistant-respond",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/assistant-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 1328
+  },
+  "readAloud.dungeonCrawler.make": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "parley",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "parley",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": [
+          "replyWrittenAt",
+          "speaker"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "reply",
+        "line": 1
+      }
+    ],
+    "fires": [],
+    "speaks": [],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "parley",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "parley",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "parley",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/dungeon-crawler-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/dungeon-crawler-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/dungeon-crawler-respond",
+        "family": "event",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 1171
+  },
+  "readAloud.dungeonCrawler.off": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "parley",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "parley",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": [
+          "replyWrittenAt",
+          "speaker"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "reply",
+        "line": 1
+      }
+    ],
+    "fires": [],
+    "speaks": [],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "parley",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "parley",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "parley",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/dungeon-crawler-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/dungeon-crawler-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/dungeon-crawler-respond",
+        "family": "event",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 1171
+  },
+  "readAloud.dungeonCrawler.play": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "parley",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "parley",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": [
+          "replyWrittenAt",
+          "speaker"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "reply",
+        "line": 1
+      }
+    ],
+    "fires": [],
+    "speaks": [],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "parley",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "parley",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "parley",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/dungeon-crawler-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/dungeon-crawler-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/dungeon-crawler-respond",
+        "family": "event",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 1171
+  },
+  "readAloud.guide.make": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "main",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": true,
+        "pending": false,
+        "metadataKeys": [
+          "replyWrittenAt",
+          "speaker",
+          "spoken"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "user",
+        "line": 0
+      },
+      {
+        "kind": "reply",
+        "line": 1
+      }
+    ],
+    "fires": [
+      {
+        "action": "core:spec/speak-message#read-aloud",
+        "kind": "maintenance",
+        "automatic": true,
+        "fromPressDoor": false,
+        "line": 1
+      }
+    ],
+    "speaks": [
+      {
+        "text": "He nodded. Hello there, she said.",
+        "speakerKind": "envoy"
+      }
+    ],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/save-message",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/guide-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/guide-respond",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/speak-message",
+        "family": "action",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/guide-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 1577
+  },
+  "readAloud.guide.off": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "main",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": [
+          "replyWrittenAt",
+          "speaker"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "user",
+        "line": 0
+      },
+      {
+        "kind": "reply",
+        "line": 1
+      }
+    ],
+    "fires": [],
+    "speaks": [],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/save-message",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/guide-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/guide-respond",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/guide-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 1325
+  },
+  "readAloud.guide.play": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "main",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": true,
+        "pending": false,
+        "metadataKeys": [
+          "replyWrittenAt",
+          "speaker",
+          "spoken"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "user",
+        "line": 0
+      },
+      {
+        "kind": "reply",
+        "line": 1
+      }
+    ],
+    "fires": [
+      {
+        "action": "core:spec/speak-message#read-aloud",
+        "kind": "maintenance",
+        "automatic": true,
+        "fromPressDoor": false,
+        "line": 1
+      }
+    ],
+    "speaks": [
+      {
+        "text": "He nodded. Hello there, she said.",
+        "speakerKind": "envoy"
+      }
+    ],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/save-message",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/guide-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/guide-respond",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/speak-message",
+        "family": "action",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/guide-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 1577
+  },
+  "readAloud.lair.make": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "main",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "sanctum",
+        "narration": false,
+        "content": "- Maren lair make takes a turn.",
+        "spoken": true,
+        "pending": false,
+        "metadataKeys": [
+          "speaker",
+          "spoken",
+          "turnPlan"
+        ]
+      },
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": true,
+        "pending": false,
+        "metadataKeys": [
+          "planRowId",
+          "replyWrittenAt",
+          "speaker",
+          "spoken"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "user",
+        "line": 0
+      },
+      {
+        "kind": "reply",
+        "line": 1
+      },
+      {
+        "kind": "reply",
+        "line": 2
+      }
+    ],
+    "fires": [
+      {
+        "action": "core:spec/speak-message#read-aloud",
+        "kind": "maintenance",
+        "automatic": true,
+        "fromPressDoor": false,
+        "line": 1
+      },
+      {
+        "action": "core:spec/speak-message#read-aloud",
+        "kind": "maintenance",
+        "automatic": true,
+        "fromPressDoor": false,
+        "line": 2
+      }
+    ],
+    "speaks": [
+      {
+        "text": "Maren lair make takes a turn.",
+        "speakerKind": "envoy"
+      },
+      {
+        "text": "He nodded. Hello there, she said.",
+        "speakerKind": "seated-member"
+      }
+    ],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "sanctum",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "sanctum",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "sanctum",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "state:changed"
+      },
+      {
+        "to": "guest",
+        "event": "state:changed"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/save-message",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-reply",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/speak-message",
+        "family": "action",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-reply",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/speak-message",
+        "family": "action",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/round-tick",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-keeper",
+        "family": "routine",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 4779
+  },
+  "readAloud.lair.off": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "main",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "sanctum",
+        "narration": false,
+        "content": "- Maren lair off takes a turn.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": [
+          "speaker",
+          "turnPlan"
+        ]
+      },
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": [
+          "planRowId",
+          "replyWrittenAt",
+          "speaker"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "user",
+        "line": 0
+      },
+      {
+        "kind": "reply",
+        "line": 1
+      },
+      {
+        "kind": "reply",
+        "line": 2
+      }
+    ],
+    "fires": [],
+    "speaks": [],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "sanctum",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "state:changed"
+      },
+      {
+        "to": "guest",
+        "event": "state:changed"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/save-message",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-reply",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-reply",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/round-tick",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-keeper",
+        "family": "routine",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 4100
+  },
+  "readAloud.lair.play": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "main",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "sanctum",
+        "narration": false,
+        "content": "- Maren lair play takes a turn.",
+        "spoken": true,
+        "pending": false,
+        "metadataKeys": [
+          "speaker",
+          "spoken",
+          "turnPlan"
+        ]
+      },
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": true,
+        "pending": false,
+        "metadataKeys": [
+          "planRowId",
+          "replyWrittenAt",
+          "speaker",
+          "spoken"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "user",
+        "line": 0
+      },
+      {
+        "kind": "reply",
+        "line": 1
+      },
+      {
+        "kind": "reply",
+        "line": 2
+      }
+    ],
+    "fires": [
+      {
+        "action": "core:spec/speak-message#read-aloud",
+        "kind": "maintenance",
+        "automatic": true,
+        "fromPressDoor": false,
+        "line": 1
+      },
+      {
+        "action": "core:spec/speak-message#read-aloud",
+        "kind": "maintenance",
+        "automatic": true,
+        "fromPressDoor": false,
+        "line": 2
+      }
+    ],
+    "speaks": [
+      {
+        "text": "Maren lair play takes a turn.",
+        "speakerKind": "envoy"
+      },
+      {
+        "text": "He nodded. Hello there, she said.",
+        "speakerKind": "seated-member"
+      }
+    ],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "sanctum",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "sanctum",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "sanctum",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "state:changed"
+      },
+      {
+        "to": "guest",
+        "event": "state:changed"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/save-message",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-reply",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/speak-message",
+        "family": "action",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-reply",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/speak-message",
+        "family": "action",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/round-tick",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/lair-keeper",
+        "family": "routine",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 4779
+  },
+  "readAloud.story.make": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "main",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": true,
+        "pending": false,
+        "metadataKeys": [
+          "replyWrittenAt",
+          "speaker",
+          "spoken"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "user",
+        "line": 0
+      },
+      {
+        "kind": "reply",
+        "line": 1
+      }
+    ],
+    "fires": [
+      {
+        "action": "core:spec/speak-message#read-aloud",
+        "kind": "maintenance",
+        "automatic": true,
+        "fromPressDoor": false,
+        "line": 1
+      }
+    ],
+    "speaks": [
+      {
+        "text": "He nodded. Hello there, she said.",
+        "speakerKind": "seated-member"
+      }
+    ],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/save-message",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-respond",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/round-tick",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-reckoning",
+        "family": "routine",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/speak-message",
+        "family": "action",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 3062
+  },
+  "readAloud.story.off": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "main",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": [
+          "replyWrittenAt",
+          "speaker"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "user",
+        "line": 0
+      },
+      {
+        "kind": "reply",
+        "line": 1
+      }
+    ],
+    "fires": [],
+    "speaks": [],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/save-message",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-respond",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/round-tick",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-reckoning",
+        "family": "routine",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 2726
+  },
+  "readAloud.story.off.manualPress.noVoiceModel": {
+    "error": "'Read aloud' is turned off for this session. Turn it back on in session settings, under Actions.",
+    "replySpoken": false,
+    "replyPending": false,
+    "lines": [],
+    "settled": [],
+    "fires": [
+      {
+        "action": "core:spec/speak-message#read-aloud",
+        "kind": null,
+        "automatic": false,
+        "fromPressDoor": true,
+        "line": "earlier-reply"
+      }
+    ],
+    "speaks": [],
+    "frames": [],
+    "runs": [],
+    "statements": 30
+  },
+  "readAloud.story.off.manualPress.voiceModel": {
+    "error": null,
+    "replySpoken": true,
+    "replyPending": false,
+    "lines": [],
+    "settled": [],
+    "fires": [
+      {
+        "action": "core:spec/speak-message#read-aloud",
+        "kind": null,
+        "automatic": false,
+        "fromPressDoor": true,
+        "line": "earlier-reply"
+      }
+    ],
+    "speaks": [
+      {
+        "text": "He nodded. Hello there, she said.",
+        "speakerKind": "seated-member"
+      }
+    ],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:runEnded"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:runEnded"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/speak-message",
+        "family": "action",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 1094
+  },
+  "readAloud.story.play": {
+    "lines": [
+      {
+        "role": "user",
+        "channel": "main",
+        "narration": false,
+        "content": "Greet me.",
+        "spoken": false,
+        "pending": false,
+        "metadataKeys": []
+      },
+      {
+        "role": "assistant",
+        "channel": "main",
+        "narration": false,
+        "content": "He nodded. \"Hello there,\" she said.",
+        "spoken": true,
+        "pending": false,
+        "metadataKeys": [
+          "replyWrittenAt",
+          "speaker",
+          "spoken"
+        ]
+      }
+    ],
+    "settled": [
+      {
+        "kind": "user",
+        "line": 0
+      },
+      {
+        "kind": "reply",
+        "line": 1
+      }
+    ],
+    "fires": [
+      {
+        "action": "core:spec/speak-message#read-aloud",
+        "kind": "maintenance",
+        "automatic": true,
+        "fromPressDoor": false,
+        "line": 1
+      }
+    ],
+    "speaks": [
+      {
+        "text": "He nodded. Hello there, she said.",
+        "speakerKind": "seated-member"
+      }
+    ],
+    "frames": [
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "user",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessageDelta"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": true,
+          "spoken": false,
+          "narration": false
+        }
+      },
+      {
+        "to": "owner",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessionMessage",
+        "line": {
+          "role": "assistant",
+          "channel": "main",
+          "pending": false,
+          "spoken": true,
+          "narration": false
+        }
+      },
+      {
+        "to": "guest",
+        "event": "sessions:actions"
+      },
+      {
+        "to": "owner",
+        "event": "sessions:turnOrder"
+      },
+      {
+        "to": "guest",
+        "event": "sessions:turnOrder"
+      }
+    ],
+    "runs": [
+      {
+        "spec": "core:spec/save-message",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-respond",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/speak-message",
+        "family": "action",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-turn-order",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/round-tick",
+        "family": "event",
+        "outcome": "ok"
+      },
+      {
+        "spec": "core:spec/story-reckoning",
+        "family": "routine",
+        "outcome": "ok"
+      }
+    ],
+    "statements": 3058
+  }
+}

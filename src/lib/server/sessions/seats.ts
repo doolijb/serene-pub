@@ -368,7 +368,7 @@ export async function findSeatMembers(
 }
 
 /** Whether a member was made at or before a mark: its earliest version's `write_order` ≤ `mark`; no version at all counts. */
-async function memberMadeBy(
+export async function memberMadeBy(
 	tx: Db,
 	memberId: number,
 	mark: number
@@ -1049,6 +1049,9 @@ export async function seatPlayer(
 					removedAt: null,
 					removedName: null,
 					isActive: input.isActive ?? true,
+					...(input.seatName !== undefined
+						? { seatName: input.seatName }
+						: {}),
 					...(input.position !== undefined
 						? { position: input.position }
 						: {})
@@ -2270,7 +2273,8 @@ async function movingSeatName(
 export async function seatMoveCheck(
 	tx: Db,
 	sessionId: number,
-	playerSeatId: number
+	playerSeatId: number,
+	askerUserId?: number
 ): Promise<{ ok: false; refusal: string } | { ok: true; seat: MovingSeat }> {
 	const sp = schema.sessionPersonas
 	const cs = schema.sessionCharacters
@@ -2327,7 +2331,7 @@ export async function seatMoveCheck(
 	const { quietRefusal } = await import(
 		"$lib/server/pipelines/runtime/runsInProgress"
 	)
-	const busy = await quietRefusal(tx, sessionId)
+	const busy = await quietRefusal(tx, sessionId, askerUserId)
 	if (busy) return { ok: false, refusal: busy }
 	return { ok: true, seat }
 }
@@ -2378,7 +2382,8 @@ export async function seatMoveToPersonCheck(
 	tx: Db,
 	sessionId: number,
 	characterSeatId: number,
-	toUserId: number
+	toUserId: number,
+	askerUserId?: number
 ): Promise<
 	{ ok: false; refusal: string } | { ok: true; seat: MovingCharacterSeat }
 > {
@@ -2463,7 +2468,7 @@ export async function seatMoveToPersonCheck(
 	const { quietRefusal } = await import(
 		"$lib/server/pipelines/runtime/runsInProgress"
 	)
-	const busy = await quietRefusal(tx, sessionId)
+	const busy = await quietRefusal(tx, sessionId, askerUserId)
 	if (busy) return { ok: false, refusal: busy }
 	return { ok: true, seat: { ...seat, castMemberId } }
 }
@@ -2500,12 +2505,14 @@ export async function moveSeatKind(
 		| {
 				sessionId: number
 				playerSeatId: number
+				askerUserId?: number
 				seen: { personaId: number | null; castMemberId: number | null }
 		  }
 		| {
 				sessionId: number
 				characterSeatId: number
 				toUserId: number
+				askerUserId?: number
 				seen: { characterId: number | null; castMemberId: number | null }
 		  }
 ): Promise<
@@ -2537,6 +2544,7 @@ async function moveCharacterSeatToPerson(
 		sessionId: number
 		characterSeatId: number
 		toUserId: number
+		askerUserId?: number
 		seen: { characterId: number | null; castMemberId: number | null }
 	}
 ): Promise<{
@@ -2547,7 +2555,7 @@ async function moveCharacterSeatToPerson(
 	playerSeatId: number
 	castMemberId: number
 }> {
-	const { sessionId, characterSeatId, toUserId, seen } = input
+	const { sessionId, characterSeatId, toUserId, askerUserId, seen } = input
 	const sp = schema.sessionPersonas
 	const cs = schema.sessionCharacters
 	const R = SEAT_MOVE_REFUSALS
@@ -2556,7 +2564,8 @@ async function moveCharacterSeatToPerson(
 		tx,
 		sessionId,
 		characterSeatId,
-		toUserId
+		toUserId,
+		askerUserId
 	)
 	if (!checked.ok) throw new Error(checked.refusal)
 	const { seat } = checked
@@ -2572,13 +2581,23 @@ async function moveCharacterSeatToPerson(
 		.where(and(eq(sp.sessionId, sessionId), isNull(sp.removedAt)))
 	const position = Math.max(-1, ...live.map((r) => r.position ?? 0)) + 1
 
+	// A card-less member is spoken as by its shown name: the seat carries it.
+	const memberShown =
+		seat.characterId == null && seat.castMemberId != null
+			? (
+					(
+						await membersAsRead(tx, [seat.castMemberId], { sessionId })
+					).get(seat.castMemberId)?.shownName ?? ""
+				).trim()
+			: ""
 	const seated = await seatPlayer(tx, {
 		sessionId,
 		personaId: null,
 		castMemberId: seat.castMemberId,
 		userId: toUserId,
 		position,
-		isActive: seat.isActive
+		isActive: seat.isActive,
+		...(memberShown ? { seatName: memberShown } : {})
 	})
 	// A revived card-less row keeps its stored person: hand it over.
 	const [storedRow] = await tx
@@ -2667,6 +2686,7 @@ async function movePlayerSeatToAi(
 	input: {
 		sessionId: number
 		playerSeatId: number
+		askerUserId?: number
 		seen: { personaId: number | null; castMemberId: number | null }
 	}
 ): Promise<{
@@ -2677,12 +2697,12 @@ async function movePlayerSeatToAi(
 	characterSeatId: number
 	castMemberId: number
 }> {
-	const { sessionId, playerSeatId, seen } = input
+	const { sessionId, playerSeatId, askerUserId, seen } = input
 	const sp = schema.sessionPersonas
 	const cs = schema.sessionCharacters
 	const R = SEAT_MOVE_REFUSALS
 
-	const checked = await seatMoveCheck(tx, sessionId, playerSeatId)
+	const checked = await seatMoveCheck(tx, sessionId, playerSeatId, askerUserId)
 	if (!checked.ok) throw new Error(checked.refusal)
 	const { seat } = checked
 	if (

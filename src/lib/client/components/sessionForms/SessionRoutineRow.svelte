@@ -41,9 +41,11 @@
 		busy: (field: Field) => boolean
 		refusal: (field: Field) => string | null
 		onwrite: (field: Field, value: unknown | null) => void
+		/** Drawn inside its routine group's row, which says when it runs. */
+		inGroup?: boolean
 	}
 
-	let { routine, viewer, status, busy, refusal, onwrite }: Props = $props()
+	let { routine, viewer, status, busy, refusal, onwrite, inGroup = false }: Props = $props()
 
 	const modeField = $derived(modeFieldOf(routine))
 	const cadenceField = $derived(cadenceChoiceFieldOf(routine))
@@ -55,7 +57,7 @@
 	const mode = $derived(routine.mode)
 
 	function pick(key: "off" | "review" | "full") {
-		if (!modeField || !modeField.editable || key === mode || busy(modeField)) return
+		if (!modeField || !modeField.editable || key === mode) return
 		onwrite(modeField, key)
 	}
 
@@ -87,9 +89,11 @@
 			{#if routine.purpose}
 				<p class="text-surface-600-400 text-chip">{routine.purpose}</p>
 			{/if}
-			<p class="text-surface-600-400 text-xs" data-testid="routine-when">
-				When it runs: {when}{ceiling ? ` · ${ceiling}` : ""}
-			</p>
+			{#if !inGroup}
+				<p class="text-surface-600-400 text-xs" data-testid="routine-when">
+					When it runs: {when}{ceiling ? ` · ${ceiling}` : ""}
+				</p>
+			{/if}
 			{#if statusLine}
 				<p
 					class="text-xs {status?.paused || status?.needs ? 'text-warning-700-300' : 'text-surface-600-400'}"
@@ -123,7 +127,6 @@
 						class="min-h-11 rounded-lg px-3 text-chip pointer-fine:min-h-8 {on
 							? 'preset-pressed font-medium'
 							: 'hover:bg-surface-200-800'}"
-						disabled={busy(modeField)}
 						onclick={() => pick(m.key)}
 					>
 						{m.label}
@@ -147,7 +150,6 @@
 			<button
 				type="button"
 				class="anchor inline-flex min-h-11 items-center pointer-fine:min-h-0"
-				disabled={busy(modeField)}
 				onclick={() => onwrite(modeField!, null)}
 			>
 				Reset

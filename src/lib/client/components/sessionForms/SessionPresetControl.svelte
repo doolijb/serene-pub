@@ -9,6 +9,7 @@
 <script lang="ts">
 	import { requestWithInterest } from "$lib/client/sockets/interest.svelte"
 	import { notify } from "$lib/client/utils/notify"
+	import { getContext } from "svelte"
 
 	type PresetRow = Sockets.SessionAdmin.PresetRow
 
@@ -18,6 +19,8 @@
 		presetId: number | null
 		/** The form's genre fields, as edited (unsaved choices count). */
 		fields: Record<string, unknown>
+		/** The genre's field that carries its tool kinds (`provisos.toolKinds`); null: the genre names none. */
+		toolKindsField: string | null
 		presets: PresetRow[]
 		disabled?: boolean
 		/** After a switch: the form drops its own copies of the pinned choices. */
@@ -28,10 +31,15 @@
 		genreId,
 		presetId,
 		fields,
+		toolKindsField,
 		presets,
 		disabled = false,
 		onapplied
 	}: Props = $props()
+
+	/** The cost line is for an administrator; absent in a test that mounts the control alone. */
+	const userCtx = getContext<UserCtx | undefined>("userCtx")
+	const isAdmin = $derived(!!userCtx?.user?.isAdmin)
 
 	const options = $derived(
 		presets.filter(
@@ -44,9 +52,13 @@
 	const custom = $derived.by(() => {
 		if (!current) return presetId == null
 		const pins = (current.settings ?? {}) as Record<string, unknown>
-		if (fields.tools !== undefined && pins.tools !== undefined) {
-			const a = [...((fields.tools as string[]) ?? [])].sort().join(",")
-			const b = [...((pins.tools as string[]) ?? [])].sort().join(",")
+		if (
+			toolKindsField !== null &&
+			fields[toolKindsField] !== undefined &&
+			pins[toolKindsField] !== undefined
+		) {
+			const a = [...((fields[toolKindsField] as string[]) ?? [])].sort().join(",")
+			const b = [...((pins[toolKindsField] as string[]) ?? [])].sort().join(",")
 			if (a !== b) return true
 		}
 		return false
@@ -132,7 +144,7 @@
 					data-session-preset={p.id}
 				>
 					<span>{p.name}</span>
-					{#if cost(p)}<span class="text-meta opacity-80">
+					{#if isAdmin && cost(p)}<span class="text-meta opacity-80">
 							{cost(p)}
 						</span>{/if}
 				</button>

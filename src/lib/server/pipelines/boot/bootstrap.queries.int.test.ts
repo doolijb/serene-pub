@@ -64,11 +64,11 @@ describe("bootstrapPipelines statement count", () => {
 		// for one more one-off reader, never for a per-spec one.
 		expect(registryFull).toBeLessThanOrEqual(6)
 
-		// Node selects keyed by `spec_version_id`: 466 for 79 published specs.
+		// Node selects keyed by `spec_version_id`: 415 for 83 published specs.
 		// Per spec: `declarationsAndVariableKeys` twice (reconcile and scan),
 		// `chainNodesFor`, the pass-1 `healNodeExpose` and
-		// `reconcilePlacedNodes` (5 each, 395), plus one per document load
-		// (66), which accounts for 461 of the 466.
+		// `reconcilePlacedNodes` (5 each, 415). A document load reads its nodes
+		// inside its one joined statement, which this pattern does not match.
 		const nodeReads = qs.filter((q) =>
 			/from "pipeline_nodes" where .*"spec_version_id"/.test(q)
 		).length
@@ -79,13 +79,13 @@ describe("bootstrapPipelines statement count", () => {
 		expect(published.length).toBeGreaterThan(0)
 		expect(nodeReads).toBeLessThanOrEqual(6.5 * published.length)
 
-		// Document loads: `loadDocument` selects `pipeline_edges` once per
-		// call. 66 loads on a second boot, one per distinct version id (the
-		// mock record agrees), under the 79 published slugs because only
-		// slugs a step reads are loaded. The shared document map serves every
+		// Document loads: `loadDocument` is one joined statement per call (its
+		// nodes and edges together). 70 loads on a second boot, one per distinct
+		// version id (the mock record agrees), under the 83 published slugs
+		// because only slugs a step reads are loaded. The shared document map serves every
 		// later step.
 		const edgeReads = qs.filter((q) =>
-			/from "pipeline_edges"/.test(q)
+			/FROM pipeline_edges e WHERE e\.spec_version_id = v\.id/.test(q)
 		).length
 		expect(edgeReads).toBeLessThanOrEqual(published.length)
 		expect(edgeReads).toBe(loaded.length)

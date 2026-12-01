@@ -79,6 +79,7 @@ function asRead(over: Partial<MemberAsRead> = {}): MemberAsRead {
 		spriteSetsFrom: null,
 		spriteSet: null,
 		tags: [],
+		memory: null,
 		...over
 	}
 }

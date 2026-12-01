@@ -122,6 +122,8 @@ In a session with friends, each player has their own Planner channel. When somet
 
 :::note Who can read it
 Your Planner channel is sent to you and to the session's owner, and to nobody else.
+
+A session with friends started on a development build from 14 to 20 October 2026 kept each friend's Planner channel in an older form: a friend gets a fresh Planner channel on their next message there, and can't edit or swipe the lines of the old one. The session's owner still reads everything.
 :::
 
 ## Dice
@@ -240,7 +242,7 @@ When the rules have a Rest of their own (Vis Itineris does), that's the **Rest**
 
 ## Scenes and history
 
-Scenes are on. Scenes begin **Automatically** by default, through the routine **Find where scenes begin**, which runs every 2 rounds: a new scene begins only when the crawl crosses into a new day; the time a round takes doesn't begin one. Scenes are summarized from their dividers like any session's (see [Summarization](./summarization.md#processing-a-scene)), and the routine **Summarize finished scenes**, every 2 rounds, also summarizes each finished scene a few rounds after it ends (see [Summarization](./summarization.md#finished-scenes-summarized-by-themselves)). 🚧 Once a finished scene's lines are older than what the Narrator reads, the Narrator reads its saved summary instead, under *Earlier in the story*, within its own share of the Narrator's window (see [Context templates → Earlier in the story](./context-templates.md#earlier-in-the-story)). To compile them, open the session's notes in **Lorebooks › Session notes** (History, *Not yet compiled*); the Dungeon Crawler layout has no Chronicle widget. See [History entries and scenes](./lorebook-time.md#history-entries-and-scenes).
+Scenes are on. Scenes begin **Automatically** by default, through the routine **Find where scenes begin**, which runs every 2 rounds: a new scene begins only when the crawl crosses into a new day; the time a round takes doesn't begin one. Scenes are summarized from their dividers like any session's (see [Summarization](./summarization.md#processing-a-scene)), and the routine **Summarize finished scenes**, every 2 rounds, also summarizes each finished scene a few rounds after it ends (see [Summarization](./summarization.md#finished-scenes-summarized-by-themselves)). The two routines are one routine group, **Scene keeping**: they run on the same rounds, scenes first. 🚧 Once a finished scene's lines are older than what the Narrator reads, the Narrator reads its saved summary instead, under *Earlier in the story*, within its own share of the Narrator's window (see [Context templates → Earlier in the story](./context-templates.md#earlier-in-the-story)). To compile them, open the session's notes in **Lorebooks › Session notes** (History, *Not yet compiled*); the Dungeon Crawler layout has no Chronicle widget. See [History entries and scenes](./lorebook-time.md#history-entries-and-scenes).
 
 Crawls from before this version are brought over the first time the pub starts on it. Each old cairn (a history entry reading *Here lies ‹name›…*) becomes character lore on the fallen hero's cast member, which is marked deceased and added to the Planner's list of the fallen; when no member matches, it becomes world lore titled *Cairn of ‹name›*. An old crawl's time moves onto the session's story clock. Nothing is deleted.
 

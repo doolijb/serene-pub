@@ -144,7 +144,7 @@ describe("markHeldLine", () => {
 				null
 			)
 		).toBe(
-			"Saved to the entry, but an amendment dated Year 3, Thaw 2 still decides whether it is off on main. Edit or delete that amendment to change it from then on."
+			"Saved to the entry, but an amendment dated Year 3, Thaw 2 still decides whether it is off on Main. Edit or delete that amendment to change it from then on."
 		)
 	})
 })

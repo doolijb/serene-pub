@@ -30,6 +30,7 @@
 import { CONNECTION_TYPE } from "$lib/shared/constants/ConnectionTypes"
 import { CONNECTION_DEFAULTS } from "$lib/shared/utils/connectionDefaults"
 import { normalizeProbedModels } from "$lib/shared/connections/probedModels"
+import type { ModelFacts } from "$lib/shared/connections/modelFacts"
 import { modelModalityAllows } from "$lib/server/pipelines/runtime/capabilityGuard"
 import { adapterIO } from "./modelSync"
 
@@ -125,6 +126,8 @@ export const LOCAL_CANDIDATES: readonly LocalCandidate[] = [
 export interface DiscoveredModel {
 	model: string
 	name: string
+	/** What the server said about the model (size, quantisation), when it said anything. */
+	facts?: ModelFacts
 }
 
 export interface DiscoveredProvider {
@@ -190,7 +193,11 @@ export function chatModelsOf(listed: unknown): DiscoveredModel[] {
 		: []
 	return normalizeProbedModels(entries)
 		.filter((m) => modelModalityAllows(m.modality, "text->text"))
-		.map((m) => ({ model: m.model, name: m.name || m.model }))
+		.map((m) => ({
+			model: m.model,
+			name: m.name || m.model,
+			...(m.facts ? { facts: m.facts } : {})
+		}))
 }
 
 async function defaultListModels(

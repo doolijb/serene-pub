@@ -38,7 +38,7 @@
 	}: Props = $props()
 
 	/** What this creator calls what it is making — the preset decides. */
-	const noun = $derived(initial?.isPersona ? "Persona" : "Character")
+	const noun = $derived(initial?.isPersona ? "persona" : "character")
 
 	const socket = useTypedSocket()
 
@@ -58,7 +58,7 @@
 	const characterSchema = z.object({
 		name: z.string().min(1, "Name is required").trim(),
 		nickname: z.string().optional(),
-		description: z.string().min(1, "Description is required").trim(),
+		description: z.string().optional(),
 		personality: z.string().optional(),
 		firstMessage: z.string().optional()
 	})
@@ -90,7 +90,7 @@
 	const ALL_STEPS = [
 		{ title: "Name", canSkip: false },
 		{ title: "Avatar", canSkip: true },
-		{ title: "Description", canSkip: false },
+		{ title: "Description", canSkip: true },
 		{ title: "Personality", canSkip: true },
 		{ title: "First message", canSkip: true }
 	]
@@ -112,14 +112,6 @@
 				// Step 1: Name is required
 				if (!characterData.name.trim()) {
 					validationErrors = { name: "Name is required" }
-					return false
-				}
-			} else if (currentStep === 2) {
-				// Step 3: Description is required
-				if (!characterData.description.trim()) {
-					validationErrors = {
-						description: "Description is required"
-					}
 					return false
 				}
 			}
@@ -233,8 +225,6 @@
 			// Find the first step with validation errors and go to it
 			if (validationErrors.name) {
 				currentStep = 0
-			} else if (validationErrors.description) {
-				currentStep = 2
 			}
 			return
 		}
@@ -370,8 +360,8 @@
 	}}
 >
 	<!-- 🚧 Mounted only while open (PLAN-dc-after-walk2 Q3-6, the walk's #48:
-	     every closed creator left a hidden "Create Character" / "Create
-	     Persona" dialog in the page for a screen reader to find). -->
+	     every closed creator left a hidden "Write a character" / "Write a
+	     persona" dialog in the page for a screen reader to find). -->
 	{#if open}
 	<Portal>
 		<Dialog.Backdrop
@@ -435,7 +425,7 @@
 					<!-- Normal Form View -->
 					<header class="flex items-center justify-between">
 						<div>
-							<h2 class="h2">Create {noun}</h2>
+							<h2 class="h2">Write a {noun}</h2>
 							<p class="text-sm opacity-60">
 								Step {currentStep + 1} of {steps.length}: {steps[
 									currentStep

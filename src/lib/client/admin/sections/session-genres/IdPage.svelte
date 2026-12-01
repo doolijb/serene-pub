@@ -675,9 +675,11 @@
 		return slug
 	}
 	type Cell =
-		| { kind: "bound"; spec: string; stale: boolean }
+		| { kind: "bound"; spec: string; stale: boolean; name?: string }
 		| { kind: "missing" }
 		| { kind: "unbound" }
+	/** The pipeline the resolver says answers the event for the preset, when the preset stores no binding. */
+	const effectiveOf = (p: Preset, event: string) => detail?.effectiveBindings?.[p.id]?.[event]
 	function cellOf(p: Preset, s: Slot): Cell {
 		const b = p.bindings[s.event]
 		if (b?.spec)
@@ -686,17 +688,22 @@
 				spec: b.spec,
 				stale: !!p.staleBindings?.some((x) => x.event === s.event)
 			}
+		const e = effectiveOf(p, s.event)
+		if (e)
+			return {
+				kind: "bound",
+				spec: e.slug,
+				stale: false,
+				name: e.sourceGenre ? `${e.name} (${e.sourceGenre}'s)` : e.name
+			}
 		return s.required ? { kind: "missing" } : { kind: "unbound" }
 	}
+	const isBound = (p: Preset, event: string) => !!p.bindings[event]?.spec || !!effectiveOf(p, event)
 	function boundCount(p: Preset | undefined): string {
 		if (!p) return "Filled from the event locks when saved"
 		const bindable = matrixSlots.length
-		const bound = matrixSlots.filter(
-			(s) => p.bindings[s.event]?.spec
-		).length
-		const missing = matrixSlots.filter(
-			(s) => s.required && !p.bindings[s.event]?.spec
-		).length
+		const bound = matrixSlots.filter((s) => isBound(p, s.event)).length
+		const missing = matrixSlots.filter((s) => s.required && !isBound(p, s.event)).length
 		return `${bound} of ${bindable}${missing ? ` · ${missing} required unbound` : ""}`
 	}
 
@@ -724,18 +731,14 @@
 	const LEGEND = "text-surface-600-400 text-xs font-medium"
 </script>
 
-<svelte:head>
-	<title>{detail?.genre?.name ?? "Genre"} · Admin · Serene Pub</title>
-</svelte:head>
-
 {#snippet coverageCell(c: Cell)}
 	{#if c.kind === "bound"}
 		<a
 			class="anchor"
 			href="/admin/pipelines/{encodeURIComponent(c.spec)}"
-			title={c.spec}
+			title={c.name ? undefined : c.spec}
 		>
-			{specName(c.spec)}
+			{c.name ?? specName(c.spec)}
 		</a>
 		{#if c.stale}
 			<span class="text-warning-600-400">· not installed</span>
@@ -1071,6 +1074,7 @@
 					slots={detail.slots}
 					bind:bindings={draft.bindings}
 					stale={defaultPreset.staleBindings ?? []}
+					effective={detail.effectiveBindings?.[defaultPreset.id] ?? {}}
 				/>
 			</AdminFieldset>
 		{:else}

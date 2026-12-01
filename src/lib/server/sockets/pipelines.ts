@@ -22,7 +22,9 @@ import * as schema from "$lib/server/db/schema"
 import { isFailedQuery } from "$lib/server/db/errors"
 import { and, asc, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm"
 import type { Handler } from "$lib/shared/events"
+import { nameInWords } from "$lib/shared/pipelines/nameInWords"
 import { loadDocument } from "$lib/server/pipelines/boot/store"
+import { routineLineKindOf } from "$lib/server/pipelines/routines/log"
 import {
 	clearOption,
 	listNamespaces,
@@ -205,7 +207,7 @@ async function buildView(
 		viewer
 	)
 	return pipeline
-		? { pipeline: pipeline as any }
+		? { pipeline: { ...pipeline, name: nameInWords(pipeline.name, pipeline.slug) } as any }
 		: { error: `There is no published pipeline called '${slug}'.` }
 }
 
@@ -296,7 +298,10 @@ export const pipelinesList: Handler<
 	event: "pipelines:list",
 	handler: async (socket, _params, emitToUser) => {
 		const res: Sockets.Pipelines.List.Response = {
-			pipelinesList: (await listNamespaces(db)) as any
+			pipelinesList: (await listNamespaces(db)).map((p) => ({
+				...p,
+				name: nameInWords(p.name, p.slug)
+			})) as any
 		}
 		emitToUser("pipelines:list", res)
 		return res
@@ -1555,7 +1560,9 @@ const libraryRefusal = async (err: unknown): Promise<string> => {
 		"$lib/server/pipelines/entities/variableTemplates"
 	)
 	const prompts = await import("$lib/server/pipelines/entities/prompts")
+	const { OwnerSlugRefusal } = await import("$lib/server/admin/ownerSlug")
 	if (
+		err instanceof OwnerSlugRefusal ||
 		err instanceof ctx.ContextTemplateNotFoundError ||
 		err instanceof ctx.ContextTemplateNotUsableError ||
 		err instanceof vars.VariableTemplateNotFoundError ||
@@ -2214,9 +2221,20 @@ export const pipelinesLibraryClonePrompt: Handler<
 				.where(eq(schema.pipelinePrompts.id, params.id))
 				.limit(1)
 			if (!row) throw new Error("gone")
-			const { duplicatePrompt } = await import(
+			const { duplicatePrompt, assertPipelineUsesPool } = await import(
 				"$lib/server/pipelines/entities/prompts"
 			)
+			const createdForSpecId =
+				typeof params.createdForSpecId === "number"
+					? params.createdForSpecId
+					: null
+			if (createdForSpecId !== null)
+				await assertPipelineUsesPool(
+					db,
+					createdForSpecId,
+					row.nodeDefinitionId,
+					row.slot
+				)
 			createdId = (await duplicatePrompt(
 				db,
 				params.id,
@@ -2224,7 +2242,8 @@ export const pipelinesLibraryClonePrompt: Handler<
 					row.nodeDefinitionId,
 					row.slot,
 					params.name?.trim() || `${row.name} (copy)`
-				)
+				),
+				createdForSpecId
 			)).id
 		} catch (err) {
 			const res = { error: await libraryRefusal(err) }
@@ -2255,11 +2274,18 @@ export const pipelinesLibraryUpdatePrompt: Handler<
 			const { updatePrompt, setPromptHidden } = await import(
 				"$lib/server/pipelines/entities/prompts"
 			)
-			if (params.name !== undefined || params.fields !== undefined)
+			if (
+				params.name !== undefined ||
+				params.fields !== undefined ||
+				params.createdForSpecId !== undefined
+			)
 				await updatePrompt(db, params.id, {
 					...(params.name !== undefined ? { name: params.name } : {}),
 					...(params.fields !== undefined
 						? { fields: params.fields }
+						: {}),
+					...(params.createdForSpecId !== undefined
+						? { createdForSpecId: params.createdForSpecId }
 						: {})
 				})
 			// 🚧 R54: the owners' choice, curated — a built-in prompt too.
@@ -2673,7 +2699,7 @@ export const pipelinesDetail: Handler<
 		const res: Sockets.Pipelines.Detail.Response = {
 			spec: {
 				slug: spec.slug,
-				name: spec.name,
+				name: nameInWords(spec.name, spec.slug),
 				versions: versions.map((v: any) => ({
 					id: v.id,
 					semver: v.semver,
@@ -3278,7 +3304,7 @@ export const pipelinesRuns: Handler<
 		// every receipt through PGlite's WASM memory at once, and after a long
 		// walk that read died "memory access out of bounds" and took the
 		// database down with it. A receipt is read one run at a time.
-		const rows = await db
+		let rows = await db
 			.select({
 				id: schema.pipelineRuns.id,
 				runId: schema.pipelineRuns.runId,
@@ -3295,6 +3321,8 @@ export const pipelinesRuns: Handler<
 				sessionId: schema.pipelineRuns.sessionId,
 				startedAt: schema.pipelineRuns.startedAt,
 				triggerFamily: schema.pipelineRuns.triggerFamily,
+				// A small sub-object, never the whole receipt: the line's flags, read on a routine's row only.
+				routine: sql<Record<string, unknown> | null>`(case when ${schema.pipelineRuns.triggerFamily} = 'routine' and ${schema.pipelineRuns.outcome} = 'halt' then ${schema.pipelineRuns.receipt}::jsonb -> 'meta' -> 'routine' end)`,
 				registrationKey: schema.pipelineRuns.registrationKey,
 				triggerSource: schema.pipelineRuns.triggerSource,
 				endedAt: schema.pipelineRuns.endedAt,
@@ -3309,6 +3337,65 @@ export const pipelinesRuns: Handler<
 		// One query for the whole page rather than one per row: a run's output
 		// is a handful of rows, and `limit` is capped at 100 above.
 		const artifacts = await artifactsByRun(rows.map((r: any) => r.id))
+
+		// The session page's presentation, not a boundary: an administrator who
+		// is a guest of the session, not its owner, is not shown the runs that
+		// wrote a message on a channel they cannot read there. The same
+		// administrator reaches the same runs through the admin area (owner's
+		// ruling, 2026-11-21). A run that names no message is kept.
+		if (params.sessionId != null) {
+			const [session] = await db
+				.select({ userId: schema.sessions.userId })
+				.from(schema.sessions)
+				.where(eq(schema.sessions.id, params.sessionId))
+			if (session && session.userId !== socket.user.id) {
+				const { laneViewFor, laneViewAllows } = await import(
+					"$lib/server/channels/lanes"
+				)
+				const view = await laneViewFor(
+					db as unknown as Db,
+					params.sessionId,
+					socket.user.id
+				)
+				if (view && !view.all) {
+					const messageIds = [
+						...new Set(
+							[...artifacts.values()]
+								.flat()
+								.filter((a) => a.kind === "message")
+								.map((a) => a.entityId)
+						)
+					]
+					const channelOf = new Map(
+						messageIds.length
+							? (
+									await db
+										.select({
+											id: schema.sessionMessages.id,
+											channel: schema.sessionMessages.channel
+										})
+										.from(schema.sessionMessages)
+										.where(
+											inArray(
+												schema.sessionMessages.id,
+												messageIds
+											)
+										)
+								).map((m) => [m.id, m.channel] as const)
+							: []
+					)
+					rows = rows.filter(
+						(r: any) =>
+							!(artifacts.get(r.id) ?? []).some(
+								(a) =>
+									a.kind === "message" &&
+									channelOf.has(a.entityId) &&
+									!laneViewAllows(view, channelOf.get(a.entityId))
+							)
+					)
+				}
+			}
+		}
 		const current = await currentHashBySlug(
 			rows.map((r: any) => r.specSlug)
 		)
@@ -3353,6 +3440,10 @@ export const pipelinesRuns: Handler<
 				sessionId: r.sessionId,
 				startedAt: new Date(r.startedAt).toISOString(),
 				triggerFamily: r.triggerFamily ?? null,
+				routineKind:
+					r.triggerFamily === "routine"
+						? routineLineKindOf(r.routine ?? null, r.outcome)
+						: null,
 				registrationKey: r.registrationKey ?? null,
 				triggerSource: r.triggerSource,
 				endedAt: new Date(r.endedAt).toISOString(),
@@ -5578,13 +5669,20 @@ export const pipelinesArtifactRuns: Handler<
 			if (!file || file.userId !== userId) return refuse("No such image.")
 		} else if (kind === "message") {
 			const [message] = await db
-				.select({ sessionId: schema.sessionMessages.sessionId })
+				.select({
+					sessionId: schema.sessionMessages.sessionId,
+					channel: schema.sessionMessages.channel
+				})
 				.from(schema.sessionMessages)
 				.where(eq(schema.sessionMessages.id, entityId))
 				.limit(1)
 			if (!message) return refuse("No such message.")
 			const access = await checkSessionAccess(message.sessionId, userId)
 			if (!access.hasAccess) return refuse("No such message.")
+			// A message on a channel or lane the asker cannot read answers as one that does not exist.
+			const { laneViewFor, laneViewAllows } = await import("$lib/server/channels/lanes")
+			const view = await laneViewFor(db, message.sessionId, userId)
+			if (!laneViewAllows(view, message.channel)) return refuse("No such message.")
 		} else return refuse("No such row.")
 
 		const { runsForArtifact } = await import(

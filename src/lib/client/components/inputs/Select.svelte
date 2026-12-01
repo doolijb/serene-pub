@@ -13,6 +13,12 @@
 		 */
 		group?: string
 		/**
+		 * What keeps two groups that share a heading apart: options with the same
+		 * `groupKey` are one group, whatever their headings. Absent, the heading
+		 * is the group. Never drawn.
+		 */
+		groupKey?: string
+		/**
 		 * Listed but not pickable — the old `<option disabled>`. Keys skip it
 		 * and a click does nothing; pair it with `hint` so the reason is on
 		 * the row, which is the whole point of listing it at all.
@@ -187,21 +193,27 @@
 		// A plain Map, not SvelteMap: it is rebuilt from scratch inside the
 		// derived rather than mutated, so nothing depends on .set() being
 		// reactive. Insertion order gives first-seen heading order for free.
-		const byGroup = new Map<string, SelectOption[]>()
+		const byGroup = new Map<string, RenderGroup>()
 		for (const option of matches) {
-			const key = option.group ?? ""
+			const key = option.groupKey ?? option.group ?? ""
 			const bucket = byGroup.get(key)
-			if (bucket) bucket.push(option)
-			else byGroup.set(key, [option])
+			if (bucket) bucket.items.push(option)
+			else
+				byGroup.set(key, {
+					key,
+					label: option.group || undefined,
+					items: [option]
+				})
 		}
-		return [...byGroup].map(([key, items]) => ({
-			key,
-			label: key || undefined,
-			items
-		}))
+		return [...byGroup.values()]
 	})
 
 	let visibleOptions = $derived(renderGroups.flatMap((g) => g.items))
+
+	// The nearest modal's content element, once the control is in the DOM;
+	// undefined outside a modal.
+	let modalContent = $state<HTMLElement | undefined>()
+	const uid = $props.id()
 
 	let selectCollection = $derived(
 		collection({
@@ -214,6 +226,7 @@
 </script>
 
 {#snippet optionRow(option: SelectOption)}
+	{@const hintId = `${uid}-hint-${visibleOptions.indexOf(option)}`}
 	<!-- `data-[highlighted]` and not just `hover:` — zag sets that attribute for
 	     the arrow-key cursor as well as for pointer-over, and styling only
 	     `hover:` (as the older pickers do) leaves keyboard navigation with
@@ -227,6 +240,8 @@
 	     you picked" from "the one under the cursor". -->
 	<Combobox.Item
 		item={option}
+		aria-label={option.label}
+		aria-describedby={option.hint ? hintId : undefined}
 		class="data-[highlighted]:preset-tonal-primary data-[state=checked]:preset-tonal-primary flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1.5 text-sm data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60"
 	>
 		<!-- Wraps rather than truncates: model ids run long, and the popup is
@@ -236,7 +251,9 @@
 				{option.label}
 			</Combobox.ItemText>
 			{#if option.hint}
-				<span class="text-surface-600-400 text-xs">{option.hint}</span>
+				<span id={hintId} class="text-surface-600-400 text-xs">
+					{option.hint}
+				</span>
 			{/if}
 		</span>
 		<Combobox.ItemIndicator>
@@ -287,7 +304,16 @@
 	<Combobox.Label class={labelHidden ? "sr-only" : "font-semibold"}>
 		{label}
 	</Combobox.Label>
-	<Combobox.Control class="relative">
+	<Combobox.Control
+		class="relative"
+		{@attach (node: HTMLElement) => {
+			modalContent =
+				node.closest<HTMLElement>('[aria-modal="true"]') ?? undefined
+			return () => {
+				modalContent = undefined
+			}
+		}}
+	>
 		<!-- The invalid ring is forced so it also wins over `.input`'s focus
 		     ring — a field stays visibly wrong while you are fixing it. -->
 		<Combobox.Input
@@ -316,15 +342,15 @@
 		     `top:50%` restored. Zeroing `transform` first means exactly one
 		     centring shift applies and it is ours.
 		     What is left is the height-independent centring idiom: correct for
-		     whatever box size the base gives these buttons (23.6px today), and
-		     still correct if that ever changes — it derives from the element's
-		     own height rather than cancelling a specific value the base ships.
+		     any box height, because it derives from the element's own height
+		     rather than cancelling a specific value the base ships. The trigger
+		     is `size-6` (24px, the smallest pointer target), matching the clear
+		     button's `h-6 w-6`.
 		     `end-*` rather than `right-*` so it overrides the base's own
 		     `inset-inline-end` outright instead of depending on how a physical
 		     and a logical inset resolve against one another.
-		     Size and colour are left to the base's `btn-icon btn-icon-xs
-		     preset-tonal`; the clear button only gets a box matching the
-		     chevron. Both are tabindex=-1 by zag's design, so the input stays
+		     Colour is left to the base's `btn-icon btn-icon-xs preset-tonal`;
+		     both buttons set their own 24px box (`size-6`, `h-6 w-6`). Both are tabindex=-1 by zag's design, so the input stays
 		     the single tab stop and neither wants a focus ring. -->
 		{#if clearable}
 			<Combobox.ClearTrigger
@@ -335,13 +361,16 @@
 			</Combobox.ClearTrigger>
 		{/if}
 		<Combobox.Trigger
-			class="absolute end-1.5 top-1/2 -translate-y-1/2 transform-none cursor-pointer"
+			class="absolute end-1.5 top-1/2 size-6 -translate-y-1/2 transform-none cursor-pointer"
 			aria-label="Show {accessibleName ?? label} options"
 		>
 			<Icons.ChevronDown size={16} />
 		</Combobox.Trigger>
 	</Combobox.Control>
-	<Portal>
+	<!-- Inside a modal the list goes into the modal's content: the modal
+	     hides everything outside it from assistive tech. A non-modal
+	     popover or dialog is not `aria-modal`, so it keeps the body. -->
+	<Portal target={modalContent}>
 		<Combobox.Positioner class="z-[1000]!">
 			<Combobox.Content
 				class="card bg-surface-100-900 max-h-72 w-full overflow-y-auto p-1 shadow-xl"

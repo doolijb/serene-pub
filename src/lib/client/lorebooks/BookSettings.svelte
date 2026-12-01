@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getContext } from "svelte"
+	import { getContext, untrack } from "svelte"
 	import * as Icons from "@lucide/svelte"
 	import { showsAdvancedControls } from "$lib/client/advancedControls"
 	import AdvancedHiddenLine from "$lib/client/components/AdvancedHiddenLine.svelte"
@@ -29,6 +29,9 @@
 	import BookWritesCard from "./BookWritesCard.svelte"
 	import TimelineCard from "./time/TimelineCard.svelte"
 	import { bookTimeline } from "./bookData.svelte"
+	import LinePickerDialog from "./navigator/LinePickerDialog.svelte"
+	import { openBookTime } from "./time/bookTime.svelte"
+	import { loreRoute } from "./loreRoute.svelte"
 
 	/**
 	 * Book settings: a readout of what the book holds, and the few behaviours
@@ -106,6 +109,8 @@
 		/** 🚧 A starter lorebook: start a lorebook of the reader's own from it. */
 		onMakeBookFromKit?: () => void
 		hasUnsavedChanges: boolean
+		/** Whether the lines dialog is open; a host above a layout switch binds it so the dialog outlives a remount. */
+		linesOpen?: boolean
 		onClose: () => void
 		onImport: () => void
 		/** Asks for a copy of this book; the prompt names it. */
@@ -143,6 +148,7 @@
 		onSaveAsStarterKit,
 		onMakeBookFromKit,
 		hasUnsavedChanges = $bindable(false),
+		linesOpen = $bindable(false),
 		onClose,
 		onImport,
 		onDuplicate,
@@ -156,6 +162,9 @@
 		"userSettingsCtx"
 	)
 	const timeline = bookTimeline()
+	/** Mounted from the first Open lines on, so closing never destroys the dialog mid-close. */
+	let linesMounted = $state(untrack(() => linesOpen))
+	let linesCard = $state<HTMLElement>()
 	let advanced = $derived(showsAdvancedControls(userSettingsCtx?.settings))
 	// The rules card and the calendar editor are what the switch hides; the
 	// line at the foot says so only when one of them would have been drawn.
@@ -449,6 +458,25 @@
 		{/if}
 	{/if}
 
+	<section
+		class="card preset-filled-surface-100-900 space-y-3 p-3"
+		data-book-settings-lines
+		bind:this={linesCard}
+	>
+		{@render behaviour(
+			"Lines",
+			`Reading ${branchName ?? "Main"}`,
+			"Open lines to see every line of this story, by fork and date, and choose the one to read.",
+			{
+				label: "Open lines",
+				run: () => {
+					linesMounted = true
+					linesOpen = true
+				}
+			}
+		)}
+	</section>
+
 	<section class="card preset-filled-surface-100-900 space-y-3 p-3">
 		<p
 			class="text-primary-ink flex items-center gap-1.5 text-xs font-semibold"
@@ -620,3 +648,22 @@
 		<AdvancedHiddenLine />
 	{/if}
 </div>
+
+{#if linesMounted}
+	<LinePickerDialog
+		open={linesOpen}
+		opensFrom="workspace"
+		{lorebookId}
+		time={openBookTime}
+		timeline={timeline.value}
+		{branchId}
+		clock={null}
+		finalFocus={() => linesCard?.querySelector("button") ?? null}
+		onpick={(choice) =>
+			loreRoute.navigate({
+				type: "setBranch",
+				branch: choice.branchId ?? undefined
+			})}
+		onclose={() => (linesOpen = false)}
+	/>
+{/if}

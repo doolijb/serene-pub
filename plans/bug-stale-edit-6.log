@@ -1,0 +1,53 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+stdout | src/lib/server/sockets/sessions.editedLineRerun.int.test.ts
+Using PGlite database at: /tmp/serene-pub-vitest-edited-line-rerun-5SZRlt/data/serene-pub.db
+
+stdout | src/lib/server/sockets/sessions.editedLineRerun.int.test.ts
+Syncing database defaults...
+
+stdout | src/lib/server/sockets/sessions.editedLineRerun.int.test.ts
+[connections] Local ONNX connections: created 2, folded 0, renamed 0.
+
+ ❯ |int| src/lib/server/sockets/sessions.editedLineRerun.int.test.ts (7 tests | 1 failed | 6 skipped) 57569ms
+     × core-story-living · swipe while the replaced reply's sweep is still running: nothing it files outlives the swipe 47434ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.editedLineRerun.int.test.ts > an edited line, with the sweep filing after each reply > core-story-living · swipe while the replaced reply's sweep is still running: nothing it files outlives the swipe
+AssertionError: nothing filed from the replaced reply's words outlives the swipe: expected { …(2) } to deeply equal { goals: '', entries: [] }
+
+- Expected
++ Received
+
+  {
+-   "entries": [],
+-   "goals": "",
++   "entries": [
++     "The password",
++   ],
++   "goals": "- [ ] Remember the password is apple",
+  }
+
+ ❯ src/lib/server/sockets/sessions.editedLineRerun.int.test.ts:359:84
+    357|   const nextReply = compiled.slice(before).map((p) => JSON.stringify(p…
+    358|   await diag("[diag] race: next reply prompt holds apple:", nextReply.…
+    359|   expect(kept, "nothing filed from the replaced reply's words outlives…
+       |                                                                                    ^
+    360|  }, 300_000)
+    361| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  01:53:30
+   Duration  58.11s (transform 4.40s, setup 14ms, import 415ms, tests 57.57s, environment 0ms)
+

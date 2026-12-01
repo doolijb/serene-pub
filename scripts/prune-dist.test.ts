@@ -11,7 +11,7 @@ import { afterEach, describe, expect, test } from "vitest"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { pruneDist } from "./prune-dist.js"
+import { pruneAndroidAssets, pruneDist } from "./prune-dist.js"
 
 const dirs: string[] = []
 afterEach(() => {
@@ -221,19 +221,107 @@ describe("rules 3 and 14–17: unread packages and builds", () => {
 		expect(at(`${d}/transformers.js`)).toBe(false)
 	})
 
-	test("PGlite's extension archives go; its runtime files stay (rule 17)", () => {
+	// The three engines the app runs (rule 17): the running engine and the two
+	// Postgres 16 aliases a converter child loads.
+	const enginesTree = {
+		"node_modules/@electric-sql/pglite/package.json": pj("@electric-sql/pglite", { main: "dist/index.cjs" }),
+		"node_modules/@electric-sql/pglite/dist/index.js": "x",
+		"node_modules/@electric-sql/pglite/dist/index.cjs": "x",
+		"node_modules/@electric-sql/pglite/dist/chunk-AAAA.js": "x",
+		"node_modules/@electric-sql/pglite/dist/pglite.wasm": "x",
+		"node_modules/@electric-sql/pglite/dist/pglite.data": "x",
+		"node_modules/@electric-sql/pglite/dist/initdb.wasm": "x",
+		"node_modules/@electric-sql/pglite/dist/initdb.js": "x",
+		"node_modules/@electric-sql/pglite/dist/vector.tar.gz": "x",
+		"node_modules/@electric-sql/pglite/dist/pgcrypto.tar.gz": "x",
+		"node_modules/@electric-sql/pglite/LICENSE": "x",
+		"node_modules/pglite-pg16/package.json": pj("@electric-sql/pglite", { main: "dist/index.js" }),
+		"node_modules/pglite-pg16/dist/index.cjs": "x",
+		"node_modules/pglite-pg16/dist/postgres.wasm": "x",
+		"node_modules/pglite-pg16/dist/postgres.data": "x",
+		"node_modules/pglite-pg16/dist/pageinspect.tar.gz": "x",
+		"node_modules/pglite-pg16/dist/index.js": "x",
+		"node_modules/pglite-pg16/dist/postgres.js": "x",
+		"node_modules/pglite-pg16/dist/postgres.cjs": "x",
+		"node_modules/pglite-pg16/dist/chunk-BBBB.js": "x",
+		"node_modules/pglite-pg16/dist/vector.tar.gz": "x",
+		"node_modules/pglite-pg16/dist/vector/index.cjs": "x",
+		"node_modules/pglite-pg16/dist/fs/nodefs.cjs": "x",
+		"node_modules/pglite-pg16/LICENSE": "x",
+		"node_modules/pglite-tools-pg16/package.json": pj("@electric-sql/pglite-tools", { main: "index.js" }),
+		"node_modules/pglite-tools-pg16/dist/pg_dump.cjs": "x",
+		"node_modules/pglite-tools-pg16/dist/pg_dump.wasm": "x",
+		"node_modules/pglite-tools-pg16/dist/pg_dump.js": "x",
+		"node_modules/pglite-tools-pg16/dist/index.cjs": "x",
+		"node_modules/pglite-tools-pg16/dist/chunk-CCCC.js": "x",
+		"node_modules/pglite-tools-pg16/src/wasi/easywasi.js": "x",
+		"node_modules/pglite-tools-pg16/scripts/bundle-wasm.ts": "x",
+		"node_modules/pglite-tools-pg16/LICENSE": "x"
+	}
+
+	test("the running engine: extension archives go; every runtime file stays (rule 17)", () => {
+		const at = payload(enginesTree)
+		const d = "node_modules/@electric-sql/pglite"
+		const kept = ["package.json", "LICENSE"].concat(
+			["index.js", "index.cjs", "chunk-AAAA.js", "pglite.wasm", "pglite.data", "initdb.wasm", "initdb.js"].map((f) => `dist/${f}`)
+		)
+		for (const f of kept) expect(at(`${d}/${f}`), f).toBe(true)
+		for (const f of ["vector.tar.gz", "pgcrypto.tar.gz"]) expect(at(`${d}/dist/${f}`), f).toBe(false)
+	})
+
+	test("pglite-pg16 keeps the files a child loads (the require entry, postgres.wasm, postgres.data, pageinspect.tar.gz) and nothing else of dist/", () => {
+		const at = payload(enginesTree)
+		const d = "node_modules/pglite-pg16"
+		for (const f of ["package.json", "LICENSE", "dist/index.cjs", "dist/postgres.wasm", "dist/postgres.data", "dist/pageinspect.tar.gz"]) {
+			expect(at(`${d}/${f}`), f).toBe(true)
+		}
+		for (const f of [
+			"dist/index.js",
+			"dist/postgres.js",
+			"dist/postgres.cjs",
+			"dist/chunk-BBBB.js",
+			"dist/vector.tar.gz",
+			"dist/vector",
+			"dist/fs"
+		]) {
+			expect(at(`${d}/${f}`), f).toBe(false)
+		}
+	})
+
+	test("pglite-tools-pg16 keeps pg_dump.cjs and pg_dump.wasm; sources, scripts and the other builds go", () => {
+		const at = payload(enginesTree)
+		const d = "node_modules/pglite-tools-pg16"
+		for (const f of ["package.json", "LICENSE", "dist/pg_dump.cjs", "dist/pg_dump.wasm"]) expect(at(`${d}/${f}`), f).toBe(true)
+		for (const f of ["dist/pg_dump.js", "dist/index.cjs", "dist/chunk-CCCC.js", "src", "scripts"]) {
+			expect(at(`${d}/${f}`), f).toBe(false)
+		}
+	})
+
+	test("an alias missing a file the child loads is left whole, never emptied", () => {
 		const at = payload({
-			"node_modules/@electric-sql/pglite/package.json": pj("@electric-sql/pglite"),
-			"node_modules/@electric-sql/pglite/dist/index.js": "x",
-			"node_modules/@electric-sql/pglite/dist/postgres.wasm": "x",
-			"node_modules/@electric-sql/pglite/dist/postgres.data": "x",
-			"node_modules/@electric-sql/pglite/dist/vector.tar.gz": "x",
-			"node_modules/@electric-sql/pglite/dist/pgcrypto.tar.gz": "x"
+			"node_modules/pglite-pg16/package.json": pj("@electric-sql/pglite"),
+			"node_modules/pglite-pg16/dist/index.cjs": "x",
+			"node_modules/pglite-pg16/dist/renamed.wasm": "x",
+			"node_modules/pglite-pg16/dist/index.js": "x"
 		})
-		const d = "node_modules/@electric-sql/pglite/dist"
-		for (const f of ["index.js", "postgres.wasm", "postgres.data"]) expect(at(`${d}/${f}`), f).toBe(true)
-		expect(at(`${d}/vector.tar.gz`)).toBe(false)
-		expect(at(`${d}/pgcrypto.tar.gz`)).toBe(false)
+		for (const f of ["dist/index.cjs", "dist/renamed.wasm", "dist/index.js"]) expect(at(`node_modules/pglite-pg16/${f}`), f).toBe(true)
+	})
+
+	test("the Android profile applies the same rule", () => {
+		const root = mkdtempSync(join(tmpdir(), "sp-prune16-"))
+		dirs.push(root)
+		for (const [p, body] of Object.entries(enginesTree)) {
+			mkdirSync(dirname(join(root, p)), { recursive: true })
+			writeFileSync(join(root, p), typeof body === "string" ? body : JSON.stringify(body))
+		}
+		mkdirSync(join(root, "build"), { recursive: true })
+		pruneAndroidAssets(root)
+		expect(existsSync(join(root, "node_modules/@electric-sql/pglite/dist/vector.tar.gz"))).toBe(false)
+		expect(existsSync(join(root, "node_modules/@electric-sql/pglite/dist/pglite.wasm"))).toBe(true)
+		expect(existsSync(join(root, "node_modules/pglite-pg16/dist/postgres.js"))).toBe(false)
+		expect(existsSync(join(root, "node_modules/pglite-pg16/dist/postgres.data"))).toBe(true)
+		expect(existsSync(join(root, "node_modules/pglite-tools-pg16/dist/pg_dump.wasm"))).toBe(true)
+		expect(existsSync(join(root, "node_modules/pglite-tools-pg16/src"))).toBe(false)
 	})
 })
 

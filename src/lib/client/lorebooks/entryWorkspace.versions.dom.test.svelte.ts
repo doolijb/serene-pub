@@ -393,7 +393,7 @@ describe("Save on a railed entry", () => {
 		const save = button("Save")!
 		expect(save.disabled).toBe(true)
 		expect(save.getAttribute("title")).toBe(
-			"This is main's version: open it there to change it, or save it as a new version."
+			"This is the version of Main: open it there to change it, or save it as a new version."
 		)
 		expect(button("Save as a new version…")!.disabled).toBe(false)
 	})
@@ -485,7 +485,7 @@ describe("the entry area", () => {
 		await open({ entryId: 21, moment: "Y3" })
 		expect(rowToggle().getAttribute("aria-expanded")).toBe("false")
 		expect(norm(zone().textContent)).toMatch(
-			/On main · .* · Fact · no keywords · top level/
+			/On Main · .* · Fact · no keywords · top level/
 		)
 		expect(zone().querySelector("[data-lore-field=keywords]")).toBeNull()
 		await openRow()
@@ -584,7 +584,7 @@ describe("the entry area", () => {
 		expect(sameBtn("enabled").disabled).toBe(true)
 		expect(
 			norm(inRail('[data-lore-differs="enabled"]')!.textContent)
-		).toContain("main's version of")
+		).toContain("on Main sets it too")
 	})
 
 	test("on a fork reading main's entry the area is disabled and says whose it is", async () => {
@@ -594,9 +594,9 @@ describe("the entry area", () => {
 			true
 		)
 		expect(norm(zone().textContent)).toContain(
-			"The entry belongs to main; open it there to change it."
+			"The entry belongs to Main; open it there to change it."
 		)
-		expect(button("Open on main") != null).toBe(true)
+		expect(button("Open on Main") != null).toBe(true)
 	})
 
 	test("on a fork's own version of main's entry, Change from this version stays live outside the disabled area", async () => {
@@ -662,7 +662,7 @@ describe("the entry row's place and use", () => {
 		expect(norm(zone().textContent)).toContain(
 			"Decay: Fact · no keywords · top level"
 		)
-		expect(norm(zone().textContent)).not.toContain("On main")
+		expect(norm(zone().textContent)).not.toContain("On Main")
 		await openRow()
 		expect(zone().querySelector("[data-lore-field=keywords]")).not.toBeNull()
 		expect(norm(zone().textContent)).toContain("Part of")

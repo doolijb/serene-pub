@@ -29,10 +29,11 @@
 	import { appletLauncher } from "$lib/client/sessions/appletRows"
 	import { STORY_CALENDAR_PRESETS, type SessionCreationMode } from "@serene-pub/sdk"
 	import FieldHelp from "$lib/client/components/FieldHelp.svelte"
-	import InlineError from "$lib/client/components/InlineError.svelte"
+	import StoryDateField from "$lib/client/components/inputs/StoryDateField.svelte"
 	import SettingSwitch from "$lib/client/components/admin/pub/SettingSwitch.svelte"
 	import { displayTimeZone } from "$lib/client/utils/realTime.svelte"
 	import CreationModePicker from "./CreationModePicker.svelte"
+	import { followableSessions } from "./creationModes"
 	import {
 		declareInterest,
 		requestWithInterest
@@ -70,6 +71,7 @@
 	import StartAskField from "./StartAskField.svelte"
 	import AdvancedHiddenLine from "$lib/client/components/AdvancedHiddenLine.svelte"
 	import { showsAdvancedControls } from "$lib/client/advancedControls"
+	import { offersScenario } from "./scenarioField"
 	import type { RulesChoice } from "$lib/shared/rulesets/rulesOffer"
 	import {
 		autoSessionName,
@@ -950,29 +952,22 @@
 	let notesToday = $state(todayParts())
 	const notesTodayWords = $derived(formatDate(notesToday, realCalendar))
 	let notesChangeOpen = $state(false)
-	let notesYear = $state<number | null>(null)
-	let notesMonth = $state<number | null>(null)
-	let notesDay = $state<number | null>(null)
-	const notesNum = (v: unknown) =>
-		typeof v === "number" && Number.isFinite(v) ? Math.trunc(v) : null
-	/** The picked day, once the three parts are all there. */
+	let notesValue = $state<StoryClock | null>(null)
+	/** The date field's own sentence; null while the typed day stands. */
+	let notesFieldProblem = $state<string | null>(null)
+	/** The typed day, whole or not: the field holds it whenever a year exists. */
 	const notesClock = $derived<StoryClock | null>(
-		notesChangeOpen &&
-			notesYear !== null &&
-			notesMonth !== null &&
-			notesDay !== null
+		notesChangeOpen && notesValue
 			? {
-					year: notesYear,
-					month: notesMonth,
-					day: notesDay,
+					year: notesValue.year,
+					month: notesValue.month ?? null,
+					day: notesValue.day ?? null,
 					hour: null,
 					minute: null
 				}
 			: null
 	)
-	const notesDateProblem = $derived(
-		notesClock ? dateProblem(notesClock, realCalendar) : null
-	)
+	const notesDateProblem = $derived(notesChangeOpen ? notesFieldProblem : null)
 	/** Change is open and the day is missing or does not land: Start waits. */
 	const notesDateMissing = $derived(
 		notesTimelineShown &&
@@ -989,9 +984,8 @@
 	)
 	function openNotesChange() {
 		touch()
-		notesYear = notesToday.year
-		notesMonth = notesToday.month
-		notesDay = notesToday.day
+		notesValue = null
+		notesFieldProblem = null
 		notesChangeOpen = true
 	}
 	// The switch starts over with the preset.
@@ -1006,7 +1000,8 @@
 		if (notesTimeOn) return
 		untrack(() => {
 			notesChangeOpen = false
-			notesYear = notesMonth = notesDay = null
+			notesValue = null
+			notesFieldProblem = null
 		})
 	})
 
@@ -1348,18 +1343,30 @@
 	})
 
 	/**
-	 * The Scenario box, revealed rather than standing.
-	 *
-	 * Every genre's session row has a scenario column and every one of them
-	 * takes it, so the question is not whether the field exists but whether
-	 * this session wants one — and most do not. A textarea left empty on most
-	 * starts reads as a step that has been skipped; a text action reads as an
-	 * offer. Once opened it stays open, so clearing the text does not take the
-	 * box away mid-edit, and a preset that filled one opens it because there is
-	 * already something to see.
+	 * The Scenario box. It is offered when the genre declares a scenario or the
+	 * start already holds text (typed, or filled by a preset), whatever the genre
+	 * declares. It is revealed by *Add a scenario* rather than standing; once
+	 * opened, or once text has been put in it (by a preset or a genre switch),
+	 * it stays for the rest of the form's life, so clearing the text does not
+	 * take the box away mid-edit.
 	 */
 	let scenarioOpen = $state(false)
-	const showScenario = $derived(scenarioOpen || !!flow.fields.scenario)
+	/** Remembers that the field held text, not what it holds now. */
+	let scenarioFilled = $state(false)
+	$effect(() => {
+		if ((flow.fields.scenario ?? "").trim() !== "") scenarioFilled = true
+	})
+	const showScenario = $derived(
+		scenarioOpen || scenarioFilled || !!flow.fields.scenario
+	)
+	/** `undefined` until the genres have arrived, so the offer never flashes. */
+	const scenarioOffered = $derived(
+		scenarioFilled ||
+			offersScenario(
+				flow.rawGenres.length ? flow.shape : undefined,
+				flow.fields.scenario
+			)
+	)
 
 	const canStart = $derived(
 		flow.canStart && !creating && !startDateMissing && !notesDateMissing
@@ -2034,12 +2041,10 @@
 											? 'text-warning-500'
 											: 'text-surface-500 hover:text-warning-500'}"
 										aria-pressed={starred}
-										aria-label={starred
-											? `Unstar ${g.name}`
-											: `Star ${g.name} as your usual start`}
+										aria-label={`Make ${g.name} your usual start`}
 										title={starred
-											? "Your usual start"
-											: "Star as your usual start"}
+											? `${g.name} is your usual start: it is chosen for you each time. Press to unstar.`
+											: `Make ${g.name} your usual start: it is chosen for you next time.`}
 										onclick={() => starGenre(g.genreId)}
 									>
 										<Icons.Star
@@ -2212,8 +2217,8 @@
 											class="text-surface-600-400 text-meta"
 											data-preset-numbers
 										>
-											<!-- Derived from what the preset registers (lane 5b), never typed. -->
-											{#if typeof calls === "number"}
+											<!-- Derived from what the preset registers (lane 5b), never typed; shown to an administrator only. -->
+											{#if isAdmin && typeof calls === "number"}
 												{calls === 0
 													? "No model call per turn"
 													: calls === 1
@@ -2221,12 +2226,12 @@
 														: `${calls} calls per turn`}
 											{/if}
 											{#if p.castFloor && (p.castFloor.characters === 0 || p.castFloor.personas === 0)}
-												{typeof calls === "number"
+												{isAdmin && typeof calls === "number"
 													? " · "
 													: ""}Nobody required
 											{/if}
 											{#if p.isDefault}
-												{typeof calls === "number" ||
+												{(isAdmin && typeof calls === "number") ||
 												p.castFloor
 													? " · "
 													: ""}Default
@@ -2732,54 +2737,18 @@
 							</p>
 							{/if}
 							{#if notesChangeOpen}
-								<fieldset class="flex flex-col gap-1.5" data-notes-date>
-									<legend class="text-surface-600-400 mb-1.5 text-xs"><!-- 🚧 -->The day the story begins</legend>
-									<div class="grid grid-cols-3 gap-2">
-										<label class="flex flex-col gap-1 text-xs">
-											<span class="text-surface-600-400">Year</span>
-											<input
-												class="input rounded-base"
-												type="number"
-												step="1"
-												value={notesYear}
-												oninput={(e) => (notesYear = notesNum(e.currentTarget.valueAsNumber))}
-												aria-describedby="start-notes-date-hint"
-												aria-invalid={notesDateProblem !== null}
-											/>
-										</label>
-										<label class="flex flex-col gap-1 text-xs">
-											<span class="text-surface-600-400">Month</span>
-											<input
-												class="input rounded-base"
-												type="number"
-												min="1"
-												step="1"
-												value={notesMonth}
-												oninput={(e) => (notesMonth = notesNum(e.currentTarget.valueAsNumber))}
-												aria-describedby="start-notes-date-hint"
-												aria-invalid={notesDateProblem !== null}
-											/>
-										</label>
-										<label class="flex flex-col gap-1 text-xs">
-											<span class="text-surface-600-400">Day</span>
-											<input
-												class="input rounded-base"
-												type="number"
-												min="1"
-												step="1"
-												value={notesDay}
-												oninput={(e) => (notesDay = notesNum(e.currentTarget.valueAsNumber))}
-												aria-describedby="start-notes-date-hint"
-												aria-invalid={notesDateProblem !== null}
-											/>
-										</label>
-									</div>
-									<div id="start-notes-date-hint" aria-live="polite" data-notes-date-hint>
-										{#if notesDateProblem}
-											<InlineError>{notesDateProblem}</InlineError>
-										{/if}
-									</div>
-								</fieldset>
+								<div data-notes-date>
+									<!-- 🚧 -->
+									<StoryDateField
+										bind:value={notesValue}
+										bind:problem={notesFieldProblem}
+										calendar={realCalendar}
+										legend="The day the story begins"
+										parts="date"
+										require="day"
+										start={notesToday}
+									/>
+								</div>
 							{/if}
 						{/if}
 					</div>
@@ -3820,7 +3789,7 @@
 			{/if}
 
 			<!-- ── 5. Scenario ─────────────────────────────────────────────── -->
-			{#if flow.mode !== "branch" && showScenarioCard}
+			{#if flow.mode !== "branch" && showScenarioCard && scenarioOffered}
 				{#if showScenario}
 					<section class="{CARD_CLASS} flex flex-col">
 						<label

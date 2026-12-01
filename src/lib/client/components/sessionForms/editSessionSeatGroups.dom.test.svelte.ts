@@ -100,6 +100,8 @@ const guestRow = (userId: number, username: string, isPlayer = true) => ({
 
 interface Opts {
 	viewerId?: number
+	/** The viewer is an administrator (an administrator is always offered Add guests; a member owner only while the pub's Messages are on). */
+	admin?: boolean
 	metadata?: Record<string, unknown>
 	guests?: boolean
 	/** Hide the seats a test does not need (kept: all). */
@@ -113,7 +115,15 @@ async function openForm(o: Opts = {}) {
 		target: document.body,
 		props: { editSessionId: 7, showEditSessionForm: true },
 		context: new Map<string, unknown>([
-			["userCtx", { user: { id: o.viewerId ?? OWNER, isAdmin: false } }],
+			[
+				"userCtx",
+				{
+					user: {
+						id: o.viewerId ?? OWNER,
+						isAdmin: o.admin ?? false
+					}
+				}
+			],
 			["systemSettingsCtx", { settings: { isAccountsEnabled: true } }]
 		])
 	})
@@ -540,7 +550,7 @@ describe("Edit Session — the guest seat switches need a guest", () => {
 	})
 
 	test("present after a guest is added in the form", async () => {
-		await openForm({ guests: false })
+		await openForm({ guests: false, admin: true })
 		expect(switchInput("guests-bring-own")).toBeNull()
 		;(
 			[...document.querySelectorAll("button")].find((b) =>

@@ -1,0 +1,56 @@
+▶ core verbs on a message
+  ✔ stop shows only on the message that is generating (1.035955ms)
+  ✔ retry and extend belong to the newest reply, and extend carries its refusal (0.577737ms)
+  ✔ edit is on every message, off while busy, hidden or not yours (0.187089ms)
+  ✔ branch reads the audience, not the item rule (0.188759ms)
+  ✔ swipe, hide and delete follow the item rule; swipe needs a swipe to take (0.251188ms)
+  ✔ the author's own line gets no retry, extend or swipe, in any genre (F1) (0.373088ms)
+  ✔ a contributed action gets the generic answer: shown unless generating, disabled while busy or by the audience (0.112409ms)
+  ✔ an item-gated contributed action defers to the message's ownership rule, not only the audience (W6) (0.11231ms)
+  ✔ a contributed action's own enabled-when greys it with its reason, and its item.* predicates are judged per row (U5e) (0.169979ms)
+✔ core verbs on a message (3.79214ms)
+▶ why a verb is grey (UI nit 2)
+  ✔ every disabled answer carries a reason, in the chips' vocabulary (0.271838ms)
+  ✔ the ownership rule's sentence wins over a busy state — a grey control does not change its reason because something else is busy (0.0891ms)
+  ✔ an enabled verb carries none (0.1228ms)
+  ✔ the state half's sentences are the SDK's — one vocabulary with the door (0.056359ms)
+✔ why a verb is grey (UI nit 2) (0.659016ms)
+▶ the enabled-when half on its own
+  ✔ the list's no comes first, with its sentence; then the item predicates; then nothing (0.119019ms)
+  ✔ an item predicate's sentence speaks the language of the statusText its caller hands in (0.11973ms)
+  ✔ verdictOf lifts the wire's verdict onto the context, the reason resolved (0.08588ms)
+✔ the enabled-when half on its own (0.423838ms)
+▶ the quick row
+  ✔ draws the primary set, core's and a plugin's alike, minus stop (S8) (0.219379ms)
+  ✔ hides what the menu would disable — the audience, the ownership rule, the message's state (0.224388ms)
+  ✔ keeps a speak verb drawn, greyed with the pub's reason, when the caller opts it in — and only it (0.147079ms)
+  ✔ keys the verb table by core key or a contributed prefix — never a plugin's key as core's (0.05403ms)
+✔ the quick row (0.726906ms)
+▶ notYoursToUse — client symmetry with core:verdict/audience
+  ✔ carries a sentence for every audience that admits nobody with no portrayals resolved (0.094449ms)
+✔ notYoursToUse — client symmetry with core:verdict/audience (0.145609ms)
+▶ the item document names the speaker (R11)
+  ✔ an envoy's line is its reference; a character's is theirs; the person's persona-less line is nobody (0.316168ms)
+  ✔ the ⋮ menu greys a message action on a delver's line with the door's sentence (0.129609ms)
+✔ the item document names the speaker (R11) (0.508707ms)
+▶ a run that holds re-runs
+  ✔ greys swipe, retry and delete with its sentence; edit, branch, hide, extend and stop are untouched (0.213899ms)
+  ✔ the audience’s own word comes first (0.088139ms)
+✔ a run that holds re-runs (0.353458ms)
+✔ the strip state: the host’s reasons, the owner rule, a reply being written (1.082134ms)
+✔ the composer draws no strip — Back and Forward are the header’s — and no note with nothing ahead (849.916586ms)
+✔ rewound: the composer’s note says what a new line does, with Forward beside it (458.863174ms)
+✔ while a reply is being written the note’s Forward is grey and says why (401.646316ms)
+✔ a member: no strip, and the note without Forward (404.159074ms)
+✔ a host that sends no rewind state draws no strip and no note; a copy pinned off the story none either (787.30915ms)
+✔ Back says what it takes, in words; only an enabled Back has them, Forward never (0.288299ms)
+✔ Back’s words at a table and in Story: person lines counted, the newest message named (0.160299ms)
+✔ a run that holds re-runs greys Back with its sentence, after the owner and reply words, and never Forward (0.108499ms)
+ℹ tests 34
+ℹ suites 7
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3162.648032

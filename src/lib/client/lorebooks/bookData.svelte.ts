@@ -63,6 +63,11 @@ export interface BookData {
 	/** Whose book it is, by name — null when it is the reader's own or not known. */
 	readonly ownerName: string | null
 	/**
+	 * What the open book comes with, in the line its header says: the primer row's sentence or the
+	 * provided book's "Comes with …" for a live provided lorebook; null for any other book.
+	 */
+	readonly providedLine: string | null
+	/**
 	 * The book's entries by entry type, on the line being read and as of the
 	 * moment — the shell's one resolver's rows (amended names, dated
 	 * archiving). Archived rows are kept: a lens decides whether it draws them.
@@ -206,6 +211,7 @@ export function staticBookData(
 		readBy: { id: number; name: string | null }[]
 		bookName: string | null
 		ownerName: string | null
+		providedLine: string | null
 	}>,
 	verbs: Partial<Pick<BookData, "refreshScenes" | "refreshCast" | "refreshRows">> = {}
 ): BookData {
@@ -233,6 +239,9 @@ export function staticBookData(
 		},
 		get ownerName() {
 			return values().ownerName ?? null
+		},
+		get providedLine() {
+			return values().providedLine ?? null
 		},
 		get rows() {
 			return values().rows ?? values().rawRows ?? {}

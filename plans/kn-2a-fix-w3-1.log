@@ -1,0 +1,154 @@
+▶ the docs dialect
+  ✔ slugifyHeading is GitHub’s rule — underscores kept, each space a hyphen (0.726509ms)
+  ✔ a heading’s text is plain, but its id still comes from the raw markdown (7.095518ms)
+  ✔ repeated headings get -1, -2 ids from the page’s slugger, first keeps the bare one (0.676159ms)
+  ✔ rewriteDocHref keeps its one-argument form, and gains a contextual one (0.342299ms)
+  ✔ an absolute http(s) link opens in a new window; a link between pages does not (1.762347ms)
+  ✔ admonitions carry their kind, their title and markdown bodies (1.492238ms)
+  ✔ a playground fence carries its own source beside the highlighted block (82.876787ms)
+  ✔ a fence body cannot close its own source carrier (0.33771ms)
+  ✔ a fence carries both themes as CSS variables; an unknown language stays plain (25.443915ms)
+  ✔ a table is wrapped for horizontal scrolling, its own markup untouched (0.617209ms)
+✔ the docs dialect (122.258588ms)
+▶ compiling a docs site
+  ✔ two sources compile into one reading order, and cross-link (31.859665ms)
+  ✔ a banner is prepended to its own source’s pages and to nobody else’s (19.284337ms)
+  ✔ `order` is the reading order, and a page missing from it warns (15.312063ms)
+  ✔ a grouped `order` fills several nav groups from one source, in order (17.649539ms)
+  ✔ a grouped `order` appends unlisted pages to a declared group named like the source (15.719613ms)
+  ✔ a grouped `order` refuses a duplicate group name or a mix of slugs and groups (1.247138ms)
+  ✔ search.json is one entry per heading, with previews capped at 180 chars and search text at 1200 (15.284983ms)
+  ✔ a long description is cut at a word boundary, not mid-word (19.607877ms)
+✔ compiling a docs site (136.314544ms)
+▶ writing the docs-dist
+  ✔ a page dropped from the source is pruned on the next compile (39.314212ms)
+  ✔ prune reaches into pages/ and the assets dir, and stops at the root of out/ (26.276865ms)
+  ✔ out, out/pages and the assets dir keep their inode across two compiles (54.932625ms)
+✔ writing the docs-dist (120.679532ms)
+▶ what stops a docs compile
+  ✔ a link to a page no source has is named and fails the compile (11.972519ms)
+  ✔ a link to a heading the target page does not have is named and fails (25.714235ms)
+  ✔ a bare `#anchor` is checked against the page that wrote it, and lands (13.603617ms)
+  ✔ a bare `#anchor` no heading on the page has is named and fails (11.52472ms)
+  ✔ a link inside a fenced block is not a link, so it cannot fail the compile (23.333399ms)
+  ✔ a referenced image that is not on disk is named and fails (17.35501ms)
+✔ what stops a docs compile (103.74927ms)
+▶ images
+  ✔ a PNG is downscaled, encoded to webp, hashed and wrapped in a figure (52.834429ms)
+  ✔ an empty caption means no figcaption and an empty alt (13.763217ms)
+  ✔ going over the asset budget fails the compile and says by how much (35.672798ms)
+✔ images (102.411963ms)
+▶ pipeline graphs
+  ✔ a fence becomes one figure per node, edge and kind (214.385479ms)
+  ✔ a fence no resolver answers names the page and the id, and fails (26.418564ms)
+  ✔ two graphs on one page define their own marker and title ids (32.126985ms)
+  ✔ a label too wide for its card is cut, and keeps the whole of itself in a title (4.553932ms)
+✔ pipeline graphs (277.69966ms)
+▶ loading a generated markdown tree
+  ✔ every .md under the directory comes back, nested paths and all (1.828806ms)
+  ✔ a prefix is prepended to every path, and the pages compile as a source (23.4474ms)
+  ✔ a directory that was never generated throws rather than compiling to nothing (0.350619ms)
+✔ loading a generated markdown tree (25.738985ms)
+✔ every nocheck fence says why (0.696829ms)
+✔ every plain ts fence in guides/ type-checks against the SDK (1506.315255ms)
+guide channels: 0 runnable fences
+guide coming-from-sillytavern-extensions: 0 runnable fences
+guide events: 0 runnable fences
+guide extending: 0 runnable fences
+guide forms-and-effects: 0 runnable fences
+guide frames: 0 runnable fences
+guide genres-presets-and-routines: 0 runnable fences
+guide plugin-permissions: 0 runnable fences
+guide rulesets: 0 runnable fences
+guide stability: 0 runnable fences
+guide storage: 0 runnable fences
+guide time: 0 runnable fences
+guide vocabulary: 0 runnable fences
+guide where-values-come-from: 0 runnable fences
+guide widget-examples: 0 runnable fences
+guide widgets: 0 runnable fences
+guide writing-lore-from-a-pipeline: 0 runnable fences
+▶ the hand-written guides
+  ✔ there is at least one, so this suite is proving something (0.426919ms)
+✔ the hand-written guides (0.916439ms)
+▶ guide channels
+  ✔ has an H1 (0.098819ms)
+  ✔ has no runnable fences yet (0.41695ms)
+✔ guide channels (0.612079ms)
+▶ guide coming-from-sillytavern-extensions
+  ✔ has an H1 (0.055609ms)
+  ✔ has no runnable fences yet (0.0852ms)
+✔ guide coming-from-sillytavern-extensions (0.215339ms)
+▶ guide events
+  ✔ has an H1 (0.11288ms)
+  ✔ has no runnable fences yet (0.07745ms)
+✔ guide events (0.29427ms)
+▶ guide extending
+  ✔ has an H1 (0.03888ms)
+  ✔ has no runnable fences yet (0.058109ms)
+✔ guide extending (0.143749ms)
+▶ guide forms-and-effects
+  ✔ has an H1 (0.06526ms)
+  ✔ has no runnable fences yet (0.05246ms)
+✔ guide forms-and-effects (0.15885ms)
+▶ guide frames
+  ✔ has an H1 (0.03401ms)
+  ✔ has no runnable fences yet (0.04106ms)
+✔ guide frames (0.11079ms)
+▶ guide genres-presets-and-routines
+  ✔ has an H1 (0.02982ms)
+  ✔ has no runnable fences yet (0.04883ms)
+✔ guide genres-presets-and-routines (0.12428ms)
+▶ guide plugin-permissions
+  ✔ has an H1 (0.05006ms)
+  ✔ has no runnable fences yet (0.074069ms)
+✔ guide plugin-permissions (0.196589ms)
+▶ guide rulesets
+  ✔ has an H1 (0.0449ms)
+  ✔ has no runnable fences yet (0.08185ms)
+✔ guide rulesets (0.18359ms)
+▶ guide stability
+  ✔ has an H1 (0.04725ms)
+  ✔ has no runnable fences yet (0.05978ms)
+✔ guide stability (0.1572ms)
+▶ guide storage
+  ✔ has an H1 (0.03147ms)
+  ✔ has no runnable fences yet (0.035689ms)
+✔ guide storage (0.104959ms)
+▶ guide time
+  ✔ has an H1 (0.04024ms)
+  ✔ has no runnable fences yet (0.0386ms)
+✔ guide time (0.10931ms)
+▶ guide vocabulary
+  ✔ has an H1 (0.03156ms)
+  ✔ has no runnable fences yet (0.03223ms)
+✔ guide vocabulary (0.10211ms)
+▶ guide where-values-come-from
+  ✔ has an H1 (0.03509ms)
+  ✔ has no runnable fences yet (0.03502ms)
+✔ guide where-values-come-from (0.11341ms)
+▶ guide widget-examples
+  ✔ has an H1 (0.02544ms)
+  ✔ has no runnable fences yet (0.04245ms)
+✔ guide widget-examples (0.1051ms)
+▶ guide widgets
+  ✔ has an H1 (0.02444ms)
+  ✔ has no runnable fences yet (0.027399ms)
+✔ guide widgets (0.078709ms)
+▶ guide writing-lore-from-a-pipeline
+  ✔ has an H1 (0.02363ms)
+  ✔ has no runnable fences yet (0.02441ms)
+✔ guide writing-lore-from-a-pipeline (0.07393ms)
+▶ guide your-first-plugin
+  ✔ has an H1 (0.02504ms)
+  ✔ playground fence 0 runs (42.018758ms)
+  ✔ playground fence 1 runs (3.472524ms)
+✔ guide your-first-plugin (45.626161ms)
+ℹ tests 77
+ℹ suites 26
+ℹ pass 77
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1887.274626

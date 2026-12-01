@@ -33,6 +33,7 @@
 	import {
 		FIT_FLOOR_PX,
 		allocateZone,
+		boxOverflowOf,
 		cssTrackOf,
 		floorOf
 	} from "./zoneHeights"
@@ -108,6 +109,16 @@
 						)
 						.join(" ")
 	)
+	/**
+	 * A Fit panel's box overflow, decided by the allocator (`scrolls`); null
+	 * for Fill and share panels (their content has no measured want) and
+	 * before the first allocation, which keep the box's own `overflow: auto`.
+	 */
+	function overflowOf(p: DrawnPanel): "hidden" | "scroll" | null {
+		if (p.height !== "fit" || !allocation) return null
+		const i = drawn.findIndex((d) => d.key === p.key)
+		return i < 0 ? null : boxOverflowOf(allocation[i].scrolls)
+	}
 	/** The floors alone do not fit: the column scrolls. */
 	let overflows = $derived(
 		allocation !== null &&
@@ -134,19 +145,26 @@
 
 	/**
 	 * The root's natural height: the host's box (never the widget's own root)
-	 * is un-constrained for one read, so the rect is the content rather than
-	 * the row it was given. Less its own padding and borders: nothing inside
+	 * is un-constrained for one read (auto height, no scrollbar, so the want
+	 * is always measured at the box's full width), so the rect is the content
+	 * rather than the row it was given. Less its own padding and borders: nothing inside
 	 * them draws nothing.
 	 */
 	function naturalHeight(rootEl: Element): number {
 		const box = rootEl.closest<HTMLElement>("[data-sp-widget-box]")
 		const saved = box?.style.getPropertyValue("height") ?? ""
 		const prio = box?.style.getPropertyPriority("height") ?? ""
+		const savedOverflow = box?.style.getPropertyValue("overflow") ?? ""
+		const prioOverflow = box?.style.getPropertyPriority("overflow") ?? ""
 		box?.style.setProperty("height", "auto", "important")
+		box?.style.setProperty("overflow", "hidden", "important")
 		const h = rootEl.getBoundingClientRect().height
 		if (box) {
 			if (saved) box.style.setProperty("height", saved, prio)
 			else box.style.removeProperty("height")
+			if (savedOverflow)
+				box.style.setProperty("overflow", savedOverflow, prioOverflow)
+			else box.style.removeProperty("overflow")
 		}
 		const cs = getComputedStyle(rootEl)
 		const n = (v: string) => Number.parseFloat(v) || 0
@@ -244,6 +262,7 @@
 			class="zone-cell"
 			class:empty={isEmpty(p)}
 			data-panel-key={p.key}
+			data-box-overflow={overflowOf(p)}
 			bind:clientWidth={cellWidths[p.key]}
 			bind:clientHeight={cellHeights[p.key]}
 			use:watchFit={{ key: p.key, fit: p.height === "fit", open: p.open }}
@@ -292,5 +311,14 @@
 	.zone-cell > :global(*) {
 		flex: 1;
 		min-block-size: 0;
+	}
+	/* The allocator's decision on a Fit panel's widget box (`boxOverflowOf`):
+	   never `auto`, whose scrollbar would depend on the content's height. */
+	.zone-cell[data-box-overflow="hidden"] :global([data-sp-widget-box]) {
+		overflow: hidden;
+	}
+	.zone-cell[data-box-overflow="scroll"] :global([data-sp-widget-box]) {
+		overflow-x: hidden;
+		overflow-y: scroll;
 	}
 </style>

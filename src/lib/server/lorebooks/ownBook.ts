@@ -51,6 +51,7 @@
 
 import { and, eq, gt, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm"
 import { randomUUID } from "node:crypto"
+import type { SettleResult, SettleTarget } from "$lib/server/sessions/settle"
 import { liveMessageWhere } from "$lib/server/messages/store"
 import * as schema from "$lib/server/db/schema"
 import { canWriteLorebook } from "$lib/server/utils/ownedBook"
@@ -438,7 +439,12 @@ export interface LoreWriteTarget {
 export async function loreWriteTargetFor(
 	db: Db,
 	sessionId: number,
-	opts: { anchorMessageId?: number | null; fork?: boolean } = {}
+	opts: {
+		anchorMessageId?: number | null
+		fork?: boolean
+		/** The person who hears the refusal when the first write cannot date the session's line. */
+		saidTo?: number | null
+	} = {}
 ): Promise<LoreWriteTarget> {
 	const [session] = await db
 		.select({ userId: schema.sessions.userId, lorebookId: schema.sessions.lorebookId })
@@ -467,7 +473,7 @@ export async function loreWriteTargetFor(
 		// 🚧 The session's first write to the attached book forks its line,
 		// unless the caller forks it itself, inside its own transaction and
 		// after its checks (`opts.fork: false`; `recordToTimeline`).
-		if (opts.fork !== false) await ensureSessionLine(db, sessionId)
+		if (opts.fork !== false) await ensureSessionLine(db, sessionId, opts.saidTo)
 		return { route, lorebookId: attachedId!, attachedId, mode, sourceMessageId: null }
 	}
 	const ownBook = await ownBookFor(db, sessionId)
@@ -2035,7 +2041,7 @@ export interface ApplyOverlayResult {
 	/** 🚧 Own-book days left in the notes because merging them would make a link say the same thing twice. */
 	heldDays: { notesEntryId: number; reason: string }[]
 	/** Where the settle line stands after it (`settleThrough`); null when nothing was applied or no applied item had an anchor. */
-	settled: { moved: boolean; settledMessageId: number | null; previousSettledMessageId: number | null } | null
+	settled: SettleResult | null
 }
 
 /**
@@ -2201,7 +2207,7 @@ export async function applyOverlayItems(
 		if (!chosen.length && !chosenParagraphs.length && !chosenChanges.length && !chosenLinkIds.size && !chosenTieIds.size) return
 		// 🚧 Something is applied, so a session still riding its parent's line forks its own now, and
 		// everything below is written and judged on it, never on the parent's.
-		await ensureSessionLine(t, input.sessionId)
+		await ensureSessionLine(t, input.sessionId, input.userId)
 		reading = (await sessionReadingOf(t, input.sessionId))!
 		branchId = reading.branchId ?? null
 		// ★pl4-1 (lead, interim until S4 replaces Apply/Clone with merge-in-place): applying ends the
@@ -2658,9 +2664,8 @@ export async function applyOverlayItems(
 			appliedChanges.push(held.id)
 		}
 
-		// Apply settles: through the newest applied anchor, never past the message before the oldest item still held.
+		// Apply settles: each lane through its newest applied anchor, never past the message before the oldest item still held.
 		if (!appliedAnchors.length) return
-		const newest = Math.max(...appliedAnchors)
 		const stillHeldAnchors: number[] = []
 		if (ownBook.overlayOf != null)
 			for (const row of await tx
@@ -2680,9 +2685,17 @@ export async function applyOverlayItems(
 		for (const { amendment, entry } of await heldNow())
 			if (amendment.sourceMessageId != null && !entryLockedAgainstRuns(entry))
 				stillHeldAnchors.push(amendment.sourceMessageId)
-		const through = stillHeldAnchors.length ? Math.min(newest, Math.min(...stillHeldAnchors) - 1) : newest
 		const { settleThrough } = await import("$lib/server/sessions/settle")
-		settled = await settleThrough(t, input.sessionId, through, { userId: input.userId })
+		settled = await settleThrough(
+			t,
+			input.sessionId,
+			{
+				sources: appliedAnchors,
+				// The held-back cap stays session-wide.
+				...(stillHeldAnchors.length ? { cap: Math.min(...stillHeldAnchors) - 1 } : {})
+			},
+			{ userId: input.userId }
+		)
 	})
 	return {
 		lorebookId: bookId,
@@ -3184,7 +3197,8 @@ export async function applyHeldAutomatically(
 				summaryStatus: S.summaryStatus,
 				openedAtMessageId: S.openedAtMessageId,
 				closedAtMessageId: S.closedAtMessageId,
-				selectedMessageIds: S.selectedMessageIds
+				selectedMessageIds: S.selectedMessageIds,
+				channel: S.channel
 			})
 			.from(S)
 			.where(eq(S.sessionId, input.sessionId))
@@ -3193,9 +3207,11 @@ export async function applyHeldAutomatically(
 		let through: number | null = null
 		// Where the scene that closed began: the story settles one scene behind it.
 		let closedStart: number | null = null
+		let closedChannel: string = "main"
 		if (input.automatic !== "close-out") {
 			const scene = scenes.find((s) => s.id === input.sceneId)
 			if (!scene) return null
+			closedChannel = scene.channel
 			closedStart = scene.openedAtMessageId ?? (selectedOf(scene).length ? Math.min(...selectedOf(scene)) : null)
 			// Closed: its close message; a scene captured by selection, the greatest message it holds.
 			if (scene.closedAtMessageId != null) through = scene.closedAtMessageId
@@ -3314,23 +3330,25 @@ export async function applyHeldAutomatically(
 		let settled: ApplyOverlayResult["settled"] = null
 		if (settleTo != null && settleTo > 0) {
 			const { settleThrough } = await import("$lib/server/sessions/settle")
-			const target = settleTo
+			// A closing scene settles its own lane only (a channel that is not a story lane is `main`'s). Close out
+			// settles every story lane through the same point (with `before`, the message before the oldest closing
+			// stretch), which reaches each further lane's closing stretch; `main`'s point is the session's newest
+			// message on any channel, because a line on no story channel rides `main`.
+			const target: SettleTarget =
+				input.automatic === "close-out" ? settleTo : { lanes: { [closedChannel]: settleTo } }
 			settled = await db.transaction(async (tx) =>
 				settleThrough(tx as unknown as Db, input.sessionId, target, { userId: session.userId })
 			)
 		}
 		if (done) {
-			if (settled?.moved && (!done.settled?.moved || settled.settledMessageId! > done.settled.settledMessageId!))
-				return {
-					...done,
-					settled: {
-						moved: true,
-						settledMessageId: settled.settledMessageId,
-						previousSettledMessageId: done.settled ? done.settled.previousSettledMessageId : settled.previousSettledMessageId
-					},
-					userId: session.userId
-				}
-			return { ...done, userId: session.userId }
+			return {
+				...done,
+				settled: (await import("$lib/server/sessions/settle")).mergeSettleResults(
+					done.settled,
+					settled?.moved ? settled : null
+				),
+				userId: session.userId
+			}
 		}
 		if (!settled?.moved) return null
 		return {

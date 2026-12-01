@@ -181,6 +181,15 @@ beforeAll(async () => {
 	ownerId = (await createTestUser(db, "dc-w3-owner")).id
 	guestId = (await createTestUser(db, "dc-w3-guest")).id
 
+	// A pub where a member may add guests: accounts and Messages on.
+	await db
+		.insert(schema.systemSettings)
+		.values({ id: 1, isAccountsEnabled: true, messagingEnabled: true })
+		.onConflictDoUpdate({
+			target: schema.systemSettings.id,
+			set: { isAccountsEnabled: true, messagingEnabled: true }
+		})
+
 	const [textConn] = await db
 		.insert(schema.connections)
 		.values({ name: "Text", type: "koboldcpp", baseUrl: "http://text" })

@@ -1,0 +1,38 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |int| src/lib/server/sockets/sessions.applyLists.int.test.ts (6 tests | 1 failed) 4959ms
+     × a second member's lists refresh after an automatic Apply 75ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |int| src/lib/server/sockets/sessions.applyLists.int.test.ts > Apply, Take back and the room > a second member's lists refresh after an automatic Apply
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/lib/server/sockets/sessions.applyLists.int.test.ts:445:32
+    443|   const items = room.to(w.member.id, "sessions:overlayItems")
+    444|   expect(items).toHaveLength(1)
+    445|   expect(items[0]!.data.items).toHaveLength(1)
+       |                                ^
+    446|   const batches = room.to(w.member.id, "sessions:appliedBatches")[0]!.…
+    447|   expect(batches.batches).toHaveLength(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 51 passed (52)
+   Start at  02:10:33
+   Duration  6.92s (transform 4.02s, setup 38ms, import 5.46s, tests 13.59s, environment 1ms)
+

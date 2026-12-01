@@ -6,9 +6,17 @@
  *  · **the genre's defaults** of every genre this instance knows → rows at
  *    genre scope, origin `genre` (declared, or ⏳ derived from old locks for
  *    a package genre that declares none — `genreDefaults.ts`). Rows an
- *    administrator added at genre scope (another origin) are left alone;
+ *    administrator added at genre scope (another origin) are left alone. A
+ *    genre made on this pub (`isPubGenre`) is skipped, from the first
+ *    projection of a boot on: its registrations are its `pub` rows, written
+ *    when it is made, and the projection writes none;
  *  · **core's shipped presets** → their changes (`CorePresetSeed.registrations`)
  *    at preset scope, origin `preset`, on the row while it is immutable;
+ *  · **a plugin's turn order options** → rows at the genre scope they name,
+ *    origin `package:<plugin id>`, never a default (an offer, not a choice).
+ *    A genre not installed keeps its rows as they are; a disabled or removed
+ *    plugin's rows go, then the sessions that chose them are put back on the
+ *    default (`plugins/turnOrderOptions.ts`);
  *  · **a package's shipped presets** → their changes, origin
  *    `package:<plugin id>`: `PresetDecl.registrations` when the package
  *    states them, else ⏳ derived from its `bindings` and `actions.include`
@@ -22,7 +30,13 @@
  * (not immutable) is never touched — its rows are theirs.
  */
 import { and, asc, eq } from "drizzle-orm"
-import { genres, presetChangesOf, type PresetRegistrationChanges, type RegistrationDecl } from "@serene-pub/sdk"
+import {
+	genreDefaultsOf,
+	genres,
+	getGenre,
+	type PresetRegistrationChanges,
+	type RegistrationDecl
+} from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
 import {
 	ensureCoreGenres,
@@ -30,11 +44,22 @@ import {
 	type LockedSpecRow
 } from "$lib/server/pipelines/registrations/genreDefaults"
 import {
+	allGroupRows,
+	presetGroupRowsOf,
+	replaceGroupRows,
+	rowOfGroupDecl,
+	type RoutineGroupInsert,
+	type RoutineGroupRow
+} from "$lib/server/pipelines/registrations/groupRows"
+import {
+	includeListChangesOf,
 	rowOfChange,
 	rowOfDecl,
 	rowsOfPresetChanges,
+	scopeColumns,
 	valuesOfConfigRows,
-	type RegistrationInsert
+	type RegistrationInsert,
+	type RegistrationScope
 } from "$lib/server/pipelines/registrations/rows"
 import { replaceRows } from "$lib/server/pipelines/registrations/write"
 import { invalidateRegistrations } from "$lib/server/pipelines/registrations/resolve"
@@ -46,13 +71,27 @@ export interface RegistrationProjectionReport {
 	defaultsMarked: string[]
 	/** `<seed key> <registration key>`: a package preset's configuration that resolved to no installed row. */
 	unresolvedConfigs: string[]
+	/** A plugin's turn order options written or dropped, and the sessions put back on the default. */
+	turnOrderOptions: { changed: boolean; cleared: number[] }
+	/** The routine groups: whether the pass wrote any, and the whole table as it stands after it (nothing reads it again at boot). */
+	routineGroups: { changed: boolean; rows: RoutineGroupRow[] }
 }
 
+/** Replaces the routine group rows of one scope against the one read the pass made. */
+type ReplaceGroups = (
+	scope: RegistrationScope,
+	rows: readonly RoutineGroupInsert[],
+	origins: readonly string[]
+) => Promise<void>
+
 /** The published, active specs and their old locks — ordered by spec id, the old tie-break. */
-export async function lockedSpecRows(db: Db): Promise<LockedSpecRow[]> {
+export async function lockedSpecRows(
+	db: Db
+): Promise<Array<LockedSpecRow & { sourcePluginId: number | null }>> {
 	const rows = await db
 		.select({
 			slug: schema.pipelineSpecs.slug,
+			sourcePluginId: schema.pipelineSpecs.sourcePluginId,
 			activeVersionId: schema.pipelineSpecs.activeVersionId,
 			versionId: schema.pipelineSpecVersions.id,
 			status: schema.pipelineSpecVersions.status,
@@ -69,6 +108,7 @@ export async function lockedSpecRows(db: Db): Promise<LockedSpecRow[]> {
 		.filter((r) => r.activeVersionId === r.versionId && r.status === "published")
 		.map((r) => ({
 			slug: r.slug,
+			sourcePluginId: r.sourcePluginId ?? null,
 			inputGenre: r.inputGenre ?? null,
 			inputEvent: r.inputEvent ?? null,
 			inputEvents: (r.inputEvents as string[] | null) ?? null,
@@ -79,12 +119,47 @@ export async function lockedSpecRows(db: Db): Promise<LockedSpecRow[]> {
 
 /** Project every declaration this instance knows into rows. Never throws for one bad declaration. */
 export async function projectRegistrations(db: Db): Promise<RegistrationProjectionReport> {
-	const report: RegistrationProjectionReport = { genres: [], presets: [], defaultsMarked: [], unresolvedConfigs: [] }
+	const report: RegistrationProjectionReport = {
+		genres: [],
+		presets: [],
+		defaultsMarked: [],
+		unresolvedConfigs: [],
+		turnOrderOptions: { changed: false, cleared: [] },
+		routineGroups: { changed: false, rows: [] }
+	}
 	// Whatever this boot or sync changed underneath (specs published, plugins
 	// switched), nothing resolved before it may answer after it.
 	invalidateRegistrations()
+	// The routine groups are read once; every scope's replace is handed its
+	// stored rows, so an unchanged pass issues no other statement against them.
+	const storedGroups = await allGroupRows(db)
+	const replacedScopes = new Map<string, RoutineGroupRow[]>()
+	const scopeKeyOf = (scope: RegistrationScope) => {
+		const c = scopeColumns(scope)
+		return `${c.scopeKind}\u0000${c.scopeRef}`
+	}
+	const replaceGroups: ReplaceGroups = async (scope, rows, origins) => {
+		const c = scopeColumns(scope)
+		const stored = storedGroups.filter((r) => r.scopeKind === c.scopeKind && r.scopeRef === c.scopeRef)
+		const out = await replaceGroupRows(db, scope, rows, origins, stored)
+		if (out.changed) {
+			report.routineGroups.changed = true
+			replacedScopes.set(scopeKeyOf(scope), out.rows)
+		}
+	}
 	await ensureCoreGenres()
 	const locked = await lockedSpecRows(db)
+	const { notCoreRow } = await import("$lib/server/plugins/frameHost")
+	const plugins = await db.select().from(schema.plugins).where(notCoreRow())
+	// The pub genres the locks name are known before the first genre is
+	// projected, from the two reads this pass makes anyway: the registry of
+	// pub genres is empty until `registerPubGenres` runs, after the boot's
+	// projections.
+	const { isPubGenre, knowPubGenres } = await import("$lib/server/pipelines/entities/pubGenres")
+	knowPubGenres(
+		locked,
+		plugins.map((p) => p.pluginId)
+	)
 
 	// ── the genre's defaults ──────────────────────────────────────────────
 	const ids = new Set<string>()
@@ -94,6 +169,7 @@ export async function projectRegistrations(db: Db): Promise<RegistrationProjecti
 	for (const s of locked) if (s.inputGenre && !s.inputGenre.includes("@")) ids.add(s.inputGenre)
 	const defaultsByGenre = new Map<string, readonly RegistrationDecl[]>()
 	for (const genreId of [...ids].sort()) {
+		if (isPubGenre(genreId)) continue
 		try {
 			const { registrations, derived } = await genreDefaultsFor(genreId, locked)
 			defaultsByGenre.set(genreId, registrations)
@@ -105,9 +181,34 @@ export async function projectRegistrations(db: Db): Promise<RegistrationProjecti
 				["genre"]
 			)
 			report.genres.push({ genreId, registrations: registrations.length, derived, changed })
+			const groups = genreDefaultsOf(getGenre(genreId))?.groups ?? []
+			await replaceGroups(scope, groups.map((g) => rowOfGroupDecl(g, scope, "genre")), ["genre"])
 		} catch (err) {
 			console.warn(`[registrations] could not project the defaults of '${genreId}':`, err)
 		}
+	}
+
+	// ── a package's turn order options ────────────────────────────────────
+	// A pub whose plugins declare no turn order options runs no statement for them:
+	// a package row on Turn order asked is written only from a manifest that
+	// declares an option; `cullPluginProjection` deletes a plugin's rows before
+	// `removePlugin`, and an update that drops options withdraws their rows
+	// (`withdrawDroppedTurnOrderOptions`), so no such row outlives its manifest.
+	let clearKeys: string[] = []
+	try {
+		const { installedGenreIds, pluginTurnOrderOptionsOf, projectPluginTurnOrderOptions } = await import(
+			"$lib/server/plugins/turnOrderOptions"
+		)
+		if (plugins.some((p) => pluginTurnOrderOptionsOf(p.manifest).length > 0)) {
+			const out = await projectPluginTurnOrderOptions(db, {
+				plugins: plugins as any[],
+				genres: await installedGenreIds(db, plugins)
+			})
+			report.turnOrderOptions.changed = out.changed
+			clearKeys = out.clearKeys
+		}
+	} catch (err) {
+		console.warn("[registrations] could not project the plugins' turn order options:", err)
 	}
 
 	// ── core's shipped presets ────────────────────────────────────────────
@@ -145,6 +246,7 @@ export async function projectRegistrations(db: Db): Promise<RegistrationProjecti
 			const rows = rowsOfPresetChanges(seed.registrations ?? {}, scope, "preset")
 			const changed = await replaceRows(db, scope, rows, ["preset"])
 			report.presets.push({ presetId: row.id, seedKey: seed.seedKey, rows: rows.length, changed })
+			await replaceGroups(scope, presetGroupRowsOf(seed.registrations ?? {}, scope, "preset"), ["preset"])
 		}
 		// One default per genre (R22): the seed's mark lands where the genre has none.
 		if (seed.isDefault && !row.isDefault) {
@@ -161,7 +263,23 @@ export async function projectRegistrations(db: Db): Promise<RegistrationProjecti
 	}
 
 	// ── a package's shipped presets ───────────────────────────────────────
-	await projectPluginPresets(db, defaultsByGenre, report)
+	await projectPluginPresets(db, plugins, defaultsByGenre, report, replaceGroups)
+
+	// ── last: sessions whose turn order option is withdrawn go back on the default ──
+	// After every row of this pass is in place, so an owner is told with the
+	// pass's whole result in view.
+	if (clearKeys.length) {
+		try {
+			const { clearPluginTurnOrderChoices } = await import("$lib/server/plugins/turnOrderOptions")
+			report.turnOrderOptions.cleared = await clearPluginTurnOrderChoices(db, clearKeys, undefined)
+		} catch (err) {
+			console.warn("[registrations] could not clear the withdrawn turn order choices:", err)
+		}
+	}
+	report.routineGroups.rows = [
+		...storedGroups.filter((r) => !replacedScopes.has(`${r.scopeKind}\u0000${r.scopeRef}`)),
+		...[...replacedScopes.values()].flat()
+	].sort((a, b) => a.id - b.id)
 	return report
 }
 
@@ -175,6 +293,7 @@ export async function projectRegistrations(db: Db): Promise<RegistrationProjecti
  */
 export async function projectLockedGenre(db: Db, genreId: string): Promise<void> {
 	if (!genreId || genreId.includes("@")) return
+	if ((await import("$lib/server/pipelines/entities/pubGenres")).isPubGenre(genreId)) return
 	await ensureCoreGenres()
 	const { registrations } = await genreDefaultsFor(genreId, await lockedSpecRows(db))
 	const scope = { kind: "genre" as const, genreId }
@@ -189,13 +308,13 @@ export async function projectLockedGenre(db: Db, genreId: string): Promise<void>
 /** A package preset's declared changes, or ⏳ its bindings and include list read as changes. */
 async function projectPluginPresets(
 	db: Db,
+	plugins: unknown[],
 	defaultsByGenre: ReadonlyMap<string, readonly RegistrationDecl[]>,
-	report: RegistrationProjectionReport
+	report: RegistrationProjectionReport,
+	replaceGroups: ReplaceGroups
 ): Promise<void> {
-	const { notCoreRow } = await import("$lib/server/plugins/frameHost")
 	const { presetSeedKey, pluginConfigSeedKey } = await import("$lib/server/pipelines/boot/registrySync")
 	const { resolveRenamedCoreId } = await import("$lib/server/plugins/renamedCoreIds")
-	const plugins = await db.select().from(schema.plugins).where(notCoreRow())
 	for (const p of plugins as any[]) {
 		if (!p.enabled) continue
 		const presets = (p.manifest as any)?.presets
@@ -234,11 +353,22 @@ async function projectPluginPresets(
 				})
 				const changed = await replaceRows(db, scope, rows, [origin])
 				report.presets.push({ presetId: row.id, seedKey, rows: rows.length, changed })
+				await replaceGroups(scope, packagePresetGroupRows(decl, scope, origin), [origin])
 			} catch (err) {
 				console.warn(`[registrations] could not project the preset '${seedKey}':`, err)
 			}
 		}
 	}
+}
+
+/** One package preset's routine group rows: those its `registrations` state; none when it states none. */
+function packagePresetGroupRows(
+	decl: Record<string, any>,
+	scope: { kind: "preset"; presetId: number },
+	origin: string
+): RoutineGroupInsert[] {
+	const stated = decl.registrations as PresetRegistrationChanges | undefined
+	return stated && typeof stated === "object" ? presetGroupRowsOf(stated, scope, origin) : []
 }
 
 /**
@@ -271,7 +401,7 @@ export async function packagePresetRows(
 	const include = Array.isArray(o.decl.actions?.include)
 		? (o.decl.actions.include as unknown[]).map((k) => o.resolveId(String(k))).filter((k) => k.includes("#"))
 		: null
-	const changes = presetChangesOf(
+	const changes = includeListChangesOf(
 		{ bindings: bindings as never, ...(include ? { actions: { include } as never } : {}) },
 		o.genreDefaults
 	)

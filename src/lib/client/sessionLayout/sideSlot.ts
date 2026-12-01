@@ -25,7 +25,7 @@
  */
 
 import type { ZoneId } from "./sessionZones.svelte"
-import { STAGE_MEASURE_PX } from "./tuckedSides"
+import { MODE_HYSTERESIS_PX, STAGE_MEASURE_PX } from "./tuckedSides"
 
 export type SideSlot = "inline" | "stowed" | "solo"
 
@@ -63,6 +63,31 @@ export function sideWidthPx(bodyPx: number): number {
 	if (bodyPx >= 1900) return 300
 	if (bodyPx >= 1440) return 264
 	return 248
+}
+
+const SIDE_STEPS: readonly { from: number; px: number }[] = [
+	{ from: 2400, px: 344 },
+	{ from: 1900, px: 300 },
+	{ from: 1440, px: 264 },
+	{ from: 0, px: 248 }
+]
+
+/**
+ * `sideWidthPx` that keeps the width it had until the body has moved
+ * `MODE_HYSTERESIS_PX` past the step's edge the other way, so a 1px wobble at
+ * a step (1440 is 16px under a 1920 window with a 400px dock) cannot flip it.
+ * `prevPx` is the width last answered (null = none): pure, the caller keeps it.
+ */
+export function sideWidthKeptPx(bodyPx: number, prevPx: number | null): number {
+	const fresh = sideWidthPx(bodyPx)
+	const i = SIDE_STEPS.findIndex((s) => s.px === prevPx)
+	if (i < 0 || !(bodyPx > 0)) return fresh
+	const lower = SIDE_STEPS[i].from
+	const upper = i > 0 ? SIDE_STEPS[i - 1].from : Infinity
+	return bodyPx >= lower - MODE_HYSTERESIS_PX &&
+		bodyPx < upper + MODE_HYSTERESIS_PX
+		? SIDE_STEPS[i].px
+		: fresh
 }
 
 export interface SideFlowInput {
@@ -228,6 +253,12 @@ export interface EmptyColumnsInput {
 	gapPx: number
 	/** The stage's measure; defaults to `STAGE_MEASURE_PX`, as the zone switch does. */
 	stagePx?: number
+	/**
+	 * Whether the columns were granted last time: a grant is kept, and a
+	 * refusal held, until the spare room has moved `MODE_HYSTERESIS_PX` past
+	 * the cost the other way. Omitted = no memory.
+	 */
+	wasGranted?: boolean
 }
 
 /**
@@ -248,5 +279,11 @@ export function emptyColumnsPx(o: EmptyColumnsInput): InlineSideWidths {
 	const spare =
 		o.bodyPx - hardL - hardR - hardGaps - (o.stagePx ?? STAGE_MEASURE_PX)
 	const cost = (left > 0 ? left + o.gapPx : 0) + (right > 0 ? right + o.gapPx : 0)
-	return spare >= cost ? { left, right } : { left: 0, right: 0 }
+	const margin =
+		o.wasGranted === undefined
+			? 0
+			: o.wasGranted
+				? -MODE_HYSTERESIS_PX
+				: MODE_HYSTERESIS_PX
+	return spare >= cost + margin ? { left, right } : { left: 0, right: 0 }
 }

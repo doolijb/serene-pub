@@ -224,3 +224,68 @@ describe("Edit Session — genre fields apply at once (lane 7)", () => {
 		expect(field<HTMLTextAreaElement>("sf-authorsNote-text").value).toBe("The storm has passed.")
 	})
 })
+
+describe("Edit Session — the Scenario field follows the genre's declaration", () => {
+	async function openWith(opts: { scenario?: boolean; stored?: string; genresFirst?: boolean }) {
+		app = mount(EditSessionForm, {
+			target: document.body,
+			props: { editSessionId: 7, showEditSessionForm: true },
+			context: new Map([["userCtx", { user: { id: 1, isAdmin: false } }]])
+		})
+		flushSync()
+		if (opts.genresFirst !== false) {
+			deliver("sessions:genres", {
+				genres: [
+					{
+						genreId: GENRE,
+						shape: {
+							characters: { min: 0 },
+							personas: { min: 0 },
+							lorebook: "optional",
+							scenario: opts.scenario
+						}
+					}
+				]
+			})
+		}
+		deliver("sessions:get#7", {
+			session: {
+				id: 7,
+				userId: 1,
+				name: "The lighthouse",
+				scenario: opts.stored ?? "",
+				genreId: GENRE,
+				genreFields: {},
+				sessionCharacters: [],
+				sessionPersonas: [],
+				sessionGuests: [],
+				tags: []
+			}
+		})
+		await tick()
+		flushSync()
+	}
+	const box = () => document.getElementById("scenario") as HTMLTextAreaElement | null
+
+	test("a genre that declares none has no Scenario field", async () => {
+		await openWith({ scenario: false })
+		expect(box()).toBeNull()
+	})
+
+	test("a genre that declares one shows it", async () => {
+		await openWith({ scenario: true })
+		expect(box()).not.toBeNull()
+	})
+
+	test("stored text keeps the field, and clearing it does not remove it", async () => {
+		await openWith({ scenario: false, stored: "At the gate." })
+		expect(box()?.value).toBe("At the gate.")
+		type(box()!, "")
+		expect(box()).not.toBeNull()
+	})
+
+	test("before the genres arrive, a session with no text shows no field", async () => {
+		await openWith({ genresFirst: false })
+		expect(box()).toBeNull()
+	})
+})

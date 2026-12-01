@@ -157,15 +157,30 @@ export function formatDateValue(
  * within a float's precision.
  */
 export function dateFromValue(value: number): StoryDate {
-	const year = Math.floor(value / 10000)
-	const rest = value - year * 10000
+	let year = Math.floor(value / 10000)
+	let rest = value - year * 10000
+	// A float's noise can leave the remainder a hair outside [0, 10000): that
+	// is the neighbouring year's edge, not a month beyond any a year holds.
+	if (rest >= 10000) {
+		year += 1
+		rest -= 10000
+	} else if (rest < 0) rest = 0
 	// The month is the last slot at or below `rest`; the estimate is exact
-	// under 99 and at most a step off past it.
+	// under 99 and at most a step off past it. Just below a year's end the
+	// estimate is a huge month (`1 / (100 − rest / 100)`), so the correction is
+	// a step or two, never a walk.
+	const units = rest / 100
 	let month =
-		rest < 9900 ? Math.floor(rest / 100) : Math.floor(98 + 1 / (100 - rest / 100))
-	while (month > 0 && slot(month) * 100 > rest) month--
-	while (slot(month + 1) * 100 <= rest) month++
-	const day = unslot((rest - slot(month) * 100) / width(month))
+		rest < 9900
+			? Math.floor(units)
+			: units < 100
+				? Math.floor(98 + 1 / (100 - units))
+				: 98
+	for (let i = 0; i < 2 && month > 0 && slot(month) * 100 > rest; i++) month--
+	for (let i = 0; i < 2 && slot(month + 1) * 100 <= rest; i++) month++
+	const span = width(month)
+	// A month so squeezed that it owns no representable width has no days to tell apart.
+	const day = span > 0 ? unslot((rest - slot(month) * 100) / span) : 0
 	return { year, month: month || null, day: day || null }
 }
 

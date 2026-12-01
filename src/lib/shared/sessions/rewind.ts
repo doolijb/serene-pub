@@ -12,6 +12,7 @@
  * import, never retyped.
  */
 import { REWIND_STRIP_REASONS } from "@serene-pub/core-catalog/conversation"
+import { formatChannel, parseChannel } from "@serene-pub/sdk"
 
 /** The sentences a press is refused with. */
 export const REWIND_REFUSALS = Object.freeze({
@@ -57,6 +58,8 @@ export interface RewindState {
 	regenerate?: string | null
 	/** 🚧 What Back would take; absent when Back is refused or the count is stale. */
 	backTakes?: RewindBackTakes
+	/** 🚧 Back's state on each further story channel (CP4), by channel; absent unless the genre declares more than one story channel. */
+	channels?: Record<string, RewindChannelState>
 	/** 🚧 How far one press of Back goes in this session's genre (`history.back`): the words say *message* or *turn* by it. Sent whether or not Back may be pressed; absent reads as `turn`. */
 	step?: RewindStep
 }
@@ -64,14 +67,14 @@ export interface RewindState {
 /** One press of Back takes the newest message, or the whole turn. */
 export type RewindStep = "message" | "turn"
 
-/** A session's `rewind` off its payload, or null for a host that sends none. */
-export function rewindStateOf(session: unknown): RewindState | null {
-	const r = (session as { rewind?: unknown } | null | undefined)?.rewind
-	if (!r || typeof r !== "object") return null
-	const { ahead, back, forward, regenerate, backTakes, step } = r as Record<
-		string,
-		unknown
-	>
+/** 🚧 Back's state on one further story channel (CP4); sent only when the genre declares more than one story channel. */
+export interface RewindChannelState {
+	back: string | null
+	backTakes?: RewindBackTakes
+}
+
+/** What Back would take, off a payload; null when it does not read as one. */
+function backTakesRead(backTakes: unknown): RewindBackTakes | null {
 	const t = backTakes as
 		| Partial<Record<keyof RewindBackTakes, unknown>>
 		| null
@@ -91,8 +94,7 @@ export function rewindStateOf(session: unknown): RewindState | null {
 					filed: m.filed
 				}
 			: null
-	const takes: RewindBackTakes | null =
-		t &&
+	return t &&
 		typeof t === "object" &&
 		typeof t.count === "number" &&
 		Number.isInteger(t.count) &&
@@ -113,12 +115,29 @@ export function rewindStateOf(session: unknown): RewindState | null {
 					...(message ? { newestMessage: message } : {})
 				}
 			: null
+}
+
+/** A session's `rewind` off its payload, or null for a host that sends none. */
+export function rewindStateOf(session: unknown): RewindState | null {
+	const r = (session as { rewind?: unknown } | null | undefined)?.rewind
+	if (!r || typeof r !== "object") return null
+	const { ahead, back, forward, regenerate, backTakes, step, channels } = r as Record<string, unknown>
+	const takes = backTakesRead(backTakes)
+	const further: Record<string, RewindChannelState> = {}
+	if (channels && typeof channels === "object")
+		for (const [lane, one] of Object.entries(channels as Record<string, unknown>)) {
+			if (!one || typeof one !== "object") continue
+			const { back: laneBack, backTakes: laneTakes } = one as Record<string, unknown>
+			const read = backTakesRead(laneTakes)
+			further[lane] = { back: typeof laneBack === "string" ? laneBack : null, ...(read ? { backTakes: read } : {}) }
+		}
 	return {
 		ahead: typeof ahead === "number" && ahead > 0 ? Math.trunc(ahead) : 0,
 		back: typeof back === "string" ? back : null,
 		forward: typeof forward === "string" ? forward : null,
 		regenerate: typeof regenerate === "string" ? regenerate : null,
 		...(takes ? { backTakes: takes } : {}),
+		...(Object.keys(further).length ? { channels: further } : {}),
 		...(step === "message" || step === "turn" ? { step } : {})
 	}
 }
@@ -137,37 +156,56 @@ const STORY_LANES = new Set(["main", "main:1"])
  */
 export function rewindStateWith(
 	session: unknown,
-	messages: ReadonlyArray<{ id?: number; role?: string | null; channel?: string | null; metadata?: unknown }>
+	messages: ReadonlyArray<{ id?: number; role?: string | null; channel?: string | null; metadata?: unknown }>,
+	channel?: string
 ): RewindState | null {
 	const state = rewindStateOf(session)
 	if (!state) return null
 	const settledLine = (session as { settledLine?: unknown } | null | undefined)?.settledLine
 	const line = typeof settledLine === "number" ? settledLine : null
-	// One backward walk, no allocation: the newest story line and the newest person's line.
-	let newestStory: (typeof messages)[number] | undefined
-	let newestPerson: (typeof messages)[number] | undefined
-	for (let i = messages.length - 1; i >= 0; i--) {
-		const m = messages[i]
-		if (!STORY_LANES.has(m.channel ?? "main")) continue
-		if (!newestStory) newestStory = m
-		if (m.role === "user") {
-			newestPerson = m
-			break
+	type Row = (typeof messages)[number]
+	// One backward walk, no allocation: the newest line and the newest person's line among a lane's rows.
+	const newestOf = (inLane: (m: Row) => boolean): { story?: Row; person?: Row } => {
+		let story: Row | undefined
+		for (let i = messages.length - 1; i >= 0; i--) {
+			const m = messages[i]
+			if (!inLane(m)) continue
+			if (!story) story = m
+			if (m.role === "user") return { story, person: m }
 		}
+		return { story }
 	}
+	const onMain = (m: Row) => STORY_LANES.has(m.channel ?? "main")
+	// Regenerate is always `main`'s.
+	const { story: newestStory, person: newestPerson } = newestOf(onMain)
+	// Back is the composer's lane's, when the genre declared it a further story channel.
+	const asked = channel ? formatChannel(parseChannel(channel)) : "main"
+	const further = asked !== "main" ? state.channels?.[asked] : undefined
+	const onLane = further ? (m: Row) => (m.channel ?? "main") === asked : onMain
+	const { story: backStory, person: backPerson } = further
+		? newestOf(onLane)
+		: { story: newestStory, person: newestPerson }
 	// A served `settled` lifts only when the newest person's line is past the settle line.
 	const pastLine = line !== null && typeof newestPerson?.id === "number" && newestPerson.id > line
+	// A further story channel settles on its own point.
+	const by = (session as { settledLineBy?: unknown } | null | undefined)?.settledLineBy
+	let backLine = line
+	if (further && by && typeof by === "object" && Object.prototype.hasOwnProperty.call(by, asked)) {
+		const own = (by as Record<string, unknown>)[asked]
+		backLine = typeof own === "number" ? own : null
+	}
+	const backPastLine = backLine !== null && typeof backPerson?.id === "number" && backPerson.id > backLine
 
-	let back = state.back
-	if (newestPerson) {
-		const copied = typeof (newestPerson.metadata as { copyOf?: unknown } | null)?.copyOf === "number"
+	let back = further ? further.back : state.back
+	if (backPerson) {
+		const copied = typeof (backPerson.metadata as { copyOf?: unknown } | null)?.copyOf === "number"
 		if (copied) back = REWIND_REFUSALS.fork
-		else if (back === REWIND_REFUSALS.nothing || (back === REWIND_REFUSALS.settled && pastLine)) back = null
+		else if (back === REWIND_REFUSALS.nothing || (back === REWIND_REFUSALS.settled && backPastLine)) back = null
 	}
 	// One message per press has no floor: any newest story line can be taken,
 	// a character's first reply before anybody has written included.
-	if (state.step === "message" && back === REWIND_REFUSALS.nothing && newestStory) {
-		const copied = typeof (newestStory.metadata as { copyOf?: unknown } | null)?.copyOf === "number"
+	if (state.step === "message" && back === REWIND_REFUSALS.nothing && backStory) {
+		const copied = typeof (backStory.metadata as { copyOf?: unknown } | null)?.copyOf === "number"
 		back = copied ? REWIND_REFUSALS.fork : null
 	}
 
@@ -178,13 +216,13 @@ export function rewindStateWith(
 	else if (regenerate === REWIND_REFUSALS.settled && newestPerson && pastLine) regenerate = null
 
 	// The served count describes the turn at load time: a newer story row makes it stale.
-	const takes = state.backTakes
+	const takes = further ? further.backTakes : state.backTakes
 	let fresh = takes !== undefined && back === null
 	if (fresh) {
 		// Any story line past the count's through-id (the array need not ascend): stops at the first.
 		for (let i = messages.length - 1; i >= 0; i--) {
 			const m = messages[i]
-			if (STORY_LANES.has(m.channel ?? "main") && typeof m.id === "number" && m.id > takes!.throughId) {
+			if (onLane(m) && typeof m.id === "number" && m.id > takes!.throughId) {
 				fresh = false
 				break
 			}

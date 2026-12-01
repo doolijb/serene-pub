@@ -42,7 +42,8 @@ const MAP_FILES = [
 function* walk(dir: string): Generator<string> {
 	if (!existsSync(dir)) return
 	for (const e of readdirSync(dir, { withFileTypes: true })) {
-		if (e.name === "node_modules" || e.name === "dist") continue
+		// A test's recorded fixture declares nothing: it only repeats what a spec says.
+		if (e.name === "node_modules" || e.name === "dist" || e.name === "fixtures") continue
 		const p = join(dir, e.name)
 		if (e.isDirectory()) yield* walk(p)
 		else if (!/\.test\./.test(e.name)) yield p

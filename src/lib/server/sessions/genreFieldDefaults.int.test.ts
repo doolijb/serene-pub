@@ -60,7 +60,11 @@ describe("genre field defaults (B16x)", () => {
 		const session = await lairSession({})
 		// `sanctumSteers` (R13, 2026-09-28): on by default; the rooms layer
 		// on, the GM asked before rolling, dice shown (rewrite, 2026-10-21).
+		// Every core genre declares the Auto-advance switch (on by default);
+		// the Lair pins its extent to the next turn (TC1, 2026-11-18).
 		const expected = {
+			autoAdvance: true,
+			autoAdvanceRuns: "next",
 			tone: "grounded",
 			roundWorth: 5,
 			roomsLayer: true,
@@ -90,6 +94,8 @@ describe("genre field defaults (B16x)", () => {
 			ownerSheetLatitude: "all-any"
 		})
 		expect(await genreFieldsFor(db, session.id)).toEqual({
+			autoAdvance: true,
+			autoAdvanceRuns: "next",
 			tone: "grim",
 			roundWorth: 5,
 			roomsLayer: true,
@@ -122,6 +128,8 @@ describe("genre field defaults (B16x)", () => {
 			trustNarrator: true
 		})
 		const expected = {
+			autoAdvance: true,
+			autoAdvanceRuns: "next",
 			tone: "grounded",
 			roundWorth: 5,
 			roomsLayer: true,

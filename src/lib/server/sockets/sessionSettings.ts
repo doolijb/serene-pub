@@ -13,7 +13,7 @@
  */
 import { db } from "$lib/server/db"
 import type { Handler } from "$lib/shared/events"
-import { sessionEvents } from "@serene-pub/sdk"
+import { sessionEvents, type EventCause } from "@serene-pub/sdk"
 
 type FormResponse = Sockets.Sessions.SettingsForm.Response
 type UpdateResponse = Sockets.Sessions.UpdateSetting.Response
@@ -36,10 +36,40 @@ export const sessionsSettingsFormHandler: Handler<Sockets.Sessions.SettingsForm.
 	}
 }
 
-/** Change one setting through the cascade; answered with the form after. */
+/** The writes in flight per session, so the next write on that session queues behind them. */
+const writeChains = new Map<number, Promise<unknown>>()
+
+/**
+ * Run `fn` after every write already queued on this session, in arrival
+ * order: a row that shows only while another setting holds is judged against
+ * the form after that setting's write. A failure in an earlier link does not
+ * fail this one; the chain only orders.
+ */
+export function inSessionWriteOrder<T>(sessionId: number, fn: () => Promise<T>): Promise<T> {
+	const prior = writeChains.get(sessionId) ?? Promise.resolve()
+	const next = prior.catch(() => {}).then(fn)
+	writeChains.set(sessionId, next)
+	void next
+		.catch(() => {})
+		.finally(() => {
+			if (writeChains.get(sessionId) === next) writeChains.delete(sessionId)
+		})
+	return next
+}
+
+/** Change one setting through the cascade; answered with the form after. Writes to one session run one after another. */
 export const sessionsUpdateSettingHandler: Handler<Sockets.Sessions.UpdateSetting.Params, UpdateResponse> = {
 	event: "sessions:updateSetting",
-	handler: async (socket, params, emitToUser) => {
+	handler: (socket, params, emitToUser) =>
+		inSessionWriteOrder(Number(params?.sessionId), () => updateOneSetting(socket, params, emitToUser))
+}
+
+async function updateOneSetting(
+	socket: Parameters<Handler<Sockets.Sessions.UpdateSetting.Params, UpdateResponse>["handler"]>[0],
+	params: Sockets.Sessions.UpdateSetting.Params,
+	emitToUser: Parameters<Handler<Sockets.Sessions.UpdateSetting.Params, UpdateResponse>["handler"]>[2]
+): Promise<UpdateResponse> {
+	{
 		const userId = socket.user!.id
 		const viewer = { userId, isAdmin: !!socket.user!.isAdmin }
 		const sessionId = Number(params?.sessionId)
@@ -52,8 +82,8 @@ export const sessionsUpdateSettingHandler: Handler<Sockets.Sessions.UpdateSettin
 			emitToUser("sessions:updateSetting", res)
 			return res
 		}
-		const { settingsForm, updateSetting, SettingRefusal } = await import("$lib/server/sessions/settingsForm")
-		let changes: "genreFields" | "registrations" | "rigour"
+		const { updateSetting, SettingRefusal } = await import("$lib/server/sessions/settingsForm")
+		let changes: "genreFields" | "registrations" | "rigour" | "turnOrderOption" | "idleRun"
 		try {
 			;({ changes } = await updateSetting(db, sessionId, viewer, params?.address, params?.value ?? null))
 		} catch (error) {
@@ -66,35 +96,76 @@ export const sessionsUpdateSettingHandler: Handler<Sockets.Sessions.UpdateSettin
 			const { noteInteraction } = await import("$lib/server/pipelines/routines/interaction")
 			await noteInteraction(db, sessionId, "setting")
 		}
-		// An owner's setting change: `session-updated`, under the person's
-		// `settings` cause. Best-effort — the write has landed.
-		try {
-			const { emitSessionEvent } = await import("$lib/server/pipelines/runtime/sessionEvents")
-			await emitSessionEvent(db, {
-				sessionId,
-				userId,
-				event: sessionEvents.sessionUpdated,
-				payload: {
-					sessionId,
-					changed: [changes],
-					cause: { kind: "settings", userId }
-				},
-				io: socket.io
-			})
-		} catch (err) {
-			console.warn("[settingsForm] session-updated emit failed:", err)
-		}
-		const form = await settingsForm(db, sessionId, viewer)
-		emitToUser("sessions:settingsForm", form)
-		if (changes === "genreFields" || changes === "rigour")
-			try {
-				const { pushSessionToParticipants } = await import("$lib/server/sockets/sessions")
-				await pushSessionToParticipants(socket.io, sessionId, userId)
-			} catch (err) {
-				console.warn("[settingsForm] participants not told:", err)
-			}
+		const form = await tellSettingChanged({
+			db,
+			io: socket.io,
+			sessionId,
+			userId,
+			changes,
+			cause: { kind: "settings", userId },
+			viewer,
+			pushForm: (f) => emitToUser("sessions:settingsForm", f)
+		})
 		return reply({ ...base, form })
 	}
+}
+
+/**
+ * Tell everyone what a settled setting change moved, in this order: the
+ * `session-updated` event under `cause`, the settings form for `viewer` (handed
+ * to `pushForm`), the owner's turn frame restated when the change can move why
+ * nothing starts by itself, the participants told when the session itself
+ * changed. Each step is best-effort: the write has landed. A person's change
+ * and the system's (a withdrawn plugin option) go the same road.
+ */
+export async function tellSettingChanged(o: {
+	db: Db
+	io: unknown
+	sessionId: number
+	/** The event's user: the asker; for a system change, the session's owner. */
+	userId: number
+	changes: "genreFields" | "registrations" | "rigour" | "turnOrderOption" | "idleRun"
+	cause: EventCause
+	viewer: { userId: number; isAdmin: boolean }
+	pushForm: (form: FormResponse) => void
+}): Promise<FormResponse> {
+	const { db, io, sessionId, userId, changes, cause, viewer } = o
+	// `session-updated`, under the given cause. Best-effort — the write has landed.
+	try {
+		const { emitSessionEvent } = await import("$lib/server/pipelines/runtime/sessionEvents")
+		await emitSessionEvent(db, {
+			sessionId,
+			userId,
+			event: sessionEvents.sessionUpdated,
+			payload: {
+				sessionId,
+				changed: [changes],
+				cause
+			},
+			io: io as never
+		})
+	} catch (err) {
+		console.warn("[settingsForm] session-updated emit failed:", err)
+	}
+	const { settingsForm } = await import("$lib/server/sessions/settingsForm")
+	const form = await settingsForm(db, sessionId, viewer)
+	o.pushForm(form)
+	// A change that can move why nothing starts by itself: the owner's turn frame states it again.
+	if (changes === "genreFields" || changes === "registrations" || changes === "turnOrderOption")
+		try {
+			const { sendOwnerTurnStandstill } = await import("$lib/server/sessions/turnOrderPush")
+			await sendOwnerTurnStandstill(io as never, sessionId)
+		} catch (err) {
+			console.warn("[settingsForm] the standstill was not restated:", err)
+		}
+	if (changes === "genreFields" || changes === "rigour")
+		try {
+			const { pushSessionToParticipants } = await import("$lib/server/sockets/sessions")
+			await pushSessionToParticipants(io as never, sessionId, userId)
+		} catch (err) {
+			console.warn("[settingsForm] participants not told:", err)
+		}
+	return form
 }
 
 export function registerSessionSettingsHandlers(

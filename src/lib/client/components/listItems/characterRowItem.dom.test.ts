@@ -151,6 +151,55 @@ describe("CharacterRowItem", () => {
 		expect(noCard.textContent).toContain("Zee")
 	})
 
+	test("the Card chip says what it marks, in both layouts; a tag chip has no such title", () => {
+		const title =
+			"Has a character card. One without a card exists only in its lorebook."
+		const list = render({ row: makeRow() })
+		expect(
+			list.querySelector('[data-badge="surface"]')?.getAttribute("title")
+		).toBe(title)
+		const cards = render({
+			row: makeRow(),
+			layout: "cards",
+			onclick: () => {}
+		})
+		expect(
+			cards.querySelector('[data-badge="surface"]')?.getAttribute("title")
+		).toBe(title)
+		const tagged = render({
+			row: { ...memberRow(), tags: [{ name: "noir", colorPreset: null }] }
+		})
+		const chip = tagged.querySelector('[data-badge="surface"]')
+		expect(chip?.textContent?.trim()).toBe("noir")
+		expect(chip?.getAttribute("title")).toBeNull()
+	})
+
+	test("in card layout the reach line wraps whole, never truncated", () => {
+		const long =
+			"The Very Long Winter Harbour Expedition Notes Of Many Names"
+		const host = render({
+			row: makeRow({
+				reach: {
+					lorebookCount: 1,
+					lorebook: {
+						id: 4,
+						name: long,
+						sessionId: null,
+						sessionName: null
+					}
+				}
+			}),
+			layout: "cards",
+			onclick: () => {}
+		})
+		const reach = [...host.querySelectorAll("span")].find(
+			(el) => el.textContent === `In ${long}`
+		)!
+		expect(reach).toBeTruthy()
+		expect(reach.classList.contains("truncate")).toBe(false)
+		expect(reach.classList.contains("break-words")).toBe(true)
+	})
+
 	test("both layouts render", () => {
 		const list = render({ row: makeRow(), layout: "list" })
 		expect(list.querySelector("#character-name-card-7")).not.toBeNull()
@@ -176,5 +225,28 @@ describe("CharacterRowItem", () => {
 			onCopy: () => {}
 		})
 		expect(await openMenu(withCopy)).toContain("Copy to my characters")
+	})
+
+	test("a provided card's row offers no Edit, persona toggle or Delete, though their callbacks are given", async () => {
+		const noop = () => {}
+		const host = render({
+			row: makeRow({
+				cardIsMine: false,
+				readOnly: { reason: "Comes with the pub." }
+			}),
+			onclick: noop,
+			onEdit: noop,
+			onDelete: noop,
+			onTogglePersona: noop,
+			onCopy: noop,
+			onExport: noop
+		})
+		const labels = String(await openMenu(host))
+		expect(labels).toContain("View")
+		expect(labels).toContain("Copy to my characters")
+		expect(labels).toContain("Export")
+		expect(labels).not.toContain("Edit")
+		expect(labels).not.toContain("Delete")
+		expect(labels).not.toContain("Use as persona")
 	})
 })

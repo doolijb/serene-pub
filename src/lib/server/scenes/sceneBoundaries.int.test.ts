@@ -207,7 +207,7 @@ describe("the walk — what it reads", () => {
 		// One round on, the day-3 line is 2 rounds old.
 		await say(w.session.id, "Later.")
 		expect((await found(w.session.id)).boundaries).toEqual([
-			{ at: m2.id, trigger: "dayCrossed", reason: "the day changed" }
+			{ at: m2.id, trigger: "dayCrossed", reason: "the day changed", channel: "main" }
 		])
 	}, 60_000)
 

@@ -115,7 +115,11 @@ async function settle() {
 	flushSync()
 }
 
-async function mountMember(castId: number | null, readOnly = false) {
+async function mountMember(
+	castId: number | null,
+	readOnly = false,
+	providedLine: string | null = null
+) {
 	loreRoute.set({
 		lorebookId: BOOK,
 		scope: "cast",
@@ -132,7 +136,8 @@ async function mountMember(castId: number | null, readOnly = false) {
 				cast: MEMBERS as any,
 				rawRows: {},
 				scenes: [],
-				bookAccess: readOnly ? ("shared" as const) : ("owner" as const)
+				bookAccess: readOnly ? ("shared" as const) : ("owner" as const),
+				providedLine
 			})),
 			lorebookId: BOOK,
 			mode: "desk",
@@ -207,6 +212,22 @@ describe("the cast member lock", () => {
 		await mountMember(VERITY, true)
 		expect(lockButton() === null).toBe(true)
 		expect(lockNote() === null).toBe(true)
+	})
+
+	test("a provided book's member page says what the book comes with once; any other book says nothing", async () => {
+		await mountMember(VERITY, true, "Comes with Acme Cards")
+		const said = () =>
+			(document.body.textContent ?? "").split("Comes with Acme Cards")
+				.length - 1
+		expect(said()).toBe(1)
+		unmount(app!)
+		app = null
+		document.body.innerHTML = ""
+		await mountMember(VERITY, true, null)
+		expect(said()).toBe(0)
+		expect(
+			document.querySelector("[data-cast-provided-line]") === null
+		).toBe(true)
 	})
 
 	test("a locked member's list row has the mark, an unlocked one has none", async () => {

@@ -178,8 +178,100 @@ describe("variable layout form", () => {
 		expect(document.body.textContent).toContain("9 pipelines, 3 templates.")
 	})
 
+	const feedOwner = async (ownerSlug: string | null, suggested: string | null = null) => {
+		feed("systemSettings:getOwnerSlug", { ownerSlug, suggested })
+		await settle()
+	}
+	const ownerInput = () =>
+		[...document.querySelectorAll("input")].find(
+			(i) => i.closest("label, div")?.textContent?.includes("Owner slug") && i.type === "text" && i.placeholder === "acme.lab"
+		) ?? null
+	const saveButton = () =>
+		[...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Save")!
+
+	test("add, pub set: a line in place of the owner field, the preview uses it, and Save sends no owner", async () => {
+		await render({})
+		expect(document.querySelector("[data-owner-slug-line]")).toBeNull()
+		await feedOwner("acme.lab")
+		expect(ownerInput()).toBeNull()
+		const line = document.querySelector("[data-owner-slug-line]")!
+		expect(line.textContent).toContain("acme.lab")
+		expect(line.querySelector("a")!.getAttribute("href")).toBe("/admin/general")
+		await type(document.querySelector('input[type="text"]')!, "My List")
+		expect(document.querySelector('[data-testid="layout-reference"]')!.textContent).toBe("acme.lab/my-list@1")
+		await type(document.querySelector("textarea")!, "{{characters}}")
+		emitted.length = 0
+		saveButton().click()
+		await settle()
+		const create = emitted.find(([e]) => e === "pipelines:libraryCreateTemplate")
+		expect(create?.[1].reference).toEqual({ slug: "my-list" })
+	})
+
+	test("add, pub unset: the owner field is prefilled from the suggestion, or empty with none", async () => {
+		await render({})
+		await feedOwner(null, "acme")
+		expect(ownerInput()!.value).toBe("acme")
+		expect(document.querySelector("[data-owner-slug-line]")).toBeNull()
+		unmount(app!)
+		app = null
+		document.body.innerHTML = ""
+		listeners.clear()
+		await render({})
+		await feedOwner(null, null)
+		expect(ownerInput()!.value).toBe("")
+	})
+
+	test("an edit of a row with no reference asks like an add; a row with one never shows the setting", async () => {
+		await render({ id: 7 })
+		await feedOwner("acme.lab")
+		expect(document.querySelector("[data-owner-slug-line]")).toBeNull()
+		expect(ownerInput()).toBeNull()
+	})
+
+	const OWNER_SENTENCES = [
+		"An owner slug is needed — every id you make lives under it.",
+		"'core' is Serene Pub's own name — choose an owner slug of your own.",
+		"The owner slug takes lowercase letters and digits, joined by single dots or hyphens.",
+		"'authored' is reserved for authored components — choose another owner slug.",
+		"'acme' is an installed plugin's name — a variable layout made here needs an owner slug no plugin uses.",
+		"This pub's owner slug is 'acme.lab': everything made here is named under it. Reopen this form to use it."
+	]
+	async function saveToRefusal(owner: string | null, error: string) {
+		await render({})
+		await feedOwner(owner, owner === null ? "acme" : null)
+		await type(document.querySelector('input[type="text"]')!, "My List")
+		await type(document.querySelector("textarea")!, "{{characters}}")
+		saveButton().click()
+		await settle()
+		feed("pipelines:libraryCreateTemplate:error", { error })
+		await settle()
+	}
+	test("an owner-slug refusal lands on the owner field while it is shown", async () => {
+		for (const sentence of OWNER_SENTENCES) {
+			await saveToRefusal(null, sentence)
+			expect(ownerInput()!.getAttribute("aria-invalid"), sentence).toBe("true")
+			unmount(app!)
+			app = null
+			document.body.innerHTML = ""
+			listeners.clear()
+		}
+	})
+	test("with the line shown an owner-slug refusal goes to the form's errors, and a name refusal never marks the owner", async () => {
+		await saveToRefusal("acme.lab", OWNER_SENTENCES[5]!)
+		expect(document.body.textContent).toContain("This pub's owner slug is 'acme.lab'")
+		expect(ownerInput()).toBeNull()
+		unmount(app!)
+		app = null
+		document.body.innerHTML = ""
+		listeners.clear()
+		await saveToRefusal(null, "A variable layout named that already exists.")
+		expect(ownerInput()!.getAttribute("aria-invalid")).not.toBe("true")
+		expect(document.body.textContent).toContain("already exists")
+	})
+
 	test("add: Save sends the reference and useEverywhere off", async () => {
 		await render({})
+		await feedOwner(null, "ada")
 		const name = document.querySelector(
 			'input[type="text"]'
 		) as HTMLInputElement

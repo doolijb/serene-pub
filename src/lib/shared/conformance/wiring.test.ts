@@ -456,6 +456,15 @@ const unfilledInPorts = (): string[] => {
  */
 const UNFILLED_IN_PORTS: Deliberate[] = [
 	{
+		subject: "core:query/earlier-scenes@1.channel",
+		reason:
+			"🚧 CP8 (2026-11-20): the story channel whose earlier scenes the query " +
+			"reads; unwired, `main`. No core genre declares a story channel " +
+			"(`lore: 'story'`), so no core spec has another lane to name; a genre " +
+			"that declares one wires it from `$.input.channel`. Closes when a core " +
+			"genre declares a story channel."
+	},
+	{
 		subject: "core:outlet/set-session-annex@1.base",
 		reason:
 			"🚧 M2a a8 (2026-10-31): the annex version a write was based on " +
@@ -1091,6 +1100,8 @@ const RUN_OPTIONS: Record<string, true | string> = {
 	applyScripts: true,
 	onNode: true,
 	preview: true,
+	// The routine runner hands it to each member after the first of a routine group run side by side (RG3).
+	writeAfter: true,
 	// The second one this file caught. The app HAD a real counter
 	// (`TokenCounterManager`) and the executor was falling back to
 	// `roughTokens`, so a person who chose GPT-4o on their connection got a

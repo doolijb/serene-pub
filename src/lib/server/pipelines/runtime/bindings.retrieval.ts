@@ -65,9 +65,11 @@ import {
 	STATUS,
 	bandIntentFrom,
 	castEntityRefs,
-	speakerInCastQuery
+	speakerInCastQuery,
+	speakerMemoryQuery
 } from "./bindings.shared"
 import { historyLeftOutReceipt } from "./host.read.lorebookEntries"
+import { speakerMemoryReceiptsOf } from "$lib/server/sessions/speakerMemory"
 import {
 	inCastHistoryOf,
 	inCastHistoryReceipt
@@ -316,7 +318,8 @@ const LANE_READS = {
 		"maxEntries",
 		"priority",
 		"knownToSpeaker",
-		"speakerInCast"
+		"speakerInCast",
+		"speakerMemory"
 	]
 } as const satisfies TypedReads<
 	[typeof C.worldLore, typeof C.characterLore, typeof C.historyEntries]
@@ -454,7 +457,8 @@ const TRIGGER_READS = {
 			(f) => [f.share, f.maxEntries, f.priority] as const
 		),
 		"knownToSpeaker",
-		"speakerInCast"
+		"speakerInCast",
+		"speakerMemory"
 	]
 } as const satisfies TypedReads<typeof C.lorebookTriggers>
 
@@ -462,6 +466,11 @@ const TRIGGER_READS = {
 function logHistoryLeftOut(ctx: CoreQueryCtx, entries: unknown): void {
 	const line = historyLeftOutReceipt(entries)
 	if (line) ctx.log("info", line)
+}
+
+/** 🚧 ★ What the lore read did for the speaker's Memory, one line each; none when no Memory applied. */
+function logSpeakerMemory(ctx: CoreQueryCtx, entries: unknown): void {
+	for (const line of speakerMemoryReceiptsOf(entries)) ctx.log("info", line)
 }
 
 async function loreFor(
@@ -498,6 +507,7 @@ async function loreFor(
 		ctx.read("lorebook_entries", {
 			knownToSpeaker,
 			...speakerInCastQuery(input?.params),
+			...speakerMemoryQuery(input?.params),
 			sessionId: input?.scope?.sessionId,
 			currentCharacterId: input?.scope?.currentCharacterId ?? null,
 			...(input?.scope?.currentCastMemberId != null
@@ -522,6 +532,7 @@ async function loreFor(
 		const drop = knowledgeDropOf(entries)
 		if (drop) ctx.log("info", knowledgeDropReceipt(drop))
 	}
+	logSpeakerMemory(ctx, entries)
 	// Never from the world or character lane alone: they would not have held it.
 	if (source === "history") {
 		logHistoryLeftOut(ctx, entries)
@@ -536,8 +547,7 @@ async function loreFor(
 					: inCastHistoryReceipt(
 							judged.name,
 							judged.shown,
-							judged.leftOut,
-							judged.cut
+							judged.leftOut
 						)
 			)
 	}
@@ -763,6 +773,7 @@ export function retrievalBindings(): Bindings {
 				const entries = await ctx.read("lorebook_entries", {
 					knownToSpeaker,
 					...speakerInCastQuery(input?.params),
+					...speakerMemoryQuery(input?.params),
 					sessionId: input?.scope?.sessionId,
 					currentCharacterId:
 						input?.scope?.currentCharacterId ?? null,
@@ -804,6 +815,7 @@ export function retrievalBindings(): Bindings {
 					const drop = knowledgeDropOf(entries)
 					if (drop) ctx.log("info", knowledgeDropReceipt(drop))
 				}
+				logSpeakerMemory(ctx, entries)
 				// Nothing is counted when `entryTypes` leaves history out of the read.
 				logHistoryLeftOut(ctx, entries)
 				// `main` and `entries` carry the same value, on
@@ -820,7 +832,8 @@ export function retrievalBindings(): Bindings {
 						"limit",
 						"withLinks",
 						"knownToSpeaker",
-						"speakerInCast"
+						"speakerInCast",
+						"speakerMemory"
 					]
 			}
 		),
@@ -882,6 +895,7 @@ export function retrievalBindings(): Bindings {
 					ctx.read("lorebook_entries", {
 						knownToSpeaker,
 						...speakerInCastQuery(input?.params),
+						...speakerMemoryQuery(input?.params),
 						sessionId: input?.scope?.sessionId,
 						currentCharacterId:
 							input?.scope?.currentCharacterId ?? null,
@@ -910,6 +924,7 @@ export function retrievalBindings(): Bindings {
 					const drop = knowledgeDropOf(entries)
 					if (drop) ctx.log("info", knowledgeDropReceipt(drop))
 				}
+				logSpeakerMemory(ctx, entries)
 				logHistoryLeftOut(ctx, entries)
 
 				const result = keywordQuery({
@@ -1156,6 +1171,7 @@ export function retrievalBindings(): Bindings {
 					ctx.read("lorebook_entries", {
 						knownToSpeaker,
 						...speakerInCastQuery(input?.params),
+						...speakerMemoryQuery(input?.params),
 						sessionId: input?.scope?.sessionId,
 						currentCharacterId:
 							input?.scope?.currentCharacterId ?? null,
@@ -1189,6 +1205,7 @@ export function retrievalBindings(): Bindings {
 					const drop = knowledgeDropOf(entries)
 					if (drop) ctx.log("info", knowledgeDropReceipt(drop))
 				}
+				logSpeakerMemory(ctx, entries)
 
 				// The lore read is the *visible* set, so intersecting against it is
 				// what keeps the two mechanisms answering to one visibility rule. It is
@@ -1463,7 +1480,7 @@ export function retrievalBindings(): Bindings {
 			},
 			{
 				ports: ["scope", "vectors", "speaker"],
-				params: ["maxEntries", "topK", "similarityFalloff", "knownToSpeaker", "speakerInCast"]
+				params: ["maxEntries", "topK", "similarityFalloff", "knownToSpeaker", "speakerInCast", "speakerMemory"]
 			}
 		),
 
@@ -1566,6 +1583,7 @@ export function retrievalBindings(): Bindings {
 					ctx.read("lorebook_entries", {
 						knownToSpeaker,
 						...speakerInCastQuery(input?.params),
+						...speakerMemoryQuery(input?.params),
 						sessionId: input?.scope?.sessionId,
 						currentCharacterId:
 							input?.scope?.currentCharacterId ?? null,
@@ -1587,6 +1605,7 @@ export function retrievalBindings(): Bindings {
 					const drop = knowledgeDropOf(entries)
 					if (drop) ctx.log("info", knowledgeDropReceipt(drop))
 				}
+				logSpeakerMemory(ctx, entries)
 
 				/**
 				 * ⚠ Only entries retrieval may use (finding #148). The host's
@@ -1824,7 +1843,8 @@ export function retrievalBindings(): Bindings {
 					"scanDepth",
 					"entityWeight",
 					"knownToSpeaker",
-					"speakerInCast"
+					"speakerInCast",
+					"speakerMemory"
 				]
 			}
 		),
@@ -2074,6 +2094,7 @@ export function retrievalBindings(): Bindings {
 					const read = (await ctx.read("lorebook_entries", {
 						...(knownToSpeaker ? { knownToSpeaker } : {}),
 						...speakerInCastQuery(params),
+						...speakerMemoryQuery(params),
 						sessionId: input?.scope?.sessionId,
 						currentCharacterId:
 							input?.scope?.currentCharacterId ?? null,
@@ -2086,6 +2107,7 @@ export function retrievalBindings(): Bindings {
 						const drop = knowledgeDropOf(read)
 						if (drop) ctx.log("info", knowledgeDropReceipt(drop))
 					}
+					logSpeakerMemory(ctx, read)
 					visibleToSpeaker = new Set((read ?? []).map((e) => Number(e?.id)))
 				}
 				const byId = new Map<number, any>()
@@ -2180,7 +2202,7 @@ export function retrievalBindings(): Bindings {
 			},
 			{
 				ports: ["scope", "candidates", "mentions", "vectors", "speaker"],
-				params: ["maxLinks", "knownToSpeaker", "speakerInCast"]
+				params: ["maxLinks", "knownToSpeaker", "speakerInCast", "speakerMemory"]
 			}
 		),
 

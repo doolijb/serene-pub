@@ -105,21 +105,18 @@ describe("SessionLorebookReading › an own clock's first value", () => {
 		presents: { main: null, branches: [] },
 		start
 	})
+	const settle = async () => {
+		flushSync()
+		await tick()
+		await new Promise((r) => setTimeout(r, 0))
+		flushSync()
+	}
+	/** Open the picker: the own clock's fieldset is inside the dialog. */
 	async function chooseOwn() {
-		const inputs = [...document.body.querySelectorAll<HTMLInputElement>("input[role='combobox']")]
-		const input = inputs.find((i) => i.value.includes("Follow"))!
-		input.focus()
-		input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }))
-		await tick()
-		await new Promise((r) => setTimeout(r, 20))
-		flushSync()
-		const option = [...document.body.querySelectorAll<HTMLElement>("[role='option']")].find((o) =>
-			o.textContent?.includes("own clock")
-		)!
-		option.click()
-		await tick()
-		await new Promise((r) => setTimeout(r, 20))
-		flushSync()
+		;[...document.body.querySelectorAll("button")]
+			.find((b) => b.textContent?.trim() === "Pick a line and date")!
+			.click()
+		await settle()
 	}
 	const inputs = () => [...document.body.querySelectorAll<HTMLInputElement>('[data-testid="session-story-clock"] input')]
 
@@ -139,8 +136,67 @@ describe("SessionLorebookReading › an own clock's first value", () => {
 		listeners.get("lorebooks:storyTime#7")!(reply({ branchId: null, date: null, cause: "asks" }))
 		flushSync()
 		await chooseOwn()
-		// The five clock fields (year, month, day, hour, minute), not Step by and its unit.
-		expect(inputs().slice(0, 5).map((i) => i.value)).toEqual(["", "", "", "", ""])
-		expect(document.body.querySelector("#session-story-clock-hint")?.textContent?.trim()).toBe("The clock needs a year.")
+		// Year and Month are drawn, empty (Day, Hour and Minute wait for a month); Step by and its unit follow.
+		expect(inputs().slice(0, 2).map((i) => i.value)).toEqual(["", ""])
+		expect(has('[data-testid="session-story-clock"] [role=alert]')).toBe(false)
+		expect(document.body.querySelector("#session-story-clock-hint")?.textContent?.trim()).toBe("")
+	})
+
+	const alertText = () =>
+		document.body.querySelector('[data-testid="session-story-clock"] [role=alert]')?.textContent?.trim() ?? ""
+	const THAW = {
+		months: [
+			{ name: "Thaw", days: 30 },
+			{ name: "Bloom", days: 31 },
+			{ name: "Ember", days: 28 }
+		],
+		weekdays: ["Moonday", "Ashday", "Restday"],
+		firstWeekday: 0,
+		yearLabel: "Year",
+		leap: null,
+		eras: [{ name: "AR", start: 1 }]
+	}
+
+	test("clearing the year in own mode keeps the mode, the field and the clock, and says a date needs a year", async () => {
+		const held = $state<{ clock: any }>({ clock: { year: 5, month: 2, day: 3, hour: null, minute: null } })
+		await render({
+			get clock() {
+				return held.clock
+			},
+			set clock(v: any) {
+				held.clock = v
+			}
+		})
+		await chooseOwn()
+		const year = () => document.body.querySelector<HTMLInputElement>('[data-testid="session-story-clock"] input[id$="-year"]')!
+		year().value = ""
+		year().dispatchEvent(new Event("input", { bubbles: true }))
+		await tick()
+		flushSync()
+		expect(has('[data-testid="session-story-clock"]')).toBe(true)
+		// The form itself never flips to Follow: its own followed sentence stays out.
+		expect(has('[data-testid="session-lorebook-reading"] > [data-testid="session-story-clock-followed"]')).toBe(false)
+		expect(held.clock === null).toBe(false)
+		expect(held.clock.year).toBe(5)
+		expect(alertText()).toBe("A date needs a year.")
+		expect(document.body.querySelector("#session-story-clock-hint")?.textContent?.trim()).toBe("")
+	})
+
+	test("an out-of-range month shows the calendar's sentence and the hint stays quiet", async () => {
+		await render({ clock: { year: 1, month: 4, day: null, hour: null, minute: null } })
+		listeners.get("lorebooks:storyTime#7")!({
+			lorebookId: 7,
+			calendar: THAW,
+			clocks: { main: null, branches: [] },
+			presents: { main: null, branches: [] },
+			start: null
+		})
+		flushSync()
+		await tick()
+		flushSync()
+		await chooseOwn()
+		expect(alertText().length > 0).toBe(true)
+		expect(alertText()).not.toBe("A date needs a year.")
+		expect(document.body.querySelector("#session-story-clock-hint")?.textContent?.trim()).toBe("")
 	})
 })

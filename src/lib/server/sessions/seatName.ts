@@ -14,7 +14,7 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 
 export { isCardlessPlayerSeat } from "$lib/shared/sessions/playerSeat"
-import { ownCardlessPlayerSeats } from "$lib/shared/sessions/playerSeat"
+import { ownCardlessPlayerSeats, isOwnPlayerSeat } from "$lib/shared/sessions/playerSeat"
 import { inPlay } from "$lib/shared/sessions/inPlay"
 import { memberAsRead } from "$lib/server/cast/memberAsRead"
 import { memberFormOn } from "$lib/server/state/memberForm"
@@ -302,6 +302,70 @@ export async function cardlessPlayerSeatOf(
 		.orderBy(schema.sessionPersonas.position, schema.sessionPersonas.id)
 	// The page's send gate reads the same rule (`ownCardlessPlayerSeats`).
 	return ownCardlessPlayerSeats(rows, userId)[0]?.id ?? null
+}
+
+/** 🚧 The sentences a refused write-as-seat is answered with (provisional copy). */
+export const WRITE_AS_REFUSALS = {
+	notASeat: "Choose one of your own seats to write as.",
+	notHere: "That seat is not in this session.",
+	benched: "That seat is on the bench — bring it back to write as it.",
+	notYours: "That seat is someone else's — write as one of your own.",
+	nameless: "That character can't be written as yet."
+} as const
+
+/**
+ * 🚧 Whether `userId` may write a line as the player seat `seatRef`
+ * (`player-seat:<session_personas.id>`) in this session. Owner ruling
+ * 2026-11-18: "Make the choice by seat, so every character a person holds can
+ * be chosen" — and who may speak is not loosened: a carded seat is judged by
+ * `maySpeakAsCard`, a card-less seat by `isOwnPlayerSeat` (their own, named,
+ * in play). The send door and the host both ask this, so the rule is stated
+ * once.
+ */
+export async function maySpeakAsSeat(
+	db: Db,
+	q: { sessionId: number; seatRef: string; userId: number }
+): Promise<
+	{ ok: true; seatId: number; cardId: number | null } | { ok: false; refusal: string }
+> {
+	const seats = await import("$lib/server/sessions/seats")
+	if (seats.parseSeatRef(q.seatRef)?.form !== "player-seat")
+		return { ok: false, refusal: WRITE_AS_REFUSALS.notASeat }
+	const found = await seats.seatOf(db, q.sessionId, q.seatRef, { kind: "player" })
+	if (!found || found.departed) return { ok: false, refusal: WRITE_AS_REFUSALS.notHere }
+	const [row] = await db
+		.select({
+			id: schema.sessionPersonas.id,
+			personaId: schema.sessionPersonas.personaId,
+			userId: schema.sessionPersonas.userId,
+			seatName: schema.sessionPersonas.seatName,
+			removedAt: schema.sessionPersonas.removedAt,
+			isActive: schema.sessionPersonas.isActive
+		})
+		.from(schema.sessionPersonas)
+		.where(
+			and(
+				eq(schema.sessionPersonas.id, found.seatId),
+				eq(schema.sessionPersonas.sessionId, q.sessionId)
+			)
+		)
+	if (!row) return { ok: false, refusal: WRITE_AS_REFUSALS.notHere }
+	if (!inPlay(row)) return { ok: false, refusal: WRITE_AS_REFUSALS.benched }
+	if (row.personaId != null) {
+		const own = await seats.maySpeakAsCard(db, {
+			sessionId: q.sessionId,
+			cardId: row.personaId,
+			userId: q.userId
+		})
+		if (!own) return { ok: false, refusal: WRITE_AS_REFUSALS.notYours }
+	} else if (!isOwnPlayerSeat(row, q.userId)) {
+		const theirs = row.userId === q.userId && !row.seatName?.trim()
+		return {
+			ok: false,
+			refusal: theirs ? WRITE_AS_REFUSALS.nameless : WRITE_AS_REFUSALS.notYours
+		}
+	}
+	return { ok: true, seatId: row.id, cardId: row.personaId }
 }
 
 /** 🚧 The reference a card-less player seat's line is stamped with (`metadata.speaker`). */

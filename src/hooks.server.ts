@@ -26,6 +26,12 @@ import {
 	maybeCheckForUpdates
 } from "$lib/server/updates/updateCheck"
 import type { Handle, RequestEvent } from "@sveltejs/kit"
+import type { EngineConvertingState } from "$lib/server/db/engineConversion/state"
+import {
+	isStartupInProgress,
+	startupProgress,
+	whenStartupEnds
+} from "$lib/server/startup/progress"
 import { isRequestHttps } from "$lib/server/net/publicUrl"
 import { mergeCspExtras } from "$lib/server/security/csp"
 // import { userAuthentication, routeGuard } from "$server/middleware"
@@ -118,6 +124,212 @@ if (!dev && !building && !process.env.VITEST) {
 	}
 }
 
+type StartupModule = typeof import("$lib/server/startup")
+
+function withSecurityHeaders(response: Response): Response {
+	for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+		response.headers.set(name, value)
+	}
+	return response
+}
+
+/** A SvelteKit data request: what an open tab's client-side navigation makes. It waits through start-up (it reveals nothing), local or remote. */
+function isDataRequest(event: RequestEvent): boolean {
+	return event.url.pathname.endsWith("/__data.json")
+}
+
+/**
+ * A page request is a GET or HEAD for a document: not an API route, not a
+ * socket, not a SvelteKit data request. Only a page request gets a page while
+ * start-up runs or after it stopped; every other request gets the bare 503.
+ */
+function isPageRequest(event: RequestEvent): boolean {
+	const method = event.request.method
+	const pathname = event.url.pathname
+	return (
+		(method === "GET" || method === "HEAD") &&
+		!pathname.startsWith("/api/") &&
+		!pathname.startsWith("/socket.io/") &&
+		!pathname.endsWith("/__data.json")
+	)
+}
+
+// The one start-up import for this process, with whether it has settled and
+// why it was refused. Started by the first request that finds no start in
+// progress and no finished start, never awaited by a request that has
+// something else to answer with: `db/index.ts` waits for the data-folder lock
+// (and, in dev and under Vitest, for `dbReady`) at module scope, so awaiting
+// the import is waiting for start-up itself.
+let startupImport: Promise<StartupModule> | null = null
+let startupImportSettled = false
+const loggedStops = new Set<unknown>()
+
+function ensureStartupImport(): Promise<StartupModule> {
+	if (!startupImport) {
+		noteStartupRequested()
+		const started = import("$lib/server/startup")
+		// A rejection is held here, so Node never sees it unhandled; requests
+		// that await `startupImport` get the same rejection.
+		started.then(
+			() => {
+				startupImportSettled = true
+			},
+			() => {
+				startupImportSettled = true
+			}
+		)
+		startupImport = started
+	}
+	return startupImport
+}
+
+/** Local peers on a page request get the start-up status page; every other request, and every remote peer, the bare 503 with `Retry-After`. */
+async function startupGateResponse(event: RequestEvent): Promise<Response> {
+	const { isRecoveryRequestAllowed } = await import(
+		"$lib/server/db/recoveryAccess"
+	)
+	if (isRecoveryRequestAllowed(event) && isPageRequest(event)) {
+		const { activeEngineConversion } = await import(
+			"$lib/server/db/engineConversion/state"
+		)
+		const { renderStartupStatusPage } = await import(
+			"$lib/server/startup/statusPage"
+		)
+		return withSecurityHeaders(
+			renderStartupStatusPage({
+				progress: startupProgress(),
+				engine: activeEngineConversion(),
+				now: new Date()
+			})
+		)
+	}
+	const { renderUnavailablePage } = await import(
+		"$lib/server/db/unopenablePage"
+	)
+	const response = renderUnavailablePage()
+	response.headers.set("Retry-After", "5")
+	return withSecurityHeaders(response)
+}
+
+/** A start-up that stopped (the import or `appReady` rejected): a local peer on a page request gets the stopped page, everyone else the bare 503, with no `Retry-After` because nothing retries by itself. The error is logged once, so the start-up log says why. */
+async function startupStoppedResponse(
+	event: RequestEvent,
+	error: unknown
+): Promise<Response> {
+	if (!loggedStops.has(error)) {
+		loggedStops.add(error)
+		console.error("[startup] Start-up stopped:", error)
+	}
+	const { isRecoveryRequestAllowed } = await import(
+		"$lib/server/db/recoveryAccess"
+	)
+	if (isRecoveryRequestAllowed(event) && isPageRequest(event)) {
+		const { renderStartupStoppedPage, startupLogPlace } = await import(
+			"$lib/server/startup/statusPage"
+		)
+		return withSecurityHeaders(
+			renderStartupStoppedPage({
+				progress: startupProgress(),
+				logPlace: startupLogPlace()
+			})
+		)
+	}
+	const { renderUnavailablePage } = await import(
+		"$lib/server/db/unopenablePage"
+	)
+	return withSecurityHeaders(renderUnavailablePage())
+}
+
+/** ⏳ Where requests wait through start-up (`requestsWaitDuringStartup`): a request that arrives while a conversion runs gets the status page if the peer is local, the bare 503 otherwise, on every path, `/recovery` included. Nothing else answers early. */
+async function engineGateResponse(
+	event: RequestEvent,
+	state: EngineConvertingState
+): Promise<Response> {
+	const { isRecoveryRequestAllowed } = await import(
+		"$lib/server/db/recoveryAccess"
+	)
+	const { renderUnavailablePage } = await import(
+		"$lib/server/db/unopenablePage"
+	)
+	let response: Response
+	if (isRecoveryRequestAllowed(event)) {
+		const { renderStartupStatusPage } = await import(
+			"$lib/server/startup/statusPage"
+		)
+		response = renderStartupStatusPage({
+			progress: startupProgress(),
+			engine: state,
+			now: new Date()
+		})
+	} else {
+		response = renderUnavailablePage()
+	}
+	return withSecurityHeaders(response)
+}
+
+/**
+ * Where a request stands against start-up: either it is answered now
+ * (`response`) or start-up is over and `startup` is the module to go on with.
+ */
+type StartupGate = { response: Response } | { startup: StartupModule }
+
+/** ⏳ Android: requests wait on `appReady`; only a running conversion is answered early. A rejection of `appReady` throws. */
+async function androidStartupGate(event: RequestEvent): Promise<StartupGate> {
+	const { activeEngineConversion } = await import(
+		"$lib/server/db/engineConversion/state"
+	)
+	const convertingBefore = activeEngineConversion()
+	if (convertingBefore)
+		return { response: await engineGateResponse(event, convertingBefore) }
+	noteStartupRequested()
+	const startup = await import("$lib/server/startup")
+	const convertingAfter = activeEngineConversion()
+	if (convertingAfter)
+		return { response: await engineGateResponse(event, convertingAfter) }
+	await startup.appReady
+	return { startup }
+}
+
+async function startupGate(event: RequestEvent): Promise<StartupGate> {
+	const { requestsWaitDuringStartup } = await import(
+		"$lib/server/startup/statusPage"
+	)
+	if (requestsWaitDuringStartup()) return await androidStartupGate(event)
+
+	for (;;) {
+		if (isStartupInProgress()) {
+			// A data request waits for the end of the CURRENT attempt, then
+			// asks again: a Try again may have begun another.
+			if (!isDataRequest(event))
+				return { response: await startupGateResponse(event) }
+			await whenStartupEnds()
+			continue
+		}
+		if (startupProgress() === null && !startupImportSettled) {
+			ensureStartupImport()
+			if (!isDataRequest(event))
+				return { response: await startupGateResponse(event) }
+		}
+		let startup: StartupModule
+		try {
+			startup = await ensureStartupImport()
+		} catch (error) {
+			return { response: await startupStoppedResponse(event, error) }
+		}
+		if (isStartupInProgress()) {
+			if (!isDataRequest(event))
+				return { response: await startupGateResponse(event) }
+			continue
+		}
+		try {
+			await startup.appReady
+		} catch (error) {
+			return { response: await startupStoppedResponse(event, error) }
+		}
+		return { startup }
+	}
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
 	// The form origin check, before anything else: in place of the
 	// framework's (off in `svelte.config.js`), which refused the recovery
@@ -153,16 +365,19 @@ export const handle: Handle = async ({ event, resolve }) => {
 		return new Response(null, { status: 204 }) // Return empty response with 204 No Content
 	}
 
-	// Startup no longer blocks this module's import (see db/index.ts for why it
-	// can't), so every request states the dependency explicitly instead of
-	// inheriting it. Imported dynamically, not statically, to keep the server
-	// modules out of the SSR entry's graph — a static import here would also
-	// load them before bootstrapEnv's console patching has run, losing the
-	// formatting on their own startup logs. Resolved after the first request,
-	// so this costs a microtask thereafter.
-	noteStartupRequested()
-	const { appReady, getDatabaseState } = await import("$lib/server/startup")
-	await appReady
+	// The start-up gate. A request does not wait for start-up: while the
+	// progress record says a start is in progress, a local peer's page request
+	// gets the start-up status page and every other request the bare 503 with
+	// `Retry-After`. The record, not `appReady`, says so, so a restarted start
+	// (Try again) is answered from its own record. The start-up module is
+	// imported dynamically, not statically, to keep the server modules out of
+	// the SSR entry's graph and so bootstrapEnv's console patching has run
+	// before they log; the first request starts that import without awaiting
+	// it. A start that stopped gets the stopped page. On Android requests wait
+	// on `appReady` (`requestsWaitDuringStartup`).
+	const gate = await startupGate(event)
+	if ("response" in gate) return gate.response
+	const { getDatabaseState, retryEngineConversion } = gate.startup
 
 	// The database exists and would not open — a force-quit or an OOM kill can
 	// leave the PGlite directory in that state. There is nothing this request
@@ -188,6 +403,42 @@ export const handle: Handle = async ({ event, resolve }) => {
 		let response: Response
 		if (!isRecoveryRequestAllowed(event)) {
 			response = renderUnavailablePage()
+		} else if ("engine" in databaseState) {
+			// A database made by another engine, or a conversion that stopped
+			// (db/engineConversion): its page on every path, `/recovery`
+			// included. Recovery's restart reopens the folder, which is what
+			// this state refuses.
+			const { ENGINE_TRY_AGAIN_PATH, renderEngineBootPage } =
+				await import("$lib/server/db/engineConversion/page")
+			if (databaseState.engine.kind === "converting") {
+				// One page for a conversion: the start-up status page.
+				const { renderStartupStatusPage } = await import(
+					"$lib/server/startup/statusPage"
+				)
+				response = renderStartupStatusPage({
+					progress: startupProgress(),
+					engine: databaseState.engine,
+					now: new Date()
+				})
+			} else if (
+				databaseState.engine.kind === "failed" &&
+				event.request.method === "POST" &&
+				event.url.pathname === ENGINE_TRY_AGAIN_PATH
+			) {
+				// "Try again" (a local peer's button): the attempt starts in this
+				// process, and the redirect lands on the progress page.
+				const { started } = await retryEngineConversion()
+				if (!started)
+					console.warn(
+						"[db] Try again did not start a conversion (one is already running or there is nothing to retry)."
+					)
+				response = new Response(null, {
+					status: 303,
+					headers: { location: "/" }
+				})
+			} else {
+				response = renderEngineBootPage(databaseState.engine)
+			}
 		} else if (
 			event.url.pathname === "/recovery" ||
 			event.url.pathname.startsWith("/recovery/")

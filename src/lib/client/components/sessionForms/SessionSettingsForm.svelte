@@ -27,7 +27,19 @@
 	import { useTypedSocket } from "$lib/client/sockets/loadSockets.client"
 	import SessionSettingField from "./SessionSettingField.svelte"
 	import SessionRoutineRow from "./SessionRoutineRow.svelte"
-	import { humanizeFieldName, isPromptRow, splitAdvanced } from "./sessionSettingsForm"
+	import SessionRoutineGroupRow from "./SessionRoutineGroupRow.svelte"
+	import {
+		drawnFields,
+		groupedFields,
+		humanizeFieldName,
+		isLatestWrite,
+		isPromptRow,
+		keepRunningFieldsOf,
+		modeFieldOf,
+		routineItemsOf,
+		splitAdvanced,
+		withPending
+	} from "./sessionSettingsForm"
 	import PromptWordingDialog from "$lib/client/components/pipelines/PromptWordingDialog.svelte"
 	import SpeechSettingsBlock from "./SpeechSettingsBlock.svelte"
 	import { splitSpeechFields } from "./speechSettingsBlock"
@@ -36,6 +48,7 @@
 	type Form = Sockets.Sessions.SettingsForm.Response
 	type Group = Sockets.Sessions.SettingsForm.Group
 	type Field = Sockets.Sessions.SettingsForm.Field
+	type Routine = Sockets.Sessions.SettingsForm.Routine
 
 	interface Props {
 		sessionId: number
@@ -78,7 +91,24 @@
 	// The Read aloud settings are drawn once, as their own block (seam S7).
 	const split = $derived(splitSpeechFields(form?.groups ?? []))
 	const groups = $derived(split.rest)
-	const speechFields = $derived(split.speech)
+	// A Read aloud field follows the same `showIf` rule as any genre field: the values as drawn decide.
+	const speechFields = $derived.by(() => {
+		const all = (form?.groups ?? []).filter((g) => g.kind === "genre").flatMap((g) => g.fields)
+		const shown = new Set(drawnFields(all, pending, genreFieldDecls).map((f) => f.id))
+		return Object.fromEntries(
+			Object.entries(split.speech)
+				.filter(([, f]) => shown.has(f.id))
+				.map(([k, f]) => [k, withPending(f, pending)])
+		) as typeof split.speech
+	})
+	/** The envoys' voice fields as drawn: a value just chosen stands in for the stored one until its write settles. */
+	const speechEnvoys = $derived(
+		(form?.speechEnvoys ?? []).map((e) => ({
+			...e,
+			voice: withPending(e.voice, pending),
+			narrationVoice: withPending(e.narrationVoice, pending)
+		}))
+	)
 	const hasSpeech = $derived(Object.keys(speechFields).length > 0)
 	const userCtx: UserCtx = getContext("userCtx")
 	const statusOf = (key: string) => statuses.find((s) => s.registrationKey === key)
@@ -104,24 +134,36 @@
 		})
 	}
 
+	/** Per field id: the value just chosen, drawn until the latest write for the field settles. */
+	const pending = new SvelteMap<string, unknown>()
+	/** Per field id: the request id of the latest write; only its reply settles the field. */
+	const latest = new Map<string, string>()
+
 	async function write(field: Field, value: unknown | null) {
 		const requestId = `setting:${++asked}:${Math.random().toString(36).slice(2, 8)}`
+		latest.set(field.id, requestId)
 		refusals.delete(field.id)
+		pending.set(field.id, value)
 		busyIds.set(field.id, true)
 		try {
 			const reply = await ask({ sessionId, address: field.address, value, requestId })
+			if (!isLatestWrite(latest, field.id, requestId)) return
 			if (reply.error) refusals.set(field.id, reply.error)
 			else {
 				if (reply.form) form = reply.form
 				onchanged?.(field)
 				// A routine's mode or caps move what the routines say they are doing.
 				// The standing interest above hears the answer.
-				if (field.address.kind === "routine") socket.emit("sessions:routines", { sessionId })
+				const kind = field.address.kind
+				if (kind === "routine" || kind === "routineGroup" || kind === "idleRun") socket.emit("sessions:routines", { sessionId })
 			}
 		} catch (e) {
-			refusals.set(field.id, e instanceof Error ? e.message : String(e))
+			if (isLatestWrite(latest, field.id, requestId)) refusals.set(field.id, e instanceof Error ? e.message : String(e))
 		} finally {
-			busyIds.delete(field.id)
+			if (isLatestWrite(latest, field.id, requestId)) {
+				pending.delete(field.id)
+				busyIds.delete(field.id)
+			}
 		}
 	}
 
@@ -138,6 +180,18 @@
 		}
 	})
 
+	/** A routine as drawn: a value just chosen stands in for the stored one (its mode too) until the write settles. */
+	function drawnRoutine(r: Routine): Routine {
+		const fields = r.fields.map((f) => withPending(f, pending))
+		const modeField = modeFieldOf({ ...r, fields })
+		const chosen = modeField?.value
+		const mode = !modeField || !pending.has(modeField.id) ? r.mode : ((chosen ?? modeField.inherited) as Routine["mode"])
+		return { ...r, fields, mode }
+	}
+	/** A routine group as drawn: its fields carry the value just chosen until the write settles. */
+	function drawnRoutineGroup(rg: Sockets.Sessions.SettingsForm.RoutineGroup): Sockets.Sessions.SettingsForm.RoutineGroup {
+		return { ...rg, fields: rg.fields.map((f) => withPending(f, pending)) }
+	}
 	const busy = (f: Field) => !!busyIds.get(f.id)
 	const refusal = (f: Field) => refusals.get(f.id) ?? null
 	const headingOf = (g: Group) => (g.kind === "genre" ? `${g.heading} settings` : g.heading)
@@ -173,10 +227,19 @@
 {/snippet}
 
 {#snippet fieldList(fields: Field[], g: Group)}
-	{@const parts = splitAdvanced(fields)}
+	{@const parts = splitAdvanced(drawnFields(fields, pending, genreFieldDecls))}
+	{@const framed = g.kind === "genre" ? groupedFields(parts.front) : { ungrouped: parts.front, groups: [] }}
 	<div class="flex flex-col gap-4">
-		{#each parts.front as f (f.id)}
+		{#each framed.ungrouped as f (f.id)}
 			{@render fieldRow(f, g)}
+		{/each}
+		{#each framed.groups as sub (sub.name)}
+			<div class="flex flex-col gap-4" data-field-group={sub.name}>
+				<h4 class="text-sm font-medium">{sub.name}</h4>
+				{#each sub.fields as f (f.id)}
+					{@render fieldRow(f, g)}
+				{/each}
+			</div>
 		{/each}
 		{#if parts.advanced.length}
 			<details>
@@ -206,17 +269,40 @@
 						<strong class="font-medium">Full</strong> applies it. Applies at once.
 					</p>
 					<div class="flex flex-col gap-2">
-						{#each g.routines ?? [] as r (r.registrationKey)}
-							<SessionRoutineRow
-								routine={r}
-								{viewer}
-								status={statusOf(r.registrationKey)}
-								{busy}
-								{refusal}
-								onwrite={write}
-							/>
+						{#each routineItemsOf(g) as item (item.kind === "group" ? `group:${item.group.key}` : item.routine.registrationKey)}
+							{#if item.kind === "group"}
+								<SessionRoutineGroupRow
+									group={drawnRoutineGroup(item.group)}
+									routines={item.routines}
+									{viewer}
+									{statusOf}
+									{busy}
+									{refusal}
+									onwrite={write}
+									drawn={drawnRoutine}
+								/>
+							{:else}
+								<SessionRoutineRow
+									routine={drawnRoutine(item.routine)}
+									{viewer}
+									status={statusOf(item.routine.registrationKey)}
+									{busy}
+									{refusal}
+									onwrite={write}
+								/>
+							{/if}
 						{/each}
 					</div>
+					{@const keepRunning = keepRunningFieldsOf(g)}
+					{#if keepRunning.on}
+						<div class="mt-3 flex flex-col gap-3" data-testid="keep-running">
+							{@render fieldRow(withPending(keepRunning.on, pending), g)}
+							<!-- The minutes follow the switch as drawn, at once. -->
+							{#if keepRunning.minutes && withPending(keepRunning.on, pending).value === true}
+								{@render fieldRow(withPending(keepRunning.minutes, pending), g)}
+							{/if}
+						</div>
+					{/if}
 				{:else}
 					<p class="text-surface-600-400 mb-3 text-xs">
 						{#if g.description}{g.description}{/if}
@@ -234,12 +320,12 @@
 				</p>
 				<SpeechSettingsBlock
 					fields={speechFields}
-					envoys={form?.speechEnvoys ?? []}
+					envoys={speechEnvoys}
 					narratorLine={form?.speechNarrator}
+					readAloudAbsent={form?.readAloudAbsent}
 					isAdmin={viewer === "admin"}
 					{sessionId}
 					showSpokenLines={viewer === "owner" || !!userCtx?.user?.isAdmin}
-					{busy}
 					{refusal}
 					onwrite={write}
 				/>

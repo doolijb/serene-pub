@@ -100,6 +100,7 @@ vi.mock("$lib/server/utils/getConnectionAdapter", () => ({
 }))
 
 const SCENES = "core:spec/scene-boundaries"
+const SUMMARIES = "core:spec/scene-summaries"
 const ROUND_TICK = "core:spec/round-tick"
 const STORY = "core:genre/story"
 
@@ -304,6 +305,12 @@ const sceneRuns = async (sessionId: number) =>
 		(r) => r.triggerFamily === "routine"
 	)
 
+/** Runs of the scene summaries routine. */
+const summaryRuns = async (sessionId: number) =>
+	(await runsOf(sessionId, SUMMARIES)).filter(
+		(r) => r.triggerFamily === "routine"
+	)
+
 /** Play until `rounds` rounds have ended (one line from the person each time round, until the round closes). */
 async function playTo(sessionId: number, rounds: number) {
 	for (let guard = 0; (await roundsEnded(sessionId)) < rounds; guard++) {
@@ -363,6 +370,84 @@ describe("the scenes routine, end to end", () => {
 		expect(seen).toEqual([0, 1, 1, 2])
 		for (const run of await sceneRuns(sessionId))
 			expect(run.outcome).toBe("ok")
+	})
+
+	it("Scene keeping: the scenes routine and the scene summaries routine run at the end of rounds 2 and 4, not 1 or 3, the scenes routine first each time", async () => {
+		const { sessionId } = await make()
+		const seen: Array<[number, number]> = []
+		for (let r = 1; r <= 4; r++) {
+			await playTo(sessionId, r)
+			seen.push([
+				(await sceneRuns(sessionId)).length,
+				(await summaryRuns(sessionId)).length
+			])
+		}
+		expect(seen).toEqual([
+			[0, 0],
+			[1, 1],
+			[1, 1],
+			[2, 2]
+		])
+		const ids = async (slug: string) =>
+			(
+				await db
+					.select({ id: schema.pipelineRuns.id })
+					.from(schema.pipelineRuns)
+					.where(
+						and(
+							eq(schema.pipelineRuns.sessionId, sessionId),
+							eq(schema.pipelineRuns.specSlug, slug),
+							eq(schema.pipelineRuns.triggerFamily, "routine")
+						)
+					)
+					.orderBy(asc(schema.pipelineRuns.id))
+			).map((r) => r.id)
+		const [boundaries, summaries] = [await ids(SCENES), await ids(SUMMARIES)]
+		expect(boundaries).toHaveLength(2)
+		expect(summaries).toHaveLength(2)
+		// In each firing the scenes run starts before the summaries run, and the second firing starts after the first.
+		expect(boundaries[0]!).toBeLessThan(summaries[0]!)
+		expect(summaries[0]!).toBeLessThan(boundaries[1]!)
+		expect(boundaries[1]!).toBeLessThan(summaries[1]!)
+	})
+
+	it("Scene keeping: with the scene summaries routine Off in the session, the scenes routine still runs at rounds 2 and 4", async () => {
+		const { sessionId } = await make()
+		const { effectiveRegistrations } = await import(
+			"$lib/server/pipelines/registrations/resolve"
+		)
+		const { rowOfChange } = await import(
+			"$lib/server/pipelines/registrations/rows"
+		)
+		const { upsertRow } = await import(
+			"$lib/server/pipelines/registrations/write"
+		)
+		const summaries = (await effectiveRegistrations(db as never, sessionId))!.effective.find(
+			(r) => r.pipeline === SUMMARIES
+		)!
+		expect(summaries.group).toBe("scene-keeping")
+		await upsertRow(
+			db as never,
+			rowOfChange(
+				{ key: summaries.key, mode: "off" },
+				{ kind: "session", sessionId },
+				"owner"
+			)
+		)
+		const seen: Array<[number, number]> = []
+		for (let r = 1; r <= 4; r++) {
+			await playTo(sessionId, r)
+			seen.push([
+				(await sceneRuns(sessionId)).length,
+				(await summaryRuns(sessionId)).length
+			])
+		}
+		expect(seen).toEqual([
+			[0, 0],
+			[1, 0],
+			[1, 0],
+			[2, 0]
+		])
 	})
 
 	it("one to one: the day that changed in round 2 is placed at its line after round 4, not before", async () => {

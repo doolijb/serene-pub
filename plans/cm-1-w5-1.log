@@ -1,0 +1,49 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.12 /home/jody/github/serene-pub
+
+(node:732400) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/lib/client/lorebooks/time/castMemory.dom.test.svelte.ts > what it shows > the line and both dates come from the version shown
+[svelte] state_proxy_equality_mismatch
+Reactive `$state(...)` proxies and the values they proxy have different identities. Because of this, comparisons with `===` will produce unexpected results
+https://svelte.dev/e/state_proxy_equality_mismatch
+[svelte] state_proxy_equality_mismatch
+Reactive `$state(...)` proxies and the values they proxy have different identities. Because of this, comparisons with `===` will produce unexpected results
+https://svelte.dev/e/state_proxy_equality_mismatch
+
+ ❯ |dom| src/lib/client/lorebooks/time/castMemory.dom.test.svelte.ts (11 tests | 1 failed) 1004ms
+     × the line and both dates come from the version shown 112ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/lorebooks/time/castMemory.dom.test.svelte.ts > what it shows > the line and both dates come from the version shown
+AssertionError: expected 'Line     Remembers as of Year  Month …' to contain 'Fork'
+
+- Expected
++ Received
+
+- Fork
++ Line     Remembers as of Year  Month    When this character speaks, they read the lorebook on this line as
++ 				of this date. Clear
+
+ ❯ src/lib/client/lorebooks/time/castMemory.dom.test.svelte.ts:352:41
+    350|   expect(yearOf("remembers").value).toBe("4")
+    351|   expect(yearOf("nothing-before").value).toBe("2")
+    352|   expect(part("remembers").textContent).toContain("Fork")
+       |                                         ^
+    353|   expect(clearButton("remembers")).not.toBeNull()
+    354|   expect(clearButton("nothing-before")).not.toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  03:52:01
+   Duration  10.43s (transform 7.07s, setup 15ms, import 9.17s, tests 1.00s, environment 127ms)
+

@@ -513,6 +513,7 @@ describe("the owner moves a character seat to a person", () => {
 		expect(rows[0]!.removedAt).toBeNull()
 		expect(rows[0]!.personaId).toBeNull()
 		expect(rows[0]!.userId).toBe(t.owner.id)
+		expect(rows[0]!.seatName).toBe("Wren")
 		expect((await charRow(s.seat.id)).removedAt).not.toBeNull()
 	})
 
@@ -529,6 +530,28 @@ describe("the owner moves a character seat to a person", () => {
 		expect(live[0]!.personaId).toBeNull()
 		expect(live[0]!.castMemberId).toBe(s.member.id)
 		expect(live[0]!.userId).toBe(t.g2.id)
+	})
+
+	test("3c. a card-less member to a guest: the seat carries the member's shown name, is in the guest's Write as list, and a send by its seat reference is accepted", async () => {
+		const t = await table()
+		const s = await aiSeat(t, {
+			seatedBy: t.owner.id,
+			name: "Quill",
+			cardless: true
+		})
+		expect((await toPerson(t.owner.id, t, s.seat.id, t.g2.id)).error).toBeNull()
+		const live = await livePlayerSeats(t)
+		expect(live).toHaveLength(1)
+		expect(live[0]!.seatName).toBe("Quill")
+		const { ownPlayerSeats } = await import("$lib/shared/sessions/playerSeat")
+		expect(ownPlayerSeats(live as any, t.g2.id).map((r) => r.id)).toEqual([live[0]!.id])
+		const { maySpeakAsSeat } = await import("$lib/server/sessions/seatName")
+		const verdict = await maySpeakAsSeat(testDb as any, {
+			sessionId: t.sessionId,
+			seatRef: `player-seat:${live[0]!.id}`,
+			userId: t.g2.id
+		})
+		expect(verdict.ok).toBe(true)
 	})
 
 	test("4. a guest's own card goes back to that guest; to another guest or the owner it is refused", async () => {
@@ -771,6 +794,10 @@ describe("what stays as it was", () => {
 		await valueOf(t, "seated_member", s.member.id)
 		await aiLine(t, s)
 		expect((await toPerson(t.owner.id, t, s.seat.id, t.g1.id)).error).toBeNull()
+		// The move queues a turn-order run on the session; it has to land before
+		// the first snapshot, or the snapshot races it.
+		const { sessionEventsIdle } = await import("$lib/server/pipelines/runtime/sessionEvents")
+		await sessionEventsIdle(t.sessionId)
 		const before = await snapshot(t.sessionId)
 		const { seatKeys } = await import("$lib/server/sessions/seatKeys")
 		const { seatMembers } = await import("$lib/server/sessions/seatMembers")

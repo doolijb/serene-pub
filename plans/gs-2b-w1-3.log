@@ -1,0 +1,376 @@
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+`config.kit.csrf.checkOrigin` has been deprecated in favour of `csrf.trustedOrigins`. It will be removed in a future version
+
+ RUN  v4.1.11 /home/jody/github/serene-pub
+
+ ❯ |dom| src/lib/client/components/headerGuestEntry.dom.test.ts (2 tests | 1 failed) 7283ms
+     × a non-owner sees Participants and it opens the participants view 5238ms
+ ❯ |dom| src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts (12 tests | 6 failed) 457ms
+     × guest, off, not admin, no session pipelines: no line 17ms
+     × guest, off, not admin, with session pipelines: no Pipelines section, no line, none asked for 14ms
+     × guest, on, not admin, with session pipelines: still no Pipelines section (D58) 14ms
+     × an administrator who is a guest, on, with session pipelines: no Pipelines section, no Session data, none asked for (G6) 15ms
+     × an administrator who is a guest, off: no line, no Pipelines section, no Session data (G6) 25ms
+     × guest, off: the owner chooses, a generic branch, nothing asked 22ms
+stderr | src/lib/client/components/sessionForms/editSessionOwnNotesReading.dom.test.svelte.ts
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+[svelte] derived_inert
+Reading a derived belonging to a now-destroyed effect may result in stale values
+https://svelte.dev/e/derived_inert
+
+ ❯ |dom| src/lib/client/components/sessionForms/editSessionOwnNotesReading.dom.test.svelte.ts (4 tests | 1 failed) 223ms
+     × a guest reads the lines too (read-only; see editSessionGuestOwnNotesReading) 28ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/lib/client/components/headerGuestEntry.dom.test.ts > the header's entry into Edit session > a non-owner sees Participants and it opens the participants view
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/client/components/headerGuestEntry.dom.test.ts:59:2
+     57|
+     58| describe("the header's entry into Edit session", () => {
+     59|  test("a non-owner sees Participants and it opens the participants vie…
+       |  ^
+     60|   const { digest, openPanel } = await mountHeader(false)
+     61|   expect(byLabel("Session settings")).toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts > Edit Session — advanced controls on the Settings tab > guest, off, not admin, no session pipelines: no line
+TypeError: Cannot read properties of null (reading 'textContent')
+ ❯ text src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:271:20
+    269|
+    270| const panel = () => document.getElementById("session-panel-settings")!
+    271| const text = () => panel().textContent ?? ""
+       |                    ^
+    272| const lines = () => text().split(LINE).length - 1
+    273| const byId = (id: string) => document.getElementById(id)
+ ❯ lines src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:272:21
+ ❯ src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:329:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts > Edit Session — advanced controls on the Settings tab > guest, off, not admin, with session pipelines: no Pipelines section, no line, none asked for
+TypeError: Cannot read properties of null (reading 'textContent')
+ ❯ text src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:271:20
+    269|
+    270| const panel = () => document.getElementById("session-panel-settings")!
+    271| const text = () => panel().textContent ?? ""
+       |                    ^
+    272| const lines = () => text().split(LINE).length - 1
+    273| const byId = (id: string) => document.getElementById(id)
+ ❯ lines src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:272:21
+ ❯ src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:337:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts > Edit Session — advanced controls on the Settings tab > guest, on, not admin, with session pipelines: still no Pipelines section (D58)
+TypeError: Cannot read properties of null (reading 'querySelectorAll')
+ ❯ markers src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:279:16
+    277| function markers() {
+    278|  return {
+    279|   actions: [...panel().querySelectorAll("h3")].some(
+       |                ^
+    280|    (h) => h.textContent?.trim() === "Actions"
+    281|   ),
+ ❯ src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:346:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts > Edit Session — advanced controls on the Settings tab > an administrator who is a guest, on, with session pipelines: no Pipelines section, no Session data, none asked for (G6)
+TypeError: Cannot read properties of null (reading 'querySelectorAll')
+ ❯ markers src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:279:16
+    277| function markers() {
+    278|  return {
+    279|   actions: [...panel().querySelectorAll("h3")].some(
+       |                ^
+    280|    (h) => h.textContent?.trim() === "Actions"
+    281|   ),
+ ❯ src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:355:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts > Edit Session — advanced controls on the Settings tab > an administrator who is a guest, off: no line, no Pipelines section, no Session data (G6)
+TypeError: Cannot read properties of null (reading 'textContent')
+ ❯ text src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:271:20
+    269|
+    270| const panel = () => document.getElementById("session-panel-settings")!
+    271| const text = () => panel().textContent ?? ""
+       |                    ^
+    272| const lines = () => text().split(LINE).length - 1
+    273| const byId = (id: string) => document.getElementById(id)
+ ❯ lines src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:272:21
+ ❯ src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:364:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts > Edit Session — the reading, read-only > guest, off: the owner chooses, a generic branch, nothing asked
+TypeError: Cannot read properties of null (reading 'querySelector')
+ ❯ testId src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:274:32
+    272| const lines = () => text().split(LINE).length - 1
+    273| const byId = (id: string) => document.getElementById(id)
+    274| const testId = (id: string) => panel().querySelector(`[data-testid="${…
+       |                                ^
+    275|
+    276| /** Each hidden control's marker, present or not. */
+ ❯ src/lib/client/components/sessionForms/editSessionAdvanced.dom.test.svelte.ts:497:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  |dom| src/lib/client/components/sessionForms/editSessionOwnNotesReading.dom.test.svelte.ts > Edit Session — Line and Story clock on a session's own notes > a guest reads the lines too (read-only; see editSessionGuestOwnNotesReading)
+AssertionError: expected undefined to be defined
+ ❯ src/lib/client/components/sessionForms/editSessionOwnNotesReading.dom.test.svelte.ts:226:25
+    224|  test("a guest reads the lines too (read-only; see editSessionGuestOwn…
+    225|   await openForm({ lorebookId: null, userId: 2 })
+    226|   expect(linesKey(OWN)).toBeDefined()
+       |                         ^
+    227|   await answerLines(OWN)
+    228|   expect(reading()).not.toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  3 failed | 12 passed (15)
+      Tests  8 failed | 89 passed (97)
+   Start at  01:55:46
+   Duration  18.88s (transform 16.41s, setup 106ms, import 32.17s, tests 20.08s, environment 1.82s)
+

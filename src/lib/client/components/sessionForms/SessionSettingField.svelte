@@ -140,7 +140,6 @@
 				role="switch"
 				class="checkbox"
 				checked={field.value === true}
-				disabled={busy}
 				aria-describedby="{id}-help"
 				onchange={(e) => onwrite(e.currentTarget.checked)}
 			/>
@@ -150,9 +149,13 @@
 	{:else if field.control === "enum"}
 		<Select
 			label={field.label}
-			options={choices.map((m) => ({ value: m.key, label: m.label }))}
+			options={choices.map((m) => ({
+				value: m.key,
+				label: m.label,
+				...(m.group ? { group: m.group } : {}),
+				...(m.groupKey ? { groupKey: m.groupKey } : {})
+			}))}
 			value={typeof field.value === "string" ? field.value : ""}
-			disabled={busy}
 			describedBy="{id}-help"
 			onValueChange={(v) => {
 				if (v && v !== field.value) onwrite(v)
@@ -170,7 +173,6 @@
 				max={field.max}
 				value={typeof field.value === "number" ? field.value : ""}
 				placeholder={typeof field.inherited === "number" ? String(field.inherited) : undefined}
-				disabled={busy}
 				aria-describedby="{id}-help"
 				onchange={(e) => onNumber(e.currentTarget)}
 			/>
@@ -183,7 +185,6 @@
 				class="input rounded-base"
 				type="text"
 				value={typeof field.value === "string" ? field.value : ""}
-				disabled={busy}
 				aria-describedby="{id}-help"
 				onchange={(e) => onwrite(e.currentTarget.value === "" ? null : e.currentTarget.value)}
 			/>
@@ -196,14 +197,13 @@
 				class="textarea rounded-base"
 				rows={3}
 				value={typeof field.value === "string" ? field.value : ""}
-				disabled={busy}
 				aria-describedby="{id}-help"
 				onchange={(e) => onwrite(e.currentTarget.value === "" ? null : e.currentTarget.value)}
 			></textarea>
 		</label>
 	{:else if field.control === "list" && choices.length}
 		<!-- A list that names its choices is ticked, one box a choice, never typed. -->
-		<fieldset class="flex flex-col gap-1" disabled={busy} aria-describedby="{id}-help">
+		<fieldset class="flex flex-col gap-1" aria-describedby="{id}-help">
 			<legend class="text-surface-600-400 mb-1 text-xs">{field.label}</legend>
 			{#each choices as m (m.key)}
 				<label class="flex min-h-11 items-center gap-2 text-sm pointer-fine:min-h-0">
@@ -238,7 +238,7 @@
 	{:else if schemaDecl}
 		<!-- A control only the genre's declaration describes (an object):
 		     the one schema renderer, each commit written whole. -->
-		<div aria-describedby="{id}-help">
+		<div aria-describedby="{id}-help" aria-busy={busy}>
 			<SchemaForm
 				schema={schemaDecl as never}
 				bind:values={schemaValues}
@@ -254,7 +254,6 @@
 				class="textarea rounded-base"
 				rows={3}
 				value={asLines(field.value)}
-				disabled={busy}
 				aria-describedby="{id}-help"
 				onchange={(e) =>
 					onwrite(
@@ -281,7 +280,6 @@
 					<button
 						type="button"
 						class="anchor inline-flex min-h-11 items-center pointer-fine:min-h-0"
-						disabled={busy}
 						onclick={() => onwrite(null)}
 					>
 						Reset
