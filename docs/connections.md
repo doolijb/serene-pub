@@ -382,6 +382,7 @@ Many services accept requests in the same shape as OpenAI's API, so one kind of 
 | Cohere _(Experimental)_                | `https://api.cohere.ai/compatibility/v1/`                  |
 | Novita AI _(Experimental)_             | `https://api.novita.ai/openai/`                            |
 | Featherless AI _(Experimental)_        | `https://api.featherless.ai/v1/`                           |
+| Morse                                  | `https://inference.trymorse.ai/v1/`                        |
 | text-generation-webui _(Experimental)_ | `http://127.0.0.1:5000/v1/`                                |
 | vLLM _(Experimental)_                  | `http://localhost:8000/v1/`                                |
 | SGLang _(Experimental)_                | `http://localhost:30000/v1/`                               |

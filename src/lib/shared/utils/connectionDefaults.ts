@@ -565,6 +565,20 @@ export const OPENAI_COMPATIBLE_PRESETS = [
 		}
 	},
 	{
+		name: "Morse",
+		slug: "morse",
+		value: 24,
+		category: "cloud",
+		connectionDefaults: {
+			baseUrl: "https://inference.trymorse.ai/v1/",
+			promptFormat: PromptFormats.OPENAI,
+			tokenCounter: TokenCounterOptions.ESTIMATE,
+			extraJson: {
+				apiKey: ""
+			}
+		}
+	},
+	{
 		name: "text-generation-webui (Experimental)",
 		slug: "text-generation-webui",
 		value: 20,
