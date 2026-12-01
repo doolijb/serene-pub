@@ -72,10 +72,19 @@ describe("a preset's recommendations", () => {
 		)
 		expect(r.needs).toEqual(["text->text"])
 		expect(r.betterWith.some((t) => t.endsWith("->image"))).toBe(true)
-		expect(r.unserved.every((t) => t.endsWith("->image"))).toBe(true)
 		expect(r.words).toBe("Needs: a text model · Better with: an image model")
-		// Named, not "some of it": the start form says WHICH model is missing.
-		expect(r.unservedWords).toBe(
+		// A model that would only make it better is named in `words` and
+		// warned about nowhere: the pub's one text model plays this preset.
+		expect(r.unserved).toEqual([])
+		expect(r.unservedWords).toBe("")
+		// A NEEDED model the pub lacks is named, not "some of it".
+		const needed = recommendationsOf(
+			[reg("event", "reply"), reg("routine", "picture", "full")],
+			docs,
+			new Set(["text->text"])
+		)
+		expect(needed.unserved.length).toBe(1)
+		expect(needed.unservedWords).toBe(
 			"Until an administrator sets an image model, what needs one here is unavailable."
 		)
 		const served = recommendationsOf(

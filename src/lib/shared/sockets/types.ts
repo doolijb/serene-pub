@@ -4301,8 +4301,8 @@ declare global {
 				 * 🚧 R56: the models this preset's registrations need (`needs` —
 				 * the events and routines it runs) and those that would make it
 				 * better (`betterWith` — its actions and Off routines), as
-				 * transform ids; `unserved` the ones no model on this pub is set
-				 * for; `words` the start card's line ("Needs: a text model ·
+				 * transform ids; `unserved` the NEEDED ones no model on this pub
+				 * is set for (never a "better with" one); `words` the start card's line ("Needs: a text model ·
 				 * Better with: an image model"). Sent by `sessionPresets:list`.
 				 */
 				recommendations?: Recommendations
@@ -4324,7 +4324,7 @@ declare global {
 				betterWith: string[]
 				unserved: string[]
 				words: string
-				/** The unserved ones named in a sentence; empty when all are served. */
+				/** The unserved needed ones named in a sentence; empty when all needed are served. */
 				unservedWords: string
 			}
 			/** 🚧 One setting the start form asks (see `PresetRow.asks`). */
