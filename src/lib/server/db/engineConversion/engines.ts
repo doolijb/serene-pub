@@ -91,9 +91,24 @@ export function engine18OpenOptions(extra?: PGlite18Options): PGlite18Options {
  * the same settings, so every pub has the same WAL cap. `postgresqlconf` is
  * written at initdb and persists in the folder; on an existing folder it
  * applies to that open only, so pass this only when the folder does not exist.
+ *
+ * `bulkLoad` keeps the engine's shipped start flags (`-F`, unsynced WAL) for
+ * that one open. Only the converter's restore stage passes it: its target is a
+ * throwaway folder that the seal stage fsyncs file by file before anything uses
+ * it, and an interrupted conversion discards the folder and starts again. With
+ * the `O_SYNC` WAL, loading a large pub on a hard drive took hours (every WAL
+ * write waited on the disk). Start flags are not stored in the folder, so every
+ * later open gets the durable settings again.
  */
-export function engine18CreateOptions(): PGlite18Options {
-	return engine18OpenOptions({
-		postgresqlconf: "max_wal_size = 64MB\nmin_wal_size = 32MB"
-	})
+export function engine18CreateOptions(opts?: {
+	bulkLoad?: boolean
+}): PGlite18Options {
+	const postgresqlconf = "max_wal_size = 64MB\nmin_wal_size = 32MB"
+	if (opts?.bulkLoad) {
+		return {
+			postgresqlconf,
+			startParams: [...PGlite18.defaultStartParams]
+		}
+	}
+	return engine18OpenOptions({ postgresqlconf })
 }
