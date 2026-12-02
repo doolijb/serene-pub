@@ -58,14 +58,15 @@
  *    add up, the last `degree` wins.
  *  · `render` — `{ blocks?: { key: text }, explain? }`.
  *
- * Only selectors the ruleset knows are taken (`rulesetSelectors`); anything
+ * Only selectors the ruleset knows are taken (`selectorsOf`); anything
  * else, a failure or a missing row is a `failed` line with its phase and
  * reason — on the receipt (`facts.scriptsFailed`), never silent, never a
  * halt (a script that misbehaves degrades like an optional step).
  */
 
 import { eq, and } from "drizzle-orm"
-import { rulesetSelectors, type RulesetDecl, type SlotValue } from "@serene-pub/sdk"
+import { selectorsOf } from "./sections"
+import { type RulesetDecl, type SlotValue } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
 import { byString } from "./common"
 import { conventionsOf, earlyPhases, estimateTokens, ownerEvents, type Resolved } from "./engine"
@@ -215,7 +216,7 @@ export async function runEffectsScripts(
 ): Promise<Record<string, ScriptedEffects>> {
 	if (!runsPhase(input, "effects")) return {}
 	const { declared, sources, run, seed } = await phaseScripts(db, input, "effects", deps)
-	const known = rulesetSelectors(input.ruleset)
+	const known = selectorsOf(input.ruleset)
 	const phased = early ?? earlyPhases({ ...input, effects: undefined })
 	const out: Record<string, ScriptedEffects> = {}
 	for (const owner of [...input.owners].sort((a, b) => byString(a.key, b.key))) {
@@ -287,7 +288,7 @@ export async function runDerivedScripts(
 ): Promise<Record<string, ScriptedValues>> {
 	if (!runsPhase(input, "derived")) return {}
 	const { declared, sources, run, seed } = await phaseScripts(db, input, "derived", deps)
-	const known = rulesetSelectors(input.ruleset)
+	const known = selectorsOf(input.ruleset)
 	const phased = early ?? earlyPhases(input)
 	const out: Record<string, ScriptedValues> = {}
 	for (const owner of [...input.owners].sort((a, b) => byString(a.key, b.key))) {

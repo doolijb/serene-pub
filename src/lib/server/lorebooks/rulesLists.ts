@@ -28,6 +28,7 @@ import {
 	type RulesetDecl
 } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
+import { libraryOf, repertoiresOf } from "$lib/server/rulesets/sections"
 import { isDerivedEntryTypeId } from "$lib/shared/entries/types"
 
 /** One list of a book's rules, as `entries:types` sends it. */
@@ -57,7 +58,7 @@ export function rulesListsOf(rules: RulesetDecl | undefined): BookRulesList[] {
 	if (!rules) return []
 	const lists: BookRulesList[] = []
 	for (const repertoireId of rulesetEntryable(rules)) {
-		const repertoire = rules.repertoires.find((r) => r.id === repertoireId)
+		const repertoire = repertoiresOf(rules).find((r) => r.id === repertoireId)
 		if (!repertoire) continue
 		lists.push({
 			// Stored the way every entry type id is, without its `@1`
@@ -66,7 +67,7 @@ export function rulesListsOf(rules: RulesetDecl | undefined): BookRulesList[] {
 			label: i18nText(repertoire.label) ?? repertoireId,
 			repertoireId,
 			piece: repertoire.piece,
-			libraryRows: rules.compendium?.rows[repertoireId]?.length ?? 0
+			libraryRows: libraryOf(rules)?.rows[repertoireId]?.length ?? 0
 		})
 	}
 	return lists
@@ -177,7 +178,7 @@ export async function bookLibrary(
 	rows: BookLibraryRow[]
 }> {
 	const rules = await bookRulesOf(db, lorebookId)
-	const compendium = rules?.compendium
+	const compendium = rules ? libraryOf(rules) : undefined
 	if (!rules || !compendium) return { name: null, compendium: null, source: null, rows: [] }
 	const rows: BookLibraryRow[] = []
 	for (const list of rulesListsOf(rules))

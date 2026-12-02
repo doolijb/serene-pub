@@ -21,7 +21,6 @@ import type { StartupProgress } from "./progress"
 import {
 	renderStartupStatusPage,
 	renderStartupStoppedPage,
-	requestsWaitDuringStartup,
 	startupLogPlace
 } from "./statusPage"
 import type { EngineConvertingState } from "$lib/server/db/engineConversion/state"
@@ -347,18 +346,6 @@ describe("the stopped page", () => {
 		)
 		expect(html).not.toContain("did not finish")
 		expect(html).toContain("<h1>Serene Pub could not finish starting.</h1>")
-	})
-})
-
-describe("requestsWaitDuringStartup", () => {
-	test("true on Android only", () => {
-		expect(
-			requestsWaitDuringStartup({ SERENE_PUB_PLATFORM: "android" })
-		).toBe(true)
-		expect(
-			requestsWaitDuringStartup({ SERENE_PUB_PLATFORM: "linux" })
-		).toBe(false)
-		expect(requestsWaitDuringStartup({})).toBe(false)
 	})
 })
 

@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.ViewGroup
 import android.webkit.MimeTypeMap
@@ -37,11 +38,15 @@ import java.net.URL
 class MainActivity : AppCompatActivity() {
     private enum class OverlayKind { NONE, LOADING, RECOVERY }
 
+    /** What one check of the server found. */
+    private enum class ServerState { SILENT, STARTING, READY }
+
     private lateinit var webView: WebView
     private lateinit var rootLayout: FrameLayout
     private var overlayView: android.view.View? = null
     private var overlayKind = OverlayKind.NONE
     private var serverCheckJob: Job? = null
+    private var loadingText: TextView? = null
     private var nodeDiedReceiver: BroadcastReceiver? = null
 
     /**
@@ -69,13 +74,16 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val SERVER_URL = "http://localhost:3000"
-        // Generous enough to cover first-run asset extraction (node_modules
-        // included, observed ~60s) PLUS actual Node startup — extraction now
-        // happens inside NodeService itself, concurrently with this polling
-        // loop, not beforehand. Subsequent launches (already extracted) return
-        // as soon as the server responds, well under this ceiling.
-        const val MAX_WAIT_TIME = 120000L // 2 minutes
+        // How long Node may run without answering anything before the launch
+        // screen offers a restart. Counted only once Node has been started
+        // (unpacking the app is never timed) and only while nothing answers:
+        // a server that answers "starting" is working, however long its
+        // database work takes, and is never offered a restart.
+        const val MAX_SILENT_TIME = 180000L // 3 minutes
         const val CHECK_INTERVAL = 500L // 500ms
+        // While the server says it is starting, its own status page refreshes
+        // itself; this reload is the fallback if that refresh is not honoured.
+        const val STATUS_RELOAD_INTERVAL = 15000L
 
         /**
          * Extensions the app's `accept` lists use that MimeTypeMap doesn't
@@ -282,46 +290,125 @@ class MainActivity : AppCompatActivity() {
         startForegroundService(intent)
     }
 
+    /**
+     * Waits for the server and hands the screen to it.
+     *
+     * Three things can be true of the server. It answers nothing yet: the
+     * launch screen says what the app is doing (unpacking, starting) and for
+     * how long. It answers that it is starting (any HTTP answer that is not a
+     * success, which is what the server gives while it moves, backs up or
+     * updates its database): the WebView shows the server's own start-up page,
+     * which lists each step, and this loop only waits. It answers normally:
+     * the app is loaded.
+     *
+     * A restart is offered only when Node has been started and nothing has
+     * answered for MAX_SILENT_TIME. Never while the server answers: restarting
+     * then would end a database update part-way.
+     */
     private fun waitForServerAndLoad() {
-        var elapsedTime = 0L
-
+        serverCheckJob?.cancel()
         serverCheckJob = CoroutineScope(Dispatchers.IO).launch {
-            while (elapsedTime < MAX_WAIT_TIME) {
-                if (isServerReady()) {
-                    withContext(Dispatchers.Main) {
-                        hideOverlay()
-                        webView.loadUrl(SERVER_URL)
-                        Toast.makeText(
-                            this@MainActivity,
-                            "Serene Pub ready!",
-                            Toast.LENGTH_SHORT
-                        ).show()
+            val launchedAt = SystemClock.elapsedRealtime()
+            var silentSince = -1L
+            var statusShown = false
+            var lastStatusLoad = 0L
+
+            while (isActive) {
+                val now = SystemClock.elapsedRealtime()
+                when (serverState()) {
+                    ServerState.READY -> {
+                        withContext(Dispatchers.Main) {
+                            hideOverlay()
+                            webView.loadUrl(SERVER_URL)
+                            Toast.makeText(
+                                this@MainActivity,
+                                "Serene Pub ready!",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                        return@launch
                     }
-                    return@launch
+                    ServerState.STARTING -> {
+                        silentSince = -1L
+                        if (!statusShown || now - lastStatusLoad >= STATUS_RELOAD_INTERVAL) {
+                            statusShown = true
+                            lastStatusLoad = now
+                            withContext(Dispatchers.Main) {
+                                hideOverlay()
+                                webView.loadUrl(SERVER_URL)
+                            }
+                        }
+                    }
+                    ServerState.SILENT -> {
+                        val phase = NodeService.phase
+                        if (phase == NodeService.PHASE_STARTING) {
+                            if (silentSince < 0) silentSince = now
+                            if (now - silentSince >= MAX_SILENT_TIME) {
+                                withContext(Dispatchers.Main) {
+                                    showRecoveryView(
+                                        "Serene Pub has not answered for 3 minutes.",
+                                        keepWaiting = true
+                                    )
+                                }
+                                return@launch
+                            }
+                        }
+                        // The server went quiet after showing its status page:
+                        // cover the WebView again, so neither its error page
+                        // nor a restart offer shows while the wait goes on.
+                        withContext(Dispatchers.Main) {
+                            if (statusShown) {
+                                statusShown = false
+                                showLoadingView()
+                            }
+                            loadingText?.text = launchText(phase, now - launchedAt)
+                        }
+                    }
                 }
                 delay(CHECK_INTERVAL)
-                elapsedTime += CHECK_INTERVAL
-            }
-
-            // Timeout
-            withContext(Dispatchers.Main) {
-                showRecoveryView("Server startup timed out.")
             }
         }
     }
 
-    private fun isServerReady(): Boolean {
+    /** The launch screen's line: what the app is doing, and for how long once it is long. */
+    private fun launchText(phase: Int, elapsedMs: Long): String {
+        val what = when (phase) {
+            NodeService.PHASE_UNPACKING ->
+                "Unpacking Serene Pub.\nThis happens once after installing or updating and can take a minute or two."
+            NodeService.PHASE_STARTING -> "Starting Serene Pub…"
+            else -> "Getting ready…"
+        }
+        val seconds = elapsedMs / 1000
+        if (seconds < 20) return what
+        val took = if (seconds < 60) "$seconds s" else "${seconds / 60} min ${seconds % 60} s"
+        return "$what\n$took so far."
+    }
+
+    /**
+     * One check of the server. No answer at all (nothing listening, or no
+     * reply in time) is SILENT; a success is READY; any other HTTP answer is
+     * the server saying it is starting.
+     */
+    private fun serverState(): ServerState {
         return try {
             val url = URL(SERVER_URL)
             val connection = url.openConnection() as HttpURLConnection
             connection.connectTimeout = 1000
+            connection.readTimeout = 4000
             connection.requestMethod = "GET"
+            connection.instanceFollowRedirects = false
             connection.connect()
             val responseCode = connection.responseCode
             connection.disconnect()
-            responseCode in 200..399
+            if (responseCode in 200..399) ServerState.READY else ServerState.STARTING
+        } catch (e: java.net.SocketTimeoutException) {
+            // Connected, or tried to, and got no reply in time. A connect
+            // timeout on localhost means nothing is listening; a read timeout
+            // means the server took the request and is busy.
+            if (e.message?.contains("connect", ignoreCase = true) == true) ServerState.SILENT
+            else ServerState.STARTING
         } catch (e: Exception) {
-            false
+            ServerState.SILENT
         }
     }
 
@@ -340,10 +427,11 @@ class MainActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = 48 })
             addView(TextView(this@MainActivity).apply {
-                text = "Starting Serene Pub..."
+                text = launchText(NodeService.phase, 0)
                 setTextColor(Color.WHITE)
                 textSize = 16f
                 gravity = Gravity.CENTER
+                loadingText = this
             }, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -352,7 +440,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Shows a "server's down, tap to restart" overlay in place of the dead WebView. */
-    private fun showRecoveryView(message: String) {
+    private fun showRecoveryView(message: String, keepWaiting: Boolean = false) {
         if (overlayKind == OverlayKind.RECOVERY) return
         setOverlay(OverlayKind.RECOVERY, buildOverlayContainer {
             addView(TextView(this@MainActivity).apply {
@@ -361,6 +449,18 @@ class MainActivity : AppCompatActivity() {
                 textSize = 16f
                 gravity = Gravity.CENTER
             })
+            if (keepWaiting) {
+                addView(Button(this@MainActivity).apply {
+                    text = "Keep waiting"
+                    setOnClickListener {
+                        showLoadingView()
+                        waitForServerAndLoad()
+                    }
+                }, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = 32 })
+            }
             addView(Button(this@MainActivity).apply {
                 text = "Restart"
                 setOnClickListener { restartApp() }
@@ -399,6 +499,7 @@ class MainActivity : AppCompatActivity() {
         overlayView?.let { rootLayout.removeView(it) }
         overlayView = null
         overlayKind = OverlayKind.NONE
+        loadingText = null
     }
 
     /**

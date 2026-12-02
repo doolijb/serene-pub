@@ -25,6 +25,7 @@
 
 import { i18nText, tieSidesOf, type FieldDecl, type RulesetAttributeDecl, type RulesetEntryTypeDecl } from "@serene-pub/sdk"
 import { attributeSlotsOf, sectionsOf } from "./functionRun"
+import { repertoiresOf } from "./sections"
 import type { ProposedDelta, ZoneOp } from "./types"
 
 type JsonSchema = Record<string, unknown>
@@ -181,7 +182,7 @@ export function replyChangesAsDeltas(
 	const tieFields = new Map((sectionsOf(ruleset).entryTypes ?? []).map((e) => [e.id, new Set(tieFieldsOf(e).map((f) => f.field))] as const).filter(([, f]) => f.size))
 	// A ruleset in sections says its entry types; its ⏳ read-back as repertoires is not where its entries live.
 	const inSections = (ruleset as { entryTypes?: unknown }).entryTypes !== undefined
-	const repertoires = new Set(inSections ? [...listed] : (ruleset.repertoires ?? []).map((r) => r.id))
+	const repertoires = new Set(inSections ? [...listed] : repertoiresOf(ruleset).map((r) => r.id))
 	for (const c of changes) {
 		if (!isRecord(c) || typeof c.op !== "string" || c.owner === undefined || c.owner === null) {
 			out.refused.push({ change: c, why: "a change names its owner and its op" })

@@ -10,6 +10,7 @@
 import { inArray } from "drizzle-orm"
 import { getRuleset, type CompendiumRow, type RenderDepth, type RulesetDecl, type StoryTime } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
+import { libraryOf } from "./sections"
 
 /** The render depths, shallowest first. */
 export const DEPTHS: readonly RenderDepth[] = ["index", "summary", "full"]
@@ -79,7 +80,7 @@ export function compendiumRow(
 	repertoireId?: string
 ): CompendiumRowFound | undefined {
 	const decl = typeof ruleset === "string" ? getRuleset(ruleset) : ruleset
-	const rows = decl?.compendium?.rows ?? {}
+	const rows = (decl ? libraryOf(decl) : undefined)?.rows ?? {}
 	const lists = repertoireId !== undefined ? [[repertoireId, rows[repertoireId] ?? []] as const] : Object.entries(rows)
 	const want = ref.trim().toLowerCase()
 	const found = (match: (r: CompendiumRow) => boolean): CompendiumRowFound | undefined => {

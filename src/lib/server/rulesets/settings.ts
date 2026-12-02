@@ -21,8 +21,6 @@ import {
 	getRuleset,
 	i18nText,
 	parseRepertoireAddress,
-	presetsOf,
-	settingsOf,
 	slotPickableIn,
 	slotRulesetOwners,
 	type AttributeSlotProps,
@@ -31,6 +29,7 @@ import {
 } from "@serene-pub/sdk"
 import * as schema from "$lib/server/db/schema"
 import { presetOf, settingValues } from "./conventions"
+import { presetDeclsOf, settingDeclsOf } from "./sections"
 
 type Db = any
 
@@ -153,7 +152,7 @@ export class RulesetSettingsRefusal extends Error {}
 /** A preset named by its id or its label, either case. */
 function presetNamed(decl: RulesetDecl, name: string) {
 	const want = name.trim().toLowerCase()
-	return presetsOf(decl).find((p) => p.id.toLowerCase() === want || (i18nText(p.label) ?? "").toLowerCase() === want)
+	return presetDeclsOf(decl).find((p) => p.id.toLowerCase() === want || (i18nText(p.label) ?? "").toLowerCase() === want)
 }
 
 /**
@@ -170,9 +169,9 @@ export function checkedRulesetSettings(
 	change: { preset?: unknown; values?: unknown }
 ): Record<string, string> {
 	const name = i18nText(decl.name) ?? decl.id
-	// 🚧 Its options, read through the SDK (a ruleset in sections says them under `options`).
-	const settings = settingsOf(decl)
-	const presets = presetsOf(decl)
+	// 🚧 Its options, read through the reading layer (a ruleset in sections says them under `options`).
+	const settings = settingDeclsOf(decl)
+	const presets = presetDeclsOf(decl)
 	const out: Record<string, string> = { ...before }
 	if (change.preset !== undefined && change.preset !== null) {
 		const preset = typeof change.preset === "string" ? presetNamed(decl, change.preset) : undefined
@@ -237,7 +236,7 @@ export function rulesOptionsFor(rulesetId: string, stored: Readonly<Record<strin
 		rulesetId,
 		rulesetName: text(decl.name) ?? rulesetId,
 		installed: true,
-		options: Object.entries(settingsOf(decl)).map(([id, s]) => ({
+		options: Object.entries(settingDeclsOf(decl)).map(([id, s]) => ({
 			id,
 			label: text(s.label) ?? id,
 			...(text(s.description) ? { description: text(s.description) } : {}),
@@ -249,7 +248,7 @@ export function rulesOptionsFor(rulesetId: string, stored: Readonly<Record<strin
 				...(text(c.description) ? { description: text(c.description) } : {})
 			}))
 		})),
-		presets: presetsOf(decl).map((p) => ({
+		presets: presetDeclsOf(decl).map((p) => ({
 			id: p.id,
 			label: text(p.label) ?? p.id,
 			...(text(p.description) ? { description: text(p.description) } : {})

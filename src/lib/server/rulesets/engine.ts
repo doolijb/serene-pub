@@ -16,7 +16,7 @@
  *
  * 🚧 **Check methods** (PLAN-rulesets-authoring D2, 2026-10-22): a check
  * is decided by the method its selector names, else the ruleset's default
- * (`checkMethodOf`, the conventions read through `normaliseRuleset` at
+ * (`checkMethodOf`, the conventions read through the reading layer at
  * every entry — `conventionsOf`) — a die against a target, a pool of dice,
  * cards from the scene's deck, a comparison, a spend, or the game master's
  * judgement (`methods.ts`) — and writes its **outcome block**
@@ -54,12 +54,8 @@ import {
 	guessRepertoireTags,
 	i18nText,
 	mechanicAmount,
-	normaliseRuleset,
 	predicateHolds,
-	rulesetCheckMethod,
-	rulesetSelectorFamily,
 	functionRefKey,
-	rulesetSelectors,
 	slotListItemText,
 	type BidMethod,
 	type CardDrawMethod,
@@ -84,6 +80,7 @@ import {
 } from "@serene-pub/sdk"
 import { evaluate, isRefusal } from "$lib/server/state/expressions"
 import { slotKey } from "$lib/server/state/keys"
+import { checkMethodFor, normalisedConventionsOf, ownConventionsOf, repertoiresOf, selectorFamilyOf, selectorsOf, statsOf } from "./sections"
 import { byString, compendiumRow, DEPTHS, minutesPer, normaliseSlotRef, parseAtTime, slotNamed } from "./common"
 import { degreeNamed, rollDice, stepDegree, type Degree } from "./dice"
 import {
@@ -173,7 +170,7 @@ const selectorWords = (segment: string): string =>
 export function selectorLabel(input: Pick<EngineInput, "ruleset">, owner: Pick<OwnerView, "stats"> | null, selector: string): string {
 	const stat = owner?.stats.find((s) => s.selector === selector)
 	if (stat?.label) return stat.label
-	const decl = rulesetSelectors(input.ruleset).get(selector) as { label?: Parameters<typeof i18nText>[0] } | undefined
+	const decl = selectorsOf(input.ruleset).get(selector) as { label?: Parameters<typeof i18nText>[0] } | undefined
 	const declared = decl?.label !== undefined ? text(decl.label) : ""
 	if (declared) return declared
 	const ref = (sectionsOf(input.ruleset).functions ?? []).find((f) => functionRefKey(f) === selector)
@@ -188,11 +185,11 @@ export function selectorLabel(input: Pick<EngineInput, "ruleset">, owner: Pick<O
 /**
  * Every selector a modify on a check may name to reach `selector` (audit A2):
  * itself, each dotted parent (`attack.melee` → `attack`), and the generic
- * check a check counts `within` — the SDK's `rulesetSelectorFamily`, so the
+ * check a check counts `within` — the reading layer's `selectorFamilyOf`, so the
  * engine and the authoring check agree on what "covers" means.
  */
 export function selectorFamily(input: Pick<EngineInput, "ruleset">, selector: string): readonly string[] {
-	return rulesetSelectorFamily(input.ruleset, selector)
+	return selectorFamilyOf(input.ruleset, selector)
 }
 
 /** One block from its renders, at the depth it starts at. */
@@ -281,38 +278,28 @@ export function stackModifies(
 	return { kept: out, edge: (up ? 1 : 0) - (down ? 1 : 0) }
 }
 
-/** Each conventions object read once, normalised (`normaliseRuleset` is pure, so the reading is too). */
+/** Each conventions object read once, normalised (normalising is pure, so the reading is too). */
 const NORMALISED = new WeakMap<object, NormalisedConventions>()
 
 /**
  * The conventions this resolution plays by — the session's (settings laid
- * over), else the ruleset's own — 🚧 read through `normaliseRuleset`
- * (2026-10-22), the SDK's one reading of a ruleset: the ⏳ `dice` as the
+ * over), else the ruleset's own — 🚧 read through the reading layer
+ * (`sections.ts`), normalised as the SDK normalises: the ⏳ `dice` as the
  * `die` check method, the ⏳ top-level `difficultyBands` as its bands, the
  * degrees in force (`DEFAULT_DEGREES` when none are declared). Every
  * engine entry reads conventions here, never off the declaration.
  */
 export function conventionsOf(input: Pick<EngineInput, "conventions" | "ruleset">): NormalisedConventions {
-	if (!input.conventions && input.ruleset) {
-		// 🚧 The ruleset's own (2026-10-23): a ruleset in sections says no ⏳ `conventions`; the SDK reads them back.
-		let own = OWN.get(input.ruleset)
-		if (!own) {
-			own = normaliseRuleset(input.ruleset).conventions
-			OWN.set(input.ruleset, own)
-		}
-		return own
-	}
+	// The ruleset's own, read once per declaration by the reading layer.
+	if (!input.conventions && input.ruleset) return ownConventionsOf(input.ruleset)
 	const raw: RulesetConventions = input.conventions ?? ({} as RulesetConventions)
 	let n = NORMALISED.get(raw)
 	if (!n) {
-		n = normaliseRuleset({ conventions: raw, difficultyBands: input.ruleset?.difficultyBands }).conventions
+		n = normalisedConventionsOf(raw, input.ruleset)
 		NORMALISED.set(raw, n)
 	}
 	return n
 }
-
-/** The ruleset's own conventions, read once per declaration. */
-const OWN = new WeakMap<object, NormalisedConventions>()
 
 /**
  * 🚧 The check method a check is decided by (2026-10-22): its selector's
@@ -320,7 +307,7 @@ const OWN = new WeakMap<object, NormalisedConventions>()
  * plays — or `none` with a null key, when the ruleset names no method.
  */
 export function checkMethodOf(input: Pick<EngineInput, "conventions" | "ruleset">, selector?: string): { key: string | null; method: CheckMethodDecl } {
-	return rulesetCheckMethod({ stats: input.ruleset.stats, selectors: input.ruleset.selectors, conventions: conventionsOf(input) as RulesetConventions }, selector)
+	return checkMethodFor(input.ruleset, conventionsOf(input), selector)
 }
 
 /**
@@ -331,7 +318,7 @@ export function checkMethodOf(input: Pick<EngineInput, "conventions" | "ruleset"
  * trap's, *Track conditions*) and casting, never by a repertoire's id.
  */
 export function repertoireTagged(input: Pick<EngineInput, "ruleset">, rep: RepertoireDecl, tag: string): boolean {
-	const tagged = (input.ruleset.repertoires ?? []).some((r) => r?.tags !== undefined) || rep.tags !== undefined
+	const tagged = repertoiresOf(input.ruleset).some((r) => r?.tags !== undefined) || rep.tags !== undefined
 	if (tagged) return Array.isArray(rep.tags) && rep.tags.includes(tag)
 	return guessRepertoireTags(rep).includes(tag)
 }
@@ -458,7 +445,7 @@ function effectsPhase(input: EngineInput, owner: OwnerView, r: Resolved): void {
 	if (!laid || !atLeast(input.rigour, "mechanics")) return
 	for (const x of laid.riders) r.riders.push(x.text)
 	if (laid.modifies.length) {
-		const selectors = rulesetSelectors(input.ruleset)
+		const selectors = selectorsOf(input.ruleset)
 		for (const m of laid.modifies) {
 			const label = selectors.has(m.label) ? selectorLabel(input, owner, m.label) : m.label
 			addModify(r, m.target, { value: m.value, bonusType: m.bonusType, label, origin: { kind: "derived", ref: `script:${m.seedKey}` } })
@@ -483,7 +470,7 @@ function derivedPhase(input: EngineInput, owner: OwnerView, r: Resolved, seed: s
 			r.derived.set(sel, "script")
 			if (isNumber(value)) r.terms.set(sel, [{ value, label: selectorLabel(input, owner, sel), origin: { kind: "derived", ref: `script:${sel}` } }])
 		}
-		const selectors = rulesetSelectors(input.ruleset)
+		const selectors = selectorsOf(input.ruleset)
 		for (const m of scripted.modifies) {
 			// A script that names a selector as its label reads as that selector's words.
 			const label = selectors.has(m.label) ? selectorLabel(input, owner, m.label) : m.label
@@ -745,7 +732,7 @@ function sheetRenders(
 /** 🚧 `Armour class: 16` — each `onSheet` derived selector this owner has a number for, in the ruleset's order. */
 export function onSheetParts(input: Pick<EngineInput, "ruleset">, owner: Pick<OwnerView, "stats">, r: Pick<Resolved, "values">): string[] {
 	const out: string[] = []
-	for (const [sel, decl] of rulesetSelectors(input.ruleset)) {
+	for (const [sel, decl] of selectorsOf(input.ruleset)) {
 		if (decl.kind !== "derived" || decl.onSheet !== true) continue
 		const v = r.values.get(sel)
 		if (isNumber(v)) out.push(`${text(decl.label, "") || selectorLabel(input, owner, sel)}: ${v}`)
@@ -1240,7 +1227,7 @@ function* resolveCheck(st: ApplyState, input: EngineInput, owner: OwnerView, del
 		return
 	}
 	const conv = conventionsOf(input)
-	const selectors = rulesetSelectors(input.ruleset)
+	const selectors = selectorsOf(input.ruleset)
 	const named = typeof delta.check === "string" && delta.check ? delta.check : undefined
 	let pick = checkMethodOf(input, named)
 	const selector = named ?? methodFallbackSelector(pick.method)
@@ -1956,7 +1943,7 @@ const castsFromPool = (input: EngineInput, pool: CastingPool | null, rep: HeldRe
 
 /** The pool in words, as its slot names it (_spell points_). */
 function poolWords(input: EngineInput, pool: CastingPool): string {
-	const id = (input.ruleset.stats ?? []).find((s) => s.id === pool.pool || slotKey(s.id) === pool.pool)?.id
+	const id = statsOf(input.ruleset).find((s) => s.id === pool.pool || slotKey(s.id) === pool.pool)?.id
 	const label = id ? text(getAttributeSlot(id)?.label) : ""
 	return (label || selectorLabel(input, null, pool.pool)).toLowerCase()
 }

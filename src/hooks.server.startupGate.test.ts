@@ -3,7 +3,7 @@
  * start is in progress, a local peer's page request gets the status page and
  * every other request the bare 503, with nothing waiting on `appReady`; a
  * start-up that stopped gets its own page; Try again is answered from its own
- * record; Android keeps waiting.
+ * record; the Android app is answered the same way.
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { DatabaseUnopenableError } from "$lib/server/db/errors"
@@ -545,35 +545,16 @@ describe("Android", () => {
 		process.env.SERENE_PUB_PLATFORM = "android"
 	})
 
-	test("a start-up attempt without a conversion waits on appReady, as before", async () => {
+	// The Android app's own wait reads these answers, so it is answered as
+	// every other shell is: nothing waits on `appReady`.
+	test("a start-up attempt in progress gets the status page at once", async () => {
 		passRunning("update")
-		let release!: () => void
-		hoisted.ready = new Promise<void>((done) => {
-			release = done
-		})
+		hoisted.ready = NEVER
 		const handle = await freshHandle()
-		const resolve = vi.fn(async () => new Response("app"))
-		const event = {
-			url: new URL("http://localhost/"),
-			request: new Request("http://localhost/"),
-			getClientAddress: () => LOCAL,
-			platform: undefined,
-			locals: {}
-		}
-		let settled = false
-		const pending = Promise.resolve(
-			handle({ event, resolve } as unknown as Parameters<Handle>[0])
-		).then((response) => {
-			settled = true
-			return response
-		})
-		await new Promise((done) => setTimeout(done, 100))
-		expect(settled).toBe(false)
-		release()
-		hoisted.ready = Promise.resolve()
-		endStartupProgress("ok")
-		await pending
-		expect(resolve).toHaveBeenCalledTimes(1)
+		const local = await run(handle, "/", LOCAL)
+		expect(local.response.status).toBe(503)
+		expect(local.body).toContain(STARTUP_STEP_LABELS.update)
+		expect(local.response.headers.get("Refresh")).toBe("5")
 	})
 
 	test("a running conversion gets the status page at once", async () => {
@@ -586,6 +567,6 @@ describe("Android", () => {
 		expect(local.body).toContain("Step 3 of 8")
 		expect(local.response.headers.get("Refresh")).toBe("5")
 		const remote = await run(handle, "/", REMOTE)
-		expectBare(remote.response, remote.body, false)
+		expectBare(remote.response, remote.body)
 	})
 })

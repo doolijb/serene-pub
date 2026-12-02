@@ -43,6 +43,7 @@ import {
 	type PrimerDecl
 } from "@serene-pub/sdk"
 import { locationSlot } from "@serene-pub/core-catalog"
+import { repertoiresOf } from "$lib/server/rulesets/sections"
 import {
 	isDisabledProvidedBook,
 	liveProvidedBookSql,
@@ -868,7 +869,7 @@ export async function writePrimerLinks(
 
 	// Ways out: a lore link each, and the exit piece where a slot holds them.
 	const ruleset = getRuleset(primer.ruleset)
-	const exitsRep = ruleset?.repertoires.find(
+	const exitsRep = (ruleset ? repertoiresOf(ruleset) : undefined)?.find(
 		(r) => r.relational && r.appliesTo?.includes("location")
 	)
 	const exitsSlot = exitsRep

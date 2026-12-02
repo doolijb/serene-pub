@@ -4,6 +4,9 @@
 // Every function takes an open PGlite instance and returns facts only: never
 // a row's content.
 
+import fs from "node:fs"
+import { syncBuiltinESMExports } from "node:module"
+import { fileURLToPath } from "node:url"
 import { isMainThread } from "node:worker_threads"
 
 export const qi = (s) => '"' + s.replace(/"/g, '""') + '"'
@@ -32,6 +35,50 @@ export async function openEngine16(entry, ...args) {
 	const pg = new PGlite(...args)
 	await pg.waitReady
 	return pg
+}
+
+/**
+ * The old tools' `pgDump`, made to find its own wasm file wherever the app is
+ * installed.
+ *
+ * The tools read `pg_dump.wasm` from their own `file://` URL with the first
+ * seven characters cut off. That is a file path only where the install path
+ * needs no URL escaping and has no drive letter: a space in the path (every
+ * macOS install sits in `Serene Pub.app`) leaves `%20` in it, and Windows
+ * leaves `/C:/…`. While a dump runs, a read of a missing `pg_dump.wasm` is
+ * answered from the path that URL really names. Only that file, only inside
+ * the call, and only when the path as given is not there.
+ */
+export async function importPgDump(toolsEntry) {
+	const { pgDump } = await import(toolsEntry)
+	return async (options) => {
+		const original = fs.promises.readFile
+		fs.promises.readFile = function (file, ...rest) {
+			if (
+				typeof file === "string" &&
+				file.endsWith("pg_dump.wasm") &&
+				!fs.existsSync(file)
+			) {
+				try {
+					return original.call(
+						this,
+						fileURLToPath("file://" + file),
+						...rest
+					)
+				} catch {
+					// Not a URL's remainder after all: read it as given.
+				}
+			}
+			return original.call(this, file, ...rest)
+		}
+		syncBuiltinESMExports()
+		try {
+			return await pgDump(options)
+		} finally {
+			fs.promises.readFile = original
+			syncBuiltinESMExports()
+		}
+	}
 }
 
 const USER_NS = `n.nspname not in ('pg_catalog','information_schema') and n.nspname not like 'pg_toast%' and n.nspname not like 'pg_temp%'`

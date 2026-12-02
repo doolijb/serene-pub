@@ -23,6 +23,15 @@ class NodeService : Service() {
         const val CHANNEL_ID = "serene_pub_service"
         const val NOTIFICATION_ID = 1
         const val ACTION_NODE_PROCESS_DIED = "pub.serene.app.NODE_PROCESS_DIED"
+
+        /** What the service is doing before the server answers; the launch screen says it. */
+        const val PHASE_PREPARING = 0
+        const val PHASE_UNPACKING = 1
+        const val PHASE_STARTING = 2
+
+        @Volatile
+        var phase: Int = PHASE_PREPARING
+            private set
     }
 
     override fun onCreate() {
@@ -83,6 +92,7 @@ class NodeService : Service() {
             val entrypointMissing = !File(filesDir, "build/index.js").exists()
 
             val ready = if (extractedVersionCode != currentVersionCode || entrypointMissing) {
+                phase = PHASE_UNPACKING
                 val success = extractAssets()
                 if (success) extractedMarker.writeText(currentVersionCode.toString())
                 success
@@ -91,6 +101,7 @@ class NodeService : Service() {
             }
 
             if (ready) {
+                phase = PHASE_STARTING
                 startNodeServer(dataDir)
             } else {
                 sendBroadcast(Intent(ACTION_NODE_PROCESS_DIED).setPackage(packageName))

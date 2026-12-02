@@ -13,7 +13,6 @@
 
 import { and, eq, inArray, isNull, ne, or } from "drizzle-orm"
 import {
-	_entryTypeAsRepertoire,
 	attributeSlots,
 	getAttributeSlot,
 	getRepertoire,
@@ -42,6 +41,7 @@ import type { StateOwner } from "$lib/server/state/owners"
 import { lorebooksReadBy } from "$lib/server/lorebooks/ownBook"
 import { byString, compendiumRow, loreEntriesById, type EntryText } from "./common"
 import { attributeSlotsOf, sectionsOf } from "./functionRun"
+import { repertoireOf, repertoiresOf, statsOf } from "./sections"
 import type { HeldPiece, HeldRepertoire, OwnerCustomField, OwnerStat, OwnerView, Tie } from "./types"
 import { attachedOrOwnBookOf } from "$lib/server/lorebooks/ownBook"
 
@@ -243,7 +243,7 @@ export function compendiumReadingOf(item: { compendiumId: string; pieceId: strin
 		: undefined
 	if (!decl || !found) return undefined
 	const { props } = found
-	const shape = decl.repertoires.find((r) => r.id === found.repertoireId)?.piece
+	const shape = repertoiresOf(decl).find((r) => r.id === found.repertoireId)?.piece
 	const traits = Array.isArray(props.traits) ? props.traits.filter((t): t is string => typeof t === "string") : []
 	const compendiumName = i18nText(decl.name)
 	return {
@@ -398,7 +398,7 @@ function bagOf(state: ResolvedState, ref: OwnerRef): { bag: Record<string, SlotV
 /** 🚧 An entry type of a ruleset in sections, read as the repertoire its list slots hold (D5). */
 function entryTypeRepertoire(ruleset: RulesetDecl, id: string) {
 	const et = sectionsOf(ruleset).entryTypes?.find((e) => e.id === id && e.entryable !== false)
-	return et ? _entryTypeAsRepertoire(et) : undefined
+	return et ? repertoireOf(et) : undefined
 }
 
 const valueIn = (bag: Record<string, SlotValue>, slotId: string): SlotValue | undefined =>
@@ -415,7 +415,7 @@ export async function ownerViews(
 ): Promise<OwnerView[]> {
 	// 🚧 The ruleset's own attributes (a ruleset in sections, D2) are its
 	// stats too: each filed under the slot it names, else its derived one.
-	const statIds = new Map<string, { id: string; config?: Record<string, unknown> }>(ruleset.stats.map((s) => [s.id, s]))
+	const statIds = new Map<string, { id: string; config?: Record<string, unknown> }>(statsOf(ruleset).map((s) => [s.id, s]))
 	const attributeVis = new Map<string, string>()
 	/** 🚧 The free text attributes' slots (RF fix 2, item 2): read as sentences. */
 	const proseIds = new Set<string>()
@@ -469,7 +469,7 @@ export async function ownerViews(
 				})
 			} else if (address?.ruleset === ruleset.id) {
 				// 🚧 A ruleset in sections (D5): its entry types are its repertoires.
-				const rep = ruleset.repertoires.find((r) => r.id === address.repertoire) ?? entryTypeRepertoire(ruleset, address.repertoire)
+				const rep = repertoiresOf(ruleset).find((r) => r.id === address.repertoire) ?? entryTypeRepertoire(ruleset, address.repertoire)
 				if (rep) repertoires.push({ slotId: slot.id, repertoire: rep, pieces: heldPieces(value, entries, rep.id) })
 			} else if (address && slot.type === "list")
 				// 🚧 A repertoire of a ruleset the session does not play (PLAN §15
@@ -491,7 +491,7 @@ export async function ownerViews(
 		// Fields in the ruleset's order, repertoires in its declaration order.
 		const order = new Map([...statIds.keys()].map((id, i) => [id, i]))
 		stats.sort((a, b) => order.get(a.slotId)! - order.get(b.slotId)!)
-		const repOrder = new Map([...ruleset.repertoires.map((r) => r.id), ...(sectionsOf(ruleset).entryTypes ?? []).map((e) => e.id)].map((id, i) => [id, i]))
+		const repOrder = new Map([...repertoiresOf(ruleset).map((r) => r.id), ...(sectionsOf(ruleset).entryTypes ?? []).map((e) => e.id)].map((id, i) => [id, i]))
 		repertoires.sort((a, b) => repOrder.get(a.repertoire.id)! - repOrder.get(b.repertoire.id)! || (a.slotId < b.slotId ? -1 : 1))
 		custom.sort((a, b) => byString(a.slotId, b.slotId))
 		return {

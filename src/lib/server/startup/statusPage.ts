@@ -25,21 +25,6 @@ import { getAppDataDir } from "$lib/server/utils/appDataDir"
 import { STARTUP_STEP_LABELS, startupStepLabel } from "./progress"
 import type { StartupProgress, StartupStepRecord } from "./progress"
 
-/**
- * ⏳ Transitional: whether requests wait through start-up instead of being
- * answered from the progress record. True on the Android shell: it counts its
- * 120 s limit by poll passes with no read timeout, so a hanging request stops
- * the count and it waits through any migration; a 503 every 500 ms would end in
- * "Server startup timed out." after two minutes, and its Restart ends Node
- * mid-migration (the PGlite WAL hazard). Expires when the Android lane teaches
- * the shell to read the status page.
- */
-export function requestsWaitDuringStartup(
-	env: NodeJS.ProcessEnv = process.env
-): boolean {
-	return env.SERENE_PUB_PLATFORM === "android"
-}
-
 /** Where the start-up log is: the launcher's `logs/server.log` when it started this process, else the terminal or service that did. */
 export type StartupLogPlace =
 	| { kind: "file"; path: string }

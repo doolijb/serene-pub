@@ -41,7 +41,6 @@
  *    words counted (real today for the ways a check is decided).
  */
 import {
-	_entryTypeAsRepertoire,
 	checkMethodKindOfFunction,
 	CORE_FUNCTION_IDS,
 	declaresSections,
@@ -56,7 +55,6 @@ import {
 	rulesetDocumentProps,
 	_rulesetDeclOf,
 	rulesetSections,
-	rulesetSettingValues,
 	rulesetZoneTypes,
 	tieSidesOf,
 	ZONE_HOLDS_ANY,
@@ -72,6 +70,7 @@ import { eq } from "drizzle-orm"
 import * as schema from "$lib/server/db/schema"
 import { slotKey } from "$lib/server/state/keys"
 import { seededRandom } from "$lib/server/state/expressions"
+import { libraryOf, repertoireOf, repertoiresOf, settingValuesOf, statsOf } from "./sections"
 import { earlyPhases, estimateTokens, runApply, runApplyAsync, runResolve } from "./engine"
 import { checkScriptDriver, renderBlocks, runDerivedScripts, runEffectsScripts, type RulesetScriptDeps, type ScriptExplain, type ScriptFailure } from "./scripts"
 import type { EngineInput, EngineOutput, HeldPiece, HeldRepertoire, OwnerStat, OwnerView, ProposedDelta, ZoneEntry } from "./types"
@@ -250,7 +249,7 @@ export function sectionsOwner(decl: RulesetDecl, s: RulesetSections, sample: Try
 			form: "compendium",
 			item: { kind: "compendium", compendiumId: decl.id, pieceId: r.id, version: r.version }
 		}))
-		repertoires.push({ slotId: `sample:${e.id}`, repertoire: _entryTypeAsRepertoire(e), pieces })
+		repertoires.push({ slotId: `sample:${e.id}`, repertoire: repertoireOf(e), pieces })
 	}
 	return {
 		key: `sample:${index + 1}`,
@@ -266,7 +265,7 @@ export function sectionsOwner(decl: RulesetDecl, s: RulesetSections, sample: Try
 /** A sample member's sheet: the ruleset's stats (given, else their starts) and the library rows held. */
 function sampleOwner(decl: RulesetDecl, sample: TryOutSample, index: number): OwnerView {
 	const stats: OwnerStat[] = []
-	for (const entry of decl.stats) {
+	for (const entry of statsOf(decl)) {
 		const slot = getAttributeSlot(entry.id)
 		if (!slot) continue
 		const given = sample.stats?.[entry.id]
@@ -284,8 +283,8 @@ function sampleOwner(decl: RulesetDecl, sample: TryOutSample, index: number): Ow
 		})
 	}
 	const repertoires: HeldRepertoire[] = []
-	for (const rep of decl.repertoires) {
-		const rows = decl.compendium?.rows?.[rep.id] ?? []
+	for (const rep of repertoiresOf(decl)) {
+		const rows = libraryOf(decl)?.rows?.[rep.id] ?? []
 		const wanted = sample.pieces?.[rep.id]
 		const chosen = wanted ? rows.filter((r) => wanted.includes(r.id)) : rows.slice(0, 2)
 		const pieces: HeldPiece[] = chosen.map((r) => ({
@@ -347,7 +346,7 @@ function build(doc: RulesetDocument, params: TryOutParams): Built {
 		elapsed: 0,
 		ties: [],
 		turn: 1,
-		settings: rulesetSettingValues(decl, { values: params.settings ?? {} }),
+		settings: settingValuesOf(decl, { values: params.settings ?? {} }),
 		viewer: null,
 		// 🚧 Dice for the checks a change makes, by the run's seed (a replay rolls the same).
 		random: seededRandom(`try-out:${seed}`),

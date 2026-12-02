@@ -26,7 +26,6 @@ import {
 	maybeCheckForUpdates
 } from "$lib/server/updates/updateCheck"
 import type { Handle, RequestEvent } from "@sveltejs/kit"
-import type { EngineConvertingState } from "$lib/server/db/engineConversion/state"
 import {
 	isStartupInProgress,
 	startupProgress,
@@ -240,62 +239,13 @@ async function startupStoppedResponse(
 	return withSecurityHeaders(renderUnavailablePage())
 }
 
-/** ⏳ Where requests wait through start-up (`requestsWaitDuringStartup`): a request that arrives while a conversion runs gets the status page if the peer is local, the bare 503 otherwise, on every path, `/recovery` included. Nothing else answers early. */
-async function engineGateResponse(
-	event: RequestEvent,
-	state: EngineConvertingState
-): Promise<Response> {
-	const { isRecoveryRequestAllowed } = await import(
-		"$lib/server/db/recoveryAccess"
-	)
-	const { renderUnavailablePage } = await import(
-		"$lib/server/db/unopenablePage"
-	)
-	let response: Response
-	if (isRecoveryRequestAllowed(event)) {
-		const { renderStartupStatusPage } = await import(
-			"$lib/server/startup/statusPage"
-		)
-		response = renderStartupStatusPage({
-			progress: startupProgress(),
-			engine: state,
-			now: new Date()
-		})
-	} else {
-		response = renderUnavailablePage()
-	}
-	return withSecurityHeaders(response)
-}
-
 /**
  * Where a request stands against start-up: either it is answered now
  * (`response`) or start-up is over and `startup` is the module to go on with.
  */
 type StartupGate = { response: Response } | { startup: StartupModule }
 
-/** ⏳ Android: requests wait on `appReady`; only a running conversion is answered early. A rejection of `appReady` throws. */
-async function androidStartupGate(event: RequestEvent): Promise<StartupGate> {
-	const { activeEngineConversion } = await import(
-		"$lib/server/db/engineConversion/state"
-	)
-	const convertingBefore = activeEngineConversion()
-	if (convertingBefore)
-		return { response: await engineGateResponse(event, convertingBefore) }
-	noteStartupRequested()
-	const startup = await import("$lib/server/startup")
-	const convertingAfter = activeEngineConversion()
-	if (convertingAfter)
-		return { response: await engineGateResponse(event, convertingAfter) }
-	await startup.appReady
-	return { startup }
-}
-
 async function startupGate(event: RequestEvent): Promise<StartupGate> {
-	const { requestsWaitDuringStartup } = await import(
-		"$lib/server/startup/statusPage"
-	)
-	if (requestsWaitDuringStartup()) return await androidStartupGate(event)
-
 	for (;;) {
 		if (isStartupInProgress()) {
 			// A data request waits for the end of the CURRENT attempt, then
@@ -373,8 +323,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// imported dynamically, not statically, to keep the server modules out of
 	// the SSR entry's graph and so bootstrapEnv's console patching has run
 	// before they log; the first request starts that import without awaiting
-	// it. A start that stopped gets the stopped page. On Android requests wait
-	// on `appReady` (`requestsWaitDuringStartup`).
+	// it. A start that stopped gets the stopped page. Every shell is answered
+	// this way, the Android app included: its own wait reads these answers.
 	const gate = await startupGate(event)
 	if ("response" in gate) return gate.response
 	const { getDatabaseState, retryEngineConversion } = gate.startup

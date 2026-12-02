@@ -53,6 +53,7 @@ import { conventionsOf, earlyPhases, runApply, runApplyAsync, runResolve } from 
 import { conventionsFor, presetOf, settingValues } from "./conventions"
 import { ownerRefOf, ownerViews, rulesetSessionOf, sessionOfOwners, storyClockOf, tiesBetween, type OwnerRef } from "./read"
 import { roundOf } from "./rounds"
+import { selectorsOf } from "./sections"
 import {
 	checkScriptDriver,
 	renderBlocks,
@@ -1178,8 +1179,8 @@ export async function sheetDerivedOf(
 		if (!session || (session.rigour !== "mechanics" && session.rigour !== "scripts")) return out
 		const ruleset = getRuleset(session.primaryRuleset)
 		if (!ruleset) return out
-		const { rulesetSelectors, i18nText } = await import("@serene-pub/sdk")
-		const onSheet = [...rulesetSelectors(ruleset)].filter(
+		const { i18nText } = await import("@serene-pub/sdk")
+		const onSheet = [...selectorsOf(ruleset)].filter(
 			([, decl]) => decl.kind === "derived" && (decl as { onSheet?: boolean }).onSheet === true
 		)
 		if (!onSheet.length) return out

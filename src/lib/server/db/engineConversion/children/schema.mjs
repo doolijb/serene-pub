@@ -12,7 +12,8 @@ import {
 import { join } from "node:path"
 
 export default async function run(job, common) {
-	const { failPoint, openEngine16, checkTableFiles, userTables } = common
+	const { failPoint, openEngine16, checkTableFiles, userTables, importPgDump } =
+		common
 	let pg = null
 	pg = await openEngine16(job.entry, job.dataDir)
 
@@ -60,7 +61,7 @@ export default async function run(job, common) {
 		}
 	}
 	if (!pg) pg = await openEngine16(job.entry, { loadDataDir: tar })
-	const { pgDump } = await import(job.toolsEntry)
+	const pgDump = await importPgDump(job.toolsEntry)
 	for (const section of ["pre-data", "post-data"]) {
 		const file = await pgDump({ pg, args: [`--section=${section}`] })
 		const name = section === "pre-data" ? "pre.sql" : "post.sql"

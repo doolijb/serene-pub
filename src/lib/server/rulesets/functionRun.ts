@@ -61,12 +61,10 @@ import {
 	getAttributeSlot,
 	isReservedFunctionId,
 	i18nText,
-	normaliseRuleset,
 	NUMBER_ATTRIBUTE_KINDS,
 	resolveFunctionRef,
 	rulesetAttributeKinds,
 	rulesetAttributeSlots,
-	rulesetSections,
 	type FunctionDecl,
 	type FunctionPhase,
 	type FunctionRef,
@@ -75,6 +73,7 @@ import {
 	type SlotValue
 } from "@serene-pub/sdk"
 import { slotKey } from "$lib/server/state/keys"
+import { normalisedConventionsOf, ownConventionsOf, sectionsOf } from "./sections"
 import type { RulesSandbox } from "./sandbox"
 import type { EngineInput, OwnerView, ProposedDelta, ZoneEntry, ZoneOp } from "./types"
 
@@ -100,13 +99,7 @@ export interface FunctionUse {
 
 const USES = new WeakMap<object, FunctionUse[]>()
 
-/** The ruleset's sections, read once per declaration object. */
-const SECTIONS = new WeakMap<object, RulesetSections>()
-export function sectionsOf(ruleset: object): RulesetSections {
-	let s = SECTIONS.get(ruleset)
-	if (!s) SECTIONS.set(ruleset, (s = rulesetSections(ruleset)))
-	return s
-}
+export { sectionsOf } from "./sections"
 
 /** Tag-resolved ids: every attribute, entry type or zone type the ruleset tags so. */
 function byTag(s: RulesetSections, to: string, tags: readonly string[]): string[] {
@@ -742,7 +735,7 @@ export async function runDecideFunction(
 	const use = uses.find((u) => u.key === methodKey) ?? (methodKey === null ? uses[0] : undefined)
 	if (!use) return null
 	// 🚧 The outcome words in force as a crosswalk (`degrees`) — what a way reads its outcome through.
-	const degrees = normaliseRuleset(input.conventions ? { conventions: input.conventions } : input.ruleset).conventions.degrees
+	const degrees = (input.conventions ? normalisedConventionsOf(input.conventions) : ownConventionsOf(input.ruleset)).degrees
 	const env = await envelopeOf(input, use, "decide", owner, values, deps, { check, degrees, aimedAt: check.aimedAt ?? null }, ledger)
 	const a = await callUse(input, use, "decide", owner, env, `decide:${owner?.key ?? "session"}:${n}`, deps, ledger)
 	if (!a) return null

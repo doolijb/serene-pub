@@ -30,7 +30,6 @@ import {
 	checkMethodKind,
 	FIVE_BANDS,
 	i18nText,
-	normaliseRuleset,
 	rulesetDecides as sdkRulesetDecides,
 	type CardDrawMethod,
 	type CheckMethodDecl,
@@ -43,6 +42,7 @@ import {
 import { seededRandom } from "$lib/server/state/expressions"
 import { degreeNamed, degreeOf, degreeOfFive, rollDice, type Degree } from "./dice"
 import type { DeckState, ExplainTerm } from "./types"
+import { ownConventionsOf } from "./sections"
 
 /** What every resolver is handed: the check as the engine prepared it. */
 export interface MethodCheck {
@@ -81,17 +81,17 @@ export const coreKindOf = (method: CheckMethodDecl | undefined): string | null =
 /**
  * 🚧 Whether a ruleset **decides anything by its rules** (2026-10-22): it
  * declares a check method other than `none` (the ⏳ `conventions.dice` read
- * as one, `normaliseRuleset`). What How strict reads (`rigoursPlayed`): one
+ * as one, `ownConventionsOf`). What How strict reads (`rigoursPlayed`): one
  * that decides nothing (Story's Freeform) plays Words only; a diceless one
  * that decides by a spend or a comparison plays every rigour, as a dice one
  * does — chance is a check method, never the test (R1).
  */
-export function rulesetDecides(decl: Parameters<typeof normaliseRuleset>[0] | null | undefined): boolean {
+export function rulesetDecides(decl: object | null | undefined): boolean {
 	if (!decl) return false
 	// 🚧 D3 (2026-10-23): any deciding function the ruleset uses that decides — a
 	// core resolver, or a module with a body or chance (the SDK's reading) —
 	// or, ⏳ as before, a check method other than `none` (a package's kind too).
-	return sdkRulesetDecides(decl) || Object.values(normaliseRuleset(decl).conventions.methods).some((m) => !!m && m.kind !== "none")
+	return sdkRulesetDecides(decl) || Object.values(ownConventionsOf(decl).methods).some((m) => !!m && m.kind !== "none")
 }
 
 /** 🚧 The polite refusal for a check under a kind this pub cannot resolve (`owner:name`). */
