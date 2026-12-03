@@ -2,12 +2,14 @@
 // job.openOptions, runs the statements the parent split, loads every COPY page
 // (one transaction per table), sets the sequences, runs the post-data
 // statements, takes the facts and closes cleanly. Returns a RestoreReport.
+// `report` receives how far the load is: bytes of row data, then post-data
+// statements.
 import { readFileSync, openSync, readSync, closeSync } from "node:fs"
 import { join } from "node:path"
 
 const clip = (s, n) => String(s).replace(/\s+/g, " ").slice(0, n)
 
-export default async function run(job, common) {
+export default async function run(job, common, report_ = () => {}) {
 	const { qi, verificationFacts, failPoint } = common
 	const manifest = JSON.parse(
 		readFileSync(join(job.exportDir, "manifest.json"), "utf8")
@@ -43,6 +45,8 @@ export default async function run(job, common) {
 	async function runStatements(phase, list) {
 		report.statements[phase].total = list.length
 		for (let i = 0; i < list.length; i++) {
+			if (phase === "post")
+				report_({ phase: "statements", done: i, total: list.length })
 			try {
 				await pg.exec(list[i])
 			} catch (e) {
@@ -58,6 +62,12 @@ export default async function run(job, common) {
 
 	await runStatements("pre", statements.pre)
 
+	const totalBytes = manifest.tables.reduce(
+		(a, tb) => a + tb.pages.reduce((b, p) => b + p.length, 0),
+		0
+	)
+	let loadedBytes = 0
+	report_({ phase: "data", done: 0, total: totalBytes })
 	let firstTable = true
 	for (const tb of manifest.tables) {
 		const f = `${qi(tb.schema)}.${qi(tb.name)}`
@@ -82,6 +92,8 @@ export default async function run(job, common) {
 						)
 					}
 					loaded++
+					loadedBytes += p.length
+					report_({ phase: "data", done: loadedBytes, total: totalBytes })
 				}
 			})
 			report.pagesLoaded += loaded

@@ -16,7 +16,11 @@ import {
 	RUNNING_ENGINE_MAJOR,
 	patchEngineConversionRecord
 } from "./record"
-import { convertDirectory, type EngineConversionStage } from "./run"
+import {
+	convertDirectory,
+	type EngineConversionProgress,
+	type EngineConversionStage
+} from "./run"
 import type { EngineConversionRecord } from "./state"
 
 /** The lock length the boot writes while a conversion runs. The copy and seal stages are synchronous and can block the event loop past the 10 s default; a dead holder's lock is still freed at once by the liveness check. */
@@ -221,9 +225,11 @@ export async function convertAtBoot(args: {
 	appVersion: string | null
 	archiveMeta: Record<string, unknown>
 	onStage?: (stage: EngineConversionStage | "swap") => void
+	onProgress?: (progress: EngineConversionProgress) => void
 	failAt?: Parameters<typeof convertDirectory>[0]["failAt"]
 }): Promise<BootConversionOutcome> {
-	const { paths, plan, appVersion, archiveMeta, onStage, failAt } = args
+	const { paths, plan, appVersion, archiveMeta, onStage, onProgress, failAt } =
+		args
 	let current: string = "preflight"
 	try {
 		sweepWorkingFolders(paths.dataDir)
@@ -248,6 +254,7 @@ export async function convertAtBoot(args: {
 			archiveTo: plan.archiveTo,
 			archiveMeta,
 			failAt,
+			onProgress,
 			onStage: (stage) => {
 				current = stage
 				patchEngineConversionRecord(paths.metaPath, { stage })

@@ -30,7 +30,10 @@ import {
 	type StartupStepKey
 } from "$lib/server/startup/progress"
 import { activeEngineConversion } from "$lib/server/db/engineConversion/state"
-import { engineConversionStageText } from "$lib/server/db/engineConversion/page"
+import {
+	engineConversionProgressText,
+	engineConversionStageText
+} from "$lib/server/db/engineConversion/page"
 import { processIdentity } from "./runtimeFile"
 import { noteStartupRequested, stopAfterStartup } from "./stop"
 
@@ -242,13 +245,16 @@ export function healthStartupStep(): HealthStartupStep | null {
 	const step = runningStartupStep()
 	if (!step) return null
 	const converting = step.key === "engine" ? activeEngineConversion() : null
+	const inside = converting ? engineConversionProgressText(converting) : null
 	return {
 		key: step.key,
 		label: step.label,
 		index: step.index,
 		count: step.count,
 		startedAt: step.startedAt,
-		detail: converting ? engineConversionStageText(converting) : null
+		detail: converting
+			? engineConversionStageText(converting) + (inside ? ` ${inside}` : "")
+			: null
 	}
 }
 

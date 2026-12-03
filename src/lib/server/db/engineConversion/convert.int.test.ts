@@ -154,6 +154,13 @@ describe("convertDirectory", () => {
 	const stages: EngineConversionStage[] = []
 	/** Whether the export folder still exists as each stage starts. */
 	const exportAt: Partial<Record<EngineConversionStage, boolean>> = {}
+	/** Every progress report, with the stage it arrived in. */
+	const reports: Array<{
+		stage: EngineConversionStage | undefined
+		phase: string
+		done: number
+		total: number
+	}> = []
 
 	beforeAll(async () => {
 		sourceBefore = dirHash(small16)
@@ -175,6 +182,7 @@ describe("convertDirectory", () => {
 				target: successCase.target,
 				archiveTo: successCase.archiveTo,
 				archiveMeta: archiveMeta(),
+				onProgress: (p) => reports.push({ stage: stages.at(-1), ...p }),
 				onStage: (s) => {
 					stages.push(s)
 					if (s === "seal") sealStarted = true
@@ -285,6 +293,23 @@ describe("convertDirectory", () => {
 			ok: true
 		})
 	}, 120_000)
+
+	it("the restore stage reports its row data, then its statements, in order", () => {
+		expect(reports.length).toBeGreaterThan(0)
+		expect(reports.every((r) => r.stage === "restore")).toBe(true)
+		const data = reports.filter((r) => r.phase === "data")
+		const statements = reports.filter((r) => r.phase === "statements")
+		expect(data.at(-1)!.done).toBe(data.at(-1)!.total)
+		expect(data.at(-1)!.total).toBeGreaterThan(0)
+		expect(statements.length).toBeGreaterThan(0)
+		for (const list of [data, statements]) {
+			for (let i = 1; i < list.length; i++)
+				expect(list[i].done).toBeGreaterThanOrEqual(list[i - 1].done)
+		}
+		expect(reports.indexOf(statements[0])).toBeGreaterThan(
+			reports.indexOf(data.at(-1)!)
+		)
+	})
 
 	it("rule 7: the target opens through the helper with the persisted and requested settings", async () => {
 		const pg = new PGlite(success.target, engine18OpenOptions())

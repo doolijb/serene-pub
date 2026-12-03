@@ -152,6 +152,47 @@ describe("D converting", () => {
 		if (stage === "swap") expect(html).not.toContain("Step ")
 	})
 
+	test("a bar and its sentence while row data loads", () => {
+		const state = converting({
+			stage: "restore",
+			progress: { phase: "data", done: 61, total: 100 }
+		})
+		const html = renderEngineConvertingDetail(state)
+		expect(html).toContain('<progress max="100" value="61"')
+		expect(html).toContain("Loading your data: 61%.")
+		expect(describeEngineBootState(state)).toContain(
+			"Step 5 of 8: loading your data into the new engine. Loading your data: 61%."
+		)
+	})
+
+	test("the statement count while indexes are built", () => {
+		const html = renderEngineConvertingDetail(
+			converting({
+				stage: "restore",
+				progress: { phase: "statements", done: 40, total: 212 }
+			})
+		)
+		expect(html).toContain('<progress max="100" value="18"')
+		expect(html).toContain("Building indexes: 40 of 212.")
+	})
+
+	test("no bar for a stage that reports nothing, or an empty total", () => {
+		expect(renderEngineConvertingDetail(converting())).not.toContain(
+			"<progress"
+		)
+		expect(
+			renderEngineConvertingDetail(
+				converting({ progress: { phase: "data", done: 0, total: 0 } })
+			)
+		).not.toContain("<progress")
+	})
+
+	test("the hard-drive sentence is always shown", () => {
+		expect(renderEngineConvertingDetail(converting())).toContain(
+			"This can take a long time on a hard drive. Restarting starts the conversion over."
+		)
+	})
+
 	test("the calm line, with no page chrome of its own", () => {
 		const html = renderEngineConvertingDetail(converting())
 		expect(html).toContain(

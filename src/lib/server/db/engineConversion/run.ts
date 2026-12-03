@@ -15,6 +15,16 @@ import {
 } from "./stages"
 import type { VerificationFacts } from "./verify"
 
+/**
+ * How far the restore stage is: bytes of row data loaded (`data`), then
+ * post-data statements run (`statements`: indexes, constraints).
+ */
+export interface EngineConversionProgress {
+	phase: "data" | "statements"
+	done: number
+	total: number
+}
+
 export type EngineConversionStage =
 	| "preflight"
 	| "copy"
@@ -45,6 +55,8 @@ export interface EngineConversionOptions {
 	archiveMeta: Record<string, unknown>
 	/** Called at each stage start; errors from it are ignored. */
 	onStage?: (stage: EngineConversionStage) => void
+	/** How far the restore stage is; errors from it are ignored. */
+	onProgress?: (progress: EngineConversionProgress) => void
 	/** Test seam: a stage (fails at its end) or a point inside a stage (the stage's Worker ends itself). */
 	failAt?: EngineConversionStage | StagePoint
 }
@@ -132,6 +144,7 @@ export interface WorkFolderConversionOptions {
 	/** Where an archive is written afterwards, for that recheck; when absent the work folder's drive is used. */
 	archiveTo?: string
 	onStage?: (stage: EngineConversionStage) => void
+	onProgress?: (progress: EngineConversionProgress) => void
 	failAt?: EngineConversionOptions["failAt"]
 }
 
@@ -223,7 +236,8 @@ export async function convertWorkFolder(
 		const restored = await restoreStage({
 			workDir,
 			target,
-			failAt: stagePoint("restore:data")
+			failAt: stagePoint("restore:data"),
+			onProgress: options.onProgress
 		})
 		const targetOutside = !inside(workDir, target)
 		peakWorking = Math.max(
@@ -360,6 +374,7 @@ export async function convertDirectory(
 			sourceBytes,
 			archiveTo,
 			onStage: options.onStage,
+			onProgress: options.onProgress,
 			failAt: options.failAt
 		})
 		if (!converted.ok) {

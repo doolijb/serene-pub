@@ -22,7 +22,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { CONVERSION_FROM_MAJOR, RUNNING_ENGINE_MAJOR } from "./record"
-import type { EngineConversionStage } from "./run"
+import type { EngineConversionProgress, EngineConversionStage } from "./run"
 
 export { RUNNING_ENGINE_MAJOR }
 
@@ -159,6 +159,8 @@ export interface EngineConvertingState {
 	kind: "converting"
 	/** Updated as the conversion moves; `swap` once the converted folder is being put in place. */
 	stage: EngineConversionStage | "swap"
+	/** How far the current stage is, for a stage that reports it; absent otherwise. */
+	progress?: EngineConversionProgress
 	dataDir: string
 	dbPath: string
 	/** Absolute path of the backup in the old format being written. */

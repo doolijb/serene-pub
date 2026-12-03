@@ -48,6 +48,9 @@ const TRY_AGAIN_LINE =
 const LOW_MEMORY_LINE =
 	"This machine has little memory for this; it may take long or stop. Nothing is changed if it stops."
 
+const SLOW_DISK_LINE =
+	"This can take a long time on a hard drive. Restarting starts the conversion over."
+
 const STAGE_WORDS: Record<string, [number, string]> = {
 	preflight: [1, "checking there is room to work"],
 	copy: [2, "copying the database to work on"],
@@ -69,6 +72,27 @@ export function engineConversionStageText(
 	return `Step ${n} of 8: ${words}.`
 }
 
+/** The share of the current stage that is done, 0–100, or null when the stage reports none. */
+export function engineConversionPercent(
+	state: EngineConvertingState
+): number | null {
+	const p = state.progress
+	if (!p || !(p.total > 0)) return null
+	return Math.max(0, Math.min(100, Math.floor((p.done / p.total) * 100)))
+}
+
+/** The progress inside the current stage in words, or null when the stage reports none. Shown under the stage line and appended to the launcher health's `detail`. */
+export function engineConversionProgressText(
+	state: EngineConvertingState
+): string | null {
+	const p = state.progress
+	const percent = engineConversionPercent(state)
+	if (!p || percent === null) return null
+	return p.phase === "data"
+		? `Loading your data: ${percent}%.`
+		: `Building indexes: ${p.done} of ${p.total}.`
+}
+
 /** A reason is a clause or a whole sentence; the page ends the sentence itself. */
 const withoutFullStop = (reason: string): string => reason.replace(/\.+\s*$/, "")
 
@@ -83,7 +107,9 @@ function copyFor(state: EngineBootState): Copy {
 	}
 
 	if (state.kind === "converting") {
-		const step = engineConversionStageText(state)
+		const inside = engineConversionProgressText(state)
+		const step =
+			engineConversionStageText(state) + (inside ? ` ${inside}` : "")
 		return {
 			...base,
 			title: "Serene Pub — moving to a newer database engine",
@@ -183,8 +209,15 @@ export function renderEngineConvertingDetail(
 	const lowMemory = state.lowMemory
 		? `<p>${escapeHtml(LOW_MEMORY_LINE)}</p>\n`
 		: ""
+	const progressText = engineConversionProgressText(state)
+	const percent = engineConversionPercent(state)
+	const progress =
+		progressText !== null && percent !== null
+			? `<p><progress max="100" value="${percent}" aria-label="${escapeHtml(progressText)}"></progress> ${escapeHtml(progressText)}</p>\n`
+			: ""
 	return `<p class="calm"><strong>${escapeHtml("Your current database is not being changed; a copy is being converted.")}</strong></p>
 <p>${escapeHtml(engineConversionStageText(state))}</p>
+${progress}<p>${escapeHtml(SLOW_DISK_LINE)}</p>
 ${lowMemory}<h3>Where things are</h3>
 <dl>${placesHtml}</dl>
 <p class="muted">More in <code>${escapeHtml(ENGINE_TROUBLESHOOTING_DOC)}</code>.</p>`

@@ -632,12 +632,33 @@ function engineStubDatabase(
 	) as unknown as ReturnType<typeof openDatabaseHandle>
 }
 
-// During a build this points at a throwaway in-memory database rather than the
-// user's data directory. Keeps the exact same type (so nothing downstream
-// changes) while guaranteeing the build cannot open, lock or migrate real data.
+/**
+ * The `db` of a build: it opens no engine. A build only bundles this module and
+ * evaluates no query; an engine opened here can abort the build on an emulated
+ * platform. `$client` reads as undefined; any other property throws.
+ */
+function buildStubDatabase(): ReturnType<typeof openDatabaseHandle> {
+	return new Proxy(
+		{},
+		{
+			get(_target, property) {
+				if (
+					typeof property === "symbol" ||
+					property === "$client" ||
+					property === "then"
+				)
+					return undefined
+				throw new Error("The database is not opened during a build.")
+			}
+		}
+	) as unknown as ReturnType<typeof openDatabaseHandle>
+}
+
+// A build gets a stub: it cannot open, lock or migrate real data, and opens no
+// engine at all.
 //
-// A refused dev pass gets the same treatment, for the same reason one step
-// removed: the outgoing pass has this directory open in this process, and a
+// A refused dev pass points at a throwaway in-memory database, for the same
+// reason one step removed: the outgoing pass has this directory open in this process, and a
 // second PGlite on it is exactly the `RuntimeError: Aborted()` named in
 // `acquireDatabaseLock()` above. `dbReady` rejects either way, so nothing ever
 // queries this handle — pointing it at memory is what keeps a refusal from
@@ -647,9 +668,11 @@ function engineStubDatabase(
 // opened.
 export let db = engineState
 	? engineStubDatabase(engineState)
-	: openDatabaseHandle(
-			building || overlappingBootPass ? "memory://" : dbConfig.dbPath
-		)
+	: building
+		? buildStubDatabase()
+		: openDatabaseHandle(
+				overlappingBootPass ? "memory://" : dbConfig.dbPath
+			)
 export { schema }
 
 // Re-exported from the shared module so the migration gate and the update
@@ -809,7 +832,18 @@ async function runEngineConversion(pending: {
 				onStage: (stage) => {
 					const current = activeEngineConversion()
 					if (!current) return
-					const next: EngineConvertingState = { ...current, stage }
+					const next: EngineConvertingState = {
+						...current,
+						stage,
+						progress: undefined
+					}
+					setActiveEngineConversion(next)
+					engineState = next
+				},
+				onProgress: (progress) => {
+					const current = activeEngineConversion()
+					if (!current) return
+					const next: EngineConvertingState = { ...current, progress }
 					setActiveEngineConversion(next)
 					engineState = next
 				}

@@ -13,6 +13,7 @@ import {
 	resolveEngineEntry,
 	resolvePageinspectBundle
 } from "./engines"
+import type { EngineConversionProgress } from "./run"
 import { dumpStatements } from "./splitSql"
 import {
 	compareVerification,
@@ -31,7 +32,8 @@ const TAIL_BYTES = 4 * 1024
 /**
  * The text every stage Worker runs (eval'd CommonJS). It imports the two
  * sources from `workerData` as data modules, runs the script's default export
- * with the job and posts `done` or `failed` to the parent. A hard engine abort
+ * with the job and a progress reporter, and posts `done` or `failed` to the
+ * parent (`progress` while it runs, from a script that reports). A hard engine abort
  * surfaces inside the Worker as a catchable error, so it posts `failed` and
  * the main thread keeps running.
  */
@@ -42,7 +44,8 @@ const b64 = (s) => "data:text/javascript;base64," + Buffer.from(s).toString("bas
 	try {
 		const common = await import(b64(workerData.common))
 		const script = await import(b64(workerData.script))
-		const result = await script.default(workerData.job, common)
+		const report = (p) => parentPort.postMessage({ type: "progress", progress: p })
+		const result = await script.default(workerData.job, common, report)
 		parentPort.postMessage({ type: "done", result })
 	} catch (e) {
 		parentPort.postMessage({ type: "failed", message: String(e?.stack ?? e) })
@@ -92,6 +95,7 @@ export function runStageWorker(args: {
 	script: StageScript
 	job: object
 	onStart?: (worker: Worker) => void
+	onProgress?: (progress: EngineConversionProgress) => void
 }): Promise<unknown> {
 	return new Promise<unknown>((resolve, reject) => {
 		let worker: Worker
@@ -141,8 +145,17 @@ export function runStageWorker(args: {
 				type?: string
 				result?: unknown
 				message?: string
+				progress?: EngineConversionProgress
 			}
-			if (msg?.type === "done") {
+			if (msg?.type === "progress") {
+				if (!done && failed === null && msg.progress) {
+					try {
+						args.onProgress?.(msg.progress)
+					} catch {
+						// A listener's error never stops a stage.
+					}
+				}
+			} else if (msg?.type === "done") {
 				done = { result: msg.result }
 				void worker.terminate()
 			} else if (msg?.type === "failed") {
@@ -201,10 +214,16 @@ async function runStageInWorker<T>(
 	label: StageScript | "archive",
 	script: StageScript,
 	job: object,
-	onStart?: (w: Worker) => void
+	onStart?: (w: Worker) => void,
+	onProgress?: (progress: EngineConversionProgress) => void
 ): Promise<T> {
 	try {
-		return (await runStageWorker({ script, job, onStart })) as T
+		return (await runStageWorker({
+			script,
+			job,
+			onStart,
+			onProgress
+		})) as T
 	} catch (e) {
 		if (e instanceof StageWorkerFailure) {
 			throw new EngineConversionStop(
@@ -396,6 +415,7 @@ export function restoreStage(args: {
 	target: string
 	failAt?: string
 	onStart?: (worker: Worker) => void
+	onProgress?: (progress: EngineConversionProgress) => void
 }): Promise<RestoreReport> {
 	return runStageInWorker<RestoreReport>(
 		"restore",
@@ -412,7 +432,8 @@ export function restoreStage(args: {
 			),
 			failAt: args.failAt
 		},
-		args.onStart
+		args.onStart,
+		args.onProgress
 	)
 }
 
@@ -460,10 +481,18 @@ export async function verifyStage(args: {
 	})
 }
 
-function fsyncPath(p: string, ignoreErrors: boolean): void {
+/**
+ * Syncs one file or folder. A file is opened for writing: Windows refuses to
+ * sync a handle opened read-only. A folder can only be opened for reading.
+ */
+function fsyncPath(
+	p: string,
+	ignoreErrors: boolean,
+	kind: "file" | "folder" = "file"
+): void {
 	let fd: number | null = null
 	try {
-		fd = fs.openSync(p, "r")
+		fd = fs.openSync(p, kind === "file" ? "r+" : "r")
 		fs.fsyncSync(fd)
 	} catch (e) {
 		if (!ignoreErrors) throw e
@@ -492,7 +521,7 @@ export function sealTarget(target: string): void {
 		walk(target)
 		for (const f of files) fsyncPath(f, false)
 		for (const d of dirs.reverse())
-			fsyncPath(d, process.platform === "win32")
+			fsyncPath(d, process.platform === "win32", "folder")
 	} catch (e) {
 		throw new EngineConversionStop(
 			"the converted database could not be saved to disk",
@@ -540,7 +569,11 @@ export async function archiveStage(args: {
 		fs.renameSync(companionPartial, companion)
 		args.wrote("companion")
 		fsyncPath(args.archiveTo, false)
-		fsyncPath(path.dirname(args.archiveTo), process.platform === "win32")
+		fsyncPath(
+			path.dirname(args.archiveTo),
+			process.platform === "win32",
+			"folder"
+		)
 	} catch (e) {
 		throw new EngineConversionStop(FAILED_REASON.archive, e)
 	}
