@@ -403,7 +403,8 @@ export function restoreStage(args: {
 		{
 			entry: resolveEngineEntry("engine18"),
 			target: args.target,
-			openOptions: engine18CreateOptions(),
+			// Fast, unsynced load: sealTarget fsyncs the folder before use.
+			openOptions: engine18CreateOptions({ bulkLoad: true }),
 			exportDir: exportDir(args.workDir),
 			statementsFile: path.join(
 				exportDir(args.workDir),

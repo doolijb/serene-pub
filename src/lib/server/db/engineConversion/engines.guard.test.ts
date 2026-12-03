@@ -46,6 +46,15 @@ describe("engine18OpenOptions", () => {
 		expect(o.startParams).toEqual(engine18OpenOptions().startParams)
 	})
 
+	it("bulkLoad keeps the WAL cap and the shipped start flags", () => {
+		const o = engine18CreateOptions({ bulkLoad: true })
+		expect(o.postgresqlconf).toBe(
+			engine18CreateOptions().postgresqlconf
+		)
+		expect(o.startParams).toEqual(PGlite18.defaultStartParams)
+		expect(JSON.parse(JSON.stringify(o))).toEqual(o)
+	})
+
 	it("round-trips through JSON", () => {
 		const o = engine18OpenOptions({ postgresqlconf: "x = 1" })
 		expect(JSON.parse(JSON.stringify(o))).toEqual(o)
