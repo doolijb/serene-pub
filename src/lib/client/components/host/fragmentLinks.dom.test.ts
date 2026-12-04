@@ -1,6 +1,7 @@
 /**
- * A widget's `#id` link moves within its own box: to the element's top, with
- * the keyboard, and with no change to the page's URL.
+ * The Messages widget's jump link moves within its own box: to the message's
+ * top, with the keyboard, and with no change to the page's URL. Any other
+ * `#id` link in a widget is left to the browser.
  */
 import { afterEach, describe, expect, test, vi } from "vitest"
 import { followFragmentLink } from "./fragmentLinks"
@@ -32,7 +33,7 @@ afterEach(() => {
 describe("followFragmentLink", () => {
 	test("scrolls the target's top into view, focuses it and keeps the URL", () => {
 		const b = box(
-			`<div id="message-7" tabindex="-1">text</div><a href="#message-7">up</a>`
+			`<div id="message-7" tabindex="-1">text</div><span data-widget-part="messages.message-jump"><a href="#message-7">up</a></span>`
 		)
 		const row = b.querySelector<HTMLElement>("#message-7")!
 		const scroll = vi.fn()
@@ -57,7 +58,7 @@ describe("followFragmentLink", () => {
 
 	test("finds the target from a click on the link's icon", () => {
 		const b = box(
-			`<p id="top"></p><a href="#top"><span class="icon"></span></a>`
+			`<p id="top"></p><span data-widget-part="messages.message-jump"><a href="#top"><span class="icon"></span></a></span>`
 		)
 		b.querySelector<HTMLElement>("#top")!.scrollIntoView = vi.fn()
 		expect(followFragmentLink(click(b.querySelector(".icon")!), b)).toBe(
@@ -67,7 +68,7 @@ describe("followFragmentLink", () => {
 
 	test("leaves a target outside the box to the browser", () => {
 		box(`<div id="elsewhere"></div>`)
-		const b = box(`<a href="#elsewhere">go</a>`)
+		const b = box(`<span data-widget-part="messages.message-jump"><a href="#elsewhere">go</a></span>`)
 		const e = click(b.querySelector("a")!)
 		expect(followFragmentLink(e, b)).toBe(false)
 		expect(e.defaultPrevented).toBe(false)
@@ -75,7 +76,7 @@ describe("followFragmentLink", () => {
 
 	test("leaves modified clicks and non-fragment links to the browser", () => {
 		const b = box(
-			`<p id="t"></p><a id="frag" href="#t">a</a><a id="ext" href="https://example.com">b</a>`
+			`<p id="t"></p><span data-widget-part="messages.message-jump"><a id="frag" href="#t">a</a></span><a id="ext" href="https://example.com">b</a>`
 		)
 		expect(
 			followFragmentLink(
@@ -86,5 +87,12 @@ describe("followFragmentLink", () => {
 		expect(followFragmentLink(click(b.querySelector("#ext")!), b)).toBe(
 			false
 		)
+	})
+
+	test("leaves every other fragment link in a widget to the browser", () => {
+		const b = box(`<p id="t"></p><a href="#t">a</a>`)
+		const e = click(b.querySelector("a")!)
+		expect(followFragmentLink(e, b)).toBe(false)
+		expect(e.defaultPrevented).toBe(false)
 	})
 })
