@@ -96,7 +96,7 @@ body:
       attributes:
           label: Serene Pub version
           description: Settings › About shows it.
-          placeholder: 0.6.0-pr-9
+          placeholder: 0.6.0-pr-10
       validations:
           required: true
     - type: textarea
