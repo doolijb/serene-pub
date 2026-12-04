@@ -430,6 +430,43 @@ button[data-widget-part~="messages.message-name"]:hover {
 	}
 }
 
+/* Back to the start of a message: only on a message taller than most of the
+   screen, decided here with no script (a widget cannot measure itself). The
+   part spans from 60% of the screen's height below the content's top to the
+   content's foot, so on a shorter message it has no height; its link shows
+   only when that span has room for it. It hangs one row below the content's
+   foot, on the trailing edge, clear of the last line, and takes no row of
+   its own. */
+[data-widget-part~="messages.message-content"] {
+	position: relative;
+}
+[data-widget-part~="messages.message-jump"] {
+	position: absolute;
+	inset-block: 60vh -1.75rem;
+	inset-block-start: 60dvh;
+	inset-inline-end: 0;
+	inline-size: 1.75rem;
+	display: flex;
+	align-items: flex-end;
+	container: message-jump / size;
+	pointer-events: none;
+}
+[data-widget-part~="messages.message-jump"] > a {
+	display: none;
+}
+@container message-jump (min-height: 3.5rem) {
+	[data-widget-part~="messages.message-jump"] > a {
+		display: inline-flex;
+		pointer-events: auto;
+		opacity: 0.6;
+		background: color-mix(in oklab, var(--color-surface-500) 20%, transparent);
+		transition: opacity 150ms ease;
+	}
+	[data-widget-part~="messages.message-jump"] > a:is(:hover, :focus-visible) {
+		opacity: 1;
+	}
+}
+
 /* Quiet text action (Cancel, beside Save). */
 [data-widget-part~="messages.message-cancel"] {
 	flex: none;
