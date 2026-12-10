@@ -4,7 +4,7 @@
  * `#id` link in a widget is left to the browser.
  */
 import { afterEach, describe, expect, test, vi } from "vitest"
-import { followFragmentLink } from "./fragmentLinks"
+import { followFragmentLink, LONG_ATTR, watchLongMessages } from "./fragmentLinks"
 import { LANDED_EVENT } from "$lib/client/utils/landOn"
 
 function box(html: string): HTMLElement {
@@ -94,5 +94,80 @@ describe("followFragmentLink", () => {
 		const e = click(b.querySelector("a")!)
 		expect(followFragmentLink(e, b)).toBe(false)
 		expect(e.defaultPrevented).toBe(false)
+	})
+})
+
+/** A ResizeObserver the test drives: `resize(el, h)` reports a new height. */
+class FakeResizeObserver {
+	static all: FakeResizeObserver[] = []
+	watched = new Set<Element>()
+	constructor(private cb: ResizeObserverCallback) {
+		FakeResizeObserver.all.push(this)
+	}
+	observe(el: Element) {
+		this.watched.add(el)
+	}
+	unobserve(el: Element) {
+		this.watched.delete(el)
+	}
+	disconnect() {
+		this.watched.clear()
+	}
+	static resize(el: Element, blockSize: number) {
+		for (const o of FakeResizeObserver.all) {
+			if (!o.watched.has(el)) continue
+			o.cb(
+				[{ target: el, borderBoxSize: [{ blockSize, inlineSize: 100 }] } as unknown as ResizeObserverEntry],
+				o as unknown as ResizeObserver
+			)
+		}
+	}
+}
+
+describe("watchLongMessages", () => {
+	const content = `<div data-widget-part="messages.message-content"><p>text</p><span data-widget-part="messages.message-jump"><a href="#m">up</a></span></div>`
+
+	afterEach(() => {
+		FakeResizeObserver.all = []
+		vi.unstubAllGlobals()
+	})
+
+	test("marks only content taller than 60% of the screen, and follows it as it changes", () => {
+		vi.stubGlobal("ResizeObserver", FakeResizeObserver)
+		vi.stubGlobal("innerHeight", 1000)
+		const b = box(content)
+		const stop = watchLongMessages(b)
+		const el = b.querySelector("[data-widget-part~='messages.message-content']")!
+
+		FakeResizeObserver.resize(el, 400)
+		expect(el.hasAttribute(LONG_ATTR)).toBe(false)
+		FakeResizeObserver.resize(el, 800)
+		expect(el.hasAttribute(LONG_ATTR)).toBe(true)
+		FakeResizeObserver.resize(el, 500)
+		expect(el.hasAttribute(LONG_ATTR)).toBe(false)
+		stop()
+	})
+
+	test("watches messages that arrive after it starts", async () => {
+		vi.stubGlobal("ResizeObserver", FakeResizeObserver)
+		vi.stubGlobal("innerHeight", 1000)
+		const b = box("")
+		const stop = watchLongMessages(b)
+		b.insertAdjacentHTML("beforeend", content)
+		await new Promise((r) => setTimeout(r, 0))
+		const el = b.querySelector("[data-widget-part~='messages.message-content']")!
+		FakeResizeObserver.resize(el, 900)
+		expect(el.hasAttribute(LONG_ATTR)).toBe(true)
+		stop()
+	})
+
+	test("stops watching once torn down", () => {
+		vi.stubGlobal("ResizeObserver", FakeResizeObserver)
+		vi.stubGlobal("innerHeight", 1000)
+		const b = box(content)
+		watchLongMessages(b)()
+		const el = b.querySelector("[data-widget-part~='messages.message-content']")!
+		FakeResizeObserver.resize(el, 900)
+		expect(el.hasAttribute(LONG_ATTR)).toBe(false)
 	})
 })

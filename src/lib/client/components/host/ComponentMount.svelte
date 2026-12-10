@@ -36,7 +36,7 @@
 	import { frameVersionOf } from "$lib/client/components/frames/frameOwner"
 	import { playlistForwards } from "./audioPlaylist"
 	import { createGuardedReceiver, interactionAfter, shouldForward, summarize, TIMEUPDATE_MIN_MS } from "./receiverPolicy"
-	import { followFragmentLink } from "./fragmentLinks"
+	import { followFragmentLink, watchLongMessages } from "./fragmentLinks"
 	import {
 		acquireWorker,
 		currentEvent,
@@ -261,6 +261,7 @@
 		const onClick = (e: MouseEvent) =>
 			void followFragmentLink(e, e.currentTarget as HTMLElement)
 		box.addEventListener("click", onClick)
+		const unwatchLong = watchLongMessages(box)
 		const mountId = uuid()
 		// Named by its module, so a worker that has imported too many is
 		// recycled (`uiWorkers.ts`, C6 P5); released by the worker it took.
@@ -374,6 +375,7 @@
 			for (const type of boxEvents)
 				boxEl.removeEventListener(type, stopAtBox)
 			boxEl.removeEventListener("click", onClick)
+			unwatchLong()
 			tearDown()
 		}
 	})
