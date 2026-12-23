@@ -154,8 +154,8 @@ function isPageRequest(event: RequestEvent): boolean {
 }
 
 // The one start-up import for this process, with whether it has settled and
-// why it was refused. Started by the first request that finds no start in
-// progress and no finished start, never awaited by a request that has
+// why it was refused. Started by the first request that reaches the gate,
+// whether or not the record has begun, never awaited by a request that has
 // something else to answer with: `db/index.ts` waits for the data-folder lock
 // (and, in dev and under Vitest, for `dbReady`) at module scope, so awaiting
 // the import is waiting for start-up itself.
@@ -248,6 +248,10 @@ type StartupGate = { response: Response } | { startup: StartupModule }
 async function startupGate(event: RequestEvent): Promise<StartupGate> {
 	for (;;) {
 		if (isStartupInProgress()) {
+			// The record can begin without the start-up tasks: SvelteKit
+			// imports an endpoint before `handle` runs, and one that imports
+			// `$lib/server/db` opens the database. Only this import ends it.
+			ensureStartupImport()
 			// A data request waits for the end of the CURRENT attempt, then
 			// asks again: a Try again may have begun another.
 			if (!isDataRequest(event))
