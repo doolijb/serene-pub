@@ -349,6 +349,40 @@ describe("the first request", () => {
 		expect(body).toContain(STARTUP_STEP_LABELS.lock)
 		expect(hoisted.evaluations).toBe(1)
 	})
+
+	// SvelteKit imports a route's endpoint before `handle` runs, and an
+	// endpoint that imports `$lib/server/db` begins the record on its own.
+	test.each([
+		["GET", "/api/system-settings"],
+		["GET", "/api/socket-token"],
+		["GET", "/"]
+	])(
+		"a %s of %s starts the import when the record began without it",
+		async (method, path) => {
+			beginStartupProgress()
+			const handle = await freshHandle()
+			expect(hoisted.evaluations).toBe(0)
+			const first = await run(handle, path, LOCAL, method)
+			expect(first.response.status).toBe(503)
+			expect(first.resolve).not.toHaveBeenCalled()
+			await vi.waitFor(() => expect(hoisted.evaluations).toBe(1))
+			await run(handle, path, LOCAL, method)
+			expect(hoisted.evaluations).toBe(1)
+			endStartupProgress("ok")
+			const { body, resolve } = await run(handle, path, LOCAL, method)
+			expect(resolve).toHaveBeenCalledTimes(1)
+			expect(body).toBe("app")
+		}
+	)
+
+	test("a data request starts the import when the record began without it", async () => {
+		beginStartupProgress()
+		const handle = await freshHandle()
+		const pending = run(handle, "/x/__data.json", LOCAL)
+		await vi.waitFor(() => expect(hoisted.evaluations).toBe(1))
+		endStartupProgress("ok")
+		expect((await pending).body).toBe("app")
+	})
 })
 
 describe("when start-up has ended", () => {
